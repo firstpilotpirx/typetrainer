@@ -1,0 +1,62 @@
+# Requirements
+
+What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` replace a line here once its change is archived.
+
+## Words and modes
+
+1. **Words:** real, frequent English words, none invented; about 5000, so normal tests rarely repeat one. Words from recent tests are avoided while others are available.
+2. **Language:** English only. The word list is replaceable, so another language can come later.
+3. **Normal test:** random words, 60 or 120 seconds.
+4. **Chosen practice:** single letters, or frequent combinations of 2, 3 and 4 letters: a short isolated warm-up, then real words that contain them.
+5. **Weak-spot practice:** one button; the program picks 2–3 weak spots and mixes words that contain them with ordinary words.
+
+## Journal
+
+6. Every key press and release inside the trainer, and only there, is recorded: time, expected letter, typed letter, word, position, test, mode, correction.
+7. The journal is append-only. Nothing is deleted, so a later report also covers old tests.
+8. The journal is never kept in browser storage or in this repository.
+
+## Reports and statistics
+
+9. **After a test:** speed, accuracy and consistency; weak letters, combinations and words; confusion pairs ("expected `e`, typed `i`, 6 times").
+10. **From the report:** a click on a weak letter, combination or word starts practice for it.
+11. **Over time:** by test, day, week and month; overall, per letter and per combination.
+
+## Counting rules
+
+- A corrected error still counts as an error.
+- Long pauses are left out of letter latency.
+- A spot is called weak only with enough samples.
+- Progress uses normal tests only; practice statistics are kept apart, since practice is harder.
+- The transition from the previous letter is counted, not only the letter.
+
+## Screen
+
+12. Only the text and its letters; no on-screen keyboard.
+13. The page works with the final letters it receives, so the keyboard layout does not matter.
+
+## Platform
+
+- Works in the browser, offline, with no account; macOS first.
+
+## Decisions
+
+| Question | Chosen | Why | Rejected |
+| --- | --- | --- | --- |
+| Shape of the program | one Rust program that serves a React page built into it | the page is faster to build well in React; Node.js is needed only to build | everything in Rust, the page included: charts and reports take longer |
+| Where it lives | its own repository | a typing trainer has its own releases and checks | a package of a larger toolkit |
+| Storage | journal in JSONL, settings in YAML, outside the repository | easy to append, to read and to back up | SQLite: needs a schema and migrations |
+| Statistics | computed from the journal by the Rust program, never stored | one set of counting rules for the page and for agents | an agent reading the raw journal: its numbers may differ from the report |
+| Agent access | the agent starts the server and reads statistics as JSON through a command of the same program | works with any agent that can run a command | a separate statistics tool |
+
+## Out of scope for version 1
+
+Languages other than English, digits, punctuation, code, on-screen keyboard, games, rankings.
+
+## Version 1 is done when
+
+- One command starts the program.
+- A user can run a normal test, see the report and start weak-spot practice from it.
+- Statistics are still there after a restart.
+- Tests cover the counting rules and the choice of words.
+- The whole flow was checked in a browser.

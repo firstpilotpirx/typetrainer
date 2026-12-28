@@ -1,0 +1,7 @@
+# kit config of typetrainer (agent-kit README § Project config)
+version_file: app/app/Cargo.toml
+checks:
+  build_inputs: ["app/**", "frontend/**", "api/**", "api-chain.tsv", "scripts/**", "tests/gate_fixtures/**", "metrics/**", ".githooks/**", "justfile", "clippy.toml", "deny.toml", "rustfmt.toml", "rust-toolchain.toml", ".jscpd.json", "_typos.toml"]
+  after_group: just test
+  before_merge: just check
+manual_run: {}

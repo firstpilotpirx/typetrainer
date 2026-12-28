@@ -1,0 +1,21 @@
+# Personal typing data never enters this public repository
+*.jsonl
+!**/tests/**/fixtures/*.jsonl
+/data/
+.env
+.env.*
+!.env.example
+
+# Build output
+target/
+node_modules/
+dist/
+coverage/
+
+# Agent worktrees and local agent settings
+/.worktrees
+/.claude/worktrees
+/.claude/settings.local.json
+
+# macOS
+.DS_Store
