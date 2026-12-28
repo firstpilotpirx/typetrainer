@@ -11,18 +11,18 @@ Needs: none
 Files: `app/app/components/typing/`, `scripts/`
 Needs: 1
 
-- [ ] 2.1 Write the bash and jq script that makes `words.txt` from `wordlist-english` 1.2.1; commit the list, SCOWL's copyright text and the source note
-- [ ] 2.2 Red: test for "Built-in words"
-- [ ] 2.3 Green: make "Built-in words" pass
-- [ ] 2.4 Red: test for "Recent words are avoided"
-- [ ] 2.5 Green: make "Recent words are avoided" pass
-- [ ] 2.6 Red: test for "Too few other words"
-- [ ] 2.7 Green: make "Too few other words" pass
-- [ ] 2.8 Red: test for "Own list"
-- [ ] 2.9 Green: make "Own list" pass
-- [ ] 2.10 Red: test for "Missing or empty list"
-- [ ] 2.11 Green: make "Missing or empty list" pass
-- [ ] 2.12 Commit the group
+- [x] 2.1 Write the bash and jq script that makes `words.txt` from `wordlist-english` 1.2.1; commit the list, SCOWL's copyright text and the source note
+- [x] 2.2 Red: test for "Built-in words"
+- [x] 2.3 Green: make "Built-in words" pass
+- [x] 2.4 Red: test for "Recent words are avoided"
+- [x] 2.5 Green: make "Recent words are avoided" pass
+- [x] 2.6 Red: test for "Too few other words"
+- [x] 2.7 Green: make "Too few other words" pass
+- [x] 2.8 Red: test for "Own list"
+- [x] 2.9 Green: make "Own list" pass
+- [x] 2.10 Red: test for "Missing or empty list"
+- [x] 2.11 Green: make "Missing or empty list" pass
+- [x] 2.12 Commit the group
 
 ## 3. Results
 

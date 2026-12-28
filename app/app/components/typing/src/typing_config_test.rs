@@ -1,0 +1,52 @@
+use std::path::PathBuf;
+use std::sync::Arc;
+
+use async_trait::async_trait;
+
+use super::TypingConfig;
+use crate::core::application::journal_error::JournalError;
+use crate::core::application::journal_repository::JournalRepository;
+use crate::core::application::start_typing_error::StartTypingError;
+use crate::core::domain::test_words_value_object::TestWordsValueObject;
+
+#[derive(Debug)]
+struct ClosedJournal;
+
+fn closed() -> JournalError {
+    JournalError {
+        folder: "journal".to_owned(),
+        reason: "no access".to_owned(),
+    }
+}
+
+#[async_trait]
+impl JournalRepository for ClosedJournal {
+    async fn typed_tests(&self) -> Result<Vec<TestWordsValueObject>, JournalError> {
+        Err(closed())
+    }
+}
+
+#[tokio::test]
+async fn a_journal_that_cannot_be_read_stops_the_start() {
+    let config = TypingConfig {
+        words_file: None,
+        journal: Arc::new(ClosedJournal),
+    };
+
+    assert_eq!(
+        config.build().await.unwrap_err(),
+        StartTypingError::Journal(closed())
+    );
+}
+
+#[tokio::test]
+async fn a_word_list_that_cannot_be_read_stops_the_start() {
+    let config = TypingConfig {
+        words_file: Some(PathBuf::from("no-such-folder/words.txt")),
+        journal: Arc::new(ClosedJournal),
+    };
+
+    let error = config.build().await.unwrap_err();
+
+    assert!(matches!(error, StartTypingError::WordList(_)), "{error}");
+}

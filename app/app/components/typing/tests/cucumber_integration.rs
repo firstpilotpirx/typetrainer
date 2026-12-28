@@ -2,11 +2,32 @@
 
 #![forbid(unsafe_code)]
 
+#[cfg(test)]
+mod steps;
+#[cfg(test)]
+mod support;
+
+use axum::Router;
 use cucumber::World as _;
+use tempfile::TempDir;
+use typing::StartTypingError;
 
 /// The state one scenario builds up.
 #[derive(Debug, Default, cucumber::World)]
-struct TypingWorld {}
+struct TypingWorld {
+    /// The words of the list the settings name or the scenario describes.
+    list: Vec<String>,
+    /// The words typed in the last tests.
+    recent: Vec<String>,
+    /// Where the settings say the word list is.
+    words_file: Option<std::path::PathBuf>,
+    /// The folder of the files of this scenario.
+    folder: Option<TempDir>,
+    /// What the start of the trainer gave.
+    started: Option<Result<Router, StartTypingError>>,
+    /// The words of the new test.
+    test: Vec<String>,
+}
 
 #[tokio::main]
 async fn main() {

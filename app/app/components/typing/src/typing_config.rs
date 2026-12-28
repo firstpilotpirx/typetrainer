@@ -1,5 +1,63 @@
 //! Wiring of the component: its adapters behind its ports.
 
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
+
+use axum::Router;
+
+use crate::adapters::primary::typingtest::http::axum_config;
+use crate::adapters::secondary::randomness::os::os_random_service::OsRandomService;
+use crate::adapters::secondary::wordlist::embedded::embedded_word_list_repository::EmbeddedWordListRepository;
+use crate::adapters::secondary::wordlist::filesystem::filesystem_word_list_repository::FilesystemWordListRepository;
+use crate::core::application::journal_repository::JournalRepository;
+use crate::core::application::start_test_use_case::StartTestUseCase;
+use crate::core::application::start_typing_error::StartTypingError;
+use crate::core::application::typing_ports::TypingPorts;
+use crate::core::application::word_list_repository::WordListRepository;
+use crate::core::domain::recent_words_value_object::RecentWordsValueObject;
+
 /// Builds the component for the program.
-#[derive(Debug, Default)]
-pub struct TypingConfig;
+#[derive(Debug)]
+pub struct TypingConfig {
+    /// The user's own word list; without it the built-in words are used.
+    pub words_file: Option<PathBuf>,
+    /// The record of the typed tests.
+    pub journal: Arc<dyn JournalRepository>,
+}
+
+impl TypingConfig {
+    /// The calls of the component on the real computer.
+    ///
+    /// # Errors
+    ///
+    /// Fails when the word list or the journal cannot be used.
+    pub async fn build(self) -> Result<Router, StartTypingError> {
+        let words: Arc<dyn WordListRepository> = match self.words_file {
+            Some(file) => Arc::new(FilesystemWordListRepository::new(file)),
+            None => Arc::new(EmbeddedWordListRepository),
+        };
+        Self::connect(TypingPorts {
+            words,
+            journal: self.journal,
+            random: Arc::new(OsRandomService),
+        })
+        .await
+    }
+
+    /// The calls of the component behind the given ports.
+    ///
+    /// # Errors
+    ///
+    /// Fails when the word list or the journal cannot be used.
+    pub async fn connect(ports: TypingPorts) -> Result<Router, StartTypingError> {
+        let list = ports.words.load().await?;
+        let typed = ports.journal.typed_tests().await?;
+        let recent = Arc::new(Mutex::new(RecentWordsValueObject::of(typed)));
+        let start = StartTestUseCase::new(list, recent, ports.random);
+        Ok(axum_config::routes(Arc::new(start)))
+    }
+}
+
+#[cfg(test)]
+#[path = "typing_config_test.rs"]
+mod typing_config_test;
