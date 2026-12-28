@@ -28,14 +28,14 @@ In this change the menu holds only Test, and the result screen holds the three f
 | Who picks words and counts | the program; the page shows the text and sends keys | counting rules in one place for the page and for agents | counting in the page |
 | How keys reach the program | the page collects key events and sends a batch about once a second, at the end, and with `keepalive` when the page is hidden or closed | at most a second is at risk on a crash; no request per key | WebSocket: more parts for the same result |
 | Lost or repeated batches | each key event has a number `seq` within its test; the program ignores a number it already has; the page keeps unsent events and tries again | the trainer may stop and return in the middle of a test | no retry |
-| Journal | `journal.jsonl`, one JSON object per line with a `type`: `test_started`, `key`, `test_finished`; file mode 0600, folder 0700 | append-only, readable, one line per fact | one line per test: lost when the program stops |
+| Journal | `journal.jsonl`, one JSON object per line with a `type`: `test_started`, `key`, `test_finished`; fields in § Journal lines; file mode 0600, folder 0700 | append-only, readable, one line per fact | one line per test: lost when the program stops |
 | Broken last line | the writer first adds a line break when the file does not end with one; the reader skips lines that do not parse and logs their count | whole lines are never changed | repairing the file: it would rewrite the journal |
 | Unfinished test | a test with no `test_finished` line | nothing to write at a crash | a flag |
 | State between requests | rebuilt from the journal at start (known tests, their last `seq`, recent words), then kept in memory | a restart in the middle of a test works | a database |
 | Screens' language | English | the words are English and the repository is public | several languages |
-| Page's components | own small components on own Tailwind tokens that follow the mock | the kit's component package is private; a public repository must build without it and must not hold its code | the private package, or a copy of it |
+| Page's components | own small components on own Tailwind tokens that follow the mock | the kit's component package is private; a public repository must build without it and must not hold its code. This departs from the kit's TypeScript matrix rule to take components from `@kit/components`: the project's rule that nothing private enters the repository ranks higher | the private package, or a copy of it |
 | Built mock pages | not committed; only their sources and pictures | a built page holds the private components' code | committing the HTML |
-| Word list | SCOWL sizes 10 and 20, taken from the npm package `wordlist-english` 1.2.1 by a script at development time; the result `words.txt` is committed with SCOWL's copyright text | sorted by how common words are; its licence allows copies with the notice; no download when building | lists from web search logs: unclear licence, many non-words |
+| Word list | exactly 5000 words of SCOWL (American spelling, a to z, 2 to 12 letters and the word "a", blocked words removed): all of size 10, the commonest, then an even pick over the alphabet from size 20 to fill up; taken from the npm package `wordlist-english` 1.2.1 by a bash and jq script at development time; the result `words.txt` is committed with SCOWL's copyright text | sorted by how common words are; its licence allows copies with the notice; no download when building | lists from web search logs: unclear licence, many non-words |
 
 ### API
 
@@ -49,17 +49,25 @@ Described in Rust with utoipa, written to `api/openapi.yaml`, turned into Zod sc
 | `POST /api/tests/{id}/finish` | `ended`: `time` or `stopped`; `elapsed_ms` | the results |
 | `GET /api/tests/{id}/results` | — | the results; 404 for an unknown or unfinished test |
 
-- Key event: `seq`, `kind` (`press`, `release`), `at_ms` since the first letter, `expected`, `typed` (one letter or `Backspace`), `word` (its index in the test), `position` (in the word; the space after a word is its last position), `correction` (the press types again a place that held a mistake).
+- Key event: `seq`, `kind` (`press`, `release`), `at_ms` since the first letter, `expected`, `typed` (one letter, `Backspace`, or a key name of § Typing model), `word` (its index in the test), `position` (in the word; the space after a word is its last position), `correction` (the press types again a place that held a mistake).
 - Results: `speed`, `accuracy`, `consistency`, `speed_by_time` (a list of `second`, `speed`, one point per 5 seconds). Finishing a finished test again answers with the same results.
 - Errors: a JSON body with `message`; the status is 400, 403, 404 or 500.
 - A new test is written to the journal with its first key batch, so texts skipped with Tab leave no trace.
+
+### Journal lines
+
+- `test_started`: `test` (unique id), `mode` (`normal`), `seconds`, `started_at` (date and time of the first letter with the time zone offset), `words`.
+- `key`: `test` and the fields of a key event. The mode is that of its test, so it is written once.
+- `test_finished`: `test`, `ended`, `elapsed_ms`.
+- Every line has `v`, the version of the line format, 1 now.
 
 ### Typing model
 
 - The page handles one letter per place: a wrong letter takes the place of the expected one and the cursor moves on. Backspace goes back one place, also into an earlier word.
 - A test gets `seconds` × 5 words, enough for 300 words per minute.
-- Presses with Cmd, Ctrl or Alt, and auto-repeat of a held key, are not typing and are not recorded.
-- Shift is accepted: the letter received is compared.
+- Every other key inside a test is recorded too, with its name in `typed`: `Dead` (a press that gave no letter), `Shift`, `Control`, `Alt`, `Meta`, and `Other` for the rest and for any key pressed together with Cmd, Ctrl or Alt. These keys do not move the cursor and are no letter presses.
+- A test is recorded from its first letter to its end. The auto-repeat of a held key is no press.
+- The letter received is compared, whatever the layout or Shift.
 
 ### Counting
 
@@ -71,7 +79,7 @@ Described in Rust with utoipa, written to `api/openapi.yaml`, turned into Zod sc
 
 ### Start and access
 
-- `typetrainer start [--config <file>]` runs in the foreground until interrupted; `typetrainer --version` prints the version. The agent skill of a later change keeps it in the background.
+- `typetrainer serve [--config <file>]` runs in the foreground until interrupted; `typetrainer --version` prints the version. The agent skill of a later change keeps it in the background.
 - Settings: `port` (4747), `network` (false), `journal_folder`, `words_file`. Unknown keys are refused.
 - The port is taken: `GET /api/status` on it; an answer with the trainer's name means a running trainer.
 - `Host` must be `localhost` or an IP address, so a foreign name pointed at this computer is refused; `Origin`, when present, must equal the page's own address. This stops other sites from reading or writing.
@@ -123,6 +131,8 @@ Described in Rust with utoipa, written to `api/openapi.yaml`, turned into Zod sc
 | `trainer-settings` | Wrong value | component, real file |
 | `trainer-settings` | Unknown setting | component, real file |
 | `trainer-settings` | Unreadable file | component, real file |
+
+Slice, component and E2E scenarios are Gherkin `.feature` files run by cucumber-rs, one per capability and level: `app/app/components/<component>/tests/features/{slice,component}/` and `app/e2e/tests/features/`. Unit tests are plain Rust; page tests are Vitest and Playwright.
 
 Browser tests move the page's clock, so no test waits 60 seconds.
 

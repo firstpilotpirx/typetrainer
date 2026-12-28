@@ -11,7 +11,7 @@ Needs: none
 Files: `app/app/components/typing/`, `scripts/`
 Needs: 1
 
-- [ ] 2.1 Write the script that makes `words.txt` from `wordlist-english` 1.2.1; commit the list, SCOWL's copyright text and the source note
+- [ ] 2.1 Write the bash and jq script that makes `words.txt` from `wordlist-english` 1.2.1; commit the list, SCOWL's copyright text and the source note
 - [ ] 2.2 Red: test for "Built-in words"
 - [ ] 2.3 Green: make "Built-in words" pass
 - [ ] 2.4 Red: test for "Recent words are avoided"
@@ -155,3 +155,7 @@ Needs: 8
 - [ ] 9.1 Write install, run, settings, where the journal is and how to test into `README.md`; bring the commands and layout of `AGENTS.md` to what was built; name the word list's source and licence
 - [ ] 9.2 Run `kit version-bump add-trainer-foundation` (0.1.0)
 - [ ] 9.3 Commit the group
+
+## Manual checks
+
+none

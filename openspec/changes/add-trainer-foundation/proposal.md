@@ -10,7 +10,7 @@ The repository holds only requirements. The first version must already be a trai
 - By default only this computer can open the page; a setting opens it to the local network.
 - A second start finds the running trainer and prints its link instead of failing.
 - A normal test of 60 or 120 seconds on random real English words; the clock starts with the first key.
-- Several thousand frequent words, none invented; words of recent tests are avoided while others are available. The word list is a replaceable file.
+- About 5000 frequent words, none invented; words of recent tests are avoided while others are available. The word list is a replaceable file.
 - The screen shows only the time and the text: right, wrong, corrected and current letters. No on-screen keyboard.
 - Mistakes can be corrected with Backspace; a corrected mistake still counts as a mistake.
 - Every key press and release inside the test is recorded: time, expected letter, typed letter, word, position, test, mode, correction.
