@@ -29,13 +29,13 @@ Needs: 1
 Files: `app/app/components/typing/`
 Needs: 2
 
-- [ ] 3.1 Red: test for "Speed"
-- [ ] 3.2 Green: make "Speed" pass
-- [ ] 3.3 Red: test for "A corrected mistake counts"
-- [ ] 3.4 Green: make "A corrected mistake counts" pass
-- [ ] 3.5 Red: test for "Even speed"
-- [ ] 3.6 Green: make "Even speed" pass
-- [ ] 3.7 Commit the group
+- [x] 3.1 Red: test for "Speed"
+- [x] 3.2 Green: make "Speed" pass
+- [x] 3.3 Red: test for "A corrected mistake counts"
+- [x] 3.4 Green: make "A corrected mistake counts" pass
+- [x] 3.5 Red: test for "Even speed"
+- [x] 3.6 Green: make "Even speed" pass
+- [x] 3.7 Commit the group
 
 ## 4. Journal
 

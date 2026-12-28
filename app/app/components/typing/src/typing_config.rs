@@ -1,7 +1,7 @@
 //! Wiring of the component: its adapters behind its ports.
 
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
 use axum::Router;
 
@@ -10,11 +10,11 @@ use crate::adapters::secondary::randomness::os::os_random_service::OsRandomServi
 use crate::adapters::secondary::wordlist::embedded::embedded_word_list_repository::EmbeddedWordListRepository;
 use crate::adapters::secondary::wordlist::filesystem::filesystem_word_list_repository::FilesystemWordListRepository;
 use crate::core::application::journal_repository::JournalRepository;
-use crate::core::application::start_test_use_case::StartTestUseCase;
 use crate::core::application::start_typing_error::StartTypingError;
 use crate::core::application::typing_ports::TypingPorts;
+use crate::core::application::typing_use_cases::TypingUseCases;
 use crate::core::application::word_list_repository::WordListRepository;
-use crate::core::domain::recent_words_value_object::RecentWordsValueObject;
+use crate::core::domain::test_history_aggregate_root::TestHistoryAggregateRoot;
 
 /// Builds the component for the program.
 #[derive(Debug)]
@@ -51,10 +51,10 @@ impl TypingConfig {
     /// Fails when the word list or the journal cannot be used.
     pub async fn connect(ports: TypingPorts) -> Result<Router, StartTypingError> {
         let list = ports.words.load().await?;
-        let typed = ports.journal.typed_tests().await?;
-        let recent = Arc::new(Mutex::new(RecentWordsValueObject::of(typed)));
-        let start = StartTestUseCase::new(list, recent, ports.random);
-        Ok(axum_config::routes(Arc::new(start)))
+        let mut history = TestHistoryAggregateRoot::default();
+        ports.journal.replay(&mut |record| history.apply(record))?;
+        let cases = TypingUseCases::new(list, history, ports.journal, ports.random);
+        Ok(axum_config::routes(Arc::new(cases)))
     }
 }
 

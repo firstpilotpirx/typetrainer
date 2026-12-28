@@ -1,16 +1,17 @@
 //! Word list files of the user.
 
 #[cfg(test)]
+#[path = "support/call_json.rs"]
+mod call_json;
+#[cfg(test)]
 #[path = "support/fake_journal_repository.rs"]
 mod fake_journal_repository;
-#[cfg(test)]
-#[path = "support/post_json.rs"]
-mod post_json;
 
 use std::sync::Arc;
 
+use axum::http::Method;
+use call_json::call_json;
 use fake_journal_repository::FakeJournalRepository;
-use post_json::post_json;
 use serde_json::Value;
 use typing::TypingConfig;
 
@@ -24,7 +25,13 @@ async fn first_words(text: &[u8], count: usize) -> Result<Vec<Value>, String> {
         journal: Arc::new(FakeJournalRepository::default()),
     };
     let router = config.build().await.map_err(|error| error.to_string())?;
-    let (_, answer) = post_json(&router, "/api/tests", r#"{"seconds":60}"#.to_owned()).await;
+    let (_, answer) = call_json(
+        &router,
+        Method::POST,
+        "/api/tests",
+        r#"{"seconds":60}"#.to_owned(),
+    )
+    .await;
     Ok(answer["words"].as_array().unwrap()[..count].to_vec())
 }
 

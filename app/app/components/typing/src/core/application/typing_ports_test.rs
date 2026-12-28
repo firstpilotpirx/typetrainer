@@ -9,7 +9,7 @@ use crate::core::application::random_error::RandomError;
 use crate::core::application::random_service::RandomService;
 use crate::core::application::word_list_error::WordListError;
 use crate::core::application::word_list_repository::WordListRepository;
-use crate::core::domain::test_words_value_object::TestWordsValueObject;
+use crate::core::domain::journal_record_enum::JournalRecordEnum;
 use crate::core::domain::word_list_value_object::WordListValueObject;
 
 #[derive(Debug)]
@@ -24,10 +24,13 @@ impl WordListRepository for Everything {
     }
 }
 
-#[async_trait]
 impl JournalRepository for Everything {
-    async fn typed_tests(&self) -> Result<Vec<TestWordsValueObject>, JournalError> {
-        Ok(Vec::new())
+    fn replay(&self, _show: &mut dyn FnMut(JournalRecordEnum)) -> Result<(), JournalError> {
+        Ok(())
+    }
+
+    fn append(&self, _records: &[JournalRecordEnum]) -> Result<(), JournalError> {
+        Ok(())
     }
 }
 

@@ -45,7 +45,7 @@ Described in Rust with utoipa, written to `api/openapi.yaml`, turned into Zod sc
 | --- | --- | --- |
 | `GET /api/status` | — | `name`, `version` |
 | `POST /api/tests` | `seconds`: 60 or 120 | `id`, `seconds`, `words` |
-| `POST /api/tests/{id}/keys` | `keys`: a list of key events | 204 |
+| `POST /api/tests/{id}/keys` | `keys`: a list of key events; until the first batch is accepted also `start`: `seconds`, `words`, `started_at` | 204 |
 | `POST /api/tests/{id}/finish` | `ended`: `time` or `stopped`; `elapsed_ms` | the results |
 | `GET /api/tests/{id}/results` | — | the results; 404 for an unknown or unfinished test |
 
@@ -53,6 +53,8 @@ Described in Rust with utoipa, written to `api/openapi.yaml`, turned into Zod sc
 - Results: `speed`, `accuracy`, `consistency`, `speed_by_time` (a list of `second`, `speed`, one point per 5 seconds). Finishing a finished test again answers with the same results.
 - Errors: a JSON body with `message`; the status is 400, 403, 404 or 500.
 - A new test is written to the journal with its first key batch, so texts skipped with Tab leave no trace.
+- `start` lets a trainer that was started again after the text was shown still know the test, and gives the time of the first letter even when the first batch comes late. For a test the program knows, its own words count.
+- A point of `speed_by_time` is the speed of the right letter presses of the 5 seconds before it; the last one covers the rest when it is a whole second or longer.
 
 ### Journal lines
 

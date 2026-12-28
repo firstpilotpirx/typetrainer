@@ -3,18 +3,27 @@
 use std::sync::Arc;
 
 use axum::Router;
-use axum::routing::post;
+use axum::routing::{get, post};
 
+use super::finish_test_handler::finish_test;
+use super::record_keys_handler::record_keys;
+use super::show_results_handler::show_results;
 use super::start_test_handler::start_test;
-use crate::core::application::start_test_use_case::StartTestUseCase;
+use crate::core::application::typing_use_cases::TypingUseCases;
 
 /// Every call about typing tests.
-pub(crate) fn routes(start: Arc<StartTestUseCase>) -> Router {
+pub(crate) fn routes(cases: Arc<TypingUseCases>) -> Router {
     Router::new()
         .route("/api/tests", post(start_test))
-        .with_state(start)
+        .route("/api/tests/{id}/keys", post(record_keys))
+        .route("/api/tests/{id}/finish", post(finish_test))
+        .route("/api/tests/{id}/results", get(show_results))
+        .with_state(cases)
 }
 
 #[cfg(test)]
 #[path = "axum_config_test.rs"]
 mod axum_config_test;
+#[cfg(test)]
+#[path = "use_cases_fixture_test.rs"]
+pub(crate) mod use_cases_fixture_test;

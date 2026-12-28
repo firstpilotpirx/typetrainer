@@ -13,7 +13,9 @@ fn names(numbers: std::ops::Range<usize>) -> Vec<String> {
 fn choose(size: usize, recent: usize, count: usize, seed: u64) -> Vec<String> {
     let all = names(0..size);
     let list = WordListValueObject::from_entries(all.iter().map(String::as_str)).unwrap();
-    let recent = RecentWordsValueObject::of(vec![TestWordsValueObject::new(names(0..recent))]);
+    let typed = TestWordsValueObject::new(names(0..recent));
+    let mut recent = RecentWordsValueObject::default();
+    recent.add(typed);
     let mut order = RandomOrderDomainService::new(seed);
     WordChoicePolicy::choose(&list, &recent, count, &mut order)
         .words()

@@ -1,38 +1,20 @@
-use std::sync::Arc;
-
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use tower::ServiceExt as _;
 
 use super::routes;
-use crate::core::application::random_error::RandomError;
-use crate::core::application::random_service::RandomService;
-use crate::core::application::start_test_use_case::StartTestUseCase;
-use crate::core::domain::word_list_value_object::WordListValueObject;
-
-#[derive(Debug)]
-struct FixedRandom;
-
-impl RandomService for FixedRandom {
-    fn number(&self) -> Result<u64, RandomError> {
-        Ok(1)
-    }
-}
-
-fn start() -> Arc<StartTestUseCase> {
-    let list = WordListValueObject::from_entries(["their"]).unwrap();
-    Arc::new(StartTestUseCase::new(
-        list,
-        Arc::default(),
-        Arc::new(FixedRandom),
-    ))
-}
+use super::use_cases_fixture_test::use_cases;
 
 #[tokio::test]
-async fn tests_are_started_with_post_only() {
-    let request = Request::get("/api/tests").body(Body::empty()).unwrap();
+async fn every_call_has_one_method() {
+    let router = routes(use_cases());
 
-    let response = routes(start()).oneshot(request).await.unwrap();
+    for path in ["", "/1/keys", "/1/finish", "/1/results"] {
+        let request = Request::delete(format!("/api/tests{path}"))
+            .body(Body::empty())
+            .unwrap();
+        let response = router.clone().oneshot(request).await.unwrap();
 
-    assert_eq!(response.status(), StatusCode::METHOD_NOT_ALLOWED);
+        assert_eq!(response.status(), StatusCode::METHOD_NOT_ALLOWED, "{path}");
+    }
 }

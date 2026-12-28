@@ -9,6 +9,6 @@ fn the_error_names_the_folder_and_the_setting() {
 
     assert_eq!(
         error.to_string(),
-        "the journal in journal cannot be read: no access; set journal_folder to another folder"
+        "the journal in journal cannot be used: no access; set journal_folder to another folder"
     );
 }

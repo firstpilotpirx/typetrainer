@@ -1,13 +1,11 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use async_trait::async_trait;
-
 use super::TypingConfig;
 use crate::core::application::journal_error::JournalError;
 use crate::core::application::journal_repository::JournalRepository;
 use crate::core::application::start_typing_error::StartTypingError;
-use crate::core::domain::test_words_value_object::TestWordsValueObject;
+use crate::core::domain::journal_record_enum::JournalRecordEnum;
 
 #[derive(Debug)]
 struct ClosedJournal;
@@ -19,9 +17,12 @@ fn closed() -> JournalError {
     }
 }
 
-#[async_trait]
 impl JournalRepository for ClosedJournal {
-    async fn typed_tests(&self) -> Result<Vec<TestWordsValueObject>, JournalError> {
+    fn replay(&self, _show: &mut dyn FnMut(JournalRecordEnum)) -> Result<(), JournalError> {
+        Err(closed())
+    }
+
+    fn append(&self, _records: &[JournalRecordEnum]) -> Result<(), JournalError> {
         Err(closed())
     }
 }

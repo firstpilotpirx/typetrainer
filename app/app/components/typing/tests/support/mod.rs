@@ -1,6 +1,7 @@
 //! Fakes and calls the scenarios share.
 
+pub(crate) mod call_json;
 pub(crate) mod fake_journal_repository;
 pub(crate) mod fake_random_service;
 pub(crate) mod fake_word_list_repository;
-pub(crate) mod post_json;
+pub(crate) mod typist;

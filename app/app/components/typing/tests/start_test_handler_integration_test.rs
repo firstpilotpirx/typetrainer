@@ -1,21 +1,21 @@
 //! `POST /api/tests` with wrong bodies and a computer without random numbers.
 
 #[cfg(test)]
+#[path = "support/call_json.rs"]
+mod call_json;
+#[cfg(test)]
 #[path = "support/fake_journal_repository.rs"]
 mod fake_journal_repository;
 #[cfg(test)]
 #[path = "support/fake_word_list_repository.rs"]
 mod fake_word_list_repository;
-#[cfg(test)]
-#[path = "support/post_json.rs"]
-mod post_json;
 
 use std::sync::Arc;
 
-use axum::http::StatusCode;
+use axum::http::{Method, StatusCode};
+use call_json::call_json;
 use fake_journal_repository::FakeJournalRepository;
 use fake_word_list_repository::FakeWordListRepository;
-use post_json::post_json;
 use typing::{RandomError, RandomService, TypingConfig, TypingPorts};
 
 #[derive(Debug)]
@@ -37,7 +37,7 @@ async fn send(body: &str) -> (StatusCode, String) {
         random: Arc::new(NoRandom),
     };
     let router = TypingConfig::connect(ports).await.unwrap();
-    let (status, answer) = post_json(&router, "/api/tests", body.to_owned()).await;
+    let (status, answer) = call_json(&router, Method::POST, "/api/tests", body.to_owned()).await;
     (status, answer["message"].as_str().unwrap().to_owned())
 }
 

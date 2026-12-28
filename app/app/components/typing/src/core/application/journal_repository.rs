@@ -1,17 +1,21 @@
 //! The record of everything typed.
 
-use async_trait::async_trait;
-
 use super::journal_error::JournalError;
-use crate::core::domain::test_words_value_object::TestWordsValueObject;
+use crate::core::domain::journal_record_enum::JournalRecordEnum;
 
-/// Holds the tests the user typed.
-#[async_trait]
+/// Holds every fact about the typed tests and only grows.
 pub trait JournalRepository: Send + Sync + std::fmt::Debug {
-    /// The words of every typed test, the oldest first.
+    /// Shows every recorded fact, the oldest first.
     ///
     /// # Errors
     ///
-    /// Fails when the journal cannot be read.
-    async fn typed_tests(&self) -> Result<Vec<TestWordsValueObject>, JournalError>;
+    /// Fails when the journal cannot be used.
+    fn replay(&self, show: &mut dyn FnMut(JournalRecordEnum)) -> Result<(), JournalError>;
+
+    /// Adds facts at the end, all of them or none.
+    ///
+    /// # Errors
+    ///
+    /// Fails when the journal cannot be written.
+    fn append(&self, records: &[JournalRecordEnum]) -> Result<(), JournalError>;
 }

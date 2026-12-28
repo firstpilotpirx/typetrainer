@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use super::random_error::RandomError;
 use super::random_service::RandomService;
 use crate::core::domain::random_order_domain_service::RandomOrderDomainService;
-use crate::core::domain::recent_words_value_object::RecentWordsValueObject;
+use crate::core::domain::test_history_aggregate_root::TestHistoryAggregateRoot;
 use crate::core::domain::test_id_value_object::TestIdValueObject;
 use crate::core::domain::test_length_enum::TestLengthEnum;
 use crate::core::domain::typing_test_entity::TypingTestEntity;
@@ -16,19 +16,19 @@ use crate::core::domain::word_list_value_object::WordListValueObject;
 #[derive(Debug)]
 pub(crate) struct StartTestUseCase {
     list: WordListValueObject,
-    recent: Arc<Mutex<RecentWordsValueObject>>,
+    history: Arc<Mutex<TestHistoryAggregateRoot>>,
     random: Arc<dyn RandomService>,
 }
 
 impl StartTestUseCase {
     pub(crate) fn new(
         list: WordListValueObject,
-        recent: Arc<Mutex<RecentWordsValueObject>>,
+        history: Arc<Mutex<TestHistoryAggregateRoot>>,
         random: Arc<dyn RandomService>,
     ) -> Self {
         Self {
             list,
-            recent,
+            history,
             random,
         }
     }
@@ -36,13 +36,16 @@ impl StartTestUseCase {
     pub(crate) fn execute(&self, length: TestLengthEnum) -> Result<TypingTestEntity, RandomError> {
         let id = TestIdValueObject::from_numbers(self.random.number()?, self.random.number()?);
         let mut order = RandomOrderDomainService::new(self.random.number()?);
-        let recent = self
-            .recent
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clone();
-        let words = WordChoicePolicy::choose(&self.list, &recent, length.word_count(), &mut order);
-        Ok(TypingTestEntity::new(id, length, words))
+        let mut history = self.history.lock().unwrap_or_else(PoisonError::into_inner);
+        let words = WordChoicePolicy::choose(
+            &self.list,
+            history.recent(),
+            length.word_count(),
+            &mut order,
+        );
+        let test = TypingTestEntity::new(id, length, words);
+        history.offer(test.clone());
+        Ok(test)
     }
 }
 

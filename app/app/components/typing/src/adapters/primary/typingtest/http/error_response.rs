@@ -1,6 +1,7 @@
 //! The answer to a call that failed.
 
 use axum::Json;
+use axum::extract::rejection::JsonRejection;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use serde::Serialize;
@@ -22,12 +23,26 @@ impl ErrorResponse {
         }
     }
 
+    /// There is nothing at this address.
+    pub(crate) fn not_found(message: &impl ToString) -> Self {
+        Self {
+            status: StatusCode::NOT_FOUND,
+            message: message.to_string(),
+        }
+    }
+
     /// The trainer could not do its part.
     pub(crate) fn internal(message: &impl ToString) -> Self {
         Self {
             status: StatusCode::INTERNAL_SERVER_ERROR,
             message: message.to_string(),
         }
+    }
+}
+
+impl From<JsonRejection> for ErrorResponse {
+    fn from(rejection: JsonRejection) -> Self {
+        Self::bad_request(&rejection)
     }
 }
 

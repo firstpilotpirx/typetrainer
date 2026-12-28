@@ -1,15 +1,18 @@
 use std::collections::BTreeSet;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
-use axum::http::StatusCode;
+use axum::http::{Method, StatusCode};
 use cucumber::{given, then, when};
-use typing::{StartTypingError, TestWordsValueObject, TypingConfig, TypingPorts};
+use typing::{
+    JournalRecordEnum, StartTimeValueObject, StartTypingError, TestIdValueObject, TestLengthEnum,
+    TestStartValueObject, TestWordsValueObject, TypingConfig, TypingPorts,
+};
 
 use crate::TypingWorld;
+use crate::support::call_json::call_json;
 use crate::support::fake_journal_repository::FakeJournalRepository;
 use crate::support::fake_random_service::FakeRandomService;
 use crate::support::fake_word_list_repository::FakeWordListRepository;
-use crate::support::post_json::post_json;
 
 const BUILT_IN: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/words/words.txt"));
 const LAST_TESTS: usize = 10;
@@ -20,10 +23,21 @@ fn made_up(count: usize) -> Vec<String> {
 }
 
 fn journal(recent: &[String]) -> Arc<FakeJournalRepository> {
-    let tests = recent
-        .chunks(recent.len().div_ceil(LAST_TESTS).max(1))
-        .map(|words| TestWordsValueObject::new(words.to_vec()));
-    Arc::new(FakeJournalRepository(tests.collect()))
+    let tests = recent.chunks(recent.len().div_ceil(LAST_TESTS).max(1));
+    let records = (0..)
+        .zip(tests)
+        .map(|(number, words)| JournalRecordEnum::TestStarted {
+            test: TestIdValueObject::from_numbers(u64::MAX, number),
+            start: TestStartValueObject {
+                length: TestLengthEnum::Short,
+                started_at: StartTimeValueObject::from_text("2026-01-31T08:30:00Z").unwrap(),
+                words: TestWordsValueObject::new(words.to_vec()),
+            },
+        });
+    Arc::new(FakeJournalRepository {
+        records: Mutex::new(records.collect()),
+        ..FakeJournalRepository::default()
+    })
 }
 
 #[given("the settings name no word list")]
@@ -102,7 +116,7 @@ async fn read_new_test(world: &mut TypingWorld) {
         panic!("the trainer did not start: {:?}", world.started);
     };
     let body = r#"{"seconds":60}"#.to_owned();
-    let (status, answer) = post_json(router, "/api/tests", body).await;
+    let (status, answer) = call_json(router, Method::POST, "/api/tests", body).await;
     assert_eq!(status, StatusCode::OK, "{answer}");
     world.test = serde_json::from_value(answer["words"].clone()).unwrap();
 }

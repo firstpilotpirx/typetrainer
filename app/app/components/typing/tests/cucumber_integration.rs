@@ -9,6 +9,8 @@ mod support;
 
 use axum::Router;
 use cucumber::World as _;
+use serde_json::Value;
+use support::typist::Typist;
 use tempfile::TempDir;
 use typing::StartTypingError;
 
@@ -27,6 +29,12 @@ struct TypingWorld {
     started: Option<Result<Router, StartTypingError>>,
     /// The words of the new test.
     test: Vec<String>,
+    /// The id of the new test.
+    id: String,
+    /// The user at the keyboard.
+    typist: Typist,
+    /// The results of the test.
+    results: Value,
 }
 
 #[tokio::main]

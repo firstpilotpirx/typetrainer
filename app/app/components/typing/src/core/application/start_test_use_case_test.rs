@@ -4,8 +4,12 @@ use std::sync::{Arc, Mutex};
 use super::StartTestUseCase;
 use crate::core::application::random_error::RandomError;
 use crate::core::application::random_service::RandomService;
-use crate::core::domain::recent_words_value_object::RecentWordsValueObject;
+use crate::core::domain::journal_record_enum::JournalRecordEnum;
+use crate::core::domain::start_time_value_object::StartTimeValueObject;
+use crate::core::domain::test_history_aggregate_root::TestHistoryAggregateRoot;
+use crate::core::domain::test_id_value_object::TestIdValueObject;
 use crate::core::domain::test_length_enum::TestLengthEnum;
+use crate::core::domain::test_start_value_object::TestStartValueObject;
 use crate::core::domain::test_words_value_object::TestWordsValueObject;
 use crate::core::domain::word_list_value_object::WordListValueObject;
 
@@ -34,10 +38,6 @@ fn list(size: usize) -> WordListValueObject {
     WordListValueObject::from_entries(words.iter().map(String::as_str)).unwrap()
 }
 
-fn recent(word: &str) -> RecentWordsValueObject {
-    RecentWordsValueObject::of(vec![TestWordsValueObject::new(vec![word.to_owned()])])
-}
-
 #[test]
 fn every_test_has_its_own_id_and_words() {
     let start = StartTestUseCase::new(
@@ -57,20 +57,27 @@ fn every_test_has_its_own_id_and_words() {
 
 #[test]
 fn words_that_become_recent_are_avoided_from_then_on() {
-    let shared = Arc::new(Mutex::new(recent("word0")));
+    let shared: Arc<Mutex<TestHistoryAggregateRoot>> = Arc::default();
     let start = StartTestUseCase::new(
         list(301),
         Arc::clone(&shared),
         Arc::new(CountingRandom::default()),
     );
-    let holds = |word: &str| {
-        let test = start.execute(TestLengthEnum::Short).unwrap();
-        test.words().words().iter().any(|held| held == word)
-    };
+    shared
+        .lock()
+        .unwrap()
+        .apply(JournalRecordEnum::TestStarted {
+            test: TestIdValueObject::from_numbers(9, 9),
+            start: TestStartValueObject {
+                length: TestLengthEnum::Short,
+                started_at: StartTimeValueObject::from_text("2026-01-31T08:30:00Z").unwrap(),
+                words: TestWordsValueObject::new(vec!["word7".to_owned()]),
+            },
+        });
 
-    assert!(!holds("word0") && holds("word1"));
-    *shared.lock().unwrap() = recent("word1");
-    assert!(holds("word0") && !holds("word1"));
+    let test = start.execute(TestLengthEnum::Short).unwrap();
+
+    assert!(!test.words().words().iter().any(|held| held == "word7"));
 }
 
 #[test]

@@ -12,6 +12,7 @@ workspace = true
 async-trait.workspace = true
 axum.workspace = true
 getrandom.workspace = true
+jiff.workspace = true
 serde.workspace = true
 thiserror.workspace = true
 

@@ -14,8 +14,10 @@ async fn an_error_answers_with_its_status_and_a_message_only() {
 }
 
 #[test]
-fn a_failure_of_the_trainer_has_its_own_status() {
-    let response = ErrorResponse::internal(&"no random number").into_response();
+fn every_kind_of_failure_has_its_own_status() {
+    let failure = ErrorResponse::internal(&"no random number").into_response();
+    let missing = ErrorResponse::not_found(&"no such test").into_response();
 
-    assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+    assert_eq!(failure.status(), StatusCode::INTERNAL_SERVER_ERROR);
+    assert_eq!(missing.status(), StatusCode::NOT_FOUND);
 }
