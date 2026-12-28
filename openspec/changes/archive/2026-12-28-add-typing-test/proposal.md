@@ -47,3 +47,7 @@ Interface: web (the test screen and the result screen).
 
 SemVer: MINOR — new capability.
 Target version: 0.2.0.
+
+## Absorbed by
+
+`add-trainer-foundation`: the first version must already give a typing test, so the program and the test are built together.

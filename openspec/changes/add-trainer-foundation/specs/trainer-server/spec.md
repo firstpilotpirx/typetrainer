@@ -14,14 +14,13 @@ The trainer SHALL start with one command, serve its page from this computer and 
 - **WHEN** the user opens the page of the running trainer
 - **THEN** the page is shown complete, with nothing loaded from another host
 
-### Requirement: Start page
-The page SHALL show the trainer's name, its version and whether the trainer answers.
+### Requirement: Trainer page
+The page SHALL open on a new typing test. While the trainer does not answer, the page SHALL say so and how to start it.
 
-#### Scenario: The trainer answers
+#### Scenario: Page opened
 - **GIVEN** the trainer is running
 - **WHEN** the user opens the page
-- **THEN** the page shows the trainer's name and version
-- **AND** the page says that the trainer is running
+- **THEN** the page shows a new typing test
 
 #### Scenario: The trainer stopped while the page is open
 - **GIVEN** the page is open
@@ -31,7 +30,7 @@ The page SHALL show the trainer's name, its version and whether the trainer answ
 #### Scenario: The trainer is back
 - **GIVEN** the page says that the trainer does not answer
 - **WHEN** the trainer starts again
-- **THEN** the page says that the trainer is running, without a reload by the user
+- **THEN** the message goes away, without a reload by the user
 
 ### Requirement: One running trainer
 A second start SHALL reuse the trainer that already runs instead of failing.

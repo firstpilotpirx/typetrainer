@@ -40,4 +40,4 @@ Interface: web (the progress screen), CLI/TUI (the statistics command).
 ## Release
 
 SemVer: MINOR — new capability.
-Target version: 0.5.0.
+Target version: 0.4.0.

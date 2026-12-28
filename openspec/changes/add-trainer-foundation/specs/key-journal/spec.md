@@ -1,0 +1,52 @@
+## ADDED Requirements
+
+### Requirement: Every key is recorded
+The trainer SHALL record every key press and release inside a test, and only there: time, expected letter, typed letter, word, position in the word, test, mode, and whether it corrects a mistake.
+
+#### Scenario: Finished test
+- **GIVEN** the user typed letters, a mistake and its correction in a test
+- **WHEN** the test ends
+- **THEN** the journal holds each press and release in the order typed
+- **AND** the mistake stays in it beside its correction
+
+#### Scenario: Keys outside a test
+- **GIVEN** the results of a test are shown
+- **WHEN** the user presses letters
+- **THEN** the journal does not grow
+
+### Requirement: Journal only grows
+The journal SHALL be a file on the user's computer, outside the repository and the browser. The trainer SHALL only add to it, and only the user SHALL be able to read it.
+
+#### Scenario: Restart
+- **GIVEN** a journal with a finished test
+- **WHEN** the trainer is started again and another test is typed
+- **THEN** the journal still holds the first test unchanged, followed by the second
+
+#### Scenario: Other place
+- **GIVEN** the settings name another folder for the journal
+- **WHEN** a test is typed
+- **THEN** the journal is written in that folder
+
+### Requirement: Nothing typed is lost
+A test cut short SHALL keep what was typed and SHALL count as unfinished.
+
+#### Scenario: Page closed during a test
+- **GIVEN** the user is typing a test
+- **WHEN** the user closes the page
+- **THEN** the journal holds the keys typed before
+- **AND** the test counts as unfinished
+
+#### Scenario: Trainer stops for a moment
+- **GIVEN** the user is typing a test
+- **WHEN** the trainer stops and starts again before the test ends
+- **THEN** the journal holds every key of the test once
+
+#### Scenario: Broken last line
+- **GIVEN** the journal ends with a line cut in the middle
+- **WHEN** the trainer starts and another test is typed
+- **THEN** the trainer works and every whole line stays readable
+
+#### Scenario: Journal cannot be written
+- **GIVEN** the journal's folder cannot be written
+- **WHEN** the user starts the trainer
+- **THEN** the start fails and names the folder and the setting

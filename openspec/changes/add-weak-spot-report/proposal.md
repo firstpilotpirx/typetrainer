@@ -29,7 +29,7 @@ Interface: web (the report after a test).
 
 ## Kept apart
 
-- `add-typing-test`: records the data this change reads.
+- `add-trainer-foundation`: records the data this change reads.
 - `add-practice`: acts on the weak spots; it needs their definition first.
 
 ## Open points
@@ -40,4 +40,4 @@ Interface: web (the report after a test).
 ## Release
 
 SemVer: MINOR — new capability.
-Target version: 0.3.0.
+Target version: 0.2.0.
