@@ -1,0 +1,52 @@
+[workspace]
+members = ["."]
+resolver = "3"
+
+[package]
+name = "e2e"
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+cucumber = { version = "=0.23.0", features = ["output-junit"] }
+tokio = { version = "=1.54.1", features = ["macros", "rt-multi-thread"] }
+
+[[test]]
+name = "cucumber_e2e"
+harness = false
+
+[workspace.lints.rust]
+missing_debug_implementations = "deny"
+unreachable_pub = "deny"
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+pedantic = { level = "deny", priority = -1 }
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+as_conversions = "deny"
+cast_possible_truncation = "deny"
+cast_precision_loss = "deny"
+cast_sign_loss = "deny"
+cognitive_complexity = "deny"
+dbg_macro = "deny"
+disallowed_methods = "deny"
+excessive_nesting = "deny"
+expect_used = "deny"
+needless_collect = "deny"
+or_fun_call = "deny"
+panic = "deny"
+panic_in_result_fn = "deny"
+redundant_clone = "deny"
+significant_drop_in_scrutinee = "deny"
+todo = "deny"
+undocumented_unsafe_blocks = "deny"
+unimplemented = "deny"
+unwrap_used = "deny"
+use_self = "deny"
+wildcard_enum_match_arm = "deny"

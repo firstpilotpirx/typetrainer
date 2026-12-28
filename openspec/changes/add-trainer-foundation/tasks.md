@@ -3,8 +3,8 @@
 Files: `app/`, `rust-toolchain.toml`, `justfile`, `.gitignore`
 Needs: none
 
-- [ ] 1.1 Create the workspaces `app/app/` (`apps/typetrainer`, `components/typing`, `components/launcher`) and `app/e2e/` with exact versions, version 0.1.0, and the recipes `build`, `test`, `test-one`, `e2e`
-- [ ] 1.2 Commit the group
+- [x] 1.1 Create the workspaces `app/app/` (`apps/typetrainer`, `components/typing`, `components/launcher`) and `app/e2e/` with exact versions, version 0.1.0, and the recipes `build`, `test`, `test-one`, `e2e`
+- [x] 1.2 Commit the group
 
 ## 2. Word list
 

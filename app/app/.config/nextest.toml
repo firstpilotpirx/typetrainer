@@ -1,0 +1,3 @@
+[profile.default]
+default-filter = "not binary(cucumber_integration)"
+slow-timeout = { period = "60s", terminate-after = 5 }
