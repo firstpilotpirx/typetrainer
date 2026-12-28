@@ -1,6 +1,7 @@
 //! One key the page sends.
 
 use serde::Deserialize;
+use utoipa::ToSchema;
 
 use crate::core::domain::key_event_value_object::KeyEventValueObject;
 use crate::core::domain::key_kind_enum::KeyKindEnum;
@@ -8,7 +9,7 @@ use crate::core::domain::key_place_value_object::KeyPlaceValueObject;
 use crate::core::domain::typed_key_value_object::TypedKeyValueObject;
 
 /// A key goes down or up.
-#[derive(Debug, Clone, Copy, Deserialize)]
+#[derive(Debug, Clone, Copy, Deserialize, ToSchema)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum KeyKindRequest {
     Press,
@@ -16,7 +17,7 @@ pub(crate) enum KeyKindRequest {
 }
 
 /// A press or a release inside a test.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct KeyEventRequest {
     /// The number of the event in its test.
@@ -25,8 +26,10 @@ pub(crate) struct KeyEventRequest {
     /// Milliseconds since the first letter.
     pub(crate) at_ms: u32,
     /// The letter of the text at this place.
+    #[schema(min_length = 1, max_length = 1)]
     pub(crate) expected: String,
     /// One letter, or the name of a key.
+    #[schema(pattern = "^(.|Backspace|Dead|Shift|Control|Alt|Meta|Other)$")]
     pub(crate) typed: String,
     /// The index of the word in the test.
     pub(crate) word: u32,

@@ -1,16 +1,19 @@
 //! One point of the speed chart.
 
 use serde::Serialize;
+use utoipa::ToSchema;
 
 use super::results_response::from_thousandths;
 use crate::core::domain::speed_point_value_object::SpeedPointValueObject;
 
 /// The speed of the 5 seconds before a moment of the test.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, ToSchema)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct SpeedPointResponse {
     /// Whole seconds since the first letter.
     pub(crate) second: u32,
     /// Words per minute.
+    #[schema(minimum = 0)]
     pub(crate) speed: f64,
 }
 

@@ -72,32 +72,32 @@ Needs: 1
 Files: `app/app/`, `app/e2e/`, `api/`
 Needs: 4, 5
 
-- [ ] 6.1 Describe the calls of design § API in Rust and write `api/openapi.yaml` from the code
-- [ ] 6.2 Red: test for "First start"
-- [ ] 6.3 Green: make "First start" pass
-- [ ] 6.4 Red: test for "Second start"
-- [ ] 6.5 Green: make "Second start" pass
-- [ ] 6.6 Red: test for "Another program holds the port"
-- [ ] 6.7 Green: make "Another program holds the port" pass
-- [ ] 6.8 Red: test for "Default"
-- [ ] 6.9 Green: make "Default" pass
-- [ ] 6.10 Red: test for "Opened to the network"
-- [ ] 6.11 Green: make "Opened to the network" pass
-- [ ] 6.12 Red: test for "A foreign site calls the trainer"
-- [ ] 6.13 Green: make "A foreign site calls the trainer" pass
-- [ ] 6.14 Red: test for "Interrupt"
-- [ ] 6.15 Green: make "Interrupt" pass
-- [ ] 6.16 Red: test for "No file"
-- [ ] 6.17 Green: make "No file" pass
-- [ ] 6.18 Red: test for "Changed port"
-- [ ] 6.19 Green: make "Changed port" pass
-- [ ] 6.20 Red: test for "Another file for one start"
-- [ ] 6.21 Green: make "Another file for one start" pass
-- [ ] 6.22 Red: test for "Other place"
-- [ ] 6.23 Green: make "Other place" pass
-- [ ] 6.24 Red: test for "Results are the same after a restart"
-- [ ] 6.25 Green: make "Results are the same after a restart" pass
-- [ ] 6.26 Commit the group
+- [x] 6.1 Describe the calls of design § API in Rust and write `api/openapi.yaml` from the code
+- [x] 6.2 Red: test for "First start"
+- [x] 6.3 Green: make "First start" pass
+- [x] 6.4 Red: test for "Second start"
+- [x] 6.5 Green: make "Second start" pass
+- [x] 6.6 Red: test for "Another program holds the port"
+- [x] 6.7 Green: make "Another program holds the port" pass
+- [x] 6.8 Red: test for "Default"
+- [x] 6.9 Green: make "Default" pass
+- [x] 6.10 Red: test for "Opened to the network"
+- [x] 6.11 Green: make "Opened to the network" pass
+- [x] 6.12 Red: test for "A foreign site calls the trainer"
+- [x] 6.13 Green: make "A foreign site calls the trainer" pass
+- [x] 6.14 Red: test for "Interrupt"
+- [x] 6.15 Green: make "Interrupt" pass
+- [x] 6.16 Red: test for "No file"
+- [x] 6.17 Green: make "No file" pass
+- [x] 6.18 Red: test for "Changed port"
+- [x] 6.19 Green: make "Changed port" pass
+- [x] 6.20 Red: test for "Another file for one start"
+- [x] 6.21 Green: make "Another file for one start" pass
+- [x] 6.22 Red: test for "Other place"
+- [x] 6.23 Green: make "Other place" pass
+- [x] 6.24 Red: test for "Results are the same after a restart"
+- [x] 6.25 Green: make "Results are the same after a restart" pass
+- [x] 6.26 Commit the group
 
 ## 7. Page
 

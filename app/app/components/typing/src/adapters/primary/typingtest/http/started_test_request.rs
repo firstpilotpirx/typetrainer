@@ -1,6 +1,7 @@
 //! The test the page shows, sent with its first keys.
 
 use serde::Deserialize;
+use utoipa::ToSchema;
 
 use crate::core::domain::start_time_value_object::StartTimeValueObject;
 use crate::core::domain::test_length_enum::TestLengthEnum;
@@ -8,13 +9,17 @@ use crate::core::domain::test_start_value_object::TestStartValueObject;
 use crate::core::domain::test_words_value_object::TestWordsValueObject;
 
 /// What the trainer needs to know of a test it may have forgotten.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct StartedTestRequest {
     /// How long the test lasts: 60 or 120.
+    #[schema(minimum = 60, maximum = 120, multiple_of = 60)]
     pub(crate) seconds: u16,
+    /// The text, word by word.
+    #[schema(min_items = 1)]
     pub(crate) words: Vec<String>,
     /// The date and time of the first letter with the offset of the time zone.
+    #[schema(format = DateTime)]
     pub(crate) started_at: String,
 }
 

@@ -32,6 +32,11 @@ impl LoadSettingsCommand {
         Self { use_case, errors }
     }
 
+    /// The file a start reads when `file` is named, or none is.
+    pub(crate) fn source<'a>(&'a self, file: Option<&'a Path>) -> &'a Path {
+        self.use_case.file(file)
+    }
+
     /// The settings of `file`, or of the usual place when none is named.
     ///
     /// # Errors
@@ -43,7 +48,7 @@ impl LoadSettingsCommand {
         err: &mut dyn Write,
     ) -> Result<TrainerSettingsValueObject, u8> {
         self.use_case.execute(file).map_err(|error| {
-            // Nobody reads the reason when the stream is closed; the exit code still tells.
+            // WHY: Nobody reads the reason when the stream is closed; the exit code still tells.
             let _ = err.write_all(self.errors.text(&error).as_bytes());
             FAILED
         })

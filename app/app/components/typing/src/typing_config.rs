@@ -4,8 +4,11 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use axum::Router;
+use utoipa::OpenApi as _;
+use utoipa::openapi::OpenApi;
 
 use crate::adapters::primary::typingtest::http::axum_config;
+use crate::adapters::primary::typingtest::http::openapi_config::OpenapiConfig;
 use crate::adapters::secondary::journal::filesystem::filesystem_journal_repository::FilesystemJournalRepository;
 use crate::adapters::secondary::randomness::os::os_random_service::OsRandomService;
 use crate::adapters::secondary::wordlist::embedded::embedded_word_list_repository::EmbeddedWordListRepository;
@@ -55,6 +58,12 @@ impl TypingConfig {
         ports.journal.replay(&mut |record| history.apply(record))?;
         let cases = TypingUseCases::new(list, history, ports.journal, ports.random);
         Ok(axum_config::routes(Arc::new(cases)))
+    }
+
+    /// The description of the calls.
+    #[must_use]
+    pub fn api() -> OpenApi {
+        OpenapiConfig::openapi()
     }
 }
 

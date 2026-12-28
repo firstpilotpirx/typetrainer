@@ -2,6 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
+use super::path_to_text_mapper::short_path;
 use super::terminal_style_config::TerminalStyleConfig;
 use crate::core::application::settings_error::SettingsError;
 use crate::core::domain::setting_name_enum::SettingNameEnum;
@@ -72,7 +73,7 @@ impl SettingsErrorToTextMapper {
         let gutter = " ".repeat(number.len());
         let (before, fault, after) = place.parts();
         let marks = format!("{} {reason}", "^".repeat(place.length));
-        // A tab would move the marks away from the fault.
+        // WHY: A tab would move the marks away from the fault.
         let (before, after) = (before.replace('\t', " "), after.replace('\t', " "));
         let title = style.path(&format!("{}:{number}", self.shown(file)));
         [
@@ -98,12 +99,8 @@ impl SettingsErrorToTextMapper {
         self.style.detail(&format!("→ {text}"))
     }
 
-    /// The path as the user writes it, with `~` for the home folder.
     fn shown(&self, file: &Path) -> String {
-        file.strip_prefix(&self.home).map_or_else(
-            |_| file.display().to_string(),
-            |inner| format!("~/{}", inner.display()),
-        )
+        short_path(&self.home, file)
     }
 }
 

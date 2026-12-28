@@ -15,6 +15,22 @@ use crate::core::domain::test_id_value_object::TestIdValueObject;
 use crate::core::domain::test_start_value_object::TestStartValueObject;
 
 /// Records the keys that are not recorded yet.
+#[utoipa::path(
+    post,
+    path = "/api/tests/{id}/keys",
+    operation_id = "recordKeys",
+    tag = "tests",
+    summary = "Record keys",
+    description = "Adds keys to the journal. Keys it already holds are skipped, so a batch can be sent again.",
+    params(("id" = String, Path, description = "The id of the test", pattern = "^[0-9a-f]{32}$")),
+    request_body = RecordKeysRequest,
+    responses(
+        (status = 204, description = "The keys are in the journal"),
+        (status = 400, description = "The keys or the start are wrong", body = ErrorResponse),
+        (status = 403, description = "The call came from another site", body = ErrorResponse),
+        (status = 500, description = "The journal cannot be written", body = ErrorResponse),
+    ),
+)]
 pub(crate) async fn record_keys(
     State(cases): State<Arc<TypingUseCases>>,
     Path(id): Path<String>,

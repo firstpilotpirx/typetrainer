@@ -1,6 +1,7 @@
 //! What the page sends about once a second.
 
 use serde::Deserialize;
+use utoipa::ToSchema;
 
 use super::key_event_request::KeyEventRequest;
 use super::started_test_request::StartedTestRequest;
@@ -8,11 +9,12 @@ use crate::core::domain::key_batch_value_object::KeyBatchValueObject;
 use crate::core::domain::key_event_value_object::KeyEventValueObject;
 
 /// The keys the trainer has not confirmed yet.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct RecordKeysRequest {
     /// Needed until the first keys of the test are accepted.
     pub(crate) start: Option<StartedTestRequest>,
+    /// The keys in the order typed.
     pub(crate) keys: Vec<KeyEventRequest>,
 }
 

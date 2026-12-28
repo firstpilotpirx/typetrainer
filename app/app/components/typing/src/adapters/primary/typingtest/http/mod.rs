@@ -5,6 +5,7 @@ pub(crate) mod error_response;
 pub(crate) mod finish_test_handler;
 pub(crate) mod finish_test_request;
 pub(crate) mod key_event_request;
+pub(crate) mod openapi_config;
 pub(crate) mod record_keys_handler;
 pub(crate) mod record_keys_request;
 pub(crate) mod results_response;

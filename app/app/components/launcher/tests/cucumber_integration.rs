@@ -5,12 +5,16 @@
 #[cfg(test)]
 mod steps;
 
+use axum::Router;
+use axum::http::StatusCode;
 use cucumber::World as _;
 use tempfile::TempDir;
 
 /// The state one scenario builds up.
 #[derive(Debug, Default, cucumber::World)]
 struct LauncherWorld {
+    trainer: Option<Router>,
+    answers: Vec<StatusCode>,
     home: Option<TempDir>,
     fault_line: usize,
     exit_code: Option<u8>,

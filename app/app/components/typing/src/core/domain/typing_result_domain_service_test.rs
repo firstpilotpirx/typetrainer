@@ -83,7 +83,7 @@ fn an_even_speed_is_fully_consistent() {
 
 #[test]
 fn consistency_falls_as_the_seconds_spread() {
-    // 3 and 1 presses: mean 2, deviation 1; then 4 and 0: mean 2, deviation 2.
+    // WHY: 3 and 1 presses: mean 2, deviation 1; then 4 and 0: mean 2, deviation 2.
     let uneven = row([(0, RIGHT), (300, RIGHT), (600, WRONG), (1_500, RIGHT)]);
     let one_second = row([(0, RIGHT), (300, RIGHT), (600, RIGHT), (900, RIGHT)]);
     let one_of_three = row([(0, RIGHT)]);

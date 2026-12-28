@@ -1,0 +1,439 @@
+openapi: 3.1.0
+info:
+  title: typetrainer
+  description: The calls between the page and the program of the touch-typing trainer.
+  contact:
+    name: typetrainer
+  license:
+    name: MIT OR Apache-2.0
+    identifier: MIT OR Apache-2.0
+  version: 0.1.0
+servers:
+- url: /
+  description: The running trainer
+paths:
+  /api/status:
+    get:
+      tags:
+      - trainer
+      summary: Show the status
+      description: Tells that the trainer runs, and its version.
+      operationId: showStatus
+      responses:
+        '200':
+          description: The trainer runs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+        '403':
+          description: The call came from another site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/tests:
+    post:
+      tags:
+      - tests
+      summary: Start a test
+      description: Gives a new test of random words; it leaves no trace until it is typed.
+      operationId: startTest
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartTestRequest'
+        required: true
+      responses:
+        '200':
+          description: The new test
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StartTestResponse'
+        '400':
+          description: The length is wrong
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: The call came from another site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: There are no random numbers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/tests/{id}/finish:
+    post:
+      tags:
+      - tests
+      summary: Finish a test
+      description: Ends a test and gives its results. A second call gives the same results.
+      operationId: finishTest
+      parameters:
+      - name: id
+        in: path
+        description: The id of the test
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-f]{32}$
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinishTestRequest'
+        required: true
+      responses:
+        '200':
+          description: The results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultsResponse'
+        '400':
+          description: The end is wrong
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: The call came from another site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: No such test was typed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: The journal cannot be written
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/tests/{id}/keys:
+    post:
+      tags:
+      - tests
+      summary: Record keys
+      description: Adds keys to the journal. Keys it already holds are skipped, so a batch can be sent again.
+      operationId: recordKeys
+      parameters:
+      - name: id
+        in: path
+        description: The id of the test
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-f]{32}$
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecordKeysRequest'
+        required: true
+      responses:
+        '204':
+          description: The keys are in the journal
+        '400':
+          description: The keys or the start are wrong
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: The call came from another site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: The journal cannot be written
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/tests/{id}/results:
+    get:
+      tags:
+      - tests
+      summary: Show results
+      description: Gives the results of a finished test.
+      operationId: showResults
+      parameters:
+      - name: id
+        in: path
+        description: The id of the test
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-f]{32}$
+      responses:
+        '200':
+          description: The results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultsResponse'
+        '403':
+          description: The call came from another site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: No such test was finished
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    ErrorResponse:
+      type: object
+      description: Tells the caller what went wrong.
+      required:
+      - message
+      properties:
+        message:
+          type: string
+          description: The reason, for the user.
+      additionalProperties: false
+    FinishTestRequest:
+      type: object
+      description: The end of a test.
+      required:
+      - ended
+      - elapsed_ms
+      properties:
+        elapsed_ms:
+          type: integer
+          format: int32
+          description: Milliseconds since the first letter.
+          minimum: 0
+        ended:
+          $ref: '#/components/schemas/TestEndRequest'
+      additionalProperties: false
+    KeyEventRequest:
+      type: object
+      description: A press or a release inside a test.
+      required:
+      - seq
+      - kind
+      - at_ms
+      - expected
+      - typed
+      - word
+      - position
+      - correction
+      properties:
+        at_ms:
+          type: integer
+          format: int32
+          description: Milliseconds since the first letter.
+          minimum: 0
+        correction:
+          type: boolean
+          description: The press types again a place that held a mistake.
+        expected:
+          type: string
+          description: The letter of the text at this place.
+          maxLength: 1
+          minLength: 1
+        kind:
+          $ref: '#/components/schemas/KeyKindRequest'
+        position:
+          type: integer
+          format: int32
+          description: The place in the word; the space after it is the last one.
+          minimum: 0
+        seq:
+          type: integer
+          format: int32
+          description: The number of the event in its test.
+          minimum: 0
+        typed:
+          type: string
+          description: One letter, or the name of a key.
+          pattern: ^(.|Backspace|Dead|Shift|Control|Alt|Meta|Other)$
+        word:
+          type: integer
+          format: int32
+          description: The index of the word in the test.
+          minimum: 0
+      additionalProperties: false
+    KeyKindRequest:
+      type: string
+      description: A key goes down or up.
+      enum:
+      - press
+      - release
+    RecordKeysRequest:
+      type: object
+      description: The keys the trainer has not confirmed yet.
+      required:
+      - keys
+      properties:
+        keys:
+          type: array
+          items:
+            $ref: '#/components/schemas/KeyEventRequest'
+          description: The keys in the order typed.
+        start:
+          oneOf:
+          - $ref: '#/components/schemas/StartedTestRequest'
+            description: Needed until the first keys of the test are accepted.
+          - type: 'null'
+      additionalProperties: false
+    ResultsResponse:
+      type: object
+      description: How the user typed one test.
+      required:
+      - speed
+      - accuracy
+      - consistency
+      - speed_by_time
+      properties:
+        accuracy:
+          type: number
+          format: double
+          description: Percent of the letter presses that were right.
+          maximum: 100
+          minimum: 0
+        consistency:
+          type: number
+          format: double
+          description: Percent; 100 for an even speed.
+          maximum: 100
+          minimum: 0
+        speed:
+          type: number
+          format: double
+          description: Words per minute.
+          minimum: 0
+        speed_by_time:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpeedPointResponse'
+          description: The speed during the test, a point per 5 seconds.
+      additionalProperties: false
+    SpeedPointResponse:
+      type: object
+      description: The speed of the 5 seconds before a moment of the test.
+      required:
+      - second
+      - speed
+      properties:
+        second:
+          type: integer
+          format: int32
+          description: Whole seconds since the first letter.
+          minimum: 0
+        speed:
+          type: number
+          format: double
+          description: Words per minute.
+          minimum: 0
+      additionalProperties: false
+    StartTestRequest:
+      type: object
+      description: The wish for a new test.
+      required:
+      - seconds
+      properties:
+        seconds:
+          type: integer
+          format: int32
+          description: 'How long the test lasts: 60 or 120.'
+          multipleOf: 60
+          maximum: 120
+          minimum: 60
+      additionalProperties: false
+    StartTestResponse:
+      type: object
+      description: A new test.
+      required:
+      - id
+      - seconds
+      - words
+      properties:
+        id:
+          type: string
+          description: 32 hexadecimal digits.
+          pattern: ^[0-9a-f]{32}$
+        seconds:
+          type: integer
+          format: int32
+          description: 'How long the test lasts: 60 or 120.'
+          multipleOf: 60
+          maximum: 120
+          minimum: 60
+        words:
+          type: array
+          items:
+            type: string
+          description: The text, word by word.
+          minItems: 1
+      additionalProperties: false
+    StartedTestRequest:
+      type: object
+      description: What the trainer needs to know of a test it may have forgotten.
+      required:
+      - seconds
+      - words
+      - started_at
+      properties:
+        seconds:
+          type: integer
+          format: int32
+          description: 'How long the test lasts: 60 or 120.'
+          multipleOf: 60
+          maximum: 120
+          minimum: 60
+        started_at:
+          type: string
+          format: date-time
+          description: The date and time of the first letter with the offset of the time zone.
+        words:
+          type: array
+          items:
+            type: string
+          description: The text, word by word.
+          minItems: 1
+      additionalProperties: false
+    StatusResponse:
+      type: object
+      description: The program that answers.
+      required:
+      - name
+      - version
+      properties:
+        name:
+          type: string
+          description: Always `typetrainer`.
+        version:
+          type: string
+          description: The version of the program.
+      additionalProperties: false
+    TestEndRequest:
+      type: string
+      description: The time was over, or the user stopped the test.
+      enum:
+      - time
+      - stopped
+tags:
+- name: trainer
+  description: The program itself
+- name: tests
+  description: Typing tests, their keys and their results

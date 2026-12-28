@@ -1,12 +1,13 @@
 //! What the page sends when a test ends.
 
 use serde::Deserialize;
+use utoipa::ToSchema;
 
 use crate::core::domain::test_end_enum::TestEndEnum;
 use crate::core::domain::test_ending_value_object::TestEndingValueObject;
 
 /// The time was over, or the user stopped the test.
-#[derive(Debug, Clone, Copy, Deserialize)]
+#[derive(Debug, Clone, Copy, Deserialize, ToSchema)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum TestEndRequest {
     Time,
@@ -14,7 +15,7 @@ pub(crate) enum TestEndRequest {
 }
 
 /// The end of a test.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct FinishTestRequest {
     pub(crate) ended: TestEndRequest,

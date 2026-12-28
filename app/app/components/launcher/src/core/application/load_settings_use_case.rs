@@ -27,16 +27,18 @@ impl LoadSettingsUseCase {
         }
     }
 
+    /// The file a start reads: the named one, or the usual one.
+    pub(crate) fn file<'a>(&'a self, named: Option<&'a Path>) -> &'a Path {
+        named.unwrap_or(&self.usual_file)
+    }
+
     /// The settings of the named file only; without a name those of the usual file, or the
     /// defaults when it does not exist.
     pub(crate) fn execute(
         &self,
         named: Option<&Path>,
     ) -> Result<TrainerSettingsValueObject, SettingsError> {
-        let found = self
-            .repository
-            .find(named.unwrap_or(self.usual_file.as_path()))?;
-        match (found, named) {
+        match (self.repository.find(self.file(named))?, named) {
             (Some(settings), _) => Ok(settings),
             (None, None) => Ok(self.defaults.clone()),
             (None, Some(file)) => Err(SettingsError::Missing {

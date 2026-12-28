@@ -35,6 +35,8 @@ fn stays_plain_when_color_is_not_wanted_or_not_possible() {
 fn colors_every_piece_or_none() {
     let pieces = |style: TerminalStyleConfig| {
         [
+            style.success("x"),
+            style.info("x"),
             style.failure("x"),
             style.path("x"),
             style.fault("x"),
@@ -44,7 +46,7 @@ fn colors_every_piece_or_none() {
 
     assert_eq!(
         pieces(TerminalStyleConfig::new(false)),
-        ["✗ x", "x", "x", "x"]
+        ["✓ x", "● x", "✗ x", "x", "x", "x"]
     );
     for piece in pieces(TerminalStyleConfig::new(true)) {
         assert!(piece.contains("\u{1b}["), "{piece}");

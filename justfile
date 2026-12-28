@@ -44,5 +44,9 @@ test-one name: _require-cargo-nextest
 e2e *flags: build
     SUT_BIN="$PWD/{{app}}/target/release/typetrainer" {{limit}} cargo test --manifest-path {{e2e}}/Cargo.toml --test cucumber_e2e -- "$@"
 
+# Write the description of the calls from the code to api/openapi.yaml.
+openapi:
+    cargo run --quiet --manifest-path {{app}}/Cargo.toml --bin openapi -- api/openapi.yaml
+
 _require-cargo-nextest:
     @cargo nextest --version 2>/dev/null | grep -qF ' {{nextest_version}} ' || { echo "cargo-nextest {{nextest_version}} missing: cargo install cargo-nextest --version {{nextest_version}} --locked" >&2; exit 1; }

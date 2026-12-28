@@ -29,6 +29,24 @@ impl TerminalStyleConfig {
         Self::new(!no_color_flag && !set("NO_COLOR") && (forced || usable))
     }
 
+    /// `✓ text`: a success.
+    pub(crate) fn success(self, text: &str) -> String {
+        if self.color {
+            format!("{} {text}", "✓".green().bold())
+        } else {
+            format!("✓ {text}")
+        }
+    }
+
+    /// `● text`: something the user should know.
+    pub(crate) fn info(self, text: &str) -> String {
+        if self.color {
+            format!("{} {text}", "●".cyan().bold())
+        } else {
+            format!("● {text}")
+        }
+    }
+
     /// `✗ text`: a failure.
     pub(crate) fn failure(self, text: &str) -> String {
         if self.color {
