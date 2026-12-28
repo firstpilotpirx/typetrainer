@@ -1,0 +1,4 @@
+depends_on:
+  - change: add-weak-spot-report
+    why: picks the weak spots it defines
+priority: normal
