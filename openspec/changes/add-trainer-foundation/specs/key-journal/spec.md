@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Every key is recorded
-The trainer SHALL record every key press and release inside a test, and only there: time, expected letter, typed letter, word, position in the word, test, mode, and whether it corrects a mistake.
+The trainer SHALL record every key press and release inside a test, and only there: time, expected letter, typed letter, word, position in the word, test, mode, and whether it corrects a mistake. A letter typed after the end of the whole text has no expected letter and SHALL NOT be recorded.
 
 #### Scenario: Finished test
 - **GIVEN** the user typed letters, a mistake and its correction in a test

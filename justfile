@@ -25,6 +25,8 @@ taplo_version := "0.10.0"
 cargo_sort_version := "2.1.5"
 gitleaks_version := "8.30.1"
 trufflehog_version := "3.100.1"
+# The pinned version under its own name, when it stands beside another one.
+trufflehog := `command -v trufflehog-3.100.1 || echo trufflehog`
 editorconfig_version := "4.0.2"
 
 # Stops a cucumber run that hangs for 5 minutes; macOS has no `timeout`.
@@ -93,8 +95,8 @@ secrets: (_require "gitleaks version" gitleaks_version "go install github.com/zr
     gitleaks dir --redact --no-banner --verbose .
 
 # Look for secrets in the whole history.
-secrets-history: (_require "trufflehog --version" trufflehog_version "unpack trufflehog_" + trufflehog_version + "_<os>_<arch>.tar.gz of its GitHub release to ~/.local/bin")
-    trufflehog git file://. --results=verified,unverified,unknown --fail --no-update
+secrets-history: (_require trufflehog + " --version" trufflehog_version "unpack trufflehog_" + trufflehog_version + "_<os>_<arch>.tar.gz of its GitHub release to ~/.local/bin")
+    {{ trufflehog }} git file://. --results=verified,unverified,unknown --fail --no-update
 
 # Check the layout of every text file against .editorconfig.
 editorconfig: (_require "editorconfig-checker --version" editorconfig_version "go install github.com/editorconfig-checker/editorconfig-checker/v4/cmd/editorconfig-checker@v" + editorconfig_version)

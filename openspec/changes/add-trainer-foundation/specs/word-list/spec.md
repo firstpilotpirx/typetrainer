@@ -9,7 +9,7 @@ The trainer SHALL come with about 5000 frequent English words of the letters a t
 - **THEN** every word of the test is in the built-in list
 
 ### Requirement: Varied words
-A test SHALL hold random words, SHALL NOT repeat a word, and SHALL avoid the words typed in the last 10 tests while enough others are available.
+A test SHALL hold random words, SHALL NOT repeat a word while the list holds enough words, and SHALL avoid the words typed in the last 10 tests while enough others are available.
 
 #### Scenario: Recent words are avoided
 - **GIVEN** the user typed some words in the last 10 tests

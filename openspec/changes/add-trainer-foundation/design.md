@@ -28,7 +28,7 @@ In this change the menu holds only Test, and the result screen holds the three f
 | Who picks words and counts | the program; the page shows the text and sends keys | counting rules in one place for the page and for agents | counting in the page |
 | How keys reach the program | the page collects key events and sends a batch about once a second, at the end, and with `keepalive` when the page is hidden or closed | at most a second is at risk on a crash; no request per key | WebSocket: more parts for the same result |
 | Lost or repeated batches | each key event has a number `seq` within its test; the program ignores a number it already has; the page keeps unsent events and tries again | the trainer may stop and return in the middle of a test | no retry |
-| Journal | `journal.jsonl`, one JSON object per line with a `type`: `test_started`, `key`, `test_finished`; fields in § Journal lines; file mode 0600, folder 0700 | append-only, readable, one line per fact | one line per test: lost when the program stops |
+| Journal | `journal.jsonl`, one JSON object per line with a `type`: `test_started`, `key`, `test_finished`; fields in § Journal lines; file mode 0600; a folder the trainer creates gets 0700, an existing one keeps its mode | append-only, readable, one line per fact | one line per test: lost when the program stops |
 | Broken last line | the writer first adds a line break when the file does not end with one; the reader skips lines that do not parse and logs their count | whole lines are never changed | repairing the file: it would rewrite the journal |
 | Unfinished test | a test with no `test_finished` line | nothing to write at a crash | a flag |
 | State between requests | rebuilt from the journal at start (known tests, their last `seq`, recent words), then kept in memory | a restart in the middle of a test works | a database |
@@ -51,7 +51,7 @@ Described in Rust with utoipa, written to `api/openapi.yaml`, turned into Zod sc
 
 - Key event: `seq`, `kind` (`press`, `release`), `at_ms` since the first letter, `expected`, `typed` (one letter, `Backspace`, or a key name of § Typing model), `word` (its index in the test), `position` (in the word; the space after a word is its last position), `correction` (the press types again a place that held a mistake).
 - Results: `speed`, `accuracy`, `consistency`, `speed_by_time` (a list of `second`, `speed`, one point per 5 seconds). Finishing a finished test again answers with the same results.
-- Errors: a JSON body with `message`; the status is 400, 403, 404 or 500.
+- Errors: a JSON body with `message`; the status is 400, 403, 404 or 500; a call with a wrong method gets 405. The page shows the `message` of a refused call.
 - A new test is written to the journal with its first key batch, so texts skipped with Tab leave no trace.
 - `start` lets a trainer that was started again after the text was shown still know the test, and gives the time of the first letter even when the first batch comes late. For a test the program knows, its own words count.
 - A point of `speed_by_time` is the speed of the right letter presses of the 5 seconds before it; the last one covers the rest when it is a whole second or longer.
@@ -82,9 +82,12 @@ Described in Rust with utoipa, written to `api/openapi.yaml`, turned into Zod sc
 ### Start and access
 
 - `typetrainer serve [--config <file>]` runs in the foreground until interrupted; `typetrainer --version` prints the version. The agent skill of a later change keeps it in the background.
-- Settings: `port` (4747), `network` (false), `journal_folder`, `words_file`. Unknown keys are refused.
+- Settings: `port` (4747), `network` (false), `journal_folder`, `words_file`. Unknown keys are refused, and so is a relative path. A file named with `--config` must exist.
 - The port is taken: `GET /api/status` on it; an answer with the trainer's name means a running trainer.
 - `Host` must be `localhost` or an IP address, so a foreign name pointed at this computer is refused; `Origin`, when present, must equal the page's own address. This stops other sites from reading or writing.
+- With `network: true` and no network the start says so and prints only the local link.
+- Color is off without a terminal, with `NO_COLOR`, `--no-color` or `TERM=dumb`; `FORCE_COLOR` turns it on.
+- The page works from 375 px wide.
 - All assets, fonts included, are inside the binary; a Content-Security-Policy allows only the page's own origin.
 
 ### Test levels
