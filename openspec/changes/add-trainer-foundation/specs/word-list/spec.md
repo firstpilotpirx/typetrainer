@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Real frequent words
-The trainer SHALL come with at least 4000 frequent English words of the letters a to z. Every word SHALL come from a named source with a licence that allows a public repository. Offensive words SHALL be left out.
+The trainer SHALL come with about 5000 frequent English words of the letters a to z. Every word SHALL come from a named source with a licence that allows a public repository. Offensive words SHALL be left out.
 
 #### Scenario: Built-in words
 - **GIVEN** the settings name no word list

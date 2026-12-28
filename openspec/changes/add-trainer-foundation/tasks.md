@@ -155,3 +155,7 @@ Needs: 8
 - [ ] 9.1 Write install, run, settings, where the journal is and how to test into `README.md`; bring the commands and layout of `AGENTS.md` to what was built; name the word list's source and licence
 - [ ] 9.2 Run `kit version-bump add-trainer-foundation` (0.1.0)
 - [ ] 9.3 Commit the group
+
+## Manual checks
+
+none
