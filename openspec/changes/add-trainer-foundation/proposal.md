@@ -33,12 +33,17 @@ Interface: web (a start page), CLI/TUI (the start command, its link and errors).
 
 ## Kept apart
 
+The user asked for a backlog of separate tasks, each usable on its own:
+
 - `add-typing-test`: the first real feature; it needs a working base and its own screen design.
+- `add-weak-spot-report`: reads recorded tests, which this change does not create.
+- `add-practice`: needs weak spots first.
+- `add-progress-and-agent-access`: needs the counting rules first.
 
-## Open points
+## Settled points
 
-- Folder for settings and journal: proposed `~/.config/typetrainer/config.yaml` for settings and `~/.local/share/typetrainer/` for the journal, both changeable.
-- Port: proposed one fixed default port with a setting, so a bookmark keeps working.
+- Settings live in `~/.config/typetrainer/config.yaml`; the journal will live in `~/.local/share/typetrainer/`. This change creates no journal.
+- The page has one fixed default port, 4747, changeable in the settings, so a bookmark keeps working.
 
 ## Release
 
