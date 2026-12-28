@@ -1,0 +1,4 @@
+depends_on:
+  - change: add-typing-test
+    why: reads the key journal it records
+priority: normal
