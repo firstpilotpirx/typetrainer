@@ -26,7 +26,7 @@ finds weak letters, letter combinations and words, and builds practice from them
 and records every key press; an agent starts it on request and reads the statistics through a command.
 Requirements and settled decisions: `docs/product/requirements.md`.
 
-Planned layout, created by the first change:
+Layout:
 
 - `app/app/` — the Cargo workspace: `apps/typetrainer` (the binary: commands and wiring) and `components/`
   (hexagonal, `~/.claude/rules-custom/architecture-rust.md`). All counting rules live in a component's `core/`,
@@ -35,7 +35,10 @@ Planned layout, created by the first change:
 - `frontend/frontend/` — the React page (`~/.claude/rules-custom/architecture-typescript.md`), built into the
   binary; `frontend/e2e/` — its browser tests.
 - `api/openapi.yaml` — generated from the Rust code; the page's schemas are generated from it.
-- `skills/typetrainer/SKILL.md` — the agent skill: open the trainer, read the statistics.
+- `api-chain.tsv` — the commands that generate both; run them in order after an API change and commit the results.
+- `scripts/`, `ast-grep/`, `metrics/`, `tests/gate_fixtures/` — the checks, their records and the examples that prove them.
+- `skills/typetrainer/SKILL.md` — planned (`add-progress-and-agent-access`): the agent skill that opens the trainer
+  and reads the statistics.
 
 **Product lifecycle stage:** Idea; the target of version 1 is MVP.
 
@@ -101,11 +104,11 @@ the design of each change names the test level of every scenario.
 
 | When | Command |
 | --- | --- |
-| At TDD Red and Green, on the new test | `just test-one <name>` (program), `pnpm vitest run <file>` in `frontend/frontend/` (page) |
+| At TDD Red and Green, on the new test | `just test-one <name>` or `just test-one "scenario: <name>"` (program), `just e2e --name "<name>"` (built program), `just page-test <file>` and `just page-e2e <file>` (page) |
 | Once per change, after the last task group | `just check` (`kit verify` in the background runs the level `kit checks-needed` names) |
 | Before merge | `just check` |
 
-The first change creates these commands.
+`just --list` names every recipe; `just check` runs `scripts/qa.sh`.
 
 No check after an edit or a task group beyond the tests `tdd` writes; the checks run once per change.
 

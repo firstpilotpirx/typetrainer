@@ -6,24 +6,81 @@ real English words.
 It runs on your own computer: one program serves the page in the browser and keeps every result in plain files on
 your disk. No account, no cloud.
 
-**Status:** planned, no code yet. The requirements are in
-[docs/product/requirements.md](docs/product/requirements.md), the planned work in `openspec/changes/`.
+**Status:** version 0.1 gives the normal test, its results and the full record of keys. Weak spots, practice and
+progress over time come next; the requirements are in [docs/product/requirements.md](docs/product/requirements.md),
+the planned work in `openspec/changes/`.
 
 ## Install
 
-Not available yet.
+You need Rust (the version in `rust-toolchain.toml` installs itself), Node.js 26.13.0, pnpm 12.21.0 and
+[just](https://github.com/casey/just). They build the program; it needs none of them to run.
 
-## Run (dev)
+```bash
+just build
+mkdir -p ~/.local/bin && cp app/app/target/release/typetrainer ~/.local/bin/
+```
 
-Not available yet.
+Any folder of your `PATH` will do.
 
 ## Run (production)
 
-Not available yet.
+```bash
+typetrainer serve
+```
+
+It prints the link of the page, <http://127.0.0.1:4747>, and runs until Ctrl+C. A second start prints the link of the
+trainer that already runs. In the page the clock starts with the first letter; Tab gives a new text, Esc ends the test.
+
+### Settings
+
+Settings are read from `~/.config/typetrainer/config.yaml`; without the file the defaults below are used.
+`typetrainer serve --config <file>` reads another file for one start.
+
+```yaml
+port: 4747
+network: false                              # true lets devices of the local network open the page
+journal_folder: ~/.local/share/typetrainer
+words_file: ~/words.txt                     # your own list, one word per line; left out, the built-in list is used
+```
+
+With `network: true` anyone in the same network can open the page and type tests into your journal.
+
+### Journal
+
+Every key press and release inside a test is added to `~/.local/share/typetrainer/journal.jsonl`, one JSON object per
+line. The file only grows, only you can read it, and nothing leaves your computer.
+
+## Run (dev)
+
+```bash
+just build && app/app/target/release/typetrainer serve --config <file>
+```
+
+Name a settings file with another `port` and `journal_folder`, so that trying things out stays apart from your own
+journal.
 
 ## Test
 
-Not available yet.
+```bash
+just test                                          # unit, integration, slice and component tests of the program
+just e2e                                           # the built program from outside
+just page-test                                     # unit tests of the page
+just page-e2e                                      # the page in a browser, on the built program
+just check                                         # every check; the same as ./scripts/qa.sh
+./scripts/qa.sh --fix                              # format and fix what can be fixed, then every check
+./scripts/qa.sh --clean                            # every check on a fresh build
+```
+
+`just check` names each missing tool with its install command. Its `page design` stage needs macOS and the `kit`
+program of the maintainer.
+
+## Word list
+
+The built-in 5000 words come from [SCOWL](http://wordlist.aspell.net/) through the npm package `wordlist-english`
+1.2.1. Its copyright text is in
+[SCOWL-COPYRIGHT.txt](app/app/components/typing/words/SCOWL-COPYRIGHT.txt), how the list was made in
+[SOURCE.md](app/app/components/typing/words/SOURCE.md). The page brings the font JetBrains Mono under the
+[SIL Open Font License](frontend/frontend/public/licenses/jetbrains-mono-ofl.txt).
 
 ## License
 
