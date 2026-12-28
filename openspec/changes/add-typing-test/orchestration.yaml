@@ -1,0 +1,4 @@
+depends_on:
+  - change: add-trainer-foundation
+    why: needs the program, the page and the checks
+priority: normal
