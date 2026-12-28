@@ -3,22 +3,17 @@
 #[cfg(test)]
 #[path = "support/call_json.rs"]
 mod call_json;
-#[cfg(test)]
-#[path = "support/fake_journal_repository.rs"]
-mod fake_journal_repository;
-
-use std::sync::Arc;
 
 use axum::http::Method;
 use call_json::call_json;
-use fake_journal_repository::FakeJournalRepository;
 use typing::TypingConfig;
 
 #[tokio::test]
 async fn a_long_test_of_built_in_words_needs_no_file() {
+    let folder = tempfile::tempdir().unwrap();
     let config = TypingConfig {
         words_file: None,
-        journal: Arc::new(FakeJournalRepository::default()),
+        journal_folder: folder.path().to_owned(),
     };
     let router = config.build().await.unwrap();
 

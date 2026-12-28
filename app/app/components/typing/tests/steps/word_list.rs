@@ -8,11 +8,11 @@ use typing::{
     TestStartValueObject, TestWordsValueObject, TypingConfig, TypingPorts,
 };
 
-use crate::TypingWorld;
 use crate::support::call_json::call_json;
 use crate::support::fake_journal_repository::FakeJournalRepository;
 use crate::support::fake_random_service::FakeRandomService;
 use crate::support::fake_word_list_repository::FakeWordListRepository;
+use crate::{TypingWorld, journal_folder};
 
 const BUILT_IN: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/words/words.txt"));
 const LAST_TESTS: usize = 10;
@@ -82,10 +82,10 @@ fn name_file(world: &mut TypingWorld, text: Option<&str>) {
 }
 
 #[when("the user starts the trainer")]
-async fn start_trainer(world: &mut TypingWorld) {
+pub(super) async fn start_trainer(world: &mut TypingWorld) {
     let config = TypingConfig {
         words_file: world.words_file.clone(),
-        journal: journal(&world.recent),
+        journal_folder: journal_folder(world),
     };
     world.started = Some(config.build().await);
 }

@@ -42,17 +42,17 @@ Needs: 2
 Files: `app/app/components/typing/`
 Needs: 3
 
-- [ ] 4.1 Red: test for "Finished test"
-- [ ] 4.2 Green: make "Finished test" pass
-- [ ] 4.3 Red: test for "Restart"
-- [ ] 4.4 Green: make "Restart" pass
-- [ ] 4.5 Red: test for "Trainer stops for a moment"
-- [ ] 4.6 Green: make "Trainer stops for a moment" pass
-- [ ] 4.7 Red: test for "Broken last line"
-- [ ] 4.8 Green: make "Broken last line" pass
-- [ ] 4.9 Red: test for "Journal cannot be written"
-- [ ] 4.10 Green: make "Journal cannot be written" pass
-- [ ] 4.11 Commit the group
+- [x] 4.1 Red: test for "Finished test"
+- [x] 4.2 Green: make "Finished test" pass
+- [x] 4.3 Red: test for "Restart"
+- [x] 4.4 Green: make "Restart" pass
+- [x] 4.5 Red: test for "Trainer stops for a moment"
+- [x] 4.6 Green: make "Trainer stops for a moment" pass
+- [x] 4.7 Red: test for "Broken last line"
+- [x] 4.8 Green: make "Broken last line" pass
+- [x] 4.9 Red: test for "Journal cannot be written"
+- [x] 4.10 Green: make "Journal cannot be written" pass
+- [x] 4.11 Commit the group
 
 ## 5. Settings
 

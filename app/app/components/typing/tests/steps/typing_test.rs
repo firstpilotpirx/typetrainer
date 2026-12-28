@@ -16,7 +16,7 @@ const SECONDS: u32 = 60;
 const SECOND_MS: u32 = 1_000;
 const STEP_MS: u32 = 250;
 
-async fn call(
+pub(super) async fn call(
     world: &TypingWorld,
     method: Method,
     path: &str,
@@ -37,6 +37,15 @@ async fn new_test(world: &mut TypingWorld, seconds: u32) {
         random: Arc::new(FakeRandomService::default()),
     };
     world.started = Some(TypingConfig::connect(ports).await);
+    begin(world, seconds).await;
+}
+
+/// Shows the user a new test of 60 seconds.
+pub(super) async fn begin_test(world: &mut TypingWorld) {
+    begin(world, SECONDS).await;
+}
+
+async fn begin(world: &mut TypingWorld, seconds: u32) {
     let wish = json!({ "seconds": seconds });
     let (status, test) = call(world, Method::POST, "/api/tests", &wish).await;
     assert_eq!(status, StatusCode::OK, "{test}");
@@ -45,8 +54,8 @@ async fn new_test(world: &mut TypingWorld, seconds: u32) {
     world.typist = Typist::new(&world.test);
 }
 
-/// Sends the keys typed so far, ends the test after its whole time and keeps the results.
-async fn end_test(world: &mut TypingWorld) {
+/// Sends the keys typed so far.
+pub(super) async fn send_keys(world: &mut TypingWorld) {
     let body = json!({
         "start": {
             "seconds": SECONDS,
@@ -58,6 +67,11 @@ async fn end_test(world: &mut TypingWorld) {
     let path = format!("/api/tests/{}/keys", world.id);
     let (status, answer) = call(world, Method::POST, &path, &body).await;
     assert_eq!(status, StatusCode::NO_CONTENT, "{answer}");
+}
+
+/// Sends the keys typed so far, ends the test after its whole time and keeps the results.
+pub(super) async fn end_test(world: &mut TypingWorld) {
+    send_keys(world).await;
     let end = json!({ "ended": "time", "elapsed_ms": SECONDS * SECOND_MS });
     let path = format!("/api/tests/{}/finish", world.id);
     let (status, results) = call(world, Method::POST, &path, &end).await;

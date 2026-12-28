@@ -6,10 +6,10 @@ use std::sync::Arc;
 use axum::Router;
 
 use crate::adapters::primary::typingtest::http::axum_config;
+use crate::adapters::secondary::journal::filesystem::filesystem_journal_repository::FilesystemJournalRepository;
 use crate::adapters::secondary::randomness::os::os_random_service::OsRandomService;
 use crate::adapters::secondary::wordlist::embedded::embedded_word_list_repository::EmbeddedWordListRepository;
 use crate::adapters::secondary::wordlist::filesystem::filesystem_word_list_repository::FilesystemWordListRepository;
-use crate::core::application::journal_repository::JournalRepository;
 use crate::core::application::start_typing_error::StartTypingError;
 use crate::core::application::typing_ports::TypingPorts;
 use crate::core::application::typing_use_cases::TypingUseCases;
@@ -21,8 +21,8 @@ use crate::core::domain::test_history_aggregate_root::TestHistoryAggregateRoot;
 pub struct TypingConfig {
     /// The user's own word list; without it the built-in words are used.
     pub words_file: Option<PathBuf>,
-    /// The record of the typed tests.
-    pub journal: Arc<dyn JournalRepository>,
+    /// Where the record of the typed tests is.
+    pub journal_folder: PathBuf,
 }
 
 impl TypingConfig {
@@ -38,7 +38,7 @@ impl TypingConfig {
         };
         Self::connect(TypingPorts {
             words,
-            journal: self.journal,
+            journal: Arc::new(FilesystemJournalRepository::new(self.journal_folder)),
             random: Arc::new(OsRandomService),
         })
         .await

@@ -3,15 +3,9 @@
 #[cfg(test)]
 #[path = "support/call_json.rs"]
 mod call_json;
-#[cfg(test)]
-#[path = "support/fake_journal_repository.rs"]
-mod fake_journal_repository;
-
-use std::sync::Arc;
 
 use axum::http::Method;
 use call_json::call_json;
-use fake_journal_repository::FakeJournalRepository;
 use serde_json::Value;
 use typing::TypingConfig;
 
@@ -22,7 +16,7 @@ async fn first_words(text: &[u8], count: usize) -> Result<Vec<Value>, String> {
     std::fs::write(&file, text).unwrap();
     let config = TypingConfig {
         words_file: Some(file),
-        journal: Arc::new(FakeJournalRepository::default()),
+        journal_folder: folder.path().join("journal"),
     };
     let router = config.build().await.map_err(|error| error.to_string())?;
     let (_, answer) = call_json(

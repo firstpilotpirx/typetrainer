@@ -7,6 +7,8 @@ mod steps;
 #[cfg(test)]
 mod support;
 
+use std::path::PathBuf;
+
 use axum::Router;
 use cucumber::World as _;
 use serde_json::Value;
@@ -22,7 +24,7 @@ struct TypingWorld {
     /// The words typed in the last tests.
     recent: Vec<String>,
     /// Where the settings say the word list is.
-    words_file: Option<std::path::PathBuf>,
+    words_file: Option<PathBuf>,
     /// The folder of the files of this scenario.
     folder: Option<TempDir>,
     /// What the start of the trainer gave.
@@ -35,6 +37,19 @@ struct TypingWorld {
     typist: Typist,
     /// The results of the test.
     results: Value,
+    /// The id and the results of an earlier test.
+    first_test: (String, Value),
+    /// What the journal held after that test.
+    journal_before: Vec<u8>,
+}
+
+/// Where the settings say the journal is.
+#[cfg(test)]
+fn journal_folder(world: &mut TypingWorld) -> PathBuf {
+    let folder = world
+        .folder
+        .get_or_insert_with(|| tempfile::tempdir().unwrap());
+    folder.path().join("journal")
 }
 
 #[tokio::main]

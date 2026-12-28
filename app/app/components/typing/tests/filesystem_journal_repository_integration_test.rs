@@ -1,0 +1,125 @@
+//! The journal file: its rights, its lines and what it survives.
+
+#[cfg(test)]
+#[path = "support/call_json.rs"]
+mod call_json;
+
+use std::fs::Permissions;
+use std::os::unix::fs::PermissionsExt as _;
+use std::path::Path;
+
+use axum::Router;
+use axum::http::{Method, StatusCode};
+use call_json::call_json;
+use typing::TypingConfig;
+
+const TEST: &str = "/api/tests/000000000000000000000000000000aa";
+const FIRST_KEYS: &str = r#"{
+    "start": {"seconds":60,"words":["their"],"started_at":"2026-01-31T09:30:00+01:00"},
+    "keys": [{"seq":0,"kind":"press","at_ms":0,"expected":"t","typed":"r","word":0,"position":0,"correction":false}]
+}"#;
+const STARTED_LINE: &str = r#"{"type":"test_started","v":1,"test":"000000000000000000000000000000aa","mode":"normal","seconds":60,"started_at":"2026-01-31T09:30:00+01:00","words":["their"]}"#;
+const KEY_LINE: &str = r#"{"type":"key","v":1,"test":"000000000000000000000000000000aa","seq":0,"kind":"press","at_ms":0,"expected":"t","typed":"r","word":0,"position":0,"correction":false}"#;
+const FINISHED_LINE: &str = r#"{"type":"test_finished","v":1,"test":"000000000000000000000000000000aa","ended":"stopped","elapsed_ms":700}"#;
+
+#[cfg(test)]
+async fn trainer(folder: &Path) -> Router {
+    let config = TypingConfig {
+        words_file: None,
+        journal_folder: folder.to_owned(),
+    };
+    config.build().await.unwrap()
+}
+
+#[cfg(test)]
+async fn send_first_keys(router: &Router) -> StatusCode {
+    let path = format!("{TEST}/keys");
+    call_json(router, Method::POST, &path, FIRST_KEYS.to_owned())
+        .await
+        .0
+}
+
+#[cfg(test)]
+async fn results_status(router: &Router) -> StatusCode {
+    let path = format!("{TEST}/results");
+    call_json(router, Method::GET, &path, String::new()).await.0
+}
+
+#[cfg(test)]
+fn rights(path: &Path) -> u32 {
+    std::fs::metadata(path).unwrap().permissions().mode() & 0o777
+}
+
+#[tokio::test]
+async fn a_new_journal_is_only_for_the_user() {
+    let parent = tempfile::tempdir().unwrap();
+    let folder = parent.path().join("new/journal");
+
+    let _router = trainer(&folder).await;
+
+    assert_eq!(rights(&folder), 0o700);
+    assert_eq!(rights(&folder.join("journal.jsonl")), 0o600);
+}
+
+#[tokio::test]
+async fn an_open_journal_is_closed_to_others_and_its_folder_is_left() {
+    let folder = tempfile::tempdir().unwrap();
+    let file = folder.path().join("journal.jsonl");
+    std::fs::write(&file, "").unwrap();
+    std::fs::set_permissions(&file, Permissions::from_mode(0o644)).unwrap();
+    std::fs::set_permissions(folder.path(), Permissions::from_mode(0o755)).unwrap();
+
+    let _router = trainer(folder.path()).await;
+
+    assert_eq!(rights(&file), 0o600);
+    assert_eq!(rights(folder.path()), 0o755);
+}
+
+#[tokio::test]
+async fn every_fact_is_one_line() {
+    let folder = tempfile::tempdir().unwrap();
+    let router = trainer(folder.path()).await;
+
+    assert_eq!(send_first_keys(&router).await, StatusCode::NO_CONTENT);
+    let end = r#"{"ended":"stopped","elapsed_ms":700}"#.to_owned();
+    call_json(&router, Method::POST, &format!("{TEST}/finish"), end).await;
+
+    let text = std::fs::read_to_string(folder.path().join("journal.jsonl")).unwrap();
+    assert_eq!(
+        text,
+        format!("{STARTED_LINE}\n{KEY_LINE}\n{FINISHED_LINE}\n")
+    );
+}
+
+#[tokio::test]
+async fn lines_that_cannot_be_read_are_skipped() {
+    let folder = tempfile::tempdir().unwrap();
+    let mut text = format!("{STARTED_LINE}\n{KEY_LINE}\n").into_bytes();
+    text.extend(b"\xff\xfe\n\nno json\n");
+    text.extend(KEY_LINE.replace("\"v\":1", "\"v\":2").as_bytes());
+    text.extend(format!("\n{}\n", KEY_LINE.replace("\"r\"", "\"Enter\"")).as_bytes());
+    text.extend(FINISHED_LINE.as_bytes());
+    std::fs::write(folder.path().join("journal.jsonl"), text).unwrap();
+
+    let router = trainer(folder.path()).await;
+
+    assert_eq!(results_status(&router).await, StatusCode::OK);
+}
+
+#[tokio::test]
+async fn keys_wait_until_the_journal_can_be_written_again() {
+    let parent = tempfile::tempdir().unwrap();
+    let folder = parent.path().join("journal");
+    let away = parent.path().join("away");
+    let router = trainer(&folder).await;
+
+    std::fs::rename(&folder, &away).unwrap();
+    let refused = send_first_keys(&router).await;
+    std::fs::rename(&away, &folder).unwrap();
+    let taken = send_first_keys(&router).await;
+
+    assert_eq!(refused, StatusCode::INTERNAL_SERVER_ERROR);
+    assert_eq!(taken, StatusCode::NO_CONTENT);
+    let text = std::fs::read_to_string(folder.join("journal.jsonl")).unwrap();
+    assert_eq!(text, format!("{STARTED_LINE}\n{KEY_LINE}\n"));
+}
