@@ -2,11 +2,20 @@
 
 #![forbid(unsafe_code)]
 
+#[cfg(test)]
+mod steps;
+
 use cucumber::World as _;
+use tempfile::TempDir;
 
 /// The state one scenario builds up.
 #[derive(Debug, Default, cucumber::World)]
-struct LauncherWorld {}
+struct LauncherWorld {
+    home: Option<TempDir>,
+    fault_line: usize,
+    exit_code: Option<u8>,
+    printed: String,
+}
 
 #[tokio::main]
 async fn main() {

@@ -59,13 +59,13 @@ Needs: 3
 Files: `app/app/components/launcher/`
 Needs: 1
 
-- [ ] 5.1 Red: test for "Wrong value"
-- [ ] 5.2 Green: make "Wrong value" pass
-- [ ] 5.3 Red: test for "Unknown setting"
-- [ ] 5.4 Green: make "Unknown setting" pass
-- [ ] 5.5 Red: test for "Unreadable file"
-- [ ] 5.6 Green: make "Unreadable file" pass
-- [ ] 5.7 Commit the group
+- [x] 5.1 Red: test for "Wrong value"
+- [x] 5.2 Green: make "Wrong value" pass
+- [x] 5.3 Red: test for "Unknown setting"
+- [x] 5.4 Green: make "Unknown setting" pass
+- [x] 5.5 Red: test for "Unreadable file"
+- [x] 5.6 Green: make "Unreadable file" pass
+- [x] 5.7 Commit the group
 
 ## 6. API and start command
 

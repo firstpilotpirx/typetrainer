@@ -2,6 +2,8 @@
 
 #![forbid(unsafe_code)]
 
+mod adapters;
+mod core;
 mod launcher_config;
 
 pub use launcher_config::LauncherConfig;
