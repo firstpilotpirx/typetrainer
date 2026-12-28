@@ -82,9 +82,7 @@ test("Longer test", async ({ page, trainer }) => {
 
 test("New text", async ({ page }) => {
   const typing = new TypingPage(page);
-  await typing.open();
-  const first = await typing.letters();
-  await typing.typeRight(3);
+  const first = await typing.begin(3);
 
   await page.keyboard.press("Tab");
 
@@ -95,9 +93,7 @@ test("New text", async ({ page }) => {
 
 test("New text after the results", async ({ page }) => {
   const typing = new TypingPage(page);
-  await typing.open();
-  const first = await typing.letters();
-  await typing.typeRight(3);
+  const first = await typing.begin(3);
   await page.keyboard.press("Escape");
   await expect(typing.figure("Speed")).toBeVisible();
 

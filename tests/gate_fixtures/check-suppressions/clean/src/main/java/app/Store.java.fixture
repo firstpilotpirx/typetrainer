@@ -1,0 +1,10 @@
+package app;
+
+import java.util.List;
+
+final class Store {
+    @SuppressWarnings("unchecked") // WHY: the raw list comes from a typed JSON reader (#42)
+    List<String> names(Object raw) {
+        return (List<String>) raw;
+    }
+}

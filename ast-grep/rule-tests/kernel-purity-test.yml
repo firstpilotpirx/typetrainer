@@ -1,0 +1,15 @@
+id: kernel-purity
+valid:
+  - "use std::collections::BTreeMap;"
+  - "use thiserror::Error;"
+  - "pub struct MoneyValueObject(CurrencyValueObject, i64);"
+  - "fn f() -> OrderConfigValueObject { order_config() }"
+invalid:
+  - "use std::fs;"
+  - "use std::net::TcpListener;"
+  - "use config::{Config, File};"
+  - "fn load() { let settings = config::Config::builder(); }"
+  - "fn home() -> Option<OsString> { std::env::var_os(HOME) }"
+  - "use axum::Router;"
+  - "#[derive(serde::Deserialize)] struct Settings { port: PortValueObject }"
+  - "use crate::adapters::secondary::postgres::connect;"

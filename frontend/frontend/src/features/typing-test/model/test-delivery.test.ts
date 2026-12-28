@@ -19,6 +19,9 @@ const key = (seq: number): KeyEventRequest => ({
   correction: false,
 });
 
+/** The keys of these numbers with the start of the test. */
+const firstKeys = (...numbers: number[]) => ({ start, keys: numbers.map(key) });
+
 function deliver() {
   const recordKeys = vi.fn((): Promise<CallOutcome<undefined>> => Promise.resolve(recorded));
   const finishTest = vi.fn((): Promise<CallOutcome<ResultsResponse>> =>
@@ -31,19 +34,25 @@ function deliver() {
   return { delivery, recordKeys, finishTest, onOutcome, onResults };
 }
 
+/** A delivery whose first key got that answer. */
+async function deliverOnce(answer: CallOutcome<undefined>) {
+  const made = deliver();
+  made.recordKeys.mockResolvedValueOnce(answer);
+  made.delivery.add(key(0));
+  await made.delivery.deliver();
+  return made;
+}
+
 it("sends the start until the first keys are accepted", async () => {
-  const { delivery, recordKeys } = deliver();
-  recordKeys.mockResolvedValueOnce(silent);
-  delivery.add(key(0));
-  await delivery.deliver();
+  const { delivery, recordKeys } = await deliverOnce(silent);
   delivery.add(key(1));
   await delivery.deliver();
   delivery.add(key(2));
   await delivery.deliver();
 
   expect(recordKeys.mock.calls).toEqual([
-    ["t1", { start, keys: [key(0)] }, false],
-    ["t1", { start, keys: [key(0), key(1)] }, false],
+    ["t1", firstKeys(0), false],
+    ["t1", firstKeys(0, 1), false],
     ["t1", { keys: [key(2)] }, false],
   ]);
 });
@@ -100,10 +109,27 @@ it("gives up after a refusal that will not change", async () => {
 });
 
 it("keeps the keys after a refusal that may change", async () => {
-  const { delivery, recordKeys } = deliver();
-  recordKeys.mockResolvedValueOnce({ kind: "refused", message: "the disk is full", again: true });
-  delivery.add(key(0));
+  const { delivery, recordKeys } = await deliverOnce({ kind: "refused", message: "the disk is full", again: true });
   await delivery.deliver();
+
+  expect(recordKeys).toHaveBeenCalledTimes(2);
+  expect(recordKeys).toHaveBeenLastCalledWith("t1", { start, keys: [key(0)] }, false);
+});
+
+it("has nothing to send when the page closes after everything was accepted", async () => {
+  const { delivery, recordKeys } = await deliverOnce(recorded);
+  await delivery.sendBeforeClosing();
+
+  expect(recordKeys).toHaveBeenCalledOnce();
+});
+
+it("keeps the keys and says nothing when nobody answers the closing page", async () => {
+  const { delivery, recordKeys, onOutcome } = deliver();
+  recordKeys.mockResolvedValueOnce(silent);
+  delivery.add(key(0));
+  await delivery.sendBeforeClosing();
+  expect(onOutcome).not.toHaveBeenCalled();
+
   await delivery.deliver();
 
   expect(recordKeys).toHaveBeenLastCalledWith("t1", { start, keys: [key(0)] }, false);
@@ -119,8 +145,8 @@ it("sends everything unconfirmed when the page closes, beside a request on its w
   await delivery.deliver();
 
   expect(recordKeys.mock.calls).toEqual([
-    ["t1", { start, keys: [key(0)] }, false],
-    ["t1", { start, keys: [key(0), key(1)] }, true],
+    ["t1", firstKeys(0), false],
+    ["t1", firstKeys(0, 1), true],
   ]);
 });
 

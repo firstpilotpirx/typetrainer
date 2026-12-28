@@ -1,0 +1,26 @@
+# typos configuration (R-149): the words and files the spelling check leaves alone.
+[files]
+extend-exclude = [
+  "*.lock",
+  "app/app/components/typing/words",
+  "frontend/frontend/public/licenses",
+  "frontend/frontend/schemas",
+  "node_modules",
+  "pnpm-lock.yaml",
+  "target",
+  "tests/gate_fixtures",
+]
+
+# The mock shows weak letter combinations and a word that is typed half.
+[type.mock-data]
+extend-glob = ["data.ts"]
+[type.mock-data.extend-words]
+hich = "hich"
+nd = "nd"
+tha = "tha"
+ther = "ther"
+
+[type.half-typed-word]
+extend-glob = ["trainer.tsx", "screens.spec.ts"]
+[type.half-typed-word.extend-words]
+thre = "thre"

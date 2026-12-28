@@ -1,0 +1,4 @@
+use crate::adapters::primary::http::create_order::routes;
+use crate::adapters::secondary::postgres::PostgresOrders;
+
+pub struct OrdersConfig;

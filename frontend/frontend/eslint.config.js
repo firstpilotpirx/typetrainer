@@ -145,7 +145,6 @@ export default tseslint.config(
     plugins: { vitest },
     rules: {
       "@typescript-eslint/no-magic-numbers": "off",
-      "max-lines-per-function": "off",
       "vitest/expect-expect": ["error", { assertFunctionNames: ["expect", "expect*", "assert*"] }],
       "vitest/no-disabled-tests": "error",
       "vitest/no-focused-tests": "error",

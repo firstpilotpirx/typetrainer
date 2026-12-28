@@ -142,10 +142,10 @@ Needs: 6
 Files: `scripts/`, `ast-grep/`, `metrics/`, `tests/gate_fixtures/`, `.githooks/`, `.claude/settings.json`, `justfile`
 Needs: 7
 
-- [ ] 8.1 Wire every check of the Rust and React stacks with the `adopt-check-tools` skill; keep the present secret scan in `.githooks/`; `just check` runs them all
-- [ ] 8.2 Show that each check fails on its broken example (`check-gate-fixtures.sh`)
-- [ ] 8.3 Fix what the checks find; no baseline, the code is new
-- [ ] 8.4 Commit the group
+- [x] 8.1 Wire every check of the Rust and React stacks with the `adopt-check-tools` skill; keep the present secret scan in `.githooks/`; `just check` runs them all
+- [x] 8.2 Show that each check fails on its broken example (`check-gate-fixtures.sh`)
+- [x] 8.3 Fix what the checks find; no baseline, the code is new
+- [x] 8.4 Commit the group
 
 ## 9. Documents and release
 

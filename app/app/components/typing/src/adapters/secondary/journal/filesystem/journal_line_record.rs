@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 /// The version of the line format.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
-#[serde(into = "u8", try_from = "u8")]
+#[serde(into = "u8", try_from = "u8", deny_unknown_fields)]
 pub(crate) struct VersionRecord;
 
 const VERSION: u8 = 1;

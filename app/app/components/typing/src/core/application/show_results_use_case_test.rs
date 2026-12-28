@@ -1,15 +1,8 @@
 use std::sync::{Arc, Mutex};
 
-use super::ShowResultsUseCase;
+use super::{ShowResultsUseCase, TestHistoryAggregateRoot, TestIdValueObject};
 use crate::core::domain::journal_record_enum::JournalRecordEnum;
-use crate::core::domain::start_time_value_object::StartTimeValueObject;
-use crate::core::domain::test_end_enum::TestEndEnum;
-use crate::core::domain::test_ending_value_object::TestEndingValueObject;
-use crate::core::domain::test_history_aggregate_root::TestHistoryAggregateRoot;
-use crate::core::domain::test_id_value_object::TestIdValueObject;
-use crate::core::domain::test_length_enum::TestLengthEnum;
-use crate::core::domain::test_start_value_object::TestStartValueObject;
-use crate::core::domain::test_words_value_object::TestWordsValueObject;
+use crate::lib_test::{WHOLE, start};
 
 #[test]
 fn only_a_finished_test_has_results() {
@@ -21,19 +14,12 @@ fn only_a_finished_test_has_results() {
     assert_eq!(show.execute(&test), None);
     record(JournalRecordEnum::TestStarted {
         test: test.clone(),
-        start: TestStartValueObject {
-            length: TestLengthEnum::Short,
-            started_at: StartTimeValueObject::from_text("2026-01-31T08:30:00Z").unwrap(),
-            words: TestWordsValueObject::new(vec!["their".to_owned()]),
-        },
+        start: start("their"),
     });
     assert_eq!(show.execute(&test), None);
     record(JournalRecordEnum::TestFinished {
         test: test.clone(),
-        ending: TestEndingValueObject {
-            ended: TestEndEnum::Time,
-            elapsed_ms: 60_000,
-        },
+        ending: WHOLE,
     });
     assert_eq!(show.execute(&test).unwrap().speed, 0);
 }

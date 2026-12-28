@@ -1,0 +1,7 @@
+✗ openapi: the code no longer generates the committed file
+  api/openapi.yaml
+→ run sh tools/describe.sh and commit the result
+✗ schemas: the code no longer generates the committed file
+  web/src/shared/api/order.txt
+→ run sh tools/schemas.sh and commit the result
+2 outdated files in 2 steps

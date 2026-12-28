@@ -1,5 +1,7 @@
 use std::path::{Path, PathBuf};
 
+use owo_colors::OwoColorize as _;
+
 use super::LauncherConfig;
 
 fn printed(config: &LauncherConfig) -> String {
@@ -18,5 +20,5 @@ fn hands_its_home_folder_and_style_to_the_command() {
     assert!(printed(&plain).starts_with("✗ the settings file ~/s.yaml"));
 
     let colored = plain.styled(false, true, |_| None);
-    assert!(printed(&colored).contains("\u{1b}["));
+    assert!(printed(&colored).starts_with(&"✗".red().bold().to_string()));
 }

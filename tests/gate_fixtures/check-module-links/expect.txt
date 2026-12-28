@@ -1,0 +1,34 @@
+✗ orders reaches inside billing
+components/orders/src/adapters/secondary/payments/gateway/client.rs:7
+use billing::core::domain::Invoice;
+→ call billing only through its gateway: billing::BillingGateway
+✗ a primary adapter imports a secondary one
+components/orders/src/adapters/primary/http/create_order.rs:4
+use crate::adapters::secondary::postgres::PostgresOrders;
+→ take the port from core::application, wire it in orders_config.rs
+✗ the domain uses the application or an adapter
+components/orders/src/core/domain/status.rs:1
+✗ orders calls billing outside its gateway client
+components/orders/src/core/application/place_order.rs:4
+→ move the call to adapters/secondary/<feature>/gateway/ behind a port of core::application
+✗ the app web reaches inside orders
+apps/web/src/jobs.rs:1
+apps/web/src/jobs.rs:4
+→ use only its module config and its gateway: orders::OrdersConfig
+✗ shipping reaches inside billing
+components/shipping/src/adapters/secondary/billing/gateway/billing_client.rs:3
+✗ orders opens its module adapters
+components/orders/src/lib.rs:3
+pub mod adapters;
+✗ shipping has no core/application
+✗ shipping holds a part of its own: services
+components/shipping/src/services
+✗ infra/queue knows the component billing
+infra/queue/Cargo.toml:7
+✗ infra/mail has one user: shipping
+→ move it to components/shipping
+✗ kernel/parcel has one user: shipping
+kernel/src/lib.rs:5
+✗ a source folder is named utils
+components/orders/src/adapters/secondary/utils
+14 broken links in 6 components

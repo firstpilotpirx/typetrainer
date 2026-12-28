@@ -3,7 +3,7 @@ use axum::http::StatusCode;
 use axum::response::IntoResponse as _;
 
 use super::show_results;
-use crate::adapters::primary::typingtest::http::axum_config::use_cases_fixture_test::use_cases;
+use crate::lib_test::use_cases;
 
 #[tokio::test]
 async fn a_test_nobody_finished_has_no_results() {

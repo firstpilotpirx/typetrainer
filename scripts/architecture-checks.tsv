@@ -1,0 +1,47 @@
+# R-181: the table check-architecture-guard.sh reads, one row per required architecture check of a language
+# Fits: any
+#
+# Copy to `scripts/architecture-checks.tsv` unchanged: a row taken out is a check nobody misses.
+# language<TAB>check<TAB>what it protects<TAB>template<TAB>kind
+#
+# kind, and where the check lives in a project:
+#   archunit     <check>.java in a test source set, run by its task
+#   link-rule    an ast-grep rule at the template's path, run by check-module-links.sh
+#   scan-rule    an ast-grep rule at the template's path, run by the ast-grep recipe
+#   import-rule  a rule of .dependency-cruiser.cjs beside the package.json of the app
+#   script       scripts/<check>, run by a stage or task of the gate
+java	LayerDirectionTest	layers inside a component	archunit/LayerDirectionTest.java	archunit
+java	ComponentLayoutTest	folder set of a component	archunit/ComponentLayoutTest.java	archunit
+java	DomainStateTest	closed state of a domain object	archunit/DomainStateTest.java	archunit
+java	SharedCodeTest	shared code that knows no component	archunit/SharedCodeTest.java	archunit
+java	GatewayOnlyCrossComponentTest	links between components	archunit/GatewayOnlyCrossComponentTest.java	archunit
+java	AppsThinnessTest	what an app sees of a component	archunit/AppsThinnessTest.java	archunit
+java	ComponentDomainPurityTest	pure core	archunit/ComponentDomainPurityTest.java	archunit
+java	KernelPurityTest	pure kernel	archunit/KernelPurityTest.java	archunit
+java	NoCyclicDependenciesTest	no cycle of packages	archunit/NoCyclicDependenciesTest.java	archunit
+java	java-core-purity	pure core, right after an edit	ast-grep/rules/java-core-purity.yml	link-rule
+java	java-component-import	links between components, right after an edit	ast-grep/links/java-component-import.yml	link-rule
+rust	core-purity	pure core	ast-grep/rules/core-purity.yml	link-rule
+rust	kernel-purity	pure kernel	ast-grep/rules/kernel-purity.yml	link-rule
+rust	layer-domain-sink	layers inside a component: the domain	ast-grep/rules/layer-domain-sink.yml	link-rule
+rust	layer-application-inward	layers inside a component: the application	ast-grep/rules/layer-application-inward.yml	link-rule
+rust	layer-primary-no-secondary	layers inside a component: primary adapters	ast-grep/rules/layer-primary-no-secondary.yml	link-rule
+rust	layer-secondary-no-primary	layers inside a component: secondary adapters	ast-grep/rules/layer-secondary-no-primary.yml	link-rule
+rust	entity-public-field	closed state of an entity	ast-grep/rules/entity-public-field.yml	scan-rule
+react	no-cycle	no cycle of imports	dependency-cruiser/browser-app.cjs	import-rule
+react	app-features-shared	imports only downwards	dependency-cruiser/browser-app.cjs	import-rule
+react	feature-index-only	a feature reached only through its index	dependency-cruiser/browser-app.cjs	import-rule
+react	feature-knows-no-feature	features that never import each other	dependency-cruiser/browser-app.cjs	import-rule
+react	feature-parts	folder set of a feature	dependency-cruiser/browser-app.cjs	import-rule
+react	model-is-pure	screen logic without React, components or requests	dependency-cruiser/browser-app.cjs	import-rule
+react	shared-knows-no-feature	shared code that knows no feature	dependency-cruiser/browser-app.cjs	import-rule
+react	ts-model-no-request	screen logic without a request	ast-grep/rules/ts-model-no-request.yml	link-rule
+java	check-module-links.sh	links between modules	check-scripts/check-module-links.sh	script
+java	check-module-size.sh	advised size of a module	check-scripts/check-module-size.sh	script
+java	check-api-chain.sh	generated API description and schemas	check-scripts/check-api-chain.sh	script
+rust	check-module-links.sh	links between modules	check-scripts/check-module-links.sh	script
+rust	check-module-size.sh	advised size of a module	check-scripts/check-module-size.sh	script
+rust	check-api-chain.sh	generated API description and schemas	check-scripts/check-api-chain.sh	script
+react	check-module-links.sh	links between modules	check-scripts/check-module-links.sh	script
+react	check-module-size.sh	advised size of a module	check-scripts/check-module-size.sh	script
+react	check-api-chain.sh	generated API description and schemas	check-scripts/check-api-chain.sh	script

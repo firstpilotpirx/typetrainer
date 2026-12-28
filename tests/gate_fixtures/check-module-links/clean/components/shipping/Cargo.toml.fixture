@@ -1,0 +1,8 @@
+[package]
+name = "shipping"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+billing = { path = "../../components/billing" }
+kernel = { path = "../../kernel" }

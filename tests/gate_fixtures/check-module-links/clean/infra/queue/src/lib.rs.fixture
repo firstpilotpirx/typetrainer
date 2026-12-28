@@ -1,0 +1,3 @@
+//! A queue with one reader.
+
+pub struct Queue;

@@ -1,0 +1,19 @@
+Java project: 4 of 14 architecture checks do not run
+✗ missing       LayerDirectionTest             layers inside a component
+→ add           templates/archunit/LayerDirectionTest.java
+✗ switched off  GatewayOnlyCrossComponentTest  @Disabled at GatewayOnlyCrossComponentTest.java:3
+→ remove        the @Disabled line
+Rust project: 4 of 10 architecture checks do not run
+✗ switched off  core-purity                    severity: warning at ast-grep/rules/core-purity.yml:2
+→ set           severity: error
+✗ not run       entity-public-field            closed state of an entity
+→ add           an ast-grep recipe to the justfile (tech-matrix-rust.md)
+✗ switched off  check-module-links.sh          not executable: scripts/check-module-links.sh
+→ run           chmod +x scripts/check-module-links.sh
+✗ not run       check-api-chain.sh             generated API description and schemas
+→ run           scripts/check-api-chain.sh in a stage of scripts/qa.sh
+React project: 4 of 11 architecture checks do not run
+✗ switched off  feature-knows-no-feature       severity: warn at web/.dependency-cruiser.cjs:8
+→ set           severity: "error"
+✗ missing       model-is-pure                  screen logic without React, components or requests
+→ add           templates/dependency-cruiser/browser-app.cjs

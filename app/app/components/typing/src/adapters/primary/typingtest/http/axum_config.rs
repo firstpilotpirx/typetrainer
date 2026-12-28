@@ -24,6 +24,3 @@ pub(crate) fn routes(cases: Arc<TypingUseCases>) -> Router {
 #[cfg(test)]
 #[path = "axum_config_test.rs"]
 mod axum_config_test;
-#[cfg(test)]
-#[path = "use_cases_fixture_test.rs"]
-pub(crate) mod use_cases_fixture_test;

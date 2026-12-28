@@ -29,10 +29,12 @@ fn keeps_the_marks_under_the_fault_for_a_long_line_number_and_a_tab() {
 
     assert_eq!(
         text(&error),
-        "✗ ~/s.yaml:12\n\
-         12 │  colour: red\n   \
-            │  ^^^^^^ unknown setting colour\n\
-         → known settings: port, network, journal_folder, words_file\n"
+        concat!(
+            "✗ ~/s.yaml:12\n",
+            "12 │  colour: red\n",
+            "   │  ^^^^^^ unknown setting colour\n",
+            "→ known settings: port, network, journal_folder, words_file\n",
+        )
     );
 }
 

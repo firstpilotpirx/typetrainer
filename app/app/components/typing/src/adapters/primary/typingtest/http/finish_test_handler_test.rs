@@ -4,10 +4,10 @@ use axum::http::StatusCode;
 use axum::response::IntoResponse as _;
 
 use super::finish_test;
-use crate::adapters::primary::typingtest::http::axum_config::use_cases_fixture_test::use_cases;
 use crate::adapters::primary::typingtest::http::finish_test_request::{
     FinishTestRequest, TestEndRequest,
 };
+use crate::lib_test::use_cases;
 
 #[tokio::test]
 async fn a_test_nobody_typed_cannot_end() {

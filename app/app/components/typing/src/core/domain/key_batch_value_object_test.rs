@@ -1,23 +1,8 @@
 use super::KeyBatchValueObject;
-use crate::core::domain::key_event_value_object::KeyEventValueObject;
-use crate::core::domain::key_kind_enum::KeyKindEnum;
-use crate::core::domain::key_place_value_object::KeyPlaceValueObject;
-use crate::core::domain::typed_key_value_object::TypedKeyValueObject;
+use crate::lib_test::press;
 
 fn batch<const N: usize>(numbers: [u32; N]) -> Option<KeyBatchValueObject> {
-    let keys = numbers.map(|seq| KeyEventValueObject {
-        seq,
-        kind: KeyKindEnum::Press,
-        at_ms: seq,
-        expected: 't',
-        typed: TypedKeyValueObject::from_text("t").unwrap(),
-        place: KeyPlaceValueObject {
-            word: 0,
-            position: seq,
-        },
-        correction: false,
-    });
-    KeyBatchValueObject::from_keys(keys.to_vec())
+    KeyBatchValueObject::from_keys(numbers.map(press).to_vec())
 }
 
 #[test]

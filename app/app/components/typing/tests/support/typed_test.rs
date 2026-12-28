@@ -1,16 +1,27 @@
-//! A trainer in memory and the bodies of its calls.
+//! A trainer in memory and the calls about one test.
+
+#[path = "call_json.rs"]
+mod call_json;
+#[path = "fake_journal_repository.rs"]
+mod fake_journal_repository;
+#[path = "fake_random_service.rs"]
+mod fake_random_service;
+#[path = "fake_word_list_repository.rs"]
+mod fake_word_list_repository;
 
 use std::sync::Arc;
 
 use axum::Router;
+use axum::http::{Method, StatusCode};
 use serde_json::{Value, json};
 use typing::{TypingConfig, TypingPorts};
 
-use super::fake_journal_repository::FakeJournalRepository;
-use super::fake_random_service::FakeRandomService;
-use super::fake_word_list_repository::FakeWordListRepository;
+use call_json::call_json;
+pub(crate) use fake_journal_repository::FakeJournalRepository;
+use fake_random_service::FakeRandomService;
+use fake_word_list_repository::FakeWordListRepository;
 
-pub(crate) const TEST: &str = "/api/tests/000000000000000000000000000000aa";
+const TEST: &str = "/api/tests/000000000000000000000000000000aa";
 
 pub(crate) async fn trainer(journal: &Arc<FakeJournalRepository>) -> Router {
     let ports = TypingPorts {
@@ -19,6 +30,16 @@ pub(crate) async fn trainer(journal: &Arc<FakeJournalRepository>) -> Router {
         random: Arc::new(FakeRandomService::default()),
     };
     TypingConfig::connect(ports).await.unwrap()
+}
+
+/// Sends a call about the test: its last part and its body; the results are read without one.
+pub(crate) async fn send(router: &Router, call: &str, body: Value) -> (StatusCode, Value) {
+    let method = if body.is_null() {
+        Method::GET
+    } else {
+        Method::POST
+    };
+    call_json(router, method, &format!("{TEST}/{call}"), body.to_string()).await
 }
 
 /// The first batch of a test: right presses of `t`, one per number.

@@ -1,0 +1,12 @@
+id: layer-primary-no-secondary
+valid:
+  - "use crate::core::application::order_repository::OrderRepository;"
+  - "use crate::adapters::primary::http::axum_config::routes;"
+  - "use crate::core::domain::{secondary::SecondaryColourValueObject, order_entity::OrderEntity};"
+invalid:
+  - "use crate::adapters::secondary::postgres::PostgresOrderRepository;"
+  - "use crate::adapters::secondary;"
+  - "use crate::adapters::{primary::http::routes, secondary::postgres::PostgresOrderRepository};"
+  - "use super::super::secondary::postgres::PostgresOrderRepository;"
+  - "fn f() { let orders = crate::adapters::secondary::postgres::connect(); }"
+  - "fn f(orders: &crate::adapters::secondary::PostgresOrderRepository) {}"

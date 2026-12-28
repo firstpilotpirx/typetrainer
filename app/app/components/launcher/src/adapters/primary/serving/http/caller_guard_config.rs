@@ -14,8 +14,10 @@ use super::show_page_handler::CALLS;
 use crate::core::domain::page_link_value_object::SCHEME;
 
 /// The page loads only its own files and stands in no frame of another page.
-const CONTENT_POLICY: &str = "default-src 'self'; base-uri 'none'; form-action 'none'; \
-     frame-ancestors 'none'; object-src 'none'";
+const CONTENT_POLICY: &str = concat!(
+    "default-src 'self'; base-uri 'none'; form-action 'none'; ",
+    "frame-ancestors 'none'; object-src 'none'",
+);
 /// What the browser must keep to, on every answer.
 const RULES: [(HeaderName, HeaderValue); 3] = [
     (

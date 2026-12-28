@@ -1,25 +1,26 @@
 //! Random numbers of the operating system through the running component.
 
 #[cfg(test)]
+#[path = "support/built_in_trainer.rs"]
+mod built_in_trainer;
+#[cfg(test)]
 #[path = "support/call_json.rs"]
 mod call_json;
 
 use axum::http::Method;
-use call_json::call_json;
-use typing::TypingConfig;
 
 #[tokio::test]
 async fn two_tests_have_other_ids_and_words() {
     let folder = tempfile::tempdir().unwrap();
-    let config = TypingConfig {
-        words_file: None,
-        journal_folder: folder.path().to_owned(),
+    let router = built_in_trainer::built_in_trainer(folder.path()).await;
+    let new_test = async || {
+        let body = r#"{"seconds":60}"#.to_owned();
+        let (_, test) = call_json::call_json(&router, Method::POST, "/api/tests", body).await;
+        test
     };
-    let router = config.build().await.unwrap();
-    let body = || r#"{"seconds":60}"#.to_owned();
 
-    let (_, first) = call_json(&router, Method::POST, "/api/tests", body()).await;
-    let (_, second) = call_json(&router, Method::POST, "/api/tests", body()).await;
+    let first = new_test().await;
+    let second = new_test().await;
 
     assert_ne!(first["id"], second["id"]);
     assert_ne!(first["words"], second["words"]);

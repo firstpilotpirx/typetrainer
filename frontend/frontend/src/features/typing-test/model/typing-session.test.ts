@@ -91,6 +91,40 @@ it("takes letters, spaces, Backspace and Tab from the browser, nothing else", as
   expect(taken).toEqual([true, true, true, false, false, false, false, true]);
 });
 
+it("a held Tab gives only one new test", async () => {
+  const { calls, session } = await open();
+
+  expect(session.press(press("Tab", { repeat: true }))).toBe(true);
+
+  expect(calls.startTest).toHaveBeenCalledOnce();
+});
+
+it("records nothing before the first letter and no letter after the last one", async () => {
+  const letters = ["t", "h", "e", "i", "r", " ", "a", " "];
+  const { calls, session } = await open();
+  session.release(press("Enter"));
+  for (const key of letters) session.press(press(key));
+  session.press(press("x"));
+  session.press(press("Shift"));
+  await vi.advanceTimersByTimeAsync(1000);
+
+  const { lastCall } = calls.recordKeys.mock;
+  const typed = [...letters, "Shift"].map((name): unknown => expect.objectContaining({ typed: name }));
+  expect(lastCall).toEqual(["t1", expect.objectContaining({ keys: typed }), false]);
+});
+
+it("shows only the test of the last wish", async () => {
+  const { calls, session } = await open();
+  session.chooseLength(120);
+  session.chooseLength(60);
+  await settle();
+  session.press(press("t"));
+  await vi.advanceTimersByTimeAsync(1000);
+
+  expect(session.getView().test).toMatchObject({ secondsLeft: 59 });
+  expect(calls.recordKeys).toHaveBeenCalledExactlyOnceWith("t3", expect.anything(), false);
+});
+
 it("starts with the first letter and records from it on", async () => {
   const { calls, session } = await open();
   session.press(press("Shift"));

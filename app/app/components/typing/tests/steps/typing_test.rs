@@ -6,11 +6,11 @@ use serde_json::{Value, json};
 use typing::{TypingConfig, TypingPorts};
 
 use crate::TypingWorld;
-use crate::support::call_json::call_json;
-use crate::support::fake_journal_repository::FakeJournalRepository;
-use crate::support::fake_random_service::FakeRandomService;
-use crate::support::fake_word_list_repository::FakeWordListRepository;
-use crate::support::typist::Typist;
+use crate::support::{
+    call_json::call_json, fake_journal_repository::FakeJournalRepository,
+    fake_random_service::FakeRandomService, fake_word_list_repository::FakeWordListRepository,
+    typist::Typist,
+};
 
 const SECONDS: u32 = 60;
 const SECOND_MS: u32 = 1_000;

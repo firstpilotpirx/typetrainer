@@ -1,35 +1,19 @@
 //! `POST /api/tests/{id}/keys`: repeated, wrong and unwritten batches.
 
 #[cfg(test)]
-#[path = "support/call_json.rs"]
-mod call_json;
-#[cfg(test)]
-#[path = "support/fake_journal_repository.rs"]
-mod fake_journal_repository;
-#[cfg(test)]
-#[path = "support/fake_random_service.rs"]
-mod fake_random_service;
-#[cfg(test)]
-#[path = "support/fake_word_list_repository.rs"]
-mod fake_word_list_repository;
-#[cfg(test)]
 #[path = "support/typed_test.rs"]
 mod typed_test;
 
-use std::sync::Arc;
-use std::sync::atomic::Ordering;
+use std::sync::{Arc, atomic::Ordering};
 
-use axum::Router;
-use axum::http::{Method, StatusCode};
-use call_json::call_json;
-use fake_journal_repository::FakeJournalRepository;
+use axum::{Router, http::StatusCode};
 use serde_json::{Value, json};
-use typed_test::{TEST, first_keys, trainer};
+use typed_test::{FakeJournalRepository, first_keys, trainer};
 
+/// Sends keys; every refusal says why.
 #[cfg(test)]
 async fn send(router: &Router, body: &Value) -> StatusCode {
-    let path = format!("{TEST}/keys");
-    let (status, answer) = call_json(router, Method::POST, &path, body.to_string()).await;
+    let (status, answer) = typed_test::send(router, "keys", body.clone()).await;
     let told = answer["message"]
         .as_str()
         .is_some_and(|text| !text.is_empty());

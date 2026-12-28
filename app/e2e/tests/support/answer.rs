@@ -36,10 +36,14 @@ pub(crate) async fn ask(
 ) -> io::Result<Answer> {
     let mut stream = TcpStream::connect(address).await?;
     let length = body.len();
-    let request = format!(
-        "{line} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\
-         Content-Type: application/json\r\nContent-Length: {length}\r\n\r\n{body}"
-    );
+    let request = [
+        format!("{line} HTTP/1.1"),
+        format!("Host: {host}"),
+        "Connection: close".to_owned(),
+        "Content-Type: application/json".to_owned(),
+        format!("Content-Length: {length}\r\n\r\n{body}"),
+    ]
+    .join("\r\n");
     stream.write_all(request.as_bytes()).await?;
     let mut text = String::new();
     stream.read_to_string(&mut text).await?;

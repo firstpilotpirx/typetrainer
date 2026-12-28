@@ -13,8 +13,20 @@ const PROGRAM = path.resolve(
 /** Printed when the trainer is ready. */
 const READY = "Press Ctrl+C to stop";
 
+const HERE = process.cwd();
+
 /** One line of the journal. */
 export type JournalLine = Readonly<Record<string, unknown>>;
+
+function isJournalLine(value: unknown): value is JournalLine {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function journalLine(text: string): JournalLine {
+  const line: unknown = JSON.parse(text);
+  if (!isJournalLine(line)) throw new Error(`no line of a journal: ${text}`);
+  return line;
+}
 
 async function freePort(): Promise<number> {
   const server = createServer().listen(0, "127.0.0.1");
@@ -35,7 +47,12 @@ async function ready(program: ChildProcess): Promise<void> {
   throw new Error("the trainer did not start");
 }
 
-/** The built program with a home folder, settings, a port and a journal of its own. */
+/**
+ * The built program with a home folder, settings, a port and a journal of its own.
+ *
+ * A worker of Playwright runs one test at a time, so its working folder is the home folder of the
+ * trainer of that test.
+ */
 export class Trainer {
   private program: ChildProcess | undefined;
 
@@ -47,13 +64,13 @@ export class Trainer {
   /** A trainer that is not started yet; its tests hold the given words, or the built-in ones when none is given. */
   static async prepare(words: readonly string[] = []): Promise<Trainer> {
     const trainer = new Trainer(await mkdtemp(path.join(tmpdir(), "typetrainer-")), await freePort());
-    const lines = [`port: ${String(trainer.port)}`, `journal_folder: ${trainer.journalFolder}`];
+    process.chdir(trainer.home);
+    const lines = [`port: ${String(trainer.port)}`, `journal_folder: ${path.join(trainer.home, "journal")}`];
     if (words.length > 0) {
-      const list = path.join(trainer.home, "words.txt");
-      await writeFile(list, words.join("\n"));
-      lines.push(`words_file: ${list}`);
+      await writeFile("words.txt", words.join("\n"));
+      lines.push(`words_file: ${path.join(trainer.home, "words.txt")}`);
     }
-    await writeFile(trainer.settingsFile, `${lines.join("\n")}\n`);
+    await writeFile("settings.yaml", `${lines.join("\n")}\n`);
     return trainer;
   }
 
@@ -61,18 +78,10 @@ export class Trainer {
     return `http://127.0.0.1:${String(this.port)}`;
   }
 
-  private get settingsFile(): string {
-    return path.join(this.home, "settings.yaml");
-  }
-
-  private get journalFolder(): string {
-    return path.join(this.home, "journal");
-  }
-
   /** Starts it, or starts it again on the same port with the same journal. */
   async start(): Promise<void> {
     if (this.program !== undefined) throw new Error("the trainer runs already");
-    this.program = spawn(PROGRAM, ["serve", "--config", this.settingsFile], {
+    this.program = spawn(PROGRAM, ["serve", "--config", path.join(this.home, "settings.yaml")], {
       env: { HOME: this.home },
       stdio: ["ignore", "pipe", "inherit"],
     });
@@ -91,16 +100,17 @@ export class Trainer {
 
   /** Every line of the journal; none before the first test is typed. */
   async journal(): Promise<JournalLine[]> {
-    const text = await readFile(path.join(this.journalFolder, "journal.jsonl"), "utf8");
+    const text = await readFile("journal/journal.jsonl", "utf8");
     return text
       .split("\n")
       .filter((line) => line !== "")
-      .map((line): JournalLine => JSON.parse(line));
+      .map((line) => journalLine(line));
   }
 
   /** Stops it and deletes everything it wrote. */
   async remove(): Promise<void> {
     await this.stop();
+    process.chdir(HERE);
     await rm(this.home, { recursive: true, force: true });
   }
 }

@@ -1,0 +1,4 @@
+.githooks/pre-commit runs the full gate; the gate runs once per change, not in a hook
+.githooks/pre-push runs the full gate; the gate runs once per change, not in a hook
+.githooks/pre-commit never scans the staged changes for secrets
+.githooks/commit-msg is missing

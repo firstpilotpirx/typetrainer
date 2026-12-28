@@ -1,0 +1,3 @@
+[workspace]
+members = ["apps/*", "components/*", "infra/*", "kernel"]
+resolver = "3"

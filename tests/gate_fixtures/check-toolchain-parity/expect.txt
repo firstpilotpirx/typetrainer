@@ -1,0 +1,4 @@
+[R-123] components/orders/rust-toolchain.toml overrides the workspace toolchain
+[R-122] app/app/components/billing/Cargo.toml inherits no lints
+[R-122] app/app/components/billing/Cargo.toml declares a [profile.*] section
+[R-122] app/e2e/Cargo.toml inherits no lints

@@ -2,8 +2,9 @@
 
 use async_trait::async_trait;
 
-use crate::core::application::word_list_error::WordListError;
-use crate::core::application::word_list_repository::WordListRepository;
+use crate::core::application::{
+    word_list_error::WordListError, word_list_repository::WordListRepository,
+};
 use crate::core::domain::word_list_value_object::WordListValueObject;
 
 const WORDS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/words/words.txt"));

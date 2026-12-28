@@ -1,23 +1,10 @@
-use super::TestHistoryAggregateRoot;
-use crate::core::domain::journal_record_enum::JournalRecordEnum;
-use crate::core::domain::key_batch_value_object::KeyBatchValueObject;
-use crate::core::domain::key_event_value_object::KeyEventValueObject;
-use crate::core::domain::key_kind_enum::KeyKindEnum;
-use crate::core::domain::key_place_value_object::KeyPlaceValueObject;
-use crate::core::domain::start_time_value_object::StartTimeValueObject;
-use crate::core::domain::test_end_enum::TestEndEnum;
-use crate::core::domain::test_ending_value_object::TestEndingValueObject;
-use crate::core::domain::test_id_value_object::TestIdValueObject;
-use crate::core::domain::test_length_enum::TestLengthEnum;
-use crate::core::domain::test_start_value_object::TestStartValueObject;
-use crate::core::domain::test_words_value_object::TestWordsValueObject;
-use crate::core::domain::typed_key_value_object::TypedKeyValueObject;
-use crate::core::domain::typing_test_entity::TypingTestEntity;
-
-const ENDING: TestEndingValueObject = TestEndingValueObject {
-    ended: TestEndEnum::Time,
-    elapsed_ms: 60_000,
+use super::{
+    JournalRecordEnum, KeyBatchValueObject, TestHistoryAggregateRoot, TestIdValueObject,
+    TestStartValueObject, TypingTestEntity,
 };
+use crate::core::domain::test_length_enum::TestLengthEnum;
+use crate::core::domain::test_words_value_object::TestWordsValueObject;
+use crate::lib_test::{WHOLE, press, start};
 
 fn id(low: u64) -> TestIdValueObject {
     TestIdValueObject::from_numbers(0, low)
@@ -27,28 +14,8 @@ fn words(word: &str) -> TestWordsValueObject {
     TestWordsValueObject::new(vec![word.to_owned()])
 }
 
-fn start(word: &str) -> TestStartValueObject {
-    TestStartValueObject {
-        length: TestLengthEnum::Short,
-        started_at: StartTimeValueObject::from_text("2026-01-31T08:30:00Z").unwrap(),
-        words: words(word),
-    }
-}
-
 fn batch<const N: usize>(numbers: [u32; N]) -> KeyBatchValueObject {
-    let keys = numbers.map(|seq| KeyEventValueObject {
-        seq,
-        kind: KeyKindEnum::Press,
-        at_ms: 0,
-        expected: 't',
-        typed: TypedKeyValueObject::from_text("t").unwrap(),
-        place: KeyPlaceValueObject {
-            word: 0,
-            position: seq,
-        },
-        correction: false,
-    });
-    KeyBatchValueObject::from_keys(keys.to_vec()).unwrap()
+    KeyBatchValueObject::from_keys(numbers.map(press).to_vec()).unwrap()
 }
 
 /// Records the keys as the use case does; says how many facts that took.
@@ -142,11 +109,11 @@ fn a_finished_test_has_a_result_and_takes_no_more_keys() {
     type_keys(&mut history, [0]);
     assert_eq!(history.result(&id(1)), None);
 
-    history.apply(history.ended(&id(1), ENDING).unwrap());
+    history.apply(history.ended(&id(1), WHOLE).unwrap());
 
     let result = history.result(&id(1)).cloned();
     assert!(result.is_some());
-    assert_eq!(history.ended(&id(1), ENDING), None);
+    assert_eq!(history.ended(&id(1), WHOLE), None);
     assert_eq!(type_keys(&mut history, [1]), 0);
     history.apply(JournalRecordEnum::TestStarted {
         test: id(1),
@@ -162,9 +129,9 @@ fn facts_about_an_unknown_test_change_nothing() {
 
     history.apply(JournalRecordEnum::TestFinished {
         test: id(1),
-        ending: ENDING,
+        ending: WHOLE,
     });
 
     assert_eq!(history.result(&id(1)), None);
-    assert_eq!(history.ended(&id(1), ENDING), None);
+    assert_eq!(history.ended(&id(1), WHOLE), None);
 }

@@ -4,8 +4,8 @@ use axum::http::StatusCode;
 use axum::response::IntoResponse as _;
 
 use super::record_keys;
-use crate::adapters::primary::typingtest::http::axum_config::use_cases_fixture_test::use_cases;
 use crate::adapters::primary::typingtest::http::record_keys_request::RecordKeysRequest;
+use crate::lib_test::use_cases;
 
 async fn send(id: &str) -> StatusCode {
     let request = RecordKeysRequest {

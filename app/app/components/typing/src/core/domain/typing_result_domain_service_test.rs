@@ -1,26 +1,20 @@
-use super::TypingResultDomainService;
-use crate::core::domain::key_event_value_object::KeyEventValueObject;
+use super::{
+    KeyEventValueObject, TestEndingValueObject, TestLengthEnum, TypingResultDomainService,
+    TypingResultValueObject,
+};
 use crate::core::domain::key_kind_enum::KeyKindEnum;
-use crate::core::domain::key_place_value_object::KeyPlaceValueObject;
 use crate::core::domain::test_end_enum::TestEndEnum;
-use crate::core::domain::test_ending_value_object::TestEndingValueObject;
-use crate::core::domain::test_length_enum::TestLengthEnum;
-use crate::core::domain::typed_key_value_object::TypedKeyValueObject;
-use crate::core::domain::typing_result_value_object::TypingResultValueObject;
+use crate::lib_test::{self, typed};
 
-const RIGHT: &str = "a";
+const RIGHT: &str = "t";
 const WRONG: &str = "b";
 
-/// A press at a place of the text "aaa…".
-fn press(at_ms: u32, typed: &str, position: u32) -> KeyEventValueObject {
+/// A press at a place of the text "ttt…".
+fn press(at_ms: u32, text: &str, position: u32) -> KeyEventValueObject {
     KeyEventValueObject {
-        seq: 0,
-        kind: KeyKindEnum::Press,
         at_ms,
-        expected: 'a',
-        typed: TypedKeyValueObject::from_text(typed).unwrap(),
-        place: KeyPlaceValueObject { word: 0, position },
-        correction: false,
+        typed: typed(text),
+        ..lib_test::press(position)
     }
 }
 
@@ -32,11 +26,7 @@ fn row(presses: impl IntoIterator<Item = (u32, &'static str)>) -> Vec<KeyEventVa
 }
 
 fn whole(keys: &[KeyEventValueObject]) -> TypingResultValueObject {
-    let ending = TestEndingValueObject {
-        ended: TestEndEnum::Time,
-        elapsed_ms: 60_000,
-    };
-    TypingResultDomainService::count(TestLengthEnum::Short, ending, keys)
+    TypingResultDomainService::count(TestLengthEnum::Short, lib_test::WHOLE, keys)
 }
 
 fn stopped(elapsed_ms: u32, keys: &[KeyEventValueObject]) -> TypingResultValueObject {

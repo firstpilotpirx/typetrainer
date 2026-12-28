@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist", // a "//" inside a string stays: "http://example.test"
+  },
+  "include": ["src/**/*.ts"]
+}

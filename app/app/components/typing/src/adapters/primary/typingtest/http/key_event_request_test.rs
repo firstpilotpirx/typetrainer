@@ -1,12 +1,13 @@
 use serde_json::json;
 
-use super::KeyEventRequest;
-use crate::core::domain::key_event_value_object::KeyEventValueObject;
-use crate::core::domain::key_kind_enum::KeyKindEnum;
+use super::{KeyEventRequest, KeyEventValueObject, KeyKindEnum};
+
+const SEQ: u32 = 3;
+const AT_MS: u32 = 250;
 
 fn key(expected: &str, typed: &str) -> Result<KeyEventValueObject, &'static str> {
     let body = json!({
-        "seq": 3, "kind": "release", "at_ms": 250, "expected": expected, "typed": typed,
+        "seq": SEQ, "kind": "release", "at_ms": AT_MS, "expected": expected, "typed": typed,
         "word": 1, "position": 2, "correction": true,
     });
     let request: KeyEventRequest = serde_json::from_value(body).unwrap();
@@ -17,7 +18,7 @@ fn key(expected: &str, typed: &str) -> Result<KeyEventValueObject, &'static str>
 fn every_field_reaches_the_key() {
     let key = key("t", "Shift").unwrap();
 
-    assert_eq!((key.seq, key.at_ms, key.expected), (3, 250, 't'));
+    assert_eq!((key.seq, key.at_ms, key.expected), (SEQ, AT_MS, 't'));
     assert_eq!(key.kind, KeyKindEnum::Release);
     assert_eq!(key.typed.as_str(), "Shift");
     assert_eq!((key.place.word, key.place.position), (1, 2));

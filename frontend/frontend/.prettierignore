@@ -4,5 +4,7 @@ pnpm-lock.yaml
 # Generated files keep the layout of their generator
 src/shared/api/schemas.ts
 src/app/theme/theme.css
+# Copied word for word from SchemaStore
+schemas/package.json.schema.json
 eslint/kit-plugin.js
 .dependency-cruiser.cjs

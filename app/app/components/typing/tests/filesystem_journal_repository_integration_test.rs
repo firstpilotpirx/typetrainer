@@ -1,6 +1,9 @@
 //! The journal file: its rights, its lines and what it survives.
 
 #[cfg(test)]
+#[path = "support/built_in_trainer.rs"]
+mod built_in_trainer;
+#[cfg(test)]
 #[path = "support/call_json.rs"]
 mod call_json;
 
@@ -10,8 +13,8 @@ use std::path::Path;
 
 use axum::Router;
 use axum::http::{Method, StatusCode};
+use built_in_trainer::built_in_trainer as trainer;
 use call_json::call_json;
-use typing::TypingConfig;
 
 const TEST: &str = "/api/tests/000000000000000000000000000000aa";
 const FIRST_KEYS: &str = r#"{
@@ -21,15 +24,6 @@ const FIRST_KEYS: &str = r#"{
 const STARTED_LINE: &str = r#"{"type":"test_started","v":1,"test":"000000000000000000000000000000aa","mode":"normal","seconds":60,"started_at":"2026-01-31T09:30:00+01:00","words":["their"]}"#;
 const KEY_LINE: &str = r#"{"type":"key","v":1,"test":"000000000000000000000000000000aa","seq":0,"kind":"press","at_ms":0,"expected":"t","typed":"r","word":0,"position":0,"correction":false}"#;
 const FINISHED_LINE: &str = r#"{"type":"test_finished","v":1,"test":"000000000000000000000000000000aa","ended":"stopped","elapsed_ms":700}"#;
-
-#[cfg(test)]
-async fn trainer(folder: &Path) -> Router {
-    let config = TypingConfig {
-        words_file: None,
-        journal_folder: folder.to_owned(),
-    };
-    config.build().await.unwrap()
-}
 
 #[cfg(test)]
 async fn send_first_keys(router: &Router) -> StatusCode {

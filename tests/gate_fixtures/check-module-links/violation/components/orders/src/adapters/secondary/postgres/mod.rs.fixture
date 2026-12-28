@@ -1,0 +1,3 @@
+use crate::core::application::place_order::OrderRepository;
+
+pub(crate) struct PostgresOrders;

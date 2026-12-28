@@ -1,0 +1,9 @@
+//! The payments of an order, as the billing component knows them.
+
+use std::sync::Arc;
+
+use crate::core::application::place_order::Payments;
+use billing::BillingGateway;
+use billing::core::domain::Invoice;
+
+pub(crate) struct Client(Arc<BillingGateway>, Option<Invoice>);

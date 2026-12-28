@@ -31,12 +31,12 @@ async fn first_words(text: &[u8], count: usize) -> Result<Vec<Value>, String> {
 
 #[tokio::test]
 async fn a_file_of_another_system_is_read_the_same() {
-    let mut words = first_words("\u{feff}caf\u{e9}\r\n\r\nits \r\n".as_bytes(), 2)
+    let mut words = first_words("\u{feff}\u{e9}clair\r\n\r\nits \r\n".as_bytes(), 2)
         .await
         .unwrap();
 
     words.sort_by_key(ToString::to_string);
-    assert_eq!(words, ["caf\u{e9}", "its"]);
+    assert_eq!(words, ["its", "\u{e9}clair"]);
 }
 
 #[tokio::test]

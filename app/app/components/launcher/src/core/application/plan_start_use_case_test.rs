@@ -4,14 +4,14 @@ use std::pin::pin;
 use std::sync::Arc;
 use std::task::{Context, Poll, Waker};
 
-use super::PlanStartUseCase;
+use super::{
+    DeviceAccessEnum, PageLinkValueObject, PlanStartUseCase, PortUseEnum, StartPlanEnum,
+    TrainerSettingsValueObject,
+};
 use crate::core::application::computer_address_service::MockComputerAddressService;
 use crate::core::application::port_probe_service::MockPortProbeService;
-use crate::core::domain::device_access_enum::DeviceAccessEnum;
-use crate::core::domain::page_link_value_object::PageLinkValueObject;
-use crate::core::domain::port_use_enum::PortUseEnum;
-use crate::core::domain::start_plan_enum::StartPlanEnum;
-use crate::core::domain::trainer_settings_value_object::TrainerSettingsValueObject;
+
+const PORT: u16 = 4747;
 
 /// The answer of a future whose ports answer at once.
 fn now<T>(future: impl Future<Output = T>) -> T {
@@ -25,7 +25,7 @@ fn plan(used: PortUseEnum, network: bool, device: Option<&'static str>) -> Start
     let mut ports = MockPortProbeService::new();
     ports
         .expect_probe()
-        .withf(|port| *port == 4747)
+        .withf(|port| *port == PORT)
         .return_const(used);
     let mut addresses = MockComputerAddressService::new();
     addresses.expect_own().returning(|| "own".to_owned());
@@ -41,14 +41,14 @@ fn plan(used: PortUseEnum, network: bool, device: Option<&'static str>) -> Start
 
 fn serve(devices: DeviceAccessEnum) -> StartPlanEnum {
     StartPlanEnum::Serve {
-        link: PageLinkValueObject::of("own", 4747),
+        link: PageLinkValueObject::of("own", PORT),
         devices,
     }
 }
 
 #[test]
 fn a_running_trainer_is_reused() {
-    let link = PageLinkValueObject::of("own", 4747);
+    let link = PageLinkValueObject::of("own", PORT);
 
     assert_eq!(
         plan(PortUseEnum::Trainer, false, None),
@@ -66,7 +66,7 @@ fn another_program_keeps_its_port() {
 
 #[test]
 fn other_devices_are_told_only_about_an_open_page() {
-    let open = DeviceAccessEnum::Open(PageLinkValueObject::of("device", 4747));
+    let open = DeviceAccessEnum::Open(PageLinkValueObject::of("device", PORT));
 
     assert_eq!(
         plan(PortUseEnum::Free, false, Some("device")),

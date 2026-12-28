@@ -4,8 +4,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use axum::Router;
-use utoipa::OpenApi as _;
-use utoipa::openapi::OpenApi;
+use utoipa::{OpenApi as _, openapi::OpenApi};
 
 use crate::adapters::primary::typingtest::http::axum_config;
 use crate::adapters::primary::typingtest::http::openapi_config::OpenapiConfig;

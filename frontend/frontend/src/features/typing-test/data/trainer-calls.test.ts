@@ -41,6 +41,13 @@ it("tells a silent trainer", async () => {
   answerWith(() => Promise.reject(new TypeError("failed")));
 
   await expect(trainerCalls.checkTrainer()).resolves.toEqual({ kind: "silent" });
+  await expect(trainerCalls.recordKeys(id, { keys: [] }, false)).resolves.toEqual({ kind: "silent" });
+});
+
+it("finds the trainer running", async () => {
+  answerWith(() => Promise.resolve(Response.json({ name: "typetrainer", version: "0.1.0" })));
+
+  await expect(trainerCalls.checkTrainer()).resolves.toEqual({ kind: "done", value: undefined });
 });
 
 it.each([

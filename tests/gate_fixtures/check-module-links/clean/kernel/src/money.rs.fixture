@@ -1,0 +1,3 @@
+use crate::currency::CurrencyValueObject;
+
+pub struct MoneyValueObject(CurrencyValueObject, i64);

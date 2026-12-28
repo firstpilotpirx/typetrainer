@@ -1,0 +1,48 @@
+# R-155, R-171, R-172, R-174: the validator table check-file-types.sh reads, one row per tracked file type
+# Fits: any
+#
+# key<TAB>validator stage; the key is a last extension with its dot, or a base
+# name for a file with no extension or a dotfile. Every row names the qa.sh
+# stage that reads files of that type; `editorconfig` checks only layout.
+.rs	lint
+.feature	unit tests
+.toml	toml
+.lock	deny
+.md	docs
+.sh	recipes
+.tsv	architecture rules
+.yml	architecture-guard
+.yaml	editorconfig
+.json	editorconfig
+.jsonc	page unused
+.ts	page lint
+.tsx	page lint
+.js	page lint
+.cjs	page modules
+.css	page format
+.html	page format
+.svg	editorconfig
+.png	page design
+.fixture	architecture rules
+.txt	architecture rules
+.editorconfig	editorconfig
+.gitignore	editorconfig
+.gitkeep	editorconfig
+.node-version	page packages
+.prettierignore	page format
+.markdownlint-cli2.yaml	docs
+justfile	recipes
+LICENSE-APACHE	typos
+LICENSE-MIT	typos
+pre-commit	recipes
+commit-msg	recipes
+.gitleaks.toml	secrets
+.jscpd.json	dup
+.spectral.yaml	api
+.syncpackrc.json	page versions
+.prettierrc.json	page format
+.dependency-cruiser.cjs	page modules
+.size-limit.json	page size
+.openspec.yaml	editorconfig
+.dependency-cruiser.cjs.fixture	architecture rules
+.size-limit.json.fixture	architecture rules

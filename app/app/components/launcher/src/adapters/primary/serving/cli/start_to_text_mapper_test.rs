@@ -5,12 +5,14 @@ use crate::adapters::primary::serving::cli::terminal_style_config::TerminalStyle
 use crate::core::domain::device_access_enum::DeviceAccessEnum;
 use crate::core::domain::page_link_value_object::PageLinkValueObject;
 
+const PORT: u16 = 4747;
+
 fn mapper() -> StartToTextMapper {
     StartToTextMapper::new(PathBuf::from("/h"), TerminalStyleConfig::new(false))
 }
 
 fn link(address: &str) -> PageLinkValueObject {
-    PageLinkValueObject::of(address, 4747)
+    PageLinkValueObject::of(address, PORT)
 }
 
 #[test]
@@ -48,8 +50,10 @@ fn a_busy_port_is_named_with_the_way_to_another_one() {
 
     assert_eq!(
         taken(4747),
-        "✗ port 4747 is used by another program\n\
-         Set another one, such as port: 4748, in ~/s.yaml\n"
+        concat!(
+            "✗ port 4747 is used by another program\n",
+            "Set another one, such as port: 4748, in ~/s.yaml\n",
+        )
     );
     assert!(taken(65535).contains("such as port: 65534"));
 }

@@ -32,17 +32,15 @@ fn allows_origin(origin: &str) -> bool {
 }
 
 /// An address of a computer in a local network.
-fn address() -> Ipv4Addr {
-    Ipv4Addr::new(10, 0, 0, 7)
-}
+const ADDRESS: Ipv4Addr = Ipv4Addr::new(10, 0, 0, 7);
 
 #[test]
 fn takes_requests_to_this_computer() {
     for host in ["computer", "Computer:4747", "[::1]:4747", "[::1]"] {
         assert!(allows_host(host), "{host}");
     }
-    assert!(allows_host(&address().to_string()));
-    assert!(allows_host(&format!("{}:4747", address())));
+    assert!(allows_host(&ADDRESS.to_string()));
+    assert!(allows_host(&format!("{ADDRESS}:4747")));
 }
 
 #[test]
@@ -57,7 +55,7 @@ fn refuses_foreign_and_broken_host_names() {
     ] {
         assert!(!allows_host(host), "{host}");
     }
-    assert!(!allows_host(&format!("{}.trainer.example", address())));
+    assert!(!allows_host(&format!("{ADDRESS}.trainer.example")));
     assert!(!guard().allows(&HeaderMap::new()));
 }
 

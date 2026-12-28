@@ -1,6 +1,6 @@
 //! The settings on a real disk, read through the component.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use launcher::LauncherConfig;
 use tempfile::TempDir;
@@ -26,33 +26,42 @@ fn refused(home: &Path, file: Option<&Path>) -> String {
     String::from_utf8(printed).unwrap()
 }
 
+/// The port, whether the network may open the page, the journal folder and the word list.
+#[cfg(test)]
+fn read(home: &Path, file: Option<&Path>) -> (u16, bool, PathBuf, Option<PathBuf>) {
+    let settings = LauncherConfig::new(home.to_path_buf())
+        .load_settings_command()
+        .run(file, &mut Vec::new())
+        .unwrap();
+    (
+        settings.port(),
+        settings.network(),
+        settings.journal_folder().to_owned(),
+        settings.words_file().map(Path::to_owned),
+    )
+}
+
 #[test]
 fn reads_every_setting() {
     let home = home_with(
         "port: 5000\nnetwork: true\njournal_folder: ~/journal\nwords_file: /lists/own.txt\n",
     );
 
-    let settings = LauncherConfig::new(home.path().to_path_buf())
-        .load_settings_command()
-        .run(None, &mut Vec::new())
-        .unwrap();
+    let (port, network, journal_folder, words_file) = read(home.path(), None);
 
-    assert_eq!(settings.port(), 5000);
-    assert!(settings.network());
-    assert_eq!(settings.journal_folder(), home.path().join("journal"));
-    assert_eq!(settings.words_file(), Some(Path::new("/lists/own.txt")));
+    assert_eq!(port, 5000);
+    assert!(network);
+    assert_eq!(journal_folder, home.path().join("journal"));
+    assert_eq!(words_file, Some("/lists/own.txt".into()));
 }
 
 #[test]
 fn takes_the_defaults_without_a_file_and_creates_none() {
     let home = tempfile::tempdir().unwrap();
 
-    let settings = LauncherConfig::new(home.path().to_path_buf())
-        .load_settings_command()
-        .run(None, &mut Vec::new())
-        .unwrap();
+    let (port, ..) = read(home.path(), None);
 
-    assert_eq!(settings.port(), 4747);
+    assert_eq!(port, 4747);
     assert_eq!(std::fs::read_dir(home.path()).unwrap().count(), 0);
 }
 
@@ -62,13 +71,9 @@ fn reads_only_the_named_file() {
     let other = home.path().join("other.yaml");
     std::fs::write(&other, "port: 6000\n").unwrap();
 
-    let settings = LauncherConfig::new(home.path().to_path_buf())
-        .load_settings_command()
-        .run(Some(&other), &mut Vec::new())
-        .unwrap();
+    let (port, network, ..) = read(home.path(), Some(&other));
 
-    assert_eq!(settings.port(), 6000);
-    assert!(!settings.network());
+    assert_eq!((port, network), (6000, false));
 }
 
 #[test]

@@ -1,0 +1,3 @@
+use crate::core::application::InvoiceRepository;
+
+pub(crate) struct PostgresInvoiceRepository;

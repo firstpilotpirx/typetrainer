@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Writes the long files of this tree, so the repository does not hold them.
+set -euo pipefail
+
+lines() {
+  awk -v count="$1" -v line="$2" 'BEGIN { while (count-- > 0) print line }'
+}
+mkdir -p components/orders/src/core/domain web/src/features/cart/model
+lines 9900 'const LINE: u8 = 1;' >components/orders/src/core/domain/order.rs
+lines 20000 'const LINE: u8 = 1;' >components/orders/src/core/domain/order_test.rs
+lines 40 'export const line = 1;' >web/src/features/cart/model/totals.ts
+lines 20000 'export const line = 1;' >web/src/features/cart/model/totals.test.ts

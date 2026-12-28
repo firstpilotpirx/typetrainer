@@ -1,0 +1,5 @@
+use orders::{Order, OrdersConfig};
+
+fn run() {
+    println!("{}", orders::adapters::primary::http::NAME);
+}

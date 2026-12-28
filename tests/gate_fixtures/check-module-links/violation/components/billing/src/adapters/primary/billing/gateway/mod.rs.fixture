@@ -1,0 +1,3 @@
+use crate::core::application::InvoiceRepository;
+
+pub struct BillingGateway(Box<dyn InvoiceRepository>);

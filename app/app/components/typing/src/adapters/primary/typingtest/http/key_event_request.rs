@@ -3,10 +3,10 @@
 use serde::Deserialize;
 use utoipa::ToSchema;
 
-use crate::core::domain::key_event_value_object::KeyEventValueObject;
-use crate::core::domain::key_kind_enum::KeyKindEnum;
-use crate::core::domain::key_place_value_object::KeyPlaceValueObject;
-use crate::core::domain::typed_key_value_object::TypedKeyValueObject;
+use crate::core::domain::{
+    key_event_value_object::KeyEventValueObject, key_kind_enum::KeyKindEnum,
+    key_place_value_object::KeyPlaceValueObject, typed_key_value_object::TypedKeyValueObject,
+};
 
 /// A key goes down or up.
 #[derive(Debug, Clone, Copy, Deserialize, ToSchema)]

@@ -1,31 +1,25 @@
-use super::JournalLineToDomainMapper;
-use crate::adapters::secondary::journal::filesystem::journal_line_record::{
-    JournalLineRecord, KeyKindRecord, VersionRecord,
+use super::{
+    JournalLineRecord, JournalLineToDomainMapper, JournalRecordEnum, KeyEventValueObject,
+    KeyKindEnum, KeyKindRecord, KeyPlaceValueObject, StartTimeValueObject, TestEndEnum,
+    TestEndingValueObject, TestIdValueObject, TestLengthEnum, TestStartValueObject, VersionRecord,
 };
-use crate::core::domain::journal_record_enum::JournalRecordEnum;
-use crate::core::domain::key_event_value_object::KeyEventValueObject;
-use crate::core::domain::key_kind_enum::KeyKindEnum;
-use crate::core::domain::key_place_value_object::KeyPlaceValueObject;
-use crate::core::domain::start_time_value_object::StartTimeValueObject;
-use crate::core::domain::test_end_enum::TestEndEnum;
-use crate::core::domain::test_ending_value_object::TestEndingValueObject;
-use crate::core::domain::test_id_value_object::TestIdValueObject;
-use crate::core::domain::test_length_enum::TestLengthEnum;
-use crate::core::domain::test_start_value_object::TestStartValueObject;
-use crate::core::domain::test_words_value_object::TestWordsValueObject;
-use crate::core::domain::typed_key_value_object::TypedKeyValueObject;
+use crate::lib_test::{start, typed};
+
+const SEQ: u32 = 7;
+const AT_MS: u32 = 1_234;
+const PLACE: KeyPlaceValueObject = KeyPlaceValueObject {
+    word: 2,
+    position: 5,
+};
 
 fn key(kind: KeyKindEnum) -> KeyEventValueObject {
     KeyEventValueObject {
-        seq: 7,
+        seq: SEQ,
         kind,
-        at_ms: 1234,
+        at_ms: AT_MS,
         expected: ' ',
-        typed: TypedKeyValueObject::from_text("Backspace").unwrap(),
-        place: KeyPlaceValueObject {
-            word: 2,
-            position: 5,
-        },
+        typed: typed("Backspace"),
+        place: PLACE,
         correction: true,
     }
 }
@@ -38,7 +32,7 @@ fn every_fact_comes_back_from_its_line() {
         start: TestStartValueObject {
             length: TestLengthEnum::Long,
             started_at: StartTimeValueObject::from_text("2026-01-31T09:30:00+01:00").unwrap(),
-            words: TestWordsValueObject::new(vec!["their".to_owned()]),
+            ..start("their")
         },
     }];
     facts.extend(

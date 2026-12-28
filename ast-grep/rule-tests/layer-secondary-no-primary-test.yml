@@ -1,0 +1,11 @@
+id: layer-secondary-no-primary
+valid:
+  - "use crate::core::application::order_repository::OrderRepository;"
+  - "use crate::adapters::secondary::postgres::order_row::OrderRow;"
+  - "use crate::core::domain::primary::PrimaryKeyValueObject;"
+invalid:
+  - "use crate::adapters::primary::http::CreateOrderRequest;"
+  - "use crate::adapters::{primary::http::CreateOrderRequest, secondary::postgres::OrderRow};"
+  - "use super::super::primary::http::CreateOrderRequest;"
+  - "fn f() { crate::adapters::primary::http::serve(); }"
+  - "fn f(request: &crate::adapters::primary::CreateOrderRequest) {}"

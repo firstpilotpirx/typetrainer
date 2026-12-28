@@ -21,6 +21,14 @@ export class TypingPage {
     await this.text.waitFor();
   }
 
+  /** Opens the page and types some letters of its first test, which it returns. */
+  async begin(count: number): Promise<string> {
+    await this.open();
+    const first = await this.letters();
+    await this.typeRight(count);
+    return first;
+  }
+
   /** The letters on the screen. */
   async letters(): Promise<string> {
     return (await this.text.textContent()) ?? "";

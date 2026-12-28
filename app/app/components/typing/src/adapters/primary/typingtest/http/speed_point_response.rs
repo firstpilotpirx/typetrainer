@@ -3,8 +3,9 @@
 use serde::Serialize;
 use utoipa::ToSchema;
 
-use super::results_response::from_thousandths;
 use crate::core::domain::speed_point_value_object::SpeedPointValueObject;
+
+const THOUSAND: f64 = 1_000.0;
 
 /// The speed of the 5 seconds before a moment of the test.
 #[derive(Debug, Clone, PartialEq, Serialize, ToSchema)]
@@ -24,6 +25,11 @@ impl From<&SpeedPointValueObject> for SpeedPointResponse {
             speed: from_thousandths(point.speed),
         }
     }
+}
+
+/// A figure of the results, which are counted in thousandths.
+pub(crate) fn from_thousandths(number: u32) -> f64 {
+    f64::from(number) / THOUSAND
 }
 
 #[cfg(test)]

@@ -10,7 +10,9 @@ test("Page opened", async ({ page }) => {
 
   await expect(page).toHaveTitle("typetrainer");
   await expect(typing.secondsLeft).toHaveText("60");
-  await expect(typing.text).toHaveText(/^([a-z]+ )+$/);
+  await expect(typing.text).toHaveText(/^[a-z ]+$/);
+  const words = (await typing.letters()).trimEnd().split(" ");
+  expect(words.filter((word) => word === "")).toEqual([]);
   expect((await typing.looks(3)).join(" ")).toBe("current coming coming");
   await expect(page.getByRole("alert")).toHaveCount(0);
   expect(complaints).toEqual([]);
@@ -90,7 +92,7 @@ test("The trainer is back before the first letter", async ({ page, trainer }) =>
   await page.keyboard.press("Escape");
   await expect(typing.figure("Accuracy")).toContainText("100");
   const presses = (await trainer.journal()).filter(({ kind }) => kind === "press");
-  expect(presses.map(({ typed }) => typed).join("")).toBe(`${typed}`);
+  expect(presses.map(({ typed }) => typed).join("")).toBe(typed);
 });
 
 test("A new text asked for while the trainer is stopped comes when it is back", async ({ page, trainer }) => {

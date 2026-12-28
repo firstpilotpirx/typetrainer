@@ -1,0 +1,6 @@
+{
+  printf 'openapi: 3.1.0\npaths: {}\ncomponents:\n  schemas:\n    Order:\n      properties:\n'
+  while read -r field type; do
+    printf '        %s: { type: %s }\n' "${field}" "${type}"
+  done <backend/order.fields
+} >api/openapi.yaml

@@ -1,0 +1,8 @@
+# gitleaks (R-153): the default rules on every file of the repository.
+[extend]
+useDefault = true
+
+# WHY: git tracks none of these folders; they hold downloaded packages and build output
+[[allowlists]]
+description = "build output"
+paths = ['''(^|/)(target|node_modules|dist|\.git|\.qa|test-results)/''']

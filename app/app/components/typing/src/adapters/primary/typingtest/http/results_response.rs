@@ -3,10 +3,8 @@
 use serde::Serialize;
 use utoipa::ToSchema;
 
-use super::speed_point_response::SpeedPointResponse;
+use super::speed_point_response::{SpeedPointResponse, from_thousandths};
 use crate::core::domain::typing_result_value_object::TypingResultValueObject;
-
-const THOUSAND: f64 = 1_000.0;
 
 /// How the user typed one test.
 #[derive(Debug, Clone, PartialEq, Serialize, ToSchema)]
@@ -38,10 +36,6 @@ impl From<&TypingResultValueObject> for ResultsResponse {
                 .collect(),
         }
     }
-}
-
-pub(crate) fn from_thousandths(number: u32) -> f64 {
-    f64::from(number) / THOUSAND
 }
 
 #[cfg(test)]

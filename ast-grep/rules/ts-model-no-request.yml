@@ -1,0 +1,21 @@
+# R-164: model/ of a browser feature sends no request (R-180)
+id: ts-model-no-request
+language: typescript
+severity: error
+message: "model/ of a feature sends a request: it holds screen logic only (R-180)"
+note: "Send the request in the feature's data/ and hand the answer to model/."
+files:
+  - "**/src/features/*/model/**/*.ts"
+ignores:
+  - "**/*.test.ts"
+  - "**/*.spec.ts"
+rule:
+  any:
+    - kind: call_expression
+      has:
+        field: function
+        regex: "^((window|globalThis|self)\\.)?fetch$|^navigator\\.sendBeacon$"
+    - kind: new_expression
+      has:
+        field: constructor
+        regex: "^((window|globalThis|self)\\.)?(XMLHttpRequest|WebSocket|EventSource)$"

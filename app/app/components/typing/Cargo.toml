@@ -5,9 +5,6 @@ edition.workspace = true
 license.workspace = true
 publish.workspace = true
 
-[lints]
-workspace = true
-
 [dependencies]
 async-trait.workspace = true
 axum.workspace = true
@@ -25,6 +22,9 @@ http-body-util.workspace = true
 tempfile.workspace = true
 tokio.workspace = true
 tower.workspace = true
+
+[lints]
+workspace = true
 
 [[test]]
 name = "cucumber_integration"

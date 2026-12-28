@@ -1,17 +1,12 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
-use super::StartTestUseCase;
-use crate::core::application::random_error::RandomError;
-use crate::core::application::random_service::RandomService;
+use super::{
+    RandomError, RandomService, StartTestUseCase, TestHistoryAggregateRoot, TestIdValueObject,
+    TestLengthEnum, WordListValueObject,
+};
 use crate::core::domain::journal_record_enum::JournalRecordEnum;
-use crate::core::domain::start_time_value_object::StartTimeValueObject;
-use crate::core::domain::test_history_aggregate_root::TestHistoryAggregateRoot;
-use crate::core::domain::test_id_value_object::TestIdValueObject;
-use crate::core::domain::test_length_enum::TestLengthEnum;
-use crate::core::domain::test_start_value_object::TestStartValueObject;
-use crate::core::domain::test_words_value_object::TestWordsValueObject;
-use crate::core::domain::word_list_value_object::WordListValueObject;
+use crate::lib_test;
 
 #[derive(Debug, Default)]
 struct CountingRandom(AtomicU64);
@@ -68,11 +63,7 @@ fn words_that_become_recent_are_avoided_from_then_on() {
         .unwrap()
         .apply(JournalRecordEnum::TestStarted {
             test: TestIdValueObject::from_numbers(9, 9),
-            start: TestStartValueObject {
-                length: TestLengthEnum::Short,
-                started_at: StartTimeValueObject::from_text("2026-01-31T08:30:00Z").unwrap(),
-                words: TestWordsValueObject::new(vec!["word7".to_owned()]),
-            },
+            start: lib_test::start("word7"),
         });
 
     let test = start.execute(TestLengthEnum::Short).unwrap();

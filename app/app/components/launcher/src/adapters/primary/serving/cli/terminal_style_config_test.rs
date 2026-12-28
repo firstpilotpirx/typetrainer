@@ -1,3 +1,5 @@
+use owo_colors::OwoColorize as _;
+
 use super::TerminalStyleConfig;
 
 fn detect(flag: bool, terminal: bool, variables: &[(&str, &str)]) -> TerminalStyleConfig {
@@ -48,7 +50,15 @@ fn colors_every_piece_or_none() {
         pieces(TerminalStyleConfig::new(false)),
         ["✓ x", "● x", "✗ x", "x", "x", "x"]
     );
-    for piece in pieces(TerminalStyleConfig::new(true)) {
-        assert!(piece.contains("\u{1b}["), "{piece}");
-    }
+    assert_eq!(
+        pieces(TerminalStyleConfig::new(true)),
+        [
+            format!("{} x", "✓".green().bold()),
+            format!("{} x", "●".cyan().bold()),
+            format!("{} {}", "✗".red().bold(), "x".bold()),
+            "x".cyan().to_string(),
+            "x".red().to_string(),
+            "x".dimmed().to_string(),
+        ]
+    );
 }

@@ -1,0 +1,12 @@
+# R-174: a line of text holds at most 120 characters, a table row any number
+# Fits: any
+#
+# Copy to `.markdownlint-cli2.yaml` in the project's root.
+config:
+  MD013:
+    line_length: 120
+    tables: false
+# Skipped: files OpenSpec generates, and planning documents in OpenSpec's own format.
+ignores:
+  - ".claude/**"
+  - "openspec/changes/**"

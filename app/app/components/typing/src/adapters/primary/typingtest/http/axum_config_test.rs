@@ -3,7 +3,7 @@ use axum::http::{Request, StatusCode};
 use tower::ServiceExt as _;
 
 use super::routes;
-use super::use_cases_fixture_test::use_cases;
+use crate::lib_test::use_cases;
 
 #[tokio::test]
 async fn every_call_has_one_method() {

@@ -69,13 +69,20 @@ it("shows why the trainer refused", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent("there are no random numbers");
 });
 
-it("sends the keys when the page is hidden", async () => {
+it.each([
+  { event: "pagehide", state: "visible", sent: true },
+  { event: "visibilitychange", state: "hidden", sent: true },
+  { event: "visibilitychange", state: "visible", sent: false },
+] as const)("on $event of a $state page sends the keys at once: $sent", async ({ event, state, sent }) => {
   render(<App />);
   await screen.findByRole("timer");
   await userEvent.keyboard("t");
+  const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue(state);
   act(() => {
-    globalThis.dispatchEvent(new Event("pagehide"));
+    document.dispatchEvent(new Event(event, { bubbles: true }));
   });
+  visibility.mockRestore();
 
-  expect(fetching).toHaveBeenCalledWith(expect.stringContaining("/keys"), expect.objectContaining({ keepalive: true }));
+  const closing = fetching.mock.calls.filter(([url]) => url.endsWith("/keys"));
+  expect(closing).toHaveLength(sent ? 1 : 0);
 });

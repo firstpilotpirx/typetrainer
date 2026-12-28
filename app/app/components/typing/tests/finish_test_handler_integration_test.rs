@@ -1,36 +1,14 @@
 //! `POST /api/tests/{id}/finish`: a repeated end, an unknown test and an unwritten end.
 
 #[cfg(test)]
-#[path = "support/call_json.rs"]
-mod call_json;
-#[cfg(test)]
-#[path = "support/fake_journal_repository.rs"]
-mod fake_journal_repository;
-#[cfg(test)]
-#[path = "support/fake_random_service.rs"]
-mod fake_random_service;
-#[cfg(test)]
-#[path = "support/fake_word_list_repository.rs"]
-mod fake_word_list_repository;
-#[cfg(test)]
 #[path = "support/typed_test.rs"]
 mod typed_test;
 
-use std::sync::Arc;
-use std::sync::atomic::Ordering;
+use std::sync::{Arc, atomic::Ordering};
 
-use axum::Router;
-use axum::http::{Method, StatusCode};
-use call_json::call_json;
-use fake_journal_repository::FakeJournalRepository;
-use serde_json::{Value, json};
-use typed_test::{TEST, first_keys, trainer};
-
-#[cfg(test)]
-async fn send(router: &Router, call: &str, body: Value) -> (StatusCode, Value) {
-    let path = format!("{TEST}/{call}");
-    call_json(router, Method::POST, &path, body.to_string()).await
-}
+use axum::http::StatusCode;
+use serde_json::json;
+use typed_test::{FakeJournalRepository, first_keys, send, trainer};
 
 #[tokio::test]
 async fn a_test_ends_once_and_takes_no_more_keys() {

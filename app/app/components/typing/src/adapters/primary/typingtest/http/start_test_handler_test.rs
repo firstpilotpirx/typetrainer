@@ -2,8 +2,8 @@ use axum::Json;
 use axum::extract::State;
 
 use super::start_test;
-use crate::adapters::primary::typingtest::http::axum_config::use_cases_fixture_test::use_cases;
 use crate::adapters::primary::typingtest::http::start_test_request::StartTestRequest;
+use crate::lib_test::use_cases;
 
 #[tokio::test]
 async fn a_known_length_gives_a_test() {

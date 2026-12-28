@@ -3,5 +3,18 @@
     "allow": [
       "Bash(~/.claude/bin/kit:*)"
     ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hook-post-write.sh"
+          }
+        ]
+      }
+    ]
   }
 }
