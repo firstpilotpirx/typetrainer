@@ -104,38 +104,38 @@ Needs: 4, 5
 Files: `frontend/frontend/`, `frontend/e2e/`, `api-chain.tsv`, `app/app/apps/typetrainer/`
 Needs: 6
 
-- [ ] 7.1 Create the React app and its browser tests, generate `shared/api/schemas.ts` from `api/openapi.yaml`, embed the built page and its fonts in the program
-- [ ] 7.2 Build own tokens and components after the agreed mock, light and dark
-- [ ] 7.3 Red: test for "Page opened"
-- [ ] 7.4 Green: make "Page opened" pass
-- [ ] 7.5 Red: test for "Right and wrong letters"
-- [ ] 7.6 Green: make "Right and wrong letters" pass
-- [ ] 7.7 Red: test for "Corrected letter"
-- [ ] 7.8 Green: make "Corrected letter" pass
-- [ ] 7.9 Red: test for "Clock waits for the first letter"
-- [ ] 7.10 Green: make "Clock waits for the first letter" pass
-- [ ] 7.11 Red: test for "Longer test"
-- [ ] 7.12 Green: make "Longer test" pass
-- [ ] 7.13 Red: test for "Time is over"
-- [ ] 7.14 Green: make "Time is over" pass
-- [ ] 7.15 Red: test for "New text"
-- [ ] 7.16 Green: make "New text" pass
-- [ ] 7.17 Red: test for "Early finish"
-- [ ] 7.18 Green: make "Early finish" pass
-- [ ] 7.19 Red: test for "Escape before typing"
-- [ ] 7.20 Green: make "Escape before typing" pass
-- [ ] 7.21 Red: test for "Keys outside a test"
-- [ ] 7.22 Green: make "Keys outside a test" pass
-- [ ] 7.23 Red: test for "Page closed during a test"
-- [ ] 7.24 Green: make "Page closed during a test" pass
-- [ ] 7.25 Red: test for "The trainer stopped while the page is open"
-- [ ] 7.26 Green: make "The trainer stopped while the page is open" pass
-- [ ] 7.27 Red: test for "The trainer is back"
-- [ ] 7.28 Green: make "The trainer is back" pass
-- [ ] 7.29 Red: test for "No network"
-- [ ] 7.30 Green: make "No network" pass
-- [ ] 7.31 Add design tests of the test and result screens against the agreed pictures, with the parts design § Interface mock leaves out removed from the pictures
-- [ ] 7.32 Commit the group
+- [x] 7.1 Create the React app and its browser tests, generate `shared/api/schemas.ts` from `api/openapi.yaml`, embed the built page and its fonts in the program
+- [x] 7.2 Build own tokens and components after the agreed mock, light and dark
+- [x] 7.3 Red: test for "Page opened"
+- [x] 7.4 Green: make "Page opened" pass
+- [x] 7.5 Red: test for "Right and wrong letters"
+- [x] 7.6 Green: make "Right and wrong letters" pass
+- [x] 7.7 Red: test for "Corrected letter"
+- [x] 7.8 Green: make "Corrected letter" pass
+- [x] 7.9 Red: test for "Clock waits for the first letter"
+- [x] 7.10 Green: make "Clock waits for the first letter" pass
+- [x] 7.11 Red: test for "Longer test"
+- [x] 7.12 Green: make "Longer test" pass
+- [x] 7.13 Red: test for "Time is over"
+- [x] 7.14 Green: make "Time is over" pass
+- [x] 7.15 Red: test for "New text"
+- [x] 7.16 Green: make "New text" pass
+- [x] 7.17 Red: test for "Early finish"
+- [x] 7.18 Green: make "Early finish" pass
+- [x] 7.19 Red: test for "Escape before typing"
+- [x] 7.20 Green: make "Escape before typing" pass
+- [x] 7.21 Red: test for "Keys outside a test"
+- [x] 7.22 Green: make "Keys outside a test" pass
+- [x] 7.23 Red: test for "Page closed during a test"
+- [x] 7.24 Green: make "Page closed during a test" pass
+- [x] 7.25 Red: test for "The trainer stopped while the page is open"
+- [x] 7.26 Green: make "The trainer stopped while the page is open" pass
+- [x] 7.27 Red: test for "The trainer is back"
+- [x] 7.28 Green: make "The trainer is back" pass
+- [x] 7.29 Red: test for "No network"
+- [x] 7.30 Green: make "No network" pass
+- [x] 7.31 Add design tests of the test and result screens against the agreed pictures, with the parts design § Interface mock leaves out removed from the pictures
+- [x] 7.32 Commit the group
 
 ## 8. Local checks
 

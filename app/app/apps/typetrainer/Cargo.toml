@@ -13,5 +13,6 @@ workspace = true
 clap.workspace = true
 env_logger.workspace = true
 launcher.workspace = true
+rust-embed.workspace = true
 tokio.workspace = true
 typing.workspace = true

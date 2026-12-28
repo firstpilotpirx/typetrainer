@@ -10,11 +10,17 @@ use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
 use launcher::LauncherConfig;
+use rust_embed::RustEmbed;
 use tokio::signal::unix::{SignalKind, signal};
 use typing::TypingConfig;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
-const PAGE: &[u8] = include_bytes!("../page/index.html");
+
+/// The built page: its scripts, styles and fonts. A test build works without it.
+#[derive(Debug, RustEmbed)]
+#[folder = "../../../../frontend/frontend/dist"]
+#[allow_missing = true]
+struct PageFiles;
 
 /// A local touch-typing trainer.
 #[derive(Debug, Parser)]
@@ -38,7 +44,7 @@ enum Command {
 }
 
 fn page(file: &str) -> Option<Cow<'static, [u8]>> {
-    (file == "index.html").then_some(Cow::Borrowed(PAGE))
+    PageFiles::get(file).map(|found| found.data)
 }
 
 /// Ends at Ctrl+C or at the end of the user's session; a signal counts from this call on.

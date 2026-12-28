@@ -1,0 +1,30 @@
+@import "tailwindcss";
+@import "./theme/theme.css";
+
+/* The typed text on a computer without a system font of its kind. */
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+
+  body {
+    @apply bg-background font-body text-body text-text;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+@utility stroke-dashed {
+  stroke-dasharray: 3 3;
+}

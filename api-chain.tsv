@@ -1,2 +1,3 @@
 # step<TAB>command, run from the repository root<TAB>generated path; in the order they run
 openapi	cargo run --quiet --manifest-path app/app/Cargo.toml --bin openapi -- api/openapi.yaml	api/openapi.yaml
+schemas	pnpm --dir frontend/frontend exec orval	frontend/frontend/src/shared/api/schemas.ts
