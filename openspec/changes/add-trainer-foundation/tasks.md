@@ -11,7 +11,7 @@ Needs: none
 Files: `app/app/components/typing/`, `scripts/`
 Needs: 1
 
-- [ ] 2.1 Write the script that makes `words.txt` from `wordlist-english` 1.2.1; commit the list, SCOWL's copyright text and the source note
+- [ ] 2.1 Write the bash and jq script that makes `words.txt` from `wordlist-english` 1.2.1; commit the list, SCOWL's copyright text and the source note
 - [ ] 2.2 Red: test for "Built-in words"
 - [ ] 2.3 Green: make "Built-in words" pass
 - [ ] 2.4 Red: test for "Recent words are avoided"

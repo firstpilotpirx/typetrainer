@@ -35,7 +35,7 @@ In this change the menu holds only Test, and the result screen holds the three f
 | Screens' language | English | the words are English and the repository is public | several languages |
 | Page's components | own small components on own Tailwind tokens that follow the mock | the kit's component package is private; a public repository must build without it and must not hold its code. This departs from the kit's TypeScript matrix rule to take components from `@kit/components`: the project's rule that nothing private enters the repository ranks higher | the private package, or a copy of it |
 | Built mock pages | not committed; only their sources and pictures | a built page holds the private components' code | committing the HTML |
-| Word list | exactly 5000 words of SCOWL (American spelling, a to z, 2 to 12 letters, blocked words removed): all of size 10, the commonest, then an even pick over the alphabet from size 20 to fill up; taken from the npm package `wordlist-english` 1.2.1 by a script at development time; the result `words.txt` is committed with SCOWL's copyright text | sorted by how common words are; its licence allows copies with the notice; no download when building | lists from web search logs: unclear licence, many non-words |
+| Word list | exactly 5000 words of SCOWL (American spelling, a to z, 2 to 12 letters and the word "a", blocked words removed): all of size 10, the commonest, then an even pick over the alphabet from size 20 to fill up; taken from the npm package `wordlist-english` 1.2.1 by a bash and jq script at development time; the result `words.txt` is committed with SCOWL's copyright text | sorted by how common words are; its licence allows copies with the notice; no download when building | lists from web search logs: unclear licence, many non-words |
 
 ### API
 
@@ -49,7 +49,7 @@ Described in Rust with utoipa, written to `api/openapi.yaml`, turned into Zod sc
 | `POST /api/tests/{id}/finish` | `ended`: `time` or `stopped`; `elapsed_ms` | the results |
 | `GET /api/tests/{id}/results` | — | the results; 404 for an unknown or unfinished test |
 
-- Key event: `seq`, `kind` (`press`, `release`), `at_ms` since the first letter, `expected`, `typed` (one letter, `Backspace`, or `Dead` for a press that gave no letter), `word` (its index in the test), `position` (in the word; the space after a word is its last position), `correction` (the press types again a place that held a mistake).
+- Key event: `seq`, `kind` (`press`, `release`), `at_ms` since the first letter, `expected`, `typed` (one letter, `Backspace`, or a key name of § Typing model), `word` (its index in the test), `position` (in the word; the space after a word is its last position), `correction` (the press types again a place that held a mistake).
 - Results: `speed`, `accuracy`, `consistency`, `speed_by_time` (a list of `second`, `speed`, one point per 5 seconds). Finishing a finished test again answers with the same results.
 - Errors: a JSON body with `message`; the status is 400, 403, 404 or 500.
 - A new test is written to the journal with its first key batch, so texts skipped with Tab leave no trace.
@@ -65,8 +65,9 @@ Described in Rust with utoipa, written to `api/openapi.yaml`, turned into Zod sc
 
 - The page handles one letter per place: a wrong letter takes the place of the expected one and the cursor moves on. Backspace goes back one place, also into an earlier word.
 - A test gets `seconds` × 5 words, enough for 300 words per minute.
-- Presses with Cmd, Ctrl or Alt, and auto-repeat of a held key, are not typing and are not recorded.
-- Shift is accepted: the letter received is compared. A press that gives no letter (a dead key) is recorded as `Dead`, does not move the cursor and is no letter press; Shift alone is not recorded.
+- Every other key inside a test is recorded too, with its name in `typed`: `Dead` (a press that gave no letter), `Shift`, `Control`, `Alt`, `Meta`, and `Other` for the rest and for any key pressed together with Cmd, Ctrl or Alt. These keys do not move the cursor and are no letter presses.
+- A test is recorded from its first letter to its end. The auto-repeat of a held key is no press.
+- The letter received is compared, whatever the layout or Shift.
 
 ### Counting
 
