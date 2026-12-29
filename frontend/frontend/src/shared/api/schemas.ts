@@ -64,16 +64,15 @@ export const KeyEventRequest = zod.strictObject({
 export type KeyEventRequest = zod.input<typeof KeyEventRequest>;
 export type KeyEventRequestOutput = zod.output<typeof KeyEventRequest>;
 
-export const startedTestRequestSecondsMin = 60;
-export const startedTestRequestSecondsMax = 120;
-export const startedTestRequestSecondsMultipleOf = 60;
+export const startedTestRequestSecondsMin = 10;
+export const startedTestRequestSecondsMax = 300;
 
 export const startedTestRequestWordsMin = 1;
 
 
 
 export const StartedTestRequest = zod.strictObject({
-  "seconds": zod.int().min(startedTestRequestSecondsMin).max(startedTestRequestSecondsMax).multipleOf(startedTestRequestSecondsMultipleOf).describe('How long the test lasts: 60 or 120.'),
+  "seconds": zod.int().min(startedTestRequestSecondsMin).max(startedTestRequestSecondsMax).describe('How long the test lasts: 10 to 300.'),
   "started_at": zod.iso.datetime({"offset":true}).describe('The date and time of the first letter with the offset of the time zone.'),
   "words": zod.array(zod.string()).min(startedTestRequestWordsMin).describe('The text, word by word.')
 }).describe('What the trainer needs to know of a test it may have forgotten.');
@@ -123,23 +122,21 @@ export const ResultsResponse = zod.strictObject({
 export type ResultsResponse = zod.input<typeof ResultsResponse>;
 export type ResultsResponseOutput = zod.output<typeof ResultsResponse>;
 
-export const startTestRequestSecondsMin = 60;
-export const startTestRequestSecondsMax = 120;
-export const startTestRequestSecondsMultipleOf = 60;
+export const startTestRequestSecondsMin = 10;
+export const startTestRequestSecondsMax = 300;
 
 
 
 export const StartTestRequest = zod.strictObject({
-  "seconds": zod.int().min(startTestRequestSecondsMin).max(startTestRequestSecondsMax).multipleOf(startTestRequestSecondsMultipleOf).describe('How long the test lasts: 60 or 120.')
+  "seconds": zod.int().min(startTestRequestSecondsMin).max(startTestRequestSecondsMax).describe('How long the test lasts: 10 to 300.')
 }).describe('The wish for a new test.');
 
 export type StartTestRequest = zod.input<typeof StartTestRequest>;
 export type StartTestRequestOutput = zod.output<typeof StartTestRequest>;
 
 export const startTestResponseIdRegExp = new RegExp('^[0-9a-f]{32}$');
-export const startTestResponseSecondsMin = 60;
-export const startTestResponseSecondsMax = 120;
-export const startTestResponseSecondsMultipleOf = 60;
+export const startTestResponseSecondsMin = 10;
+export const startTestResponseSecondsMax = 300;
 
 export const startTestResponseWordsMin = 1;
 
@@ -147,7 +144,7 @@ export const startTestResponseWordsMin = 1;
 
 export const StartTestResponse = zod.strictObject({
   "id": zod.string().regex(startTestResponseIdRegExp).describe('32 hexadecimal digits.'),
-  "seconds": zod.int().min(startTestResponseSecondsMin).max(startTestResponseSecondsMax).multipleOf(startTestResponseSecondsMultipleOf).describe('How long the test lasts: 60 or 120.'),
+  "seconds": zod.int().min(startTestResponseSecondsMin).max(startTestResponseSecondsMax).describe('How long the test lasts: 10 to 300.'),
   "words": zod.array(zod.string()).min(startTestResponseWordsMin).describe('The text, word by word.')
 }).describe('A new test.');
 

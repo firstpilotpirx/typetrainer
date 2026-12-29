@@ -41,7 +41,7 @@ test("Clock waits for the first letter", async ({ page }) => {
 
   await page.clock.fastForward(30_000);
 
-  await expect(typing.secondsLeft).toHaveText("60");
+  await expect(typing.timeLeft).toHaveText("1:00");
 });
 
 test("Time is over", async ({ page, trainer }) => {
@@ -50,7 +50,7 @@ test("Time is over", async ({ page, trainer }) => {
   await typing.open();
   await typing.typeRight(5);
   await page.clock.fastForward(50_000);
-  await expect(typing.secondsLeft).toHaveText(/^\d$/);
+  await expect(typing.timeLeft).toHaveText(/^\d$/);
   await expect(typing.text).toBeVisible();
 
   await page.clock.fastForward(10_000);
@@ -66,19 +66,82 @@ test("Longer test", async ({ page, trainer }) => {
   const typing = new TypingPage(page);
   await typing.open();
 
-  await page.getByText("120 s").click();
+  await page.getByText("5 min").click();
 
-  await expect(typing.secondsLeft).toHaveText("120");
+  await expect(typing.timeLeft).toHaveText("5:00");
   await typing.typeRight(3);
-  await page.clock.fastForward(70_000);
-  await expect(typing.secondsLeft).toHaveText(/^(4\d|50)$/);
+  await page.clock.fastForward(250_000);
+  await expect(typing.timeLeft).toHaveText(/^(4\d|50)$/);
+  await expect(typing.text).toBeVisible();
   await page.clock.fastForward(50_000);
   await expect(typing.figure("Speed")).toBeVisible();
   const journal = await trainer.journal();
-  expect(journal.at(0)).toMatchObject({ type: "test_started", seconds: 120 });
+  expect(journal.at(0)).toMatchObject({ type: "test_started", seconds: 300 });
   expect(String(journal.at(0)?.["started_at"])).toMatch(/\+0[12]:00$/);
-  expect(journal.at(-1)).toMatchObject({ type: "test_finished", elapsed_ms: 120_000 });
+  expect(journal.at(-1)).toMatchObject({ type: "test_finished", elapsed_ms: 300_000 });
+  const chart = page.getByRole("img", { name: /Speed during the test/ });
+  const drawing = await chart.boundingBox();
+  const lastLabel = await chart.getByText("300 s", { exact: true }).boundingBox();
+  const rightOf = (box: typeof drawing) => (box?.x ?? Number.NaN) + (box?.width ?? Number.NaN);
+  expect(rightOf(lastLabel)).toBeLessThanOrEqual(rightOf(drawing));
 });
+
+test("Own length", async ({ page, trainer }) => {
+  await page.clock.install();
+  const typing = new TypingPage(page);
+  await typing.open();
+  await typing.openLengthField();
+
+  await page.keyboard.type("90");
+  await page.keyboard.press("Enter");
+
+  await expect(typing.timeLeft).toHaveText("1:30");
+  await expect(page.getByRole("radio", { name: "1:30" })).toBeChecked();
+  await typing.typeRight(3);
+  await page.clock.fastForward(90_000);
+  await expect(typing.figure("Speed")).toBeVisible();
+  const journal = await trainer.journal();
+  expect(journal.at(0)).toMatchObject({ type: "test_started", seconds: 90 });
+  expect(journal.at(-1)).toMatchObject({ type: "test_finished", ended: "time", elapsed_ms: 90_000 });
+});
+
+test("Time left in a long test", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-01-31T09:30:00Z") });
+  const typing = new TypingPage(page);
+  await typing.open();
+  await typing.openLengthField();
+  await page.keyboard.type("90");
+  await page.keyboard.press("Enter");
+  await expect(typing.timeLeft).toHaveText("1:30");
+  await page.clock.pauseAt(new Date("2026-01-31T10:30:00Z"));
+  await typing.typeRight(1);
+
+  await page.clock.fastForward(20_000);
+
+  await expect(typing.timeLeft).toHaveText("1:10");
+});
+
+for (const end of ["Enter", "Escape"]) {
+  test(`Entering a length is not typing, ended with ${end}`, async ({ page, trainer }) => {
+    await page.clock.install();
+    const typing = new TypingPage(page);
+    await typing.open();
+    const field = await typing.openLengthField();
+
+    await page.keyboard.type("letters 45");
+    await expect(field).toHaveValue("letters 45");
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.type("45");
+    await page.keyboard.press(end);
+
+    await expect(field).toHaveCount(0);
+    const full = end === "Enter" ? "45" : "1:00";
+    await expect(typing.timeLeft).toHaveText(full);
+    await page.clock.fastForward(5000);
+    await expect(typing.timeLeft).toHaveText(full);
+    expect(await trainer.journal()).toEqual([]);
+  });
+}
 
 test("New text", async ({ page }) => {
   const typing = new TypingPage(page);
@@ -87,7 +150,7 @@ test("New text", async ({ page }) => {
   await page.keyboard.press("Tab");
 
   await expect.poll(() => typing.letters()).not.toBe(first);
-  await expect(typing.secondsLeft).toHaveText("60");
+  await expect(typing.timeLeft).toHaveText("1:00");
   expect(await typing.looks(2)).toEqual(["current", "coming"]);
 });
 
@@ -101,7 +164,7 @@ test("New text after the results", async ({ page }) => {
 
   await expect(typing.text).toBeVisible();
   expect(await typing.letters()).not.toBe(first);
-  await expect(typing.secondsLeft).toHaveText("60");
+  await expect(typing.timeLeft).toHaveText("1:00");
 });
 
 test("Early finish", async ({ page, trainer }) => {

@@ -355,10 +355,9 @@ components:
         seconds:
           type: integer
           format: int32
-          description: 'How long the test lasts: 60 or 120.'
-          multipleOf: 60
-          maximum: 120
-          minimum: 60
+          description: 'How long the test lasts: 10 to 300.'
+          maximum: 300
+          minimum: 10
       additionalProperties: false
     StartTestResponse:
       type: object
@@ -375,10 +374,9 @@ components:
         seconds:
           type: integer
           format: int32
-          description: 'How long the test lasts: 60 or 120.'
-          multipleOf: 60
-          maximum: 120
-          minimum: 60
+          description: 'How long the test lasts: 10 to 300.'
+          maximum: 300
+          minimum: 10
         words:
           type: array
           items:
@@ -397,10 +395,9 @@ components:
         seconds:
           type: integer
           format: int32
-          description: 'How long the test lasts: 60 or 120.'
-          multipleOf: 60
-          maximum: 120
-          minimum: 60
+          description: 'How long the test lasts: 10 to 300.'
+          maximum: 300
+          minimum: 10
         started_at:
           type: string
           format: date-time

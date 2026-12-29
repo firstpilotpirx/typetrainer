@@ -9,6 +9,7 @@ A normal test lasts 60 or 120 seconds. The user wants a shorter one for a quick 
 - Keys typed in that field are never part of a test and never reach the journal.
 - From one minute up the time left is shown as minutes and seconds.
 - Tests recorded with 60 or 120 seconds keep their results.
+- The last time under the chart of the results is no longer cut off for a test of 100 seconds or more.
 
 Current stage: PoC. Target stage: PoC.
 Scope: the lengths of the normal test, their choice and the time shown.

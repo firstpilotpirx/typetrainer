@@ -23,6 +23,10 @@ The program and the page each hold the two lengths 60 and 120 as a closed list. 
 - The API limits of `seconds` become minimum 10, maximum 300, with no step; the generated schemas follow.
 - A refused length answers 400 with the allowed range in `message`; the page checks the same range before it asks.
 - Tab inside the open field moves the focus and gives no new test; Escape closes the field and gives the focus back to the test.
+- The field also closes, with no change of the length, when it loses the focus.
+- The field opens with the present length selected, so typing replaces it.
+- The last time under the chart of the results keeps a distance from the edge that grows with its digits.
+- The design test compares only the lengths and the field with the agreed pictures: their clock and text use other fonts and sizes. The older typing pictures are moved by the height the field row takes.
 - The clock's label becomes "Time left".
 - After a length is taken the field loses the focus, so the next key is a letter of the test.
 

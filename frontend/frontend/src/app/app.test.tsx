@@ -12,7 +12,7 @@ function trainer(url: string): Response {
   return Response.json({ name: "typetrainer", version: "0.1.0" });
 }
 
-const fetching = vi.fn((url: string) => Promise.resolve(trainer(url)));
+const fetching = vi.fn((url: string, _request?: RequestInit) => Promise.resolve(trainer(url)));
 
 beforeEach(() => {
   vi.stubGlobal("fetch", fetching);
@@ -31,7 +31,7 @@ it("goes from the test to its results and to a new test", async () => {
 
   expect(await screen.findByRole("group", { name: "Speed" })).toHaveTextContent("42wpm");
   await userEvent.click(screen.getByRole("button", { name: /New test/u }));
-  expect(await screen.findByRole("timer")).toHaveTextContent("60");
+  expect(await screen.findByRole("timer")).toHaveTextContent("1:00");
 });
 
 it("the menu leads from the results to a new test and leaves a test alone", async () => {
@@ -49,9 +49,37 @@ it("the menu leads from the results to a new test and leaves a test alone", asyn
 
 it("gives the keyboard back to the test after a length is chosen", async () => {
   render(<App />);
-  await userEvent.click(await screen.findByRole("radio", { name: "120 s" }));
+  await userEvent.click(await screen.findByRole("radio", { name: "2 min" }));
 
   expect(document.body).toHaveFocus();
+});
+
+it("keeps the keys of the length field out of the test", async () => {
+  render(<App />);
+  await userEvent.click(await screen.findByRole("radio", { name: "Custom" }));
+
+  await userEvent.keyboard("90{Enter}");
+
+  const bodies = fetching.mock.calls.filter(([url]) => url === "/api/tests").map(([, request]) => request?.body);
+  expect(bodies).toEqual(['{"seconds":60}', '{"seconds":90}']);
+  expect(await screen.findByRole("timer")).toHaveClass("text-text-muted");
+  await userEvent.keyboard("t");
+  expect(screen.getByRole("timer")).toHaveClass("text-accent");
+});
+
+it("keeps a key pressed in the length field out of the test that began before its release", async () => {
+  render(<App />);
+  await userEvent.click(await screen.findByRole("radio", { name: "Custom" }));
+  const user = userEvent.setup();
+  await user.keyboard("90{Enter>}");
+  await user.keyboard("t{/Enter}");
+  act(() => {
+    globalThis.dispatchEvent(new Event("pagehide"));
+  });
+
+  const sent = fetching.mock.calls.filter(([url]) => url.endsWith("/keys")).map(([, request]) => request?.body);
+  expect(sent).toEqual([expect.stringContaining('"typed":"t"')]);
+  expect(sent).toEqual([expect.not.stringContaining("Other")]);
 });
 
 it("says that the trainer does not answer and how to start it", async () => {

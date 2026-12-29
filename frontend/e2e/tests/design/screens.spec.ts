@@ -6,10 +6,15 @@ import { expectDesign } from "../support/expect-design";
 import { answerAsInTheDesign } from "../support/mock-answers";
 
 const START = new Date("2026-01-31T09:30:00Z");
-const TYPING_HEIGHT = 522;
-const RESULTS_HEIGHT = 360;
+const PAGE = { width: 1280, height: 720 };
+/** The part of the page a picture shows: its top. */
+const TYPING_AREA = { x: 0, y: 0, width: PAGE.width, height: 522 };
+const RESULTS_AREA = { x: 0, y: 0, width: PAGE.width, height: 360 };
+/** The lengths and the row of the field under them, with an edge around both. */
+const FIELD_SIZE = { width: 406, height: 88 };
+const FIELD_EDGE = 6;
 
-test.use({ viewport: { width: 1280, height: 720 } });
+test.use({ viewport: PAGE });
 
 /** Types as the picture shows: 3 corrected letters, 1 wrong one, the cursor in "three". */
 async function typeAsInTheDesign(typing: TypingPage): Promise<void> {
@@ -28,7 +33,21 @@ async function openAsInTheDesign(page: Page): Promise<void> {
   await page.clock.pauseAt(new Date(START.getTime() + 60_000));
   await typeAsInTheDesign(typing);
   await page.clock.fastForward(22_000);
-  await expect(typing.secondsLeft).toHaveText("38");
+  await expect(typing.timeLeft).toHaveText("38");
+}
+
+/** Takes a length of 90 seconds and opens its field again, as the picture shows. */
+async function openFieldAsInTheDesign(page: Page): Promise<TypingPage> {
+  await answerAsInTheDesign(page);
+  const typing = new TypingPage(page);
+  await typing.open();
+  await typing.openLengthField();
+  await page.keyboard.type("90");
+  await page.keyboard.press("Enter");
+  await typing.openLengthField("1:30");
+  // Puts the caret behind the number, which is selected at first.
+  await page.keyboard.press("End");
+  return typing;
 }
 
 for (const theme of ["light", "dark"] as const) {
@@ -37,7 +56,20 @@ for (const theme of ["light", "dark"] as const) {
 
     test("looks as agreed", async ({ page }, info) => {
       await openAsInTheDesign(page);
-      await expectDesign(page, info, `typing-screen/typing-${theme}.design.png`, TYPING_HEIGHT);
+      await expectDesign(page, info, `typing-screen/typing-${theme}.design.png`, TYPING_AREA);
+    });
+  });
+
+  test.describe(`Field of a length, ${theme}`, () => {
+    test.use({ colorScheme: theme, deviceScaleFactor: 3 });
+
+    test("looks as agreed", async ({ page }, info) => {
+      const typing = await openFieldAsInTheDesign(page);
+      const box = await typing.lengths.boundingBox();
+      if (box === null) throw new Error("the lengths are not on the page");
+      const x = box.x + box.width + FIELD_EDGE - FIELD_SIZE.width;
+      const area = { x, y: box.y - FIELD_EDGE, ...FIELD_SIZE };
+      await expectDesign(page, info, `typing-screen/length-field-${theme}.design.png`, area);
     });
   });
 
@@ -49,7 +81,7 @@ for (const theme of ["light", "dark"] as const) {
       await openAsInTheDesign(page);
       await page.keyboard.press("Escape");
       await expect(new TypingPage(page).figure("Speed")).toBeVisible();
-      await expectDesign(page, info, `results-screen/results-${theme}.design.png`, RESULTS_HEIGHT);
+      await expectDesign(page, info, `results-screen/results-${theme}.design.png`, RESULTS_AREA);
     });
   });
 }

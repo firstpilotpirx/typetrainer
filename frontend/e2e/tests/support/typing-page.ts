@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 /** Every line but the last holds at least this many letters. */
 const FIRST_LINE = 30;
@@ -6,12 +6,14 @@ const FIRST_LINE = 30;
 /** What the user sees and does on the page. */
 export class TypingPage {
   readonly text: Locator;
-  readonly secondsLeft: Locator;
+  readonly timeLeft: Locator;
+  readonly lengths: Locator;
   readonly silent: Locator;
 
   constructor(private readonly page: Page) {
     this.text = page.getByRole("group", { name: "Text to type" });
-    this.secondsLeft = page.getByRole("timer", { name: "Seconds left" });
+    this.timeLeft = page.getByRole("timer", { name: "Time left" });
+    this.lengths = page.getByRole("radiogroup", { name: "Length of the test" });
     this.silent = page.getByRole("alert").filter({ hasText: "does not answer" });
   }
 
@@ -27,6 +29,14 @@ export class TypingPage {
     const first = await this.letters();
     await this.typeRight(count);
     return first;
+  }
+
+  /** Opens the field for a length of the user's own; `name` is what the button of that length shows. */
+  async openLengthField(name = "Custom"): Promise<Locator> {
+    await this.lengths.getByText(name, { exact: true }).click();
+    const field = this.page.getByRole("textbox", { name: "Seconds" });
+    await expect(field).toBeFocused();
+    return field;
   }
 
   /** The letters on the screen. */

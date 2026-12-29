@@ -9,8 +9,14 @@ const HALF_LETTER = 4.25;
 /** The highest label stays inside the drawing. */
 const TOP_LABEL = 4.25;
 const LABEL_BASE = 16.5;
-/** Half of the last label, which may not leave the drawing. */
-const LAST_LABEL_HALF = 12.5;
+/** Half of the widths of a digit and of the unit after it; no label may leave the drawing. */
+const HALF_DIGIT = 4;
+const HALF_UNIT = 4.5;
+
+/** The middle of the label of a time: at its place, or as close to it as the drawing allows. */
+function labelMiddle(second: number, x: number): number {
+  return Math.min(x, PLOT.width - String(second).length * HALF_DIGIT - HALF_UNIT);
+}
 
 function SpeedAxis({ speeds }: Pick<SpeedChart, "speeds">) {
   return (
@@ -45,7 +51,7 @@ function TimeAxis({ times }: Pick<SpeedChart, "times">) {
           <text
             className="fill-text-muted"
             textAnchor="middle"
-            x={Math.min(x, PLOT.width - LAST_LABEL_HALF)}
+            x={labelMiddle(second, x)}
             y={PLOT.bottom + LABEL_BASE}
           >
             {second} s

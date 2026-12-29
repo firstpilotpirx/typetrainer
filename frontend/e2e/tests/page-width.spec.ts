@@ -10,6 +10,13 @@ for (const width of [375, 768]) {
     const line = await typing.text.locator("> div").first().boundingBox();
     expect((line?.x ?? 0) + (line?.width ?? width)).toBeLessThanOrEqual(width);
 
+    await typing.openLengthField();
+    await page.keyboard.type("5");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("alert")).toBeInViewport({ ratio: 1 });
+    expect(await contentWidth()).toBeLessThanOrEqual(width);
+    await page.keyboard.press("Escape");
+
     await page.keyboard.type("a");
     await page.keyboard.press("Escape");
 
