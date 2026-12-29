@@ -48,12 +48,7 @@ function TimeAxis({ times }: Pick<SpeedChart, "times">) {
       {times.map(({ second, x }) => (
         <g key={second}>
           <path className="stroke-border" d={`M${String(x)},${String(PLOT.bottom)}v${String(TICK)}`} />
-          <text
-            className="fill-text-muted"
-            textAnchor="middle"
-            x={labelMiddle(second, x)}
-            y={PLOT.bottom + LABEL_BASE}
-          >
+          <text className="fill-text-muted" textAnchor="middle" x={labelMiddle(second, x)} y={PLOT.bottom + LABEL_BASE}>
             {second} s
           </text>
         </g>

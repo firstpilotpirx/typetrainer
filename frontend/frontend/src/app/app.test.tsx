@@ -12,7 +12,9 @@ function trainer(url: string): Response {
   return Response.json({ name: "typetrainer", version: "0.1.0" });
 }
 
-const fetching = vi.fn((url: string, _request?: RequestInit) => Promise.resolve(trainer(url)));
+const fetching = vi.fn<(url: string, request?: RequestInit) => Promise<Response>>((url) =>
+  Promise.resolve(trainer(url)),
+);
 
 beforeEach(() => {
   vi.stubGlobal("fetch", fetching);

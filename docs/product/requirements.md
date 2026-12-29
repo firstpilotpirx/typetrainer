@@ -7,7 +7,8 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 1. **Words:** real, frequent English words, none invented; about 5000, so normal tests rarely repeat one.
    Words from recent tests are avoided while others are available.
 2. **Language:** English only. The word list is replaceable, so another language can come later.
-3. **Normal test:** random words, 60 or 120 seconds.
+3. **Normal test:** random words for 30 seconds, 1, 2, 3, 4 or 5 minutes, or a length of the user's own from
+   10 to 300 seconds.
 4. **Chosen practice:** single letters, or frequent combinations of 2, 3 and 4 letters: a short isolated warm-up,
    then real words that contain them.
 5. **Weak-spot practice:** one button; the program picks 2–3 weak spots and mixes words that contain them with

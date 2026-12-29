@@ -7,7 +7,7 @@ interface LengthOptionProps extends Pick<InputHTMLAttributes<HTMLInputElement>, 
   readonly checked: boolean;
 }
 
-function LengthOption({ name, ...input }: LengthOptionProps) {
+function LengthOption({ name, ...input }: Readonly<LengthOptionProps>) {
   return (
     <label className="cursor-pointer rounded-control px-1 py-0.75 text-small font-medium whitespace-nowrap text-text-muted has-checked:bg-surface has-checked:text-text has-checked:shadow-raised has-focus-visible:outline-2 has-focus-visible:outline-accent sm:px-3">
       <input type="radio" name="test-length" className="sr-only" {...input} />

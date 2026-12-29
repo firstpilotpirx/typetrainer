@@ -28,5 +28,5 @@ Needs: 1
 Files: `app/app/Cargo.toml`, `app/app/Cargo.lock`, `README.md`, `docs/product/requirements.md`
 Needs: 2
 
-- [ ] 3.1 Set the version 0.2.0; name the new lengths in `README.md` and `docs/product/requirements.md`
-- [ ] 3.2 Commit the group
+- [x] 3.1 Set the version 0.2.0; name the new lengths in `README.md` and `docs/product/requirements.md`
+- [x] 3.2 Commit the group

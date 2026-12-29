@@ -6,7 +6,7 @@ real English words.
 It runs on your own computer: one program serves the page in the browser and keeps every result in plain files on
 your disk. No account, no cloud.
 
-**Status:** version 0.1 gives the normal test, its results and the full record of keys. Weak spots, practice and
+**Status:** version 0.2 gives the normal test, its results and the full record of keys. Weak spots, practice and
 progress over time come next; the requirements are in [docs/product/requirements.md](docs/product/requirements.md),
 the planned work in `openspec/changes/`.
 
@@ -30,6 +30,7 @@ typetrainer serve
 
 It prints the link of the page, <http://127.0.0.1:4747>, and runs until Ctrl+C. A second start prints the link of the
 trainer that already runs. In the page the clock starts with the first letter; Tab gives a new text, Esc ends the test.
+A test lasts 30 seconds, 1 to 5 minutes, or any whole number of seconds from 10 to 300 entered under Custom.
 
 ### Settings
 
