@@ -37,8 +37,8 @@ pub(crate) async fn start_timed_test(
         .ok_or_else(|| ErrorResponse::bad_request(&REFUSED_LENGTH))?;
     let test = cases
         .start
-        .execute(length)
-        .map_err(|error| ErrorResponse::internal(&error))?;
+        .execute(length, None)
+        .map_err(|error| ErrorResponse::no_new_test(&error))?;
     Ok(Json(StartTimedTestResponse::from(&test)))
 }
 

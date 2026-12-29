@@ -9,6 +9,7 @@ fn starts_with_other_words_differ() {
         length: length(60),
         started_at: StartTimeValueObject::from_text("2026-01-31T08:30:00Z").unwrap(),
         words: TestWordsValueObject::new(vec![word.to_owned()]),
+        practice: None,
     };
 
     assert_eq!(start("their"), start("their"));

@@ -3,11 +3,11 @@
 Files: `app/app/components/typing/src/core/`
 Needs: none
 
-- [ ] 1.1 Red: unit tests for "Groups of combinations", "Chosen letters", "Combinations of a group", "Left hand", "Bottom row", "Long words", "Numbers of the left hand", "Brackets" and "Capitals on"
-- [ ] 1.2 Green: the groups, the choice of practice and its text in the core
-- [ ] 1.3 Red: unit test for "Practice leaves tests alone"
-- [ ] 1.4 Green: only normal tests feed the recent words
-- [ ] 1.5 Commit the group
+- [x] 1.1 Red: unit tests for "Groups of combinations", "Chosen letters", "Combinations of a group", "Left hand", "Bottom row", "Long words", "Numbers of the left hand", "Brackets" and "Capitals on"
+- [x] 1.2 Green: the groups, the choice of practice and its text in the core
+- [x] 1.3 Red: unit test for "Practice leaves tests alone"
+- [x] 1.4 Green: only normal tests feed the recent words
+- [x] 1.5 Commit the group
 
 ## 2. Journal and API
 

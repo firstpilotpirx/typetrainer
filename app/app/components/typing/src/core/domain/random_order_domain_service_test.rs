@@ -29,3 +29,17 @@ fn another_number_gives_another_order() {
     assert_eq!(shuffled(7), shuffled(7));
     assert_ne!(shuffled(7), shuffled(8));
 }
+
+#[test]
+fn every_item_is_picked_about_equally_often() {
+    let mut order = RandomOrderDomainService::new(7);
+    let picked: Vec<char> = (0..300)
+        .filter_map(|_| order.pick(&['a', 'b', 'c']).copied())
+        .collect();
+
+    for item in ['a', 'b', 'c'] {
+        let times = picked.iter().filter(|&&held| held == item).count();
+        assert!((70..=130).contains(&times), "{item}: {times}");
+    }
+    assert_eq!(order.pick::<char>(&[]), None);
+}

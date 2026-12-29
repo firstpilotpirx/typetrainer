@@ -7,6 +7,8 @@ use axum::response::{IntoResponse, Response};
 use serde::Serialize;
 use utoipa::ToSchema;
 
+use crate::core::application::start_test_error::StartTestError;
+
 /// Tells the page what went wrong.
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(deny_unknown_fields)]
@@ -31,6 +33,14 @@ impl ErrorResponse {
         Self {
             status: StatusCode::NOT_FOUND,
             message: message.to_string(),
+        }
+    }
+
+    /// There is no new test; a wrong practice is the fault of the caller.
+    pub(crate) fn no_new_test(error: &StartTestError) -> Self {
+        match error {
+            StartTestError::Random(_) => Self::internal(error),
+            StartTestError::Practice(_) => Self::bad_request(error),
         }
     }
 

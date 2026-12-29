@@ -32,6 +32,7 @@ fn journal(recent: &[String]) -> Arc<FakeJournalRepository> {
                 length: TestLengthValueObject::from_seconds(60).unwrap(),
                 started_at: StartTimeValueObject::from_text("2026-01-31T08:30:00Z").unwrap(),
                 words: TestWordsValueObject::new(words.to_vec()),
+                practice: None,
             },
         });
     Arc::new(FakeJournalRepository {

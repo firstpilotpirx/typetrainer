@@ -8,6 +8,7 @@ use super::random_service::RandomService;
 use super::record_keys_use_case::RecordKeysUseCase;
 use super::show_results_use_case::ShowResultsUseCase;
 use super::start_test_use_case::StartTestUseCase;
+use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
 use crate::core::domain::test_history_aggregate_root::TestHistoryAggregateRoot;
 use crate::core::domain::word_list_value_object::WordListValueObject;
 
@@ -28,8 +29,9 @@ impl TypingUseCases {
         random: Arc<dyn RandomService>,
     ) -> Self {
         let history = Arc::new(Mutex::new(history));
+        let catalogue = Arc::new(PracticeCatalogueValueObject::from_list(&list));
         Self {
-            start: StartTestUseCase::new(list, Arc::clone(&history), random),
+            start: StartTestUseCase::new(list, catalogue, Arc::clone(&history), random),
             record: RecordKeysUseCase::new(Arc::clone(&history), Arc::clone(&journal)),
             finish: FinishTestUseCase::new(Arc::clone(&history), journal),
             show: ShowResultsUseCase::new(history),

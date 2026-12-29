@@ -53,6 +53,7 @@ impl JournalLineToDomainMapper {
                     length: TestLengthValueObject::from_seconds(seconds)?,
                     started_at: StartTimeValueObject::from_text(&started_at)?,
                     words: TestWordsValueObject::new(words),
+                    practice: None,
                 },
             }),
             line @ JournalLineRecord::Key { .. } => key_fact(line),

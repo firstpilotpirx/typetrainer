@@ -36,6 +36,7 @@ impl TryFrom<StartedTestRequest> for TestStartValueObject {
             started_at: StartTimeValueObject::from_text(&request.started_at)
                 .ok_or("started_at is a date and time with an offset")?,
             words: TestWordsValueObject::new(request.words),
+            practice: None,
         })
     }
 }
