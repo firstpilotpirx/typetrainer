@@ -64,6 +64,41 @@ export const KeyEventRequest = zod.strictObject({
 export type KeyEventRequest = zod.input<typeof KeyEventRequest>;
 export type KeyEventRequestOutput = zod.output<typeof KeyEventRequest>;
 
+export const PracticeGroupResponse = zod.strictObject({
+  "available": zod.boolean().describe('Whether the word list has a word for it.'),
+  "id": zod.string().describe('The name of the group in the calls.'),
+  "items": zod.array(zod.string()).describe('Its letters, combinations, digits or symbols; a group of words has none.')
+}).describe('A group of things to train together.');
+
+export type PracticeGroupResponse = zod.input<typeof PracticeGroupResponse>;
+export type PracticeGroupResponseOutput = zod.output<typeof PracticeGroupResponse>;
+
+export const PracticeKindRequest = zod.enum(['letters', 'combinations', 'words', 'numbers', 'symbols']).describe('What can be trained.');
+
+export type PracticeKindRequest = zod.input<typeof PracticeKindRequest>;
+export type PracticeKindRequestOutput = zod.output<typeof PracticeKindRequest>;
+
+export const PracticeRequest = zod.strictObject({
+  "capitals": zod.boolean().describe('Words begin with a capital letter now and then; not for numbers and symbols.'),
+  "chosen": zod.array(zod.string()).describe('Single items of the group; none for the whole group.'),
+  "group": zod.string().describe('The id of a group.'),
+  "what": PracticeKindRequest
+}).describe('The choice of the user.');
+
+export type PracticeRequest = zod.input<typeof PracticeRequest>;
+export type PracticeRequestOutput = zod.output<typeof PracticeRequest>;
+
+export const PracticeResponse = zod.strictObject({
+  "combinations": zod.array(PracticeGroupResponse).describe('The most frequent combinations by their number of letters.'),
+  "letters": zod.array(PracticeGroupResponse).describe('All letters, rows and hands.'),
+  "numbers": zod.array(PracticeGroupResponse).describe('All digits and hands.'),
+  "symbols": zod.array(PracticeGroupResponse).describe('All symbols, punctuation, brackets and signs.'),
+  "words": zod.array(PracticeGroupResponse).describe('Words by their length.')
+}).describe('The groups of every kind, in the order to show.');
+
+export type PracticeResponse = zod.input<typeof PracticeResponse>;
+export type PracticeResponseOutput = zod.output<typeof PracticeResponse>;
+
 export const startedTestRequestSecondsMin = 10;
 export const startedTestRequestSecondsMax = 300;
 
@@ -72,6 +107,7 @@ export const startedTestRequestWordsMin = 1;
 
 
 export const StartedTestRequest = zod.strictObject({
+  "practice": zod.union([PracticeRequest.describe('What is trained; left out for a normal test.'),zod.null()]).optional(),
   "seconds": zod.int().min(startedTestRequestSecondsMin).max(startedTestRequestSecondsMax).describe('How long the test lasts: 10 to 300.'),
   "started_at": zod.iso.datetime({"offset":true}).describe('The date and time of the first letter with the offset of the time zone.'),
   "words": zod.array(zod.string()).min(startedTestRequestWordsMin).describe('The text, word by word.')
@@ -159,6 +195,7 @@ export const startTimedTestRequestSecondsMax = 300;
 
 
 export const StartTimedTestRequest = zod.strictObject({
+  "practice": zod.union([PracticeRequest.describe('What to train; left out for a normal test.'),zod.null()]).optional(),
   "seconds": zod.int().min(startTimedTestRequestSecondsMin).max(startTimedTestRequestSecondsMax).describe('How long the test lasts: 10 to 300.')
 }).describe('The wish for a new test.');
 
@@ -189,6 +226,16 @@ export const StatusResponse = zod.strictObject({
 
 export type StatusResponse = zod.input<typeof StatusResponse>;
 export type StatusResponseOutput = zod.output<typeof StatusResponse>;
+/**
+ * Gives the groups of letters, combinations, words, numbers and symbols for the word list in use.
+ * @summary Show what can be trained
+ */
+export const ShowPracticeResponse = PracticeResponse
+
+export type ShowPracticeResponse = zod.input<typeof ShowPracticeResponse>;
+export type ShowPracticeResponseOutput = zod.output<typeof ShowPracticeResponse>;
+
+
 /**
  * Tells that the trainer runs, and its version.
  * @summary Show the status
@@ -285,7 +332,7 @@ export type ShowResultsResponseOutput = zod.output<typeof ShowResultsResponse>;
 
 
 /**
- * Gives a new test of random words; it leaves no trace until it is typed.
+ * Gives a new test of random words, or practice of what the user chose; it leaves no trace until it is typed.
  * @summary Start a test of any length
  */
 export const StartTimedTestBody = StartTimedTestRequest

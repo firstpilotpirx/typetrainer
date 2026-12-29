@@ -15,7 +15,7 @@ fn groups_of_combinations_begin_with_the_one_most_words_hold() {
 
 #[test]
 fn a_word_counts_once_and_equal_ones_stand_by_the_alphabet() {
-    assert_eq!(find(&["zaza", "ab", "ba"], 2), ["ab", "az", "ba", "za"]);
+    assert_eq!(find(&["zaza", "an", "no"], 2), ["an", "az", "no", "za"]);
 }
 
 #[test]

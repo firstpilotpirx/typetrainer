@@ -3,10 +3,12 @@
 use super::journal_line_record::{
     JournalLineRecord, KeyKindRecord, ModeRecord, TestEndRecord, VersionRecord,
 };
+use super::practice_record::PracticeRecord;
 use crate::core::domain::journal_record_enum::JournalRecordEnum;
 use crate::core::domain::key_event_value_object::KeyEventValueObject;
 use crate::core::domain::key_kind_enum::KeyKindEnum;
 use crate::core::domain::key_place_value_object::KeyPlaceValueObject;
+use crate::core::domain::practice::practice_choice_value_object::PracticeChoiceValueObject;
 use crate::core::domain::start_time_value_object::StartTimeValueObject;
 use crate::core::domain::test_end_enum::TestEndEnum;
 use crate::core::domain::test_ending_value_object::TestEndingValueObject;
@@ -41,21 +43,7 @@ impl JournalLineToDomainMapper {
     /// The fact of a line; `None` when a value cannot belong to a test.
     pub(crate) fn to_domain(line: JournalLineRecord) -> Option<JournalRecordEnum> {
         match line {
-            JournalLineRecord::TestStarted {
-                test,
-                seconds,
-                started_at,
-                words,
-                ..
-            } => Some(JournalRecordEnum::TestStarted {
-                test: TestIdValueObject::from_text(&test)?,
-                start: TestStartValueObject {
-                    length: TestLengthValueObject::from_seconds(seconds)?,
-                    started_at: StartTimeValueObject::from_text(&started_at)?,
-                    words: TestWordsValueObject::new(words),
-                    practice: None,
-                },
-            }),
+            line @ JournalLineRecord::TestStarted { .. } => start_fact(line),
             line @ JournalLineRecord::Key { .. } => key_fact(line),
             JournalLineRecord::TestFinished {
                 test,
@@ -76,11 +64,55 @@ impl JournalLineToDomainMapper {
     }
 }
 
+fn start_fact(line: JournalLineRecord) -> Option<JournalRecordEnum> {
+    let JournalLineRecord::TestStarted {
+        test,
+        mode,
+        practice,
+        seconds,
+        started_at,
+        words,
+        ..
+    } = line
+    else {
+        return None;
+    };
+    if !fits(mode, practice.as_ref()) {
+        return None;
+    }
+    let practice = practice.map(PracticeChoiceValueObject::try_from);
+    Some(JournalRecordEnum::TestStarted {
+        test: TestIdValueObject::from_text(&test)?,
+        start: TestStartValueObject {
+            length: TestLengthValueObject::from_seconds(seconds)?,
+            started_at: StartTimeValueObject::from_text(&started_at)?,
+            words: TestWordsValueObject::new(words),
+            practice: practice.transpose().ok()?,
+        },
+    })
+}
+
+/// Whether only practice names what is trained.
+fn fits(mode: ModeRecord, practice: Option<&PracticeRecord>) -> bool {
+    match mode {
+        ModeRecord::Normal => practice.is_none(),
+        ModeRecord::Practice => practice.is_some(),
+    }
+}
+
+fn mode_of(start: &TestStartValueObject) -> ModeRecord {
+    match start.practice {
+        Some(_) => ModeRecord::Practice,
+        None => ModeRecord::Normal,
+    }
+}
+
 fn start_line(test: &TestIdValueObject, start: &TestStartValueObject) -> JournalLineRecord {
     JournalLineRecord::TestStarted {
         v: VersionRecord,
         test: test.as_str().to_owned(),
-        mode: ModeRecord::Normal,
+        mode: mode_of(start),
+        practice: start.practice.as_ref().map(PracticeRecord::from),
         seconds: start.length.seconds(),
         started_at: start.started_at.as_str().to_owned(),
         words: start.words.words().to_vec(),

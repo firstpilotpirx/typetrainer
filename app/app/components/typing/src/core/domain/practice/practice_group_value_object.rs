@@ -33,6 +33,23 @@ impl PracticeGroupValueObject {
         }
     }
 
+    pub(crate) fn kind(&self) -> PracticeKindEnum {
+        self.kind
+    }
+
+    pub(crate) fn id(&self) -> &str {
+        &self.id
+    }
+
+    pub(crate) fn items(&self) -> &[String] {
+        &self.items
+    }
+
+    /// Whether the word list has a word for the group.
+    pub(crate) fn available(&self) -> bool {
+        self.available
+    }
+
     pub(crate) fn is(&self, kind: PracticeKindEnum, id: &str) -> bool {
         self.kind == kind && self.id == id
     }

@@ -10,6 +10,7 @@ async fn every_call_has_one_method() {
     let router = routes(use_cases());
 
     for path in [
+        "practice",
         "tests",
         "timed-tests",
         "tests/1/keys",

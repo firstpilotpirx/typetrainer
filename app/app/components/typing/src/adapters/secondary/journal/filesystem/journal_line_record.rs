@@ -2,6 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use super::practice_record::PracticeRecord;
+
 /// The version of the line format.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 #[serde(into = "u8", try_from = "u8", deny_unknown_fields)]
@@ -29,6 +31,7 @@ impl TryFrom<u8> for VersionRecord {
 #[serde(rename_all = "snake_case")]
 pub(crate) enum ModeRecord {
     Normal,
+    Practice,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
@@ -53,6 +56,9 @@ pub(crate) enum JournalLineRecord {
         v: VersionRecord,
         test: String,
         mode: ModeRecord,
+        /// Only for practice.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        practice: Option<PracticeRecord>,
         seconds: u16,
         started_at: String,
         words: Vec<String>,

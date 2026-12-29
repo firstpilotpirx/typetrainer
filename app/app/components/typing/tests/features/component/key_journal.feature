@@ -38,3 +38,15 @@ Feature: Key journal
       Given the journal's folder cannot be written
       When the user starts the trainer
       Then the start fails and names the folder and the setting
+
+  Rule: Practice is told apart
+
+    Scenario: Recorded practice
+      Given the user chose the letters "r" and "b"
+      When the user types in it
+      Then the journal names that test practice of the letters "r" and "b"
+
+    Scenario: Journal of an older version
+      Given a journal with a finished test of the version before practice
+      When the trainer starts and the results of that test are asked for
+      Then the results are the same as before

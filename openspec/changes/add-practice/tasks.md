@@ -14,12 +14,12 @@ Needs: none
 Files: `app/app/components/typing/`, `api/`
 Needs: 1
 
-- [ ] 2.1 Red: component scenarios "Recorded practice" and "Journal of an older version"
-- [ ] 2.2 Green: write and read the practice of a test
-- [ ] 2.3 Red: slice scenarios of `practice`, "Group without words" and "No capitals for numbers and symbols" included
-- [ ] 2.4 Green: `GET /api/practice` and optional `practice` in `POST /api/timed-tests` and in `start`
-- [ ] 2.5 Generate `api/openapi.yaml` and the schemas again
-- [ ] 2.6 Commit the group
+- [x] 2.1 Red: component scenarios "Recorded practice" and "Journal of an older version"
+- [x] 2.2 Green: write and read the practice of a test
+- [x] 2.3 Red: slice scenarios of `practice`, "Group without words" and "No capitals for numbers and symbols" included
+- [x] 2.4 Green: `GET /api/practice` and optional `practice` in `POST /api/timed-tests` and in `start`
+- [x] 2.5 Generate `api/openapi.yaml` and the schemas again
+- [x] 2.6 Commit the group
 
 ## 3. Practice page
 

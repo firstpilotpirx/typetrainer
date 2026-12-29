@@ -12,7 +12,7 @@ use std::path::PathBuf;
 use axum::Router;
 use cucumber::World as _;
 use serde_json::Value;
-use support::typist::Typist;
+use support::{practice_wish::PracticeWish, typist::Typist};
 use tempfile::TempDir;
 use typing::StartTypingError;
 
@@ -35,6 +35,8 @@ struct TypingWorld {
     id: String,
     /// The user at the keyboard.
     typist: Typist,
+    /// The practice the user chose.
+    practice: PracticeWish,
     /// The results of the test.
     results: Value,
     /// The id and the results of an earlier test.

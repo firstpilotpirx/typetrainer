@@ -79,6 +79,10 @@ impl PracticeCatalogueValueObject {
         Self { words, groups }
     }
 
+    pub(crate) fn groups(&self) -> &[PracticeGroupValueObject] {
+        &self.groups
+    }
+
     /// The items a choice trains and the words of the list for them.
     pub(crate) fn find<'a>(
         &'a self,

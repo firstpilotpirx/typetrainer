@@ -7,6 +7,7 @@ use axum::routing::{get, post};
 
 use super::finish_test_handler::finish_test;
 use super::record_keys_handler::record_keys;
+use super::show_practice_handler::show_practice;
 use super::show_results_handler::show_results;
 use super::start_test_handler::start_test;
 use super::start_timed_test_handler::start_timed_test;
@@ -15,6 +16,7 @@ use crate::core::application::typing_use_cases::TypingUseCases;
 /// Every call about typing tests.
 pub(crate) fn routes(cases: Arc<TypingUseCases>) -> Router {
     Router::new()
+        .route("/api/practice", get(show_practice))
         .route("/api/tests", post(start_test))
         .route("/api/timed-tests", post(start_timed_test))
         .route("/api/tests/{id}/keys", post(record_keys))

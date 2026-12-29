@@ -85,6 +85,23 @@ async fn every_fact_is_one_line() {
     );
 }
 
+/// Practice of a trainer that was started again: only the page still knows the choice.
+#[tokio::test]
+async fn practice_is_named_on_the_first_line() {
+    let folder = tempfile::tempdir().unwrap();
+    let router = trainer(folder.path()).await;
+    let practice = r#""practice":{"what":"words","group":"long","chosen":[],"capitals":true}"#;
+    let body = FIRST_KEYS.replace("\"seconds\":60", &format!("\"seconds\":60,{practice}"));
+
+    let sent = call_json(&router, Method::POST, &format!("{TEST}/keys"), body).await;
+
+    assert_eq!(sent.0, StatusCode::NO_CONTENT, "{}", sent.1);
+    let text = std::fs::read_to_string(folder.path().join("journal.jsonl")).unwrap();
+    let named = format!("\"mode\":\"practice\",{practice}");
+    let started = STARTED_LINE.replace("\"mode\":\"normal\"", &named);
+    assert_eq!(text, format!("{started}\n{KEY_LINE}\n"));
+}
+
 #[tokio::test]
 async fn lines_that_cannot_be_read_are_skipped() {
     let folder = tempfile::tempdir().unwrap();
