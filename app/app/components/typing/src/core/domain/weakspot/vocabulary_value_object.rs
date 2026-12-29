@@ -1,0 +1,49 @@
+//! Which words and combinations can be practised.
+
+use std::collections::HashSet;
+
+use crate::core::domain::practice::frequent_combinations_domain_service::{
+    COMBINATION_SIZES, FrequentCombinationsDomainService,
+};
+use crate::core::domain::word_list_value_object::WordListValueObject;
+
+/// The words of the word list and the combinations inside them, in small letters.
+#[derive(Debug, Default)]
+pub(crate) struct VocabularyValueObject {
+    words: HashSet<String>,
+    combinations: HashSet<String>,
+}
+
+impl VocabularyValueObject {
+    pub(crate) fn from_list(list: &WordListValueObject) -> Self {
+        let words: HashSet<String> = list
+            .words()
+            .iter()
+            .map(|word| word.to_lowercase())
+            .collect();
+        let combinations = words
+            .iter()
+            .flat_map(|word| {
+                COMBINATION_SIZES
+                    .into_iter()
+                    .flat_map(|size| FrequentCombinationsDomainService::in_word(word, size))
+            })
+            .collect();
+        Self {
+            words,
+            combinations,
+        }
+    }
+
+    pub(crate) fn has_word(&self, word: &str) -> bool {
+        self.words.contains(word)
+    }
+
+    pub(crate) fn has_combination(&self, combination: &str) -> bool {
+        self.combinations.contains(combination)
+    }
+}
+
+#[cfg(test)]
+#[path = "vocabulary_value_object_test.rs"]
+mod vocabulary_value_object_test;

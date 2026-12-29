@@ -3,11 +3,11 @@
 Files: `app/app/components/typing/src/core/`
 Needs: none
 
-- [ ] 1.1 Red: unit tests for "Corrected mistake", "Combination with one wrong letter", "Skipped letter" and "Long pause"
-- [ ] 1.2 Green: the samples and times of the spots of one test
-- [ ] 1.3 Red: unit tests for "Unfinished test", "Known weak spots", "New mistakes in a well known letter", "Slow letter", "Learned letter", "Overlapping combinations" and "Mixed up pair"
-- [ ] 1.4 Green: totals in the history, the choice and order of weak spots, the pairs
-- [ ] 1.5 Commit the group
+- [x] 1.1 Red: unit tests for "Corrected mistake", "Combination with one wrong letter", "Skipped letter" and "Long pause"
+- [x] 1.2 Green: the samples and times of the spots of one test
+- [x] 1.3 Red: unit tests for "Unfinished test", "Known weak spots", "New mistakes in a well known letter", "Slow letter", "Learned letter", "Overlapping combinations" and "Mixed up pair"
+- [x] 1.4 Green: totals in the history, the choice and order of weak spots, the pairs
+- [x] 1.5 Commit the group
 
 ## 2. Texts by mistakes
 

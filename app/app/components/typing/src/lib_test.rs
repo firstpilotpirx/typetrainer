@@ -8,6 +8,8 @@ use crate::core::application::journal_repository::JournalRepository;
 use crate::core::application::random_error::RandomError;
 use crate::core::application::random_service::RandomService;
 use crate::core::application::typing_use_cases::TypingUseCases;
+use crate::core::domain::weakspot::spot_list_value_object::SpotListValueObject;
+use crate::core::domain::weakspot::weak_spot_value_object::WeakSpotValueObject;
 use crate::{
     JournalRecordEnum, KeyEventValueObject, KeyKindEnum, KeyPlaceValueObject,
     PracticeChoiceValueObject, PracticeKindEnum, StartTimeValueObject, TestEndEnum,
@@ -57,6 +59,54 @@ pub(crate) fn start(word: &str) -> TestStartValueObject {
         words: TestWordsValueObject::new(vec![word.to_owned()]),
         practice: None,
     }
+}
+
+/// The begin of a test of 60 seconds with the words of a text, on a day.
+pub(crate) fn start_of_text(day: &str, text: &str) -> TestStartValueObject {
+    TestStartValueObject {
+        started_at: StartTimeValueObject::from_text(&format!("{day}T08:30:00+01:00")).unwrap(),
+        words: TestWordsValueObject::new(text.split(' ').map(str::to_owned).collect()),
+        ..start("")
+    }
+}
+
+/// The presses of a text, so many milliseconds apart. `typed` holds what was typed letter by
+/// letter; `⌫` takes the letter before back.
+pub(crate) fn presses(text: &str, typed: &str, gap_ms: u32) -> Vec<KeyEventValueObject> {
+    let places: Vec<(char, KeyPlaceValueObject)> = text
+        .split_inclusive(' ')
+        .zip(0..)
+        .flat_map(|(letters, word)| {
+            let places = (0..).map(move |position| KeyPlaceValueObject { word, position });
+            letters.chars().zip(places)
+        })
+        .collect();
+    let mut next = 0;
+    let mut keys = Vec::new();
+    for (letter, seq) in typed.chars().zip(0..) {
+        let back = letter == '⌫';
+        next -= usize::from(back);
+        let (expected, place) = places[next];
+        next += usize::from(!back);
+        let text = if back {
+            "Backspace".to_owned()
+        } else {
+            letter.to_string()
+        };
+        keys.push(KeyEventValueObject {
+            at_ms: seq * gap_ms,
+            expected,
+            typed: self::typed(&text),
+            place,
+            ..press(seq)
+        });
+    }
+    keys
+}
+
+/// The names of the spots of a list, the weakest first.
+pub(crate) fn spot_names(list: &SpotListValueObject) -> Vec<&str> {
+    list.spots().iter().map(WeakSpotValueObject::name).collect()
 }
 
 /// The practice of a group without capital letters.

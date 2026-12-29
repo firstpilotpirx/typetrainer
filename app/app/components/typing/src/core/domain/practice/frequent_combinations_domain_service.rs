@@ -5,6 +5,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 /// How many combinations of one size are offered.
 const OFFERED: usize = 12;
+/// How many letters a combination can have.
+pub(crate) const COMBINATION_SIZES: [usize; 4] = [2, 3, 4, 5];
 
 /// Finds the combinations most words hold.
 #[derive(Debug)]
@@ -16,7 +18,7 @@ impl FrequentCombinationsDomainService {
     pub(crate) fn find(list: &[String], letters: usize) -> Vec<String> {
         let mut holders: BTreeMap<String, usize> = BTreeMap::new();
         for word in list {
-            for combination in combinations(word, letters) {
+            for combination in Self::in_word(word, letters) {
                 *holders.entry(combination).or_default() += 1;
             }
         }
@@ -28,9 +30,13 @@ impl FrequentCombinationsDomainService {
             .map(|(combination, _)| combination)
             .collect()
     }
+
+    /// The different combinations of one word.
+    pub(crate) fn in_word(word: &str, letters: usize) -> BTreeSet<String> {
+        combinations(word, letters)
+    }
 }
 
-/// The different combinations of one word.
 fn combinations(word: &str, letters: usize) -> BTreeSet<String> {
     let held: Vec<char> = word.chars().collect();
     held.windows(letters)

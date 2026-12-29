@@ -41,6 +41,25 @@ fn chosen_letters_are_trained_instead_of_the_whole_group() {
 }
 
 #[test]
+fn a_rare_combination_and_a_word_belong_to_a_group_by_their_length() {
+    let group = |kind, id, rule| PracticeGroupValueObject::new(kind, id, Vec::new(), rule, &list());
+    let combinations = group(
+        PracticeKindEnum::Combinations,
+        "2",
+        PracticeWordRuleEnum::Holding,
+    );
+    let short = group(
+        PracticeKindEnum::Words,
+        "short",
+        PracticeWordRuleEnum::OfLength(1, 4),
+    );
+
+    assert!(combinations.takes("xq") && !combinations.takes("xqu"));
+    assert!(short.takes("tea") && !short.takes("their"));
+    assert!(letters(&["r"]).takes("r") && !letters(&["r"]).takes("b"));
+}
+
+#[test]
 fn group_without_words() {
     let trained = ["z".to_owned()];
 

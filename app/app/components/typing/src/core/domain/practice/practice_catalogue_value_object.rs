@@ -2,7 +2,9 @@
 
 use std::collections::BTreeSet;
 
-use super::frequent_combinations_domain_service::FrequentCombinationsDomainService;
+use super::frequent_combinations_domain_service::{
+    COMBINATION_SIZES, FrequentCombinationsDomainService,
+};
 use super::practice_choice_value_object::PracticeChoiceValueObject;
 use super::practice_error::PracticeError;
 use super::practice_group_value_object::PracticeGroupValueObject;
@@ -25,7 +27,6 @@ const LETTERS: [GroupRow; 6] = [
     ("left-hand", "qwertasdfgzxcvb", PracticeWordRuleEnum::MadeOf),
     ("right-hand", "yuiophjklnm", PracticeWordRuleEnum::MadeOf),
 ];
-const COMBINATION_SIZES: [usize; 4] = [2, 3, 4, 5];
 const WORDS: [GroupRow; 4] = [
     ("all", "", PracticeWordRuleEnum::Every),
     ("short", "", PracticeWordRuleEnum::OfLength(1, 4)),

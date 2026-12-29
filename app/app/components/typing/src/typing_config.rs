@@ -53,7 +53,7 @@ impl TypingConfig {
     /// Fails when the word list or the journal cannot be used.
     pub async fn connect(ports: TypingPorts) -> Result<Router, StartTypingError> {
         let list = ports.words.load().await?;
-        let mut history = TestHistoryAggregateRoot::default();
+        let mut history = TestHistoryAggregateRoot::new(&list);
         ports.journal.replay(&mut |record| history.apply(record))?;
         let cases = TypingUseCases::new(list, history, ports.journal, ports.random);
         Ok(axum_config::routes(Arc::new(cases)))

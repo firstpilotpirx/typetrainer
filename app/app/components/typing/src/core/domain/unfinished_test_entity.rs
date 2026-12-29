@@ -2,21 +2,21 @@
 
 use super::key_event_value_object::KeyEventValueObject;
 use super::test_ending_value_object::TestEndingValueObject;
-use super::test_length_value_object::TestLengthValueObject;
+use super::test_start_value_object::TestStartValueObject;
 use super::typing_result_domain_service::TypingResultDomainService;
 use super::typing_result_value_object::TypingResultValueObject;
 
-/// The length of a test and its keys so far.
+/// The start of a test and its keys so far.
 #[derive(Debug)]
 pub(crate) struct UnfinishedTestEntity {
-    length: TestLengthValueObject,
+    start: TestStartValueObject,
     keys: Vec<KeyEventValueObject>,
 }
 
 impl UnfinishedTestEntity {
-    pub(crate) fn new(length: TestLengthValueObject) -> Self {
+    pub(crate) fn new(start: TestStartValueObject) -> Self {
         Self {
-            length,
+            start,
             keys: Vec::new(),
         }
     }
@@ -33,8 +33,16 @@ impl UnfinishedTestEntity {
         }
     }
 
+    pub(crate) fn start(&self) -> &TestStartValueObject {
+        &self.start
+    }
+
+    pub(crate) fn keys(&self) -> &[KeyEventValueObject] {
+        &self.keys
+    }
+
     pub(crate) fn result(&self, ending: TestEndingValueObject) -> TypingResultValueObject {
-        TypingResultDomainService::count(self.length, ending, &self.keys)
+        TypingResultDomainService::count(self.start.length, ending, &self.keys)
     }
 }
 

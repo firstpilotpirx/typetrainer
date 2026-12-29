@@ -1,7 +1,7 @@
 //! What can be trained.
 
 /// The five kinds of practice.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum PracticeKindEnum {
     Letters,
     Combinations,
