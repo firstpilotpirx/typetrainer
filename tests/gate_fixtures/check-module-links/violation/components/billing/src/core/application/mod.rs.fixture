@@ -1,0 +1,5 @@
+use kernel::money::MoneyValueObject;
+
+pub(crate) trait InvoiceRepository {
+    fn total(&self) -> MoneyValueObject;
+}

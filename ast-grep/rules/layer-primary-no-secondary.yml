@@ -1,0 +1,26 @@
+# R-164: adapters/primary/ imports nothing from adapters/secondary/ (R-021)
+id: layer-primary-no-secondary
+language: rust
+severity: error
+message: "adapters/primary/ uses adapters/secondary/: a primary and a secondary adapter never meet (R-021)"
+note: "Take the port from core/application/ and wire the secondary adapter in the component's <component>_config.rs."
+files:
+  - "**/adapters/primary/**/*.rs"
+ignores:
+  - "**/*_test.rs"
+rule:
+  any:
+    - kind: use_declaration
+    - any:
+        - kind: scoped_identifier
+        - kind: scoped_type_identifier
+      not:
+        any:
+          - inside:
+              kind: scoped_identifier
+          - inside:
+              kind: scoped_type_identifier
+          - inside:
+              kind: use_declaration
+              stopBy: end
+  regex: "(adapters|super)::(\\{([^;]*[^A-Za-z0-9_:])?)?secondary([^A-Za-z0-9_]|$)"

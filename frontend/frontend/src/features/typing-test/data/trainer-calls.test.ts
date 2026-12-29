@@ -1,0 +1,66 @@
+import { afterEach, expect, it, vi } from "vitest";
+import { trainerCalls } from "./trainer-calls";
+
+const id = "0".repeat(32);
+
+function answerWith(answer: () => Promise<Response>) {
+  const fetching = vi.fn(answer);
+  vi.stubGlobal("fetch", fetching);
+  return fetching;
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+it("gets a test", async () => {
+  const test = { id, seconds: 60, words: ["their"] };
+  const fetching = answerWith(() => Promise.resolve(Response.json(test)));
+
+  await expect(trainerCalls.startTest(60)).resolves.toEqual({ kind: "done", value: test });
+  expect(fetching).toHaveBeenCalledWith("/api/tests", expect.objectContaining({ body: '{"seconds":60}' }));
+});
+
+it("sends keys, also while the page closes", async () => {
+  const fetching = answerWith(() => Promise.resolve(new Response(null, { status: 204 })));
+
+  await expect(trainerCalls.recordKeys(id, { keys: [] }, true)).resolves.toMatchObject({ kind: "done" });
+  expect(fetching).toHaveBeenCalledWith(`/api/tests/${id}/keys`, expect.objectContaining({ keepalive: true }));
+});
+
+it("finishes a test", async () => {
+  const results = { speed: 1, accuracy: 2, consistency: 3, speed_by_time: [] };
+  answerWith(() => Promise.resolve(Response.json(results)));
+
+  const outcome = await trainerCalls.finishTest(id, { ended: "time", elapsed_ms: 60_000 });
+
+  expect(outcome).toEqual({ kind: "done", value: results });
+});
+
+it("tells a silent trainer", async () => {
+  answerWith(() => Promise.reject(new TypeError("failed")));
+
+  await expect(trainerCalls.checkTrainer()).resolves.toEqual({ kind: "silent" });
+  await expect(trainerCalls.recordKeys(id, { keys: [] }, false)).resolves.toEqual({ kind: "silent" });
+});
+
+it("finds the trainer running", async () => {
+  answerWith(() => Promise.resolve(Response.json({ name: "typetrainer", version: "0.1.0" })));
+
+  await expect(trainerCalls.checkTrainer()).resolves.toEqual({ kind: "done", value: undefined });
+});
+
+it.each([
+  { status: 400, again: false },
+  { status: 500, again: true },
+])("a refusal with $status may change: $again", async ({ status, again }) => {
+  answerWith(() => Promise.resolve(Response.json({ message: "no" }, { status })));
+
+  await expect(trainerCalls.checkTrainer()).resolves.toEqual({ kind: "refused", message: "no", again });
+});
+
+it("an answer it does not understand is a refusal", async () => {
+  answerWith(() => Promise.resolve(Response.json({ hello: 1 })));
+
+  await expect(trainerCalls.checkTrainer()).resolves.toMatchObject({ kind: "refused", again: false });
+});

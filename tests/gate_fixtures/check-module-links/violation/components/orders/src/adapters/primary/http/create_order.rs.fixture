@@ -1,0 +1,8 @@
+//! Creates an order.
+
+use crate::core::application::place_order::PlaceOrder;
+use crate::adapters::secondary::postgres::PostgresOrders;
+
+pub(crate) fn routes(orders: PostgresOrders) -> PlaceOrder {
+    PlaceOrder::new(orders)
+}

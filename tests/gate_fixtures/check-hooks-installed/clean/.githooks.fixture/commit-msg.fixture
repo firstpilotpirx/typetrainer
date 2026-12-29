@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+grep -qE '^(feat|fix|chore)(\(.+\))?!?: .+' <<<"$(head -1 "$1")"

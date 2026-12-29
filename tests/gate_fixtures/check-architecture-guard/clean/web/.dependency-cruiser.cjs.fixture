@@ -1,0 +1,13 @@
+const rule = (name) => ({ name, severity: "error", from: {}, to: {} });
+
+module.exports = {
+  forbidden: [
+    rule("no-cycle"),
+    rule("app-features-shared"),
+    rule("feature-index-only"),
+    rule("feature-knows-no-feature"),
+    rule("feature-parts"),
+    rule("model-is-pure"),
+    rule("shared-knows-no-feature"),
+  ],
+};

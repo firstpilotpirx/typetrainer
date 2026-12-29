@@ -1,0 +1,10 @@
+packages:
+  - .
+# ajv-cli 5.0.0 asks for fast-json-patch 2, which lets a patch change the prototype of an object (GHSA-8gh8-hqwg-xf34)
+overrides:
+  fast-json-patch: 3.1.1
+# esbuild runs without its install script
+allowBuilds:
+  esbuild: false
+  # only counts installs for its author
+  "@scarf/scarf": false

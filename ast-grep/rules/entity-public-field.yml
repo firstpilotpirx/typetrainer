@@ -1,0 +1,22 @@
+# R-164: an entity or aggregate root of core/domain/ opens no field (R-176)
+id: entity-public-field
+language: rust
+severity: error
+message: "an entity or aggregate root has an open field: a caller can change it past the business rule (R-176)"
+note: "Make the field private; read it through a method and change it through a method that holds the rule."
+files:
+  - "**/core/domain/**/*.rs"
+ignores:
+  - "**/*_test.rs"
+rule:
+  kind: visibility_modifier
+  inside:
+    any:
+      - kind: field_declaration
+      - kind: ordered_field_declaration_list
+    inside:
+      kind: struct_item
+      stopBy: end
+      has:
+        field: name
+        regex: "(Entity|AggregateRoot)$"

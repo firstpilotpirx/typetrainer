@@ -19,3 +19,9 @@ coverage/
 
 # macOS
 .DS_Store
+# Built mock pages hold private component code
+openspec/changes/**/mock/*.html
+
+# Records of the check run
+/.qa/
+/frontend/frontend/metrics/

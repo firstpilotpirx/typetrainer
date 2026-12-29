@@ -1,0 +1,147 @@
+use std::sync::Arc;
+
+use axum::http::{Method, StatusCode};
+use cucumber::{given, then, when};
+use serde_json::{Value, json};
+use typing::{TypingConfig, TypingPorts};
+
+use crate::TypingWorld;
+use crate::support::{
+    call_json::call_json, fake_journal_repository::FakeJournalRepository,
+    fake_random_service::FakeRandomService, fake_word_list_repository::FakeWordListRepository,
+    typist::Typist,
+};
+
+const SECONDS: u32 = 60;
+const SECOND_MS: u32 = 1_000;
+const STEP_MS: u32 = 250;
+
+pub(super) async fn call(
+    world: &TypingWorld,
+    method: Method,
+    path: &str,
+    body: &Value,
+) -> (StatusCode, Value) {
+    let Some(Ok(router)) = &world.started else {
+        panic!("the trainer did not start: {:?}", world.started);
+    };
+    call_json(router, method, path, body.to_string()).await
+}
+
+#[given(expr = "a test of {int} seconds")]
+async fn new_test(world: &mut TypingWorld, seconds: u32) {
+    let words = (0..400).map(|number| format!("word{number}")).collect();
+    let ports = TypingPorts {
+        words: Arc::new(FakeWordListRepository(words)),
+        journal: Arc::new(FakeJournalRepository::default()),
+        random: Arc::new(FakeRandomService::default()),
+    };
+    world.started = Some(TypingConfig::connect(ports).await);
+    begin(world, seconds).await;
+}
+
+/// Shows the user a new test of 60 seconds.
+pub(super) async fn begin_test(world: &mut TypingWorld) {
+    begin(world, SECONDS).await;
+}
+
+async fn begin(world: &mut TypingWorld, seconds: u32) {
+    let wish = json!({ "seconds": seconds });
+    let (status, test) = call(world, Method::POST, "/api/tests", &wish).await;
+    assert_eq!(status, StatusCode::OK, "{test}");
+    world.id = test["id"].as_str().unwrap().to_owned();
+    world.test = serde_json::from_value(test["words"].clone()).unwrap();
+    world.typist = Typist::new(&world.test);
+}
+
+/// Sends the keys typed so far.
+pub(super) async fn send_keys(world: &mut TypingWorld) {
+    let body = json!({
+        "start": {
+            "seconds": SECONDS,
+            "words": world.test,
+            "started_at": "2026-01-31T09:30:00+01:00",
+        },
+        "keys": world.typist.keys(),
+    });
+    let path = format!("/api/tests/{}/keys", world.id);
+    let (status, answer) = call(world, Method::POST, &path, &body).await;
+    assert_eq!(status, StatusCode::NO_CONTENT, "{answer}");
+}
+
+/// Sends the keys typed so far, ends the test after its whole time and keeps the results.
+pub(super) async fn end_test(world: &mut TypingWorld) {
+    send_keys(world).await;
+    let end = json!({ "ended": "time", "elapsed_ms": SECONDS * SECOND_MS });
+    let path = format!("/api/tests/{}/finish", world.id);
+    let (status, results) = call(world, Method::POST, &path, &end).await;
+    assert_eq!(status, StatusCode::OK, "{results}");
+    world.results = results;
+}
+
+#[given(expr = "the user pressed {int} right letters and {int} wrong one")]
+async fn pressed(world: &mut TypingWorld, right: u32, wrong: u32) {
+    new_test(world, SECONDS).await;
+    type_letters(world, right, wrong);
+}
+
+fn type_letters(world: &mut TypingWorld, right: u32, wrong: u32) {
+    for number in 0..right + wrong {
+        world.typist.letter(number * STEP_MS, number < right);
+    }
+}
+
+#[given(expr = "the user typed {int} letters in every second")]
+async fn typed_evenly(world: &mut TypingWorld, letters: u32) {
+    new_test(world, SECONDS).await;
+    for second in 0..SECONDS {
+        for letter in 0..letters {
+            let at_ms = second * SECOND_MS + letter * STEP_MS;
+            world.typist.letter(at_ms, true);
+        }
+    }
+}
+
+#[when(expr = "the user ends it with {int} right letters and {int} wrong ones in the text")]
+async fn ends_with(world: &mut TypingWorld, right: u32, wrong: u32) {
+    type_letters(world, right, wrong);
+    end_test(world).await;
+}
+
+#[when(expr = "the user corrects the wrong one with {int} right press and the test ends")]
+async fn corrects(world: &mut TypingWorld, presses: u32) {
+    world.typist.backspace(10 * SECOND_MS);
+    for press in 0..presses {
+        world.typist.letter((11 + press) * SECOND_MS, true);
+    }
+    end_test(world).await;
+}
+
+#[when("the test ends")]
+async fn ends(world: &mut TypingWorld) {
+    end_test(world).await;
+}
+
+fn figure(world: &TypingWorld, name: &str) -> f64 {
+    world.results[name].as_f64().unwrap()
+}
+
+fn assert_near(figure: f64, wanted: f64) {
+    assert!((figure - wanted).abs() < 0.001, "{figure}, not {wanted}");
+}
+
+#[then(expr = "the speed is {int} words per minute")]
+fn speed_is(world: &mut TypingWorld, speed: u32) {
+    assert_near(figure(world, "speed"), f64::from(speed));
+}
+
+#[then(expr = "the accuracy is {int} of {int} presses")]
+fn accuracy_is(world: &mut TypingWorld, right: u32, all: u32) {
+    let wanted = 100.0 * f64::from(right) / f64::from(all);
+    assert_near(figure(world, "accuracy"), wanted);
+}
+
+#[then(expr = "the consistency is {int} percent")]
+fn consistency_is(world: &mut TypingWorld, percent: u32) {
+    assert_near(figure(world, "consistency"), f64::from(percent));
+}

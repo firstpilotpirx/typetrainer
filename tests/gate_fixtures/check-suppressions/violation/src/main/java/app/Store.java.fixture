@@ -1,0 +1,10 @@
+package app;
+
+import java.util.List;
+
+final class Store {
+    @SuppressWarnings("unchecked")
+    List<String> names(Object raw) {
+        return (List<String>) raw;
+    }
+}

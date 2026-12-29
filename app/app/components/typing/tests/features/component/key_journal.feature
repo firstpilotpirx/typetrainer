@@ -1,0 +1,40 @@
+@key_journal @component
+Feature: Key journal
+
+  Rule: Every key is recorded
+
+    Scenario: Finished test
+      Given the user typed letters, a mistake and its correction in a test
+      When the test ends
+      Then the journal holds each press and release in the order typed
+      And the mistake stays in it beside its correction
+
+  Rule: Journal only grows
+
+    Scenario: Restart
+      Given a journal with a finished test
+      When the trainer is started again and another test is typed
+      Then the journal still holds the first test unchanged, followed by the second
+
+  Rule: Nothing typed is lost
+
+    Scenario Outline: Trainer stops for a moment
+      Given the user is typing a test
+      When the trainer stops and starts again <moment> before the test ends
+      Then the journal holds every key of the test once
+
+      Examples:
+        | moment                       |
+        | with the first keys unsaved  |
+        | with the first keys saved    |
+
+    Scenario: Broken last line
+      Given the journal ends with a line cut in the middle
+      When the trainer is started again and another test is typed
+      Then the trainer still knows the results of both tests
+      And every whole line stays readable
+
+    Scenario: Journal cannot be written
+      Given the journal's folder cannot be written
+      When the user starts the trainer
+      Then the start fails and names the folder and the setting

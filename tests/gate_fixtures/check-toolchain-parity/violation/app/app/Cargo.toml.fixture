@@ -1,0 +1,6 @@
+[workspace]
+members = ["components/*"]
+resolver = "3"
+
+[workspace.lints.clippy]
+pedantic = { level = "deny", priority = -1 }

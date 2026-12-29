@@ -1,0 +1,71 @@
+//! Wiring of the component: its adapters behind its ports.
+
+use std::path::PathBuf;
+use std::sync::Arc;
+
+use axum::Router;
+use utoipa::{OpenApi as _, openapi::OpenApi};
+
+use crate::adapters::primary::typingtest::http::axum_config;
+use crate::adapters::primary::typingtest::http::openapi_config::OpenapiConfig;
+use crate::adapters::secondary::journal::filesystem::filesystem_journal_repository::FilesystemJournalRepository;
+use crate::adapters::secondary::randomness::os::os_random_service::OsRandomService;
+use crate::adapters::secondary::wordlist::embedded::embedded_word_list_repository::EmbeddedWordListRepository;
+use crate::adapters::secondary::wordlist::filesystem::filesystem_word_list_repository::FilesystemWordListRepository;
+use crate::core::application::start_typing_error::StartTypingError;
+use crate::core::application::typing_ports::TypingPorts;
+use crate::core::application::typing_use_cases::TypingUseCases;
+use crate::core::application::word_list_repository::WordListRepository;
+use crate::core::domain::test_history_aggregate_root::TestHistoryAggregateRoot;
+
+/// Builds the component for the program.
+#[derive(Debug)]
+pub struct TypingConfig {
+    /// The user's own word list; without it the built-in words are used.
+    pub words_file: Option<PathBuf>,
+    /// Where the record of the typed tests is.
+    pub journal_folder: PathBuf,
+}
+
+impl TypingConfig {
+    /// The calls of the component on the real computer.
+    ///
+    /// # Errors
+    ///
+    /// Fails when the word list or the journal cannot be used.
+    pub async fn build(self) -> Result<Router, StartTypingError> {
+        let words: Arc<dyn WordListRepository> = match self.words_file {
+            Some(file) => Arc::new(FilesystemWordListRepository::new(file)),
+            None => Arc::new(EmbeddedWordListRepository),
+        };
+        Self::connect(TypingPorts {
+            words,
+            journal: Arc::new(FilesystemJournalRepository::new(self.journal_folder)),
+            random: Arc::new(OsRandomService),
+        })
+        .await
+    }
+
+    /// The calls of the component behind the given ports.
+    ///
+    /// # Errors
+    ///
+    /// Fails when the word list or the journal cannot be used.
+    pub async fn connect(ports: TypingPorts) -> Result<Router, StartTypingError> {
+        let list = ports.words.load().await?;
+        let mut history = TestHistoryAggregateRoot::default();
+        ports.journal.replay(&mut |record| history.apply(record))?;
+        let cases = TypingUseCases::new(list, history, ports.journal, ports.random);
+        Ok(axum_config::routes(Arc::new(cases)))
+    }
+
+    /// The description of the calls.
+    #[must_use]
+    pub fn api() -> OpenApi {
+        OpenapiConfig::openapi()
+    }
+}
+
+#[cfg(test)]
+#[path = "typing_config_test.rs"]
+mod typing_config_test;

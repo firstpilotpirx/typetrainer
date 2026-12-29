@@ -1,0 +1,6 @@
+pub(crate) trait OrderRepository {}
+pub(crate) trait Payments {}
+
+pub(crate) fn place(payments: &dyn Payments) {
+    payments.charge();
+}

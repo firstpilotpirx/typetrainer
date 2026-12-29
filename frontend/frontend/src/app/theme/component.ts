@@ -1,0 +1,27 @@
+/** Sizes, fonts and shadows of the parts of the page, as Tailwind theme variables. */
+export const component = {
+  "font-body": 'system-ui, -apple-system, "Segoe UI", sans-serif',
+  "font-code": 'ui-monospace, "SF Mono", "JetBrains Mono Variable", Menlo, monospace',
+  "text-small": "0.75rem",
+  "text-small--line-height": "1.5",
+  "text-body": "0.8125rem",
+  "text-body--line-height": "1.5",
+  "text-large": "0.9375rem",
+  "text-large--line-height": "1.5",
+  "text-unit": "1.25rem",
+  "text-unit--line-height": "1",
+  // Smaller on a narrow page: a line of 45 letters, each 0.6 of the size wide, fits between the margins.
+  "text-typing": "min(2rem, calc((100vw - 4rem) / 27.5))",
+  "text-typing--line-height": "1.875",
+  "text-timer": "2.25rem",
+  "text-timer--line-height": "1.5",
+  "text-figure": "3.5rem",
+  "text-figure--line-height": "1",
+  "font-weight-normal": "400",
+  "font-weight-medium": "500",
+  "font-weight-semibold": "600",
+  "radius-letter": "0.25rem",
+  "radius-control": "0.375rem",
+  "radius-pill": "9999px",
+  "shadow-raised": "0 1px 2px var(--color-shade-near), 0 4px 12px var(--color-shade-far)",
+} as const;

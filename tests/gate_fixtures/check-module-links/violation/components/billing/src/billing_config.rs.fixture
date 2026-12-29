@@ -1,0 +1,8 @@
+use crate::adapters::primary::billing::gateway::BillingGateway;
+use crate::adapters::secondary::billing::postgres::PostgresInvoiceRepository;
+
+pub struct BillingConfig;
+
+pub fn build(_config: &BillingConfig) -> BillingGateway {
+    BillingGateway::new(PostgresInvoiceRepository)
+}

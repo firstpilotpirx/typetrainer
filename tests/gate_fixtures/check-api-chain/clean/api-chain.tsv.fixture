@@ -1,0 +1,3 @@
+# step	command	generated path
+openapi	sh tools/describe.sh	api/openapi.yaml
+schemas	sh tools/schemas.sh	web/src/shared/api

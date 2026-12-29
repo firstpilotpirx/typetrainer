@@ -1,0 +1,39 @@
+import type { LetterLookEnum } from "./letter-look-enum";
+import { type LetterPlace, textPlaces } from "./text-places";
+
+/** How far a text is typed. */
+export interface TypingState {
+  readonly places: readonly LetterPlace[];
+  /** What stands in the places before the cursor. */
+  readonly typed: readonly string[];
+  /** The places that held a wrong letter at any time. */
+  readonly mistakes: ReadonlySet<number>;
+}
+
+export function beginTyping(words: readonly string[]): TypingState {
+  return { places: textPlaces(words), typed: [], mistakes: new Set() };
+}
+
+/** Puts a letter, right or wrong, into the place of the cursor and moves the cursor on. */
+export function typeLetter(state: TypingState, letter: string): TypingState {
+  const { places, typed, mistakes } = state;
+  const place = places.at(typed.length);
+  if (place === undefined) return state;
+  return {
+    places,
+    typed: [...typed, letter],
+    mistakes: letter === place.letter ? mistakes : new Set([...mistakes, typed.length]),
+  };
+}
+
+/** Empties the place before the cursor and moves the cursor there. */
+export function removeLetter(state: TypingState): TypingState {
+  return { ...state, typed: state.typed.slice(0, -1) };
+}
+
+export function letterLook({ places, typed, mistakes }: TypingState, place: number): LetterLookEnum {
+  if (place > typed.length) return "coming";
+  if (place === typed.length) return "current";
+  if (typed.at(place) !== places.at(place)?.letter) return "wrong";
+  return mistakes.has(place) ? "corrected" : "right";
+}

@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+tests=src/architectureTest/java/com/example/architecture
+mkdir -p "${tests}" ast-grep/rules scripts web
+for test in LayerDirectionTest ComponentLayoutTest DomainStateTest SharedCodeTest GatewayOnlyCrossComponentTest \
+  AppsThinnessTest ComponentDomainPurityTest KernelPurityTest NoCyclicDependenciesTest; do
+  printf 'package com.example.architecture;\n\n// Never put @Disabled here.\nclass %s {\n}\n' "${test}" >"${tests}/${test}.java"
+done
+mkdir -p ast-grep/links
+for rule in rules/core-purity rules/kernel-purity rules/layer-domain-sink rules/layer-application-inward \
+  rules/layer-primary-no-secondary rules/layer-secondary-no-primary rules/entity-public-field \
+  rules/java-core-purity links/java-component-import rules/ts-model-no-request; do
+  printf 'id: %s\nseverity: error\n' "${rule##*/}" >"ast-grep/${rule}.yml"
+done
+for check in module-links module-size api-chain; do
+  printf '#!/usr/bin/env bash\n' >"scripts/check-${check}.sh"
+  printf 'scripts/check-%s.sh\n' "${check}" >>scripts/qa.sh
+done
+chmod +x scripts/*.sh
+rm "${tests}/LayerDirectionTest.java"
+printf 'package com.example.architecture;\n\n@Disabled("later")\nclass GatewayOnlyCrossComponentTest {\n}\n' \
+  >"${tests}/GatewayOnlyCrossComponentTest.java"
+printf 'id: core-purity\nseverity: warning\n' >ast-grep/rules/core-purity.yml
+chmod -x scripts/check-module-links.sh
+grep -v api-chain scripts/qa.sh >scripts/stages
+mv scripts/stages scripts/qa.sh
+printf '# scripts/check-api-chain.sh comes later\n' >>scripts/qa.sh

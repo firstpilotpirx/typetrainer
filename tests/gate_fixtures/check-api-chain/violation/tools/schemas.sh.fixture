@@ -1,0 +1,1 @@
+sed -n 's/^        \([a-z]*\): .*/\1/p' api/openapi.yaml >web/src/shared/api/order.txt

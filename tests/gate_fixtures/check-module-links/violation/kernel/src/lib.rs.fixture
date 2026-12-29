@@ -1,0 +1,5 @@
+//! Types every component speaks.
+
+pub mod currency;
+pub mod money;
+pub mod parcel;

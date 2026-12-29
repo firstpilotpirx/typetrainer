@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Points git at the committed hooks and makes the hooks and the write hook executable.
+set -euo pipefail
+chmod +x .githooks/* scripts/hook-post-write.sh
+git config --local core.hooksPath .githooks

@@ -1,0 +1,9 @@
+id: ts-model-no-request
+valid:
+  - "const total = lines.reduce(add, 0);"
+  - "const fetch = 1;"
+invalid:
+  - "const orders = fetch('/api/orders');"
+  - "const orders = window.fetch('/api/orders');"
+  - "const request = new XMLHttpRequest();"
+  - "const feed = new EventSource('/feed');"

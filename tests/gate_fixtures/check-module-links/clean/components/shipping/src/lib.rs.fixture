@@ -1,0 +1,7 @@
+//! Shipping.
+
+mod adapters;
+mod core;
+mod shipping_config;
+
+pub use shipping_config::ShippingConfig;

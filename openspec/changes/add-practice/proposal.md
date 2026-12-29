@@ -45,4 +45,4 @@ Interface: web (the choice of practice, the practice screen, the start from the 
 ## Release
 
 SemVer: MINOR — new capability.
-Target version: 0.4.0.
+Target version: 0.3.0.

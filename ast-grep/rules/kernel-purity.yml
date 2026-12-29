@@ -1,0 +1,19 @@
+# R-164: kernel/ holds plain shared types: no file, network, settings, framework or adapter (R-028)
+id: kernel-purity
+language: rust
+severity: error
+message: "kernel/ uses I/O, settings, a framework, a logger, serde or an adapter: it holds plain shared types only (R-028)"
+note: "Move the code to a crate under infra/, or to the component that uses it."
+files:
+  - "**/kernel/src/**/*.rs"
+ignores:
+  - "**/*_test.rs"
+rule:
+  any:
+    - kind: use_declaration
+    - kind: scoped_identifier
+      not:
+        inside:
+          kind: scoped_identifier
+    - kind: attribute_item
+  regex: "(^|[^A-Za-z0-9_])(std::(fs|net|process|env)|tokio|reqwest|sqlx|hyper|ureq|axum|actix_web|tonic|warp|diesel|sea_orm|clap|tracing|log|env_logger|serde|serde_json|config|figment|dotenvy|adapters)(::|[^A-Za-z0-9_]|$)"

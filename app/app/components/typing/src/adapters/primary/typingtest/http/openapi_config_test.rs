@@ -1,0 +1,19 @@
+use utoipa::OpenApi as _;
+
+use super::OpenapiConfig;
+
+#[test]
+fn describes_every_call() {
+    let api = OpenapiConfig::openapi();
+
+    let paths: Vec<&str> = api.paths.paths.keys().map(String::as_str).collect();
+    assert_eq!(
+        paths,
+        [
+            "/api/tests",
+            "/api/tests/{id}/finish",
+            "/api/tests/{id}/keys",
+            "/api/tests/{id}/results",
+        ]
+    );
+}

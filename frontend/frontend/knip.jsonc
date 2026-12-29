@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/knip/schema-jsonc.json",
+  // The generator writes every schema of the API; the page takes those it needs.
+  "ignoreIssues": { "src/shared/api/schemas.ts": ["exports", "types", "duplicates"] },
+  // Run by scripts/validate-file-types.sh, loaded by ajv by its name, run by its path from the repository root.
+  "ignoreDependencies": ["@stoplight/spectral-cli", "ajv-formats", "syncpack"],
+  // Programs of the machine, not of npm.
+  "ignoreBinaries": ["jq", "lizard"],
+}

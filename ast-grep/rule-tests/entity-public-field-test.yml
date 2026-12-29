@@ -1,0 +1,10 @@
+id: entity-public-field
+valid:
+  - "pub struct OrderEntity { id: OrderIdValueObject }"
+  - "pub struct OrderAggregateRoot(OrderIdValueObject);"
+  - "pub struct OrderPlacedDomainEvent { pub id: OrderIdValueObject }"
+  - "pub struct OrderView { pub id: OrderIdValueObject }"
+invalid:
+  - "pub struct OrderEntity { pub id: OrderIdValueObject }"
+  - "pub struct OrderAggregateRoot { id: OrderIdValueObject, pub(crate) status: OrderStatusValueObject }"
+  - "pub struct OrderEntity(pub OrderIdValueObject);"

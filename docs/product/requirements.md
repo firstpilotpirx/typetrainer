@@ -4,23 +4,28 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 
 ## Words and modes
 
-1. **Words:** real, frequent English words, none invented; about 5000, so normal tests rarely repeat one. Words from recent tests are avoided while others are available.
+1. **Words:** real, frequent English words, none invented; about 5000, so normal tests rarely repeat one.
+   Words from recent tests are avoided while others are available.
 2. **Language:** English only. The word list is replaceable, so another language can come later.
 3. **Normal test:** random words, 60 or 120 seconds.
-4. **Chosen practice:** single letters, or frequent combinations of 2, 3 and 4 letters: a short isolated warm-up, then real words that contain them.
-5. **Weak-spot practice:** one button; the program picks 2–3 weak spots and mixes words that contain them with ordinary words.
+4. **Chosen practice:** single letters, or frequent combinations of 2, 3 and 4 letters: a short isolated warm-up,
+   then real words that contain them.
+5. **Weak-spot practice:** one button; the program picks 2–3 weak spots and mixes words that contain them with
+   ordinary words.
 
 ## Journal
 
-6. Every key press and release inside the trainer, and only there, is recorded: time, expected letter, typed letter, word, position, test, mode, correction.
-7. The journal is append-only. Nothing is deleted, so a later report also covers old tests.
-8. The journal is never kept in browser storage or in this repository.
+1. Every key press and release inside the trainer, and only there, is recorded: time, expected letter, typed letter,
+   word, position, test, mode, correction.
+2. The journal is append-only. Nothing is deleted, so a later report also covers old tests.
+3. The journal is never kept in browser storage or in this repository.
 
 ## Reports and statistics
 
-9. **After a test:** speed, accuracy and consistency; weak letters, combinations and words; confusion pairs ("expected `e`, typed `i`, 6 times").
-10. **From the report:** a click on a weak letter, combination or word starts practice for it.
-11. **Over time:** by test, day, week and month; overall, per letter and per combination.
+1. **After a test:** speed, accuracy and consistency; weak letters, combinations and words; confusion pairs
+   ("expected `e`, typed `i`, 6 times").
+2. **From the report:** a click on a weak letter, combination or word starts practice for it.
+3. **Over time:** by test, day, week and month; overall, per letter and per combination.
 
 ## Counting rules
 
@@ -32,8 +37,8 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 
 ## Screen
 
-12. Only the text and its letters; no on-screen keyboard.
-13. The page works with the final letters it receives, so the keyboard layout does not matter.
+1. Only the text and its letters; no on-screen keyboard.
+2. The page works with the final letters it receives, so the keyboard layout does not matter.
 
 ## Platform
 

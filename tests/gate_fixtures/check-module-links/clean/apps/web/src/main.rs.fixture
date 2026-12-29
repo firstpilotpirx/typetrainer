@@ -1,0 +1,8 @@
+use billing::{BillingConfig, build_billing};
+use orders::OrdersConfig;
+
+fn main() {
+    let gateway = build_billing(&BillingConfig);
+    OrdersConfig { gateway }.build();
+    println!("{}", orders::OrdersConfig::NAME);
+}

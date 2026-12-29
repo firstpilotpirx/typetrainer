@@ -1,0 +1,7 @@
+{
+  "threshold": 0,
+  "format": ["rust", "typescript", "tsx"],
+  "ignore": ["**/node_modules/**", "**/target/**", "**/dist/**", "**/shared/api/schemas.ts"],
+  "reporters": ["console"],
+  "silent": true
+}

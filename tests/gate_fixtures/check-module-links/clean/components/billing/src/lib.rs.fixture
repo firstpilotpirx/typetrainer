@@ -1,0 +1,8 @@
+//! Bills and their payments.
+
+mod adapters;
+mod billing_config;
+mod core;
+
+pub use adapters::primary::billing::gateway::BillingGateway;
+pub use billing_config::{BillingConfig, build as build_billing};

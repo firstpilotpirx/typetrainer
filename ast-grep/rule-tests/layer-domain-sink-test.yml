@@ -1,0 +1,10 @@
+id: layer-domain-sink
+valid:
+  - "use crate::core::domain::order_entity::OrderEntity;"
+  - "use std::collections::BTreeMap;"
+invalid:
+  - "use crate::core::application::order_repository::OrderRepository;"
+  - "use crate::adapters::secondary::postgres::PostgresOrderRepository;"
+  - "fn f() { let r = crate::adapters::secondary::postgres::connect(); }"
+  - "use crate::core::{application::order_repository::OrderRepository, domain::order_entity::OrderEntity};"
+  - "fn f(orders: &crate::core::application::CreateOrderUseCase) {}"

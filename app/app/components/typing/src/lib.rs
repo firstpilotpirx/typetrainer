@@ -1,0 +1,34 @@
+//! Typing tests: words, journal and results.
+
+#![forbid(unsafe_code)]
+
+mod adapters;
+mod core;
+mod typing_config;
+
+pub use core::application::journal_error::JournalError;
+pub use core::application::journal_repository::JournalRepository;
+pub use core::application::random_error::RandomError;
+pub use core::application::random_service::RandomService;
+pub use core::application::start_typing_error::StartTypingError;
+pub use core::application::typing_ports::TypingPorts;
+pub use core::application::word_list_error::WordListError;
+pub use core::application::word_list_repository::WordListRepository;
+pub use core::domain::journal_record_enum::JournalRecordEnum;
+pub use core::domain::key_event_value_object::KeyEventValueObject;
+pub use core::domain::key_kind_enum::KeyKindEnum;
+pub use core::domain::key_place_value_object::KeyPlaceValueObject;
+pub use core::domain::start_time_value_object::StartTimeValueObject;
+pub use core::domain::test_end_enum::TestEndEnum;
+pub use core::domain::test_ending_value_object::TestEndingValueObject;
+pub use core::domain::test_id_value_object::TestIdValueObject;
+pub use core::domain::test_length_enum::TestLengthEnum;
+pub use core::domain::test_start_value_object::TestStartValueObject;
+pub use core::domain::test_words_value_object::TestWordsValueObject;
+pub use core::domain::typed_key_value_object::TypedKeyValueObject;
+pub use core::domain::word_list_value_object::WordListValueObject;
+pub use typing_config::TypingConfig;
+
+#[cfg(test)]
+#[path = "lib_test.rs"]
+mod lib_test;

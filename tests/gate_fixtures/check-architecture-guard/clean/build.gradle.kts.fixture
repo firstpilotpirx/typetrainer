@@ -1,0 +1,3 @@
+val architectureTestTask = tasks.register<Test>("architectureTest") {
+    useJUnitPlatform()
+}

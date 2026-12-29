@@ -1,0 +1,5 @@
+//! Shipping, added after the checks.
+
+mod adapters;
+mod core;
+mod services;

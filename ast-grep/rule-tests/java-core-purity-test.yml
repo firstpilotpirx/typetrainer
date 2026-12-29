@@ -1,0 +1,22 @@
+id: java-core-purity
+valid:
+  - "import java.net.URI;"
+  - "import java.io.Serializable;"
+  - "package com.example.orders.core.domain;"
+  - "class A { Runtime runtime; }"
+  - "class A { void f() { Order.of(1); } }"
+invalid:
+  - "import java.nio.file.Files;"
+  - "import java.nio.file.*;"
+  - "import static java.nio.file.Files.readString;"
+  - "import java.io.FileReader;"
+  - "import java.io.RandomAccessFile;"
+  - "import java.net.http.HttpClient;"
+  - "import java.net.Socket;"
+  - "import java.sql.Connection;"
+  - "import jakarta.persistence.Entity;"
+  - "import org.slf4j.Logger;"
+  - "class A { java.sql.Connection c; }"
+  - "class A { void f() { java.nio.file.Files.exists(p); } }"
+  - "class A { void f() { new ProcessBuilder(c).start(); } }"
+  - "class A { void f() { Runtime.getRuntime().exec(c); } }"

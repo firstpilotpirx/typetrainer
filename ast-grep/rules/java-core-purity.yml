@@ -1,0 +1,47 @@
+# R-164: core/ of a Java component reaches no file, network, process, database, framework or logger (R-032–R-035)
+#
+# The same list as the ArchUnit test ComponentDomainPurityTest, judged in one
+# file right after an edit. A type that only names or encodes something, such as
+# java.net.URI, opens nothing and stays allowed. `import java.net.*` and
+# `import java.io.*` name no type: ArchUnit judges what the class then uses.
+id: java-core-purity
+language: java
+severity: error
+message: "core/ reaches a file, the network, a process, a database, a framework or a logger (R-032–R-035)"
+note: "Declare a port in core/application/ and implement it in adapters/secondary/; core/ holds plain Java."
+files:
+  - "**/core/**/*.java"
+ignores:
+  - "**/src/*[tT]est*/**"
+rule:
+  any:
+    - any:
+        - kind: import_declaration
+        - any:
+            - kind: scoped_type_identifier
+            - kind: scoped_identifier
+            - kind: field_access
+          not:
+            any:
+              - inside:
+                  any:
+                    - kind: scoped_type_identifier
+                    - kind: scoped_identifier
+                    - kind: field_access
+              - inside:
+                  any:
+                    - kind: import_declaration
+                    - kind: package_declaration
+                  stopBy: end
+      regex: "^(import\\s+(static\\s+)?)?(java\\.(nio\\.(file|channels)\\.|net\\.(http\\.|[A-Z])|io\\.(File|RandomAccessFile\\b)|sql\\.|util\\.logging\\.|lang\\.(Process(Builder|Handle)?|Runtime)\\b)|javax\\.(sql|net|inject|persistence)\\.|jakarta\\.|org\\.(springframework|slf4j|hibernate|jooq|postgresql)\\.|com\\.fasterxml\\.jackson\\.)"
+      not:
+        regex: "^(import\\s+(static\\s+)?)?java\\.net\\.(URI|URISyntaxException|URLEncoder|URLDecoder)\\b"
+    - kind: type_identifier
+      regex: "^ProcessBuilder$"
+      not:
+        inside:
+          kind: scoped_type_identifier
+    - kind: method_invocation
+      has:
+        field: object
+        regex: "^(Runtime|ProcessHandle)$"

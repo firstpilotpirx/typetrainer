@@ -1,0 +1,16 @@
+[workspace] # its own root, never a member of app/app
+resolver = "3"
+
+[workspace.lints.clippy]
+pedantic = { level = "deny", priority = -1 }
+
+[package]
+name = "e2e"
+version = "0.1.0"
+edition = "2024"
+
+[lints]
+workspace = true
+
+[profile.dev]
+debug = 0
