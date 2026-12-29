@@ -38,5 +38,5 @@ Needs: 2
 Files: `app/app/Cargo.toml`, `app/app/Cargo.lock`, `README.md`, `docs/product/requirements.md`
 Needs: 3
 
-- [ ] 4.1 Set the version 0.3.0; describe practice in `README.md`; bring the lines on chosen practice and on what is out of scope in `docs/product/requirements.md` in line with the spec
-- [ ] 4.2 Commit the group
+- [x] 4.1 Set the version 0.3.0; describe practice in `README.md`; bring the lines on chosen practice and on what is out of scope in `docs/product/requirements.md` in line with the spec
+- [x] 4.2 Commit the group

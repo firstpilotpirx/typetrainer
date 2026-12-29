@@ -6,9 +6,9 @@ real English words.
 It runs on your own computer: one program serves the page in the browser and keeps every result in plain files on
 your disk. No account, no cloud.
 
-**Status:** version 0.2 gives the normal test, its results and the full record of keys. Weak spots, practice and
-progress over time come next; the requirements are in [docs/product/requirements.md](docs/product/requirements.md),
-the planned work in `openspec/changes/`.
+**Status:** version 0.3 gives the normal test, practice of what you choose, their results and the full record of keys.
+Weak spots and progress over time come next; the requirements are in
+[docs/product/requirements.md](docs/product/requirements.md), the planned work in `openspec/changes/`.
 
 ## Install
 
@@ -32,6 +32,22 @@ It prints the link of the page, <http://127.0.0.1:4747>, and runs until Ctrl+C. 
 trainer that already runs. In the page the clock starts with the first letter; Tab gives a new text, Esc ends the test.
 A test lasts 30 seconds, 1 to 5 minutes, or any whole number of seconds from 10 to 300 entered under Custom.
 
+### Practice
+
+Practice in the menu trains one thing at a time:
+
+| What | Groups |
+| --- | --- |
+| Letters | all, top row, home row, bottom row, left hand, right hand |
+| Combinations | the 12 most frequent ones of 2, 3, 4 or 5 letters in the word list |
+| Words | all, short (up to 4 letters), medium (5 to 7), long (8 and more) |
+| Numbers | all, left hand (1 to 5), right hand (6 to 0) |
+| Symbols | all, punctuation, brackets, signs |
+
+A click on single letters, combinations, digits or symbols trains only those. Letters, combinations and symbols begin
+with a short warm-up, then come real words that hold them. Capitals makes about every third word begin with a capital
+letter. Rows and hands are those of a US keyboard. The words of practice do not count as recent words of normal tests.
+
 ### Settings
 
 Settings are read from `~/.config/typetrainer/config.yaml`; without the file the defaults below are used.
@@ -49,7 +65,8 @@ With `network: true` anyone in the same network can open the page and type tests
 ### Journal
 
 Every key press and release inside a test is added to `~/.local/share/typetrainer/journal.jsonl`, one JSON object per
-line. The file only grows, only you can read it, and nothing leaves your computer.
+line; a practice is marked there with what was trained. The file only grows, only you can read it, and nothing leaves
+your computer.
 
 ## Run (dev)
 
