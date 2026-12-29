@@ -62,10 +62,33 @@ or quotes around it, a sign between or beside words and numbers.
 - **THEN** the text begins with groups of only brackets
 - **AND** every later word stands inside a pair of brackets
 
+### Requirement: Symbols on any layout
+
+A symbol typed with Option SHALL be judged like any other letter, right or wrong. A dead key, which gives no symbol by
+itself, SHALL count as the expected symbol when that is one of `^`, `~`, `'`, `"` and the backquote.
+
+#### Scenario: Symbol typed with Option
+
+- **GIVEN** the next letter of the text is "["
+- **WHEN** the user types "[" with Option
+- **THEN** the letter is shown as right
+
+#### Scenario: Wrong symbol typed with Option
+
+- **GIVEN** the next letter of the text is "["
+- **WHEN** the user types "{" with Option
+- **THEN** the letter is shown as wrong
+
+#### Scenario: Dead key
+
+- **GIVEN** the next letter of the text is "~"
+- **WHEN** the user presses a dead key
+- **THEN** the letter is shown as right
+
 ### Requirement: Warm-up
 
-A practice of letters, combinations or symbols SHALL begin with a warm-up of only the trained ones, about a fifth of the
-text, and go on with real words. A practice of words SHALL have no warm-up.
+A practice of letters, combinations or symbols SHALL begin with a warm-up of only the trained ones, a fifth of the
+text but at most 20 groups, and go on with real words. A practice of words SHALL have no warm-up.
 
 #### Scenario: Combinations of a group
 
@@ -76,8 +99,9 @@ text, and go on with real words. A practice of words SHALL have no warm-up.
 
 ### Requirement: Words of a practice
 
-After the warm-up every word SHALL hold a trained letter or combination. The same word SHALL NOT come twice in a row
-while the group has another.
+In a practice of letters or combinations every word after the warm-up SHALL hold a trained one. The same word SHALL NOT
+come twice in a row while the group has another; the word rules of normal tests SHALL NOT bind practice. Words SHALL be
+in small letters, whatever the list holds, unless capital letters are on.
 
 #### Scenario: Chosen letters
 

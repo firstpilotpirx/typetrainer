@@ -16,11 +16,12 @@ The typing component makes tests of random words, records them and counts result
 | Combinations offered | counted from the active word list at start, 12 per size, ties by the alphabet | follows the user's own list; a fixed table would promise words the list lacks | a table of English letter statistics |
 | Rows and hands | the US QWERTY places | the words are English | reading the layout: the browser gives it only in some browsers |
 | Too few words for a row or hand | fill up to 100 with the words that have the largest share of its letters | the home row has 23 words, the bottom row none; a text of so few words is learned by heart | letters without words: no transfer to real typing |
-| Warm-up | letters: groups of 4 random trained letters; combinations: the combination itself as a group; a fifth of the text's words, at most 20 groups | short; a long test would else drill for a minute | a separate step with its own clock |
+| Warm-up | letters: groups of 4 random trained letters; combinations: the combination itself as a group; symbols: groups of 4 random trained symbols; a fifth of the text's words, at most 20 groups | short; a long test would else drill for a minute | a separate step with its own clock |
 | Numbers and symbols | in this change, by the user's decision; the line "Languages other than English, digits, punctuation, code" in `docs/product/requirements.md` loses digits and punctuation | asked for in the chat: "нужны режимы тренировки цифр и спецсимволов" | a change of its own: same page, same text service |
 | Symbols offered | punctuation `. , ; : ! ? ' " -`; brackets `( ) [ ] { } < >`; signs `@ # $ % & * _ + = / \ \| ~ ^` and the backquote | every symbol key of a US keyboard | code samples |
 | Symbols in words | each symbol has its place: after a word, around it as a pair, between two words, before or after a number; a chosen bracket brings its pair | trains the hand in the order real writing has | symbols alone |
-| Symbols typed with Option | a key with Option and no Cmd or Ctrl counts as its character when that is the expected one; otherwise it stays `Other` | brackets need Option on many layouts, and the layout must not matter | US layout only |
+| Symbols typed with Option | a key with Option and no Cmd or Ctrl that gives one character is that character, right or wrong; this replaces the foundation's rule that a key pressed with Alt is `Other`. A key `Dead` is the expected symbol when that is one a dead key can give, else `Other` | brackets need Option on many layouts, and the layout must not matter | US layout only |
+| Words of the list with capitals | practice makes them small first | "the others hold none" must hold for an own list too | the list as it is |
 | Capital letters | a yes/no of the practice; each word gets a capital first letter with a chance of one in three | "включаешь, и оно показывает периодически большие буквы" | fixed ways abc, Abc, ABC |
 | Mode in the journal | `mode: practice` and `practice`: `what` (`letters`, `combinations`, `words`, `numbers`, `symbols`), `group`, `chosen` (empty for the whole group), `capitals`; `v` stays 1, since old lines read as before | one more fact on the line that already names the mode | a line type of its own |
 | Recent words | only normal tests feed them | practice repeats words on purpose | one memory for both |
@@ -30,7 +31,7 @@ The typing component makes tests of random words, records them and counts result
 
 | Call | Body | Answer |
 | --- | --- | --- |
-| `GET /api/practice` | none | for each of the five kinds: the groups, each with `id`, `items` (letters or combinations; empty for words) and `available` |
+| `GET /api/practice` | none | for each of the five kinds: the groups, each with `id`, `items` (letters, combinations, digits or symbols; empty for words) and `available` |
 | `POST /api/timed-tests` | `seconds`, and optionally `practice`: `what`, `group`, `chosen`, `capitals` | as before |
 
 - Every call the page of 0.2.0 makes stays valid: `practice` is optional, no field, limit or path changes (R-171). `POST /api/tests` stays as it is, without practice.
@@ -56,6 +57,9 @@ The typing component makes tests of random words, records them and counts result
 | `practice` | Long words | unit, slice |
 | `practice` | Numbers of the left hand | unit, slice |
 | `practice` | Brackets | unit, slice, Playwright |
+| `practice` | Symbol typed with Option | Vitest |
+| `practice` | Wrong symbol typed with Option | Vitest |
+| `practice` | Dead key | Vitest |
 | `practice` | Capitals on | unit, slice |
 | `practice` | Small letter for a capital one | Vitest |
 | `practice` | No capitals for numbers and symbols | slice, Vitest |
@@ -78,5 +82,6 @@ The Practice page, agreed with the user, [dark](mock/practice-random-dark.png) a
 
 ## Risks / Trade-offs
 
+- [A wrong dead key counts as right] → the browser does not name the symbol of a dead key; the user would be stuck otherwise.
 - [Counting combinations of a long own list slows the start] → 5000 words take milliseconds; counted once.
 - [The home row fills up with words that hold other letters] → stated in the spec; the warm-up stays pure.

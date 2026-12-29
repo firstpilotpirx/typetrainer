@@ -44,7 +44,7 @@ Interface: web (the Practice page); mock agreed: two choices, what to train and 
 
 ## Open points
 
-None: the warm-up takes about a fifth of the text, and random practice holds no ordinary words beside the trained ones.
+None: the warm-up takes a fifth of the text, at most 20 groups, and random practice holds no ordinary words beside the trained ones.
 
 ## Release
 
