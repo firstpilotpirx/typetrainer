@@ -4,19 +4,25 @@ use std::str::FromStr;
 
 use serde_json::{Value, json};
 
+/// How the name of practice by the user's mistakes ends.
+const BY_MISTAKES: &str = " by mistakes";
+const MISTAKES: &str = "mistakes";
+
 /// A choice of practice by its name in the scenarios.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct NamedChoice {
     what: &'static str,
     group: &'static str,
     chosen: &'static [&'static str],
+    by_mistakes: bool,
 }
 
 impl FromStr for NamedChoice {
     type Err = String;
 
     fn from_str(name: &str) -> Result<Self, Self::Err> {
-        let (what, group, chosen): (_, _, &[&str]) = match name {
+        let group = name.strip_suffix(BY_MISTAKES);
+        let (what, group_id, chosen): (_, _, &[&str]) = match group.unwrap_or(name) {
             "words" => ("words", "all", &[]),
             "long words" => ("words", "long", &[]),
             "combinations of 3 letters" => ("combinations", "3", &[]),
@@ -25,6 +31,8 @@ impl FromStr for NamedChoice {
             "numbers of the left hand" => ("numbers", "left-hand", &[]),
             "symbols" => ("symbols", "all", &[]),
             "brackets" => ("symbols", "brackets", &[]),
+            "letters" => ("letters", "all", &[]),
+            "the home row" => ("letters", "home-row", &[]),
             "the left hand" => ("letters", "left-hand", &[]),
             "the bottom row" => ("letters", "bottom-row", &[]),
             "the letters \"r\" and \"b\"" => ("letters", "all", &["r", "b"]),
@@ -32,8 +40,9 @@ impl FromStr for NamedChoice {
         };
         Ok(Self {
             what,
-            group,
+            group: group_id,
             chosen,
+            by_mistakes: group.is_some(),
         })
     }
 }
@@ -47,6 +56,10 @@ pub(crate) struct PracticeWish {
     pub(crate) capitals: bool,
     /// The groups the trainer shows.
     pub(crate) groups: Value,
+    /// The mistakes of every group the trainer shows.
+    pub(crate) mistakes: Value,
+    /// What the trainer picked for the practice that is shown.
+    pub(crate) trained: Vec<String>,
 }
 
 impl PracticeWish {
@@ -58,12 +71,37 @@ impl PracticeWish {
             "chosen": named.chosen,
             "capitals": self.capitals,
         });
+        if named.by_mistakes {
+            self.choice["by"] = json!(MISTAKES);
+        }
+    }
+
+    pub(crate) fn is_by_mistakes(&self) -> bool {
+        self.choice["by"] == MISTAKES
+    }
+
+    /// The practice that is shown, as the page tells it with the first keys.
+    pub(crate) fn shown(&self) -> Value {
+        let mut shown = self.choice.clone();
+        if !self.trained.is_empty() {
+            shown["chosen"] = json!(self.trained);
+        }
+        shown
     }
 
     /// The chosen group as the trainer shows it.
     pub(crate) fn group(&self) -> &Value {
+        self.chosen_of(&self.groups)
+    }
+
+    /// The mistakes of the chosen group.
+    pub(crate) fn mistakes(&self) -> &Value {
+        &self.chosen_of(&self.mistakes)["mistakes"]
+    }
+
+    fn chosen_of<'a>(&self, offered: &'a Value) -> &'a Value {
         let what = self.choice["what"].as_str().unwrap();
-        let mut groups = self.groups[what].as_array().unwrap().iter();
+        let mut groups = offered[what].as_array().unwrap().iter();
         groups
             .find(|group| group["id"] == self.choice["group"])
             .unwrap()

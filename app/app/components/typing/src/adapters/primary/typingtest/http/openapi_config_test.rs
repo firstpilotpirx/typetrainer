@@ -11,11 +11,14 @@ fn describes_every_call() {
         paths,
         [
             "/api/practice",
+            "/api/practice/mistakes",
             "/api/tests",
             "/api/tests/{id}/finish",
             "/api/tests/{id}/keys",
             "/api/tests/{id}/results",
+            "/api/tests/{id}/weak-spots",
             "/api/timed-tests",
+            "/api/weak-spots",
         ]
     );
 }

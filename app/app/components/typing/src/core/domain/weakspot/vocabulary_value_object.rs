@@ -1,4 +1,4 @@
-//! Which words and combinations can be practised.
+//! Which letters, combinations and words can be practised.
 
 use std::collections::HashSet;
 
@@ -37,6 +37,10 @@ impl VocabularyValueObject {
 
     pub(crate) fn has_word(&self, word: &str) -> bool {
         self.words.contains(word)
+    }
+
+    pub(crate) fn has_letter(&self, letter: &str) -> bool {
+        self.words.iter().any(|word| word.contains(letter))
     }
 
     pub(crate) fn has_combination(&self, combination: &str) -> bool {

@@ -23,12 +23,12 @@ Needs: 1
 Files: `app/app/components/typing/`, `api/`, `frontend/frontend/src/shared/api/`
 Needs: 1, 2
 
-- [ ] 3.1 Red: component scenarios "Recorded practice by mistakes", "Trainer started again before practice is typed" and "Report after a restart"
-- [ ] 3.2 Green: write and read `by`; read one test from the journal
-- [ ] 3.3 Red: slice scenarios of `weak-spots` and `practice` that `design.md` names
-- [ ] 3.4 Green: the three new calls, the optional `by` and the answer's `trained`
-- [ ] 3.5 Generate `api/openapi.yaml` and the schemas again
-- [ ] 3.6 Commit the group
+- [x] 3.1 Red: component scenarios "Recorded practice by mistakes", "Trainer started again before practice is typed" and "Report after a restart"
+- [x] 3.2 Green: write and read `by`; read one test from the journal
+- [x] 3.3 Red: slice scenarios of `weak-spots` and `practice` that `design.md` names
+- [x] 3.4 Green: the three new calls, the optional `by` and the answer's `trained`
+- [x] 3.5 Generate `api/openapi.yaml` and the schemas again
+- [x] 3.6 Commit the group
 
 ## 4. Report and My mistakes
 

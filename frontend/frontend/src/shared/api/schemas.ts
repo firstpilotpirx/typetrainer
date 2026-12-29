@@ -31,6 +31,56 @@ export const FinishTestRequest = zod.strictObject({
 export type FinishTestRequest = zod.input<typeof FinishTestRequest>;
 export type FinishTestRequestOutput = zod.output<typeof FinishTestRequest>;
 
+export const PracticeKindResponse = zod.enum(['letters', 'combinations', 'words', 'numbers', 'symbols']).describe('The kind of practice that trains the spot.');
+
+export type PracticeKindResponse = zod.input<typeof PracticeKindResponse>;
+export type PracticeKindResponseOutput = zod.output<typeof PracticeKindResponse>;
+
+export const weakSpotResponseDelayMsMin = 0;
+
+export const weakSpotResponseNameMin = 1;
+
+export const weakSpotResponseRightMin = 0;
+export const weakSpotResponseRightMax = 100000;
+
+
+
+export const WeakSpotResponse = zod.strictObject({
+  "delay_ms": zod.int().min(weakSpotResponseDelayMsMin).max(2147483647).optional().describe('The time of a letter in milliseconds; left out when none was measured.'),
+  "group": zod.string().describe('The id of the group of practice it belongs to.'),
+  "name": zod.string().min(weakSpotResponseNameMin).describe('The letter, combination, word, digit or symbol itself.'),
+  "right": zod.int().min(weakSpotResponseRightMin).max(weakSpotResponseRightMax).describe('The share of right ones in thousandths of a percent.'),
+  "what": PracticeKindResponse
+}).describe('A letter, combination, word, digit or symbol the user often mistypes or types slowly.');
+
+export type WeakSpotResponse = zod.input<typeof WeakSpotResponse>;
+export type WeakSpotResponseOutput = zod.output<typeof WeakSpotResponse>;
+
+export const SpotListStateResponse = zod.enum(['found', 'none', 'too_few']).describe('Whether there are weak spots: `none` with enough samples, `too_few` without them.');
+
+export type SpotListStateResponse = zod.input<typeof SpotListStateResponse>;
+export type SpotListStateResponseOutput = zod.output<typeof SpotListStateResponse>;
+
+export const spotListResponseSpotsMax = 3;
+
+
+
+export const SpotListResponse = zod.strictObject({
+  "spots": zod.array(WeakSpotResponse).max(spotListResponseSpotsMax).describe('The weakest first; only a list in the state `found` has any.'),
+  "state": SpotListStateResponse
+}).describe('Up to 3 weak spots.');
+
+export type SpotListResponse = zod.input<typeof SpotListResponse>;
+export type SpotListResponseOutput = zod.output<typeof SpotListResponse>;
+
+export const GroupMistakesResponse = zod.strictObject({
+  "id": zod.string().describe('The name of the group in the calls.'),
+  "mistakes": SpotListResponse
+}).describe('A group of practice with the worst mistakes of the user in it.');
+
+export type GroupMistakesResponse = zod.input<typeof GroupMistakesResponse>;
+export type GroupMistakesResponseOutput = zod.output<typeof GroupMistakesResponse>;
+
 export const KeyKindRequest = zod.enum(['press', 'release']).describe('A key goes down or up.');
 
 export type KeyKindRequest = zod.input<typeof KeyKindRequest>;
@@ -64,6 +114,34 @@ export const KeyEventRequest = zod.strictObject({
 export type KeyEventRequest = zod.input<typeof KeyEventRequest>;
 export type KeyEventRequestOutput = zod.output<typeof KeyEventRequest>;
 
+export const MistakesResponse = zod.strictObject({
+  "combinations": zod.array(GroupMistakesResponse),
+  "letters": zod.array(GroupMistakesResponse),
+  "numbers": zod.array(GroupMistakesResponse),
+  "symbols": zod.array(GroupMistakesResponse),
+  "words": zod.array(GroupMistakesResponse)
+}).describe('The mistakes in the groups of every kind, in the order to show.');
+
+export type MistakesResponse = zod.input<typeof MistakesResponse>;
+export type MistakesResponseOutput = zod.output<typeof MistakesResponse>;
+
+export const mixedUpPairResponseExpectedMin = 1;
+
+export const mixedUpPairResponseTimesMin = 1;
+
+export const mixedUpPairResponseTypedMin = 1;
+
+
+
+export const MixedUpPairResponse = zod.strictObject({
+  "expected": zod.string().min(mixedUpPairResponseExpectedMin).describe('The letter of the text; it can be a space.'),
+  "times": zod.int().min(mixedUpPairResponseTimesMin).max(2147483647).describe('How often this happened.'),
+  "typed": zod.string().min(mixedUpPairResponseTypedMin).describe('The letter that was typed; it can be a space.')
+}).describe('A letter of the text and what the user typed for it.');
+
+export type MixedUpPairResponse = zod.input<typeof MixedUpPairResponse>;
+export type MixedUpPairResponseOutput = zod.output<typeof MixedUpPairResponse>;
+
 export const PracticeGroupResponse = zod.strictObject({
   "available": zod.boolean().describe('Whether the word list has a word for it.'),
   "id": zod.string().describe('The name of the group in the calls.'),
@@ -78,7 +156,13 @@ export const PracticeKindRequest = zod.enum(['letters', 'combinations', 'words',
 export type PracticeKindRequest = zod.input<typeof PracticeKindRequest>;
 export type PracticeKindRequestOutput = zod.output<typeof PracticeKindRequest>;
 
+export const PracticeWayRequest = zod.enum(['random', 'mistakes']).describe('Who picks what is trained: the user or the user\'s mistakes.');
+
+export type PracticeWayRequest = zod.input<typeof PracticeWayRequest>;
+export type PracticeWayRequestOutput = zod.output<typeof PracticeWayRequest>;
+
 export const PracticeRequest = zod.strictObject({
+  "by": PracticeWayRequest.optional().describe('Practice by mistakes trains the chosen items, or the worst mistakes of the group.'),
   "capitals": zod.boolean().describe('Words begin with a capital letter now and then; not for numbers and symbols.'),
   "chosen": zod.array(zod.string()).describe('Single items of the group; none for the whole group.'),
   "group": zod.string().describe('The id of a group.'),
@@ -213,6 +297,7 @@ export const startTimedTestResponseWordsMin = 1;
 export const StartTimedTestResponse = zod.strictObject({
   "id": zod.string().regex(startTimedTestResponseIdRegExp).describe('32 hexadecimal digits.'),
   "seconds": zod.int().min(startTimedTestResponseSecondsMin).max(startTimedTestResponseSecondsMax).describe('How long the test lasts: 10 to 300.'),
+  "trained": zod.array(zod.string()).optional().describe('The mistakes a practice by mistakes trains, the worst first; no other test has them.'),
   "words": zod.array(zod.string()).min(startTimedTestResponseWordsMin).describe('The text, word by word.')
 }).describe('A new test.');
 
@@ -226,6 +311,21 @@ export const StatusResponse = zod.strictObject({
 
 export type StatusResponse = zod.input<typeof StatusResponse>;
 export type StatusResponseOutput = zod.output<typeof StatusResponse>;
+
+export const weakSpotReportResponseMixedUpMax = 4;
+
+
+
+export const WeakSpotReportResponse = zod.strictObject({
+  "combinations": SpotListResponse,
+  "letters": SpotListResponse,
+  "mixed_up": zod.array(MixedUpPairResponse).max(weakSpotReportResponseMixedUpMax).describe('The most frequent pairs of mixed up letters.'),
+  "symbols": SpotListResponse.describe('Digits and symbols together.'),
+  "words": SpotListResponse
+}).describe('What the user often mistypes, over all tests or in one.');
+
+export type WeakSpotReportResponse = zod.input<typeof WeakSpotReportResponse>;
+export type WeakSpotReportResponseOutput = zod.output<typeof WeakSpotReportResponse>;
 /**
  * Gives the groups of letters, combinations, words, numbers and symbols for the word list in use.
  * @summary Show what can be trained
@@ -234,6 +334,16 @@ export const ShowPracticeResponse = PracticeResponse
 
 export type ShowPracticeResponse = zod.input<typeof ShowPracticeResponse>;
 export type ShowPracticeResponseOutput = zod.output<typeof ShowPracticeResponse>;
+
+
+/**
+ * Gives the worst mistakes of the user for every group of practice, over all finished tests.
+ * @summary Show what practice by mistakes trains
+ */
+export const ShowMistakesResponse = MistakesResponse
+
+export type ShowMistakesResponse = zod.input<typeof ShowMistakesResponse>;
+export type ShowMistakesResponseOutput = zod.output<typeof ShowMistakesResponse>;
 
 
 /**
@@ -332,6 +442,26 @@ export type ShowResultsResponseOutput = zod.output<typeof ShowResultsResponse>;
 
 
 /**
+ * Gives the mistakes of one finished test only; no list of it is in the state too_few.
+ * @summary Show the weak spots of one test
+ */
+export const showTestWeakSpotsPathIdRegExp = new RegExp('^[0-9a-f]{32}$');
+
+
+export const ShowTestWeakSpotsParams = zod.strictObject({
+  "id": zod.string().regex(showTestWeakSpotsPathIdRegExp).describe('The id of the test')
+})
+
+export type ShowTestWeakSpotsParams = zod.input<typeof ShowTestWeakSpotsParams>;
+export type ShowTestWeakSpotsParamsOutput = zod.output<typeof ShowTestWeakSpotsParams>;
+
+export const ShowTestWeakSpotsResponse = WeakSpotReportResponse
+
+export type ShowTestWeakSpotsResponse = zod.input<typeof ShowTestWeakSpotsResponse>;
+export type ShowTestWeakSpotsResponseOutput = zod.output<typeof ShowTestWeakSpotsResponse>;
+
+
+/**
  * Gives a new test of random words, or practice of what the user chose; it leaves no trace until it is typed.
  * @summary Start a test of any length
  */
@@ -344,3 +474,13 @@ export const StartTimedTestResponseSchema = StartTimedTestResponse
 
 export type StartTimedTestResponseSchema = zod.input<typeof StartTimedTestResponseSchema>;
 export type StartTimedTestResponseSchemaOutput = zod.output<typeof StartTimedTestResponseSchema>;
+
+
+/**
+ * Gives the letters, combinations, words and symbols the user is weak in, and the letters mixed up, over all finished tests.
+ * @summary Show the weak spots
+ */
+export const ShowWeakSpotsResponse = WeakSpotReportResponse
+
+export type ShowWeakSpotsResponse = zod.input<typeof ShowWeakSpotsResponse>;
+export type ShowWeakSpotsResponseOutput = zod.output<typeof ShowWeakSpotsResponse>;

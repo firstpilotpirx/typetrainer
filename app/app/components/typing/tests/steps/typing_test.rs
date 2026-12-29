@@ -12,6 +12,8 @@ use crate::support::{
     typist::Typist,
 };
 
+/// The day of a test when it does not matter.
+pub(super) const DAY: &str = "2026-01-31";
 const SECONDS: u32 = 60;
 const SECOND_MS: u32 = 1_000;
 const STEP_MS: u32 = 250;
@@ -56,20 +58,26 @@ pub(super) async fn begin(world: &mut TypingWorld, path: &str, wish: &Value) {
     world.id = test["id"].as_str().unwrap().to_owned();
     world.test = serde_json::from_value(test["words"].clone()).unwrap();
     world.typist = Typist::new(&world.test);
+    world.practice.trained = serde_json::from_value(test["trained"].clone()).unwrap_or_default();
 }
 
 /// Sends the keys typed so far.
 pub(super) async fn send_keys(world: &mut TypingWorld) {
+    send_keys_of(world, SECONDS, DAY).await;
+}
+
+/// Sends the keys typed so far in a test of that length and day.
+async fn send_keys_of(world: &mut TypingWorld, seconds: u32, day: &str) {
     let mut body = json!({
         "start": {
-            "seconds": SECONDS,
+            "seconds": seconds,
             "words": world.test,
-            "started_at": "2026-01-31T09:30:00+01:00",
+            "started_at": format!("{day}T09:30:00+01:00"),
         },
         "keys": world.typist.keys(),
     });
     if !world.practice.choice.is_null() {
-        body["start"]["practice"] = world.practice.choice.clone();
+        body["start"]["practice"] = world.practice.shown();
     }
     let path = format!("/api/tests/{}/keys", world.id);
     let (status, answer) = call(world, Method::POST, &path, &body).await;
@@ -78,8 +86,12 @@ pub(super) async fn send_keys(world: &mut TypingWorld) {
 
 /// Sends the keys typed so far, ends the test after its whole time and keeps the results.
 pub(super) async fn end_test(world: &mut TypingWorld) {
-    send_keys(world).await;
-    let end = json!({ "ended": "time", "elapsed_ms": SECONDS * SECOND_MS });
+    end_test_of(world, SECONDS, DAY).await;
+}
+
+pub(super) async fn end_test_of(world: &mut TypingWorld, seconds: u32, day: &str) {
+    send_keys_of(world, seconds, day).await;
+    let end = json!({ "ended": "time", "elapsed_ms": seconds * SECOND_MS });
     let path = format!("/api/tests/{}/finish", world.id);
     let (status, results) = call(world, Method::POST, &path, &end).await;
     assert_eq!(status, StatusCode::OK, "{results}");

@@ -1,6 +1,7 @@
 use serde_json::json;
 
 use super::{PracticeKindEnum, PracticeRequest, choice};
+use crate::core::domain::practice::practice_way_enum::PracticeWayEnum;
 
 fn request(what: &str, capitals: bool) -> PracticeRequest {
     let body = json!({ "what": what, "group": "all", "chosen": ["r"], "capitals": capitals });
@@ -25,6 +26,20 @@ fn every_field_reaches_the_choice() {
     }
     let capitals = choice(Some(request("words", true))).unwrap().unwrap();
     assert!(capitals.capitals());
+}
+
+#[test]
+fn the_way_is_random_unless_it_is_told() {
+    let way = |by: &str| {
+        let body =
+            format!(r#"{{"what":"letters","group":"all","chosen":[],"capitals":false{by}}}"#);
+        let request: PracticeRequest = serde_json::from_str(&body).unwrap();
+        choice(Some(request)).unwrap().unwrap().way()
+    };
+
+    assert_eq!(way(""), PracticeWayEnum::Random);
+    assert_eq!(way(r#","by":"random""#), PracticeWayEnum::Random);
+    assert_eq!(way(r#","by":"mistakes""#), PracticeWayEnum::Mistakes);
 }
 
 #[test]

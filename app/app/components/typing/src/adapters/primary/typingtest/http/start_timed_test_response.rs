@@ -18,6 +18,10 @@ pub(crate) struct StartTimedTestResponse {
     /// The text, word by word.
     #[schema(min_items = 1)]
     pub(crate) words: Vec<String>,
+    /// The mistakes a practice by mistakes trains, the worst first; no other test has them.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    pub(crate) trained: Option<Vec<String>>,
 }
 
 impl From<&TypingTestEntity> for StartTimedTestResponse {
@@ -26,6 +30,7 @@ impl From<&TypingTestEntity> for StartTimedTestResponse {
             id: test.id().as_str().to_owned(),
             seconds: test.length().seconds(),
             words: test.words().words().to_vec(),
+            trained: test.trained().map(<[String]>::to_vec),
         }
     }
 }

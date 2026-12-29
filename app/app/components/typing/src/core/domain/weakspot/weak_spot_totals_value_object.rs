@@ -12,6 +12,7 @@ use super::weak_spot_policy::WeakSpotPolicy;
 use super::weak_spot_report_value_object::WeakSpotReportValueObject;
 use crate::core::domain::key_event_value_object::KeyEventValueObject;
 use crate::core::domain::practice::practice_group_value_object::PracticeGroupValueObject;
+use crate::core::domain::practice::practice_kind_enum::PracticeKindEnum;
 use crate::core::domain::test_start_value_object::TestStartValueObject;
 use crate::core::domain::word_list_value_object::WordListValueObject;
 
@@ -71,9 +72,16 @@ impl WeakSpotTotalsValueObject {
         )
     }
 
-    /// The worst mistakes of a group of practice.
+    /// The worst mistakes of a group of practice; a letter no word holds cannot be practised.
     pub(crate) fn mistakes(&self, group: &PracticeGroupValueObject) -> SpotListValueObject {
-        WeakSpotPolicy::mistyped(&self.of(|key| key.kind == group.kind() && group.takes(&key.name)))
+        WeakSpotPolicy::mistyped(&self.of(|key| self.trains(group, key)))
+    }
+
+    /// Whether practice of the group can train the spot.
+    fn trains(&self, group: &PracticeGroupValueObject, key: &SpotKeyValueObject) -> bool {
+        let has_word =
+            key.kind != PracticeKindEnum::Letters || self.vocabulary.has_letter(&key.name);
+        has_word && key.kind == group.kind() && group.takes(&key.name)
     }
 
     fn of(

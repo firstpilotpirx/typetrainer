@@ -89,6 +89,52 @@ Feature: Practice
         | numbers |
         | symbols |
 
+  Rule: Practice by mistakes
+
+    Scenario: Mistakes of a group
+      Given the user often mistypes "ent" and "ing" and rarely other combinations of 3 letters
+      When the user chooses combinations of 3 letters by mistakes
+      Then "ent" and "ing" are shown with their share of right ones, the worse one first
+
+    Scenario: The next text follows new mistakes
+      Given the user is in practice of letters by mistakes, and another letter has just become one of the 3 worst
+      When the user asks for a new text after the results
+      Then the new text trains that letter too
+
+  Rule: Text by mistakes
+
+    Scenario: Words with the mistakes
+      Given the user's worst letters are "r" and "b"
+      When practice of letters by mistakes starts
+      Then the text begins with groups of only "r" and "b"
+      And half of the later words hold "r" or "b" and the others are ordinary words without them
+
+    Scenario: Numbers with the mistakes
+      Given the user's worst digit is "7"
+      When practice of numbers by mistakes starts
+      Then half of the numbers hold "7" beside other digits and the rest are numbers without it
+
+  Rule: Group without mistakes
+
+    Scenario: Too few samples
+      Given the user has typed no symbol yet
+      When the user chooses symbols by mistakes
+      Then the trainer says that there are too few samples and advises random practice first
+      And practice cannot be started
+
+    Scenario: No mistakes in a group
+      Given the user typed the letters of the home row often and nearly always right
+      When the user chooses the home row by mistakes
+      Then the trainer says that this group has no weak spot now
+      And practice cannot be started
+
+  Rule: Practice from the report
+
+    Scenario: One spot of the report
+      Given the report lists the combination "th"
+      When the user starts practice of it
+      Then practice of "th" is shown and its clock waits
+
   Rule: Practice runs like a test
 
     Scenario: Practice leaves tests alone

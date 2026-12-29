@@ -3,6 +3,8 @@ use crate::lib_test::{catalogue, practice};
 
 /// The words of a test of 60 seconds.
 const COUNT: usize = 300;
+/// How many texts are enough to see how often each mistake comes.
+const TEXTS: u64 = 20;
 /// The longest warm-up.
 const WARM_UP: usize = 20;
 const WORDS: [&str; 12] = [
@@ -15,13 +17,22 @@ fn write_from(
     kind: PracticeKindEnum,
     chosen: &[&str],
 ) -> Result<Vec<String>, PracticeError> {
+    write_seeded(1, list, kind, chosen)
+}
+
+fn write_seeded(
+    seed: u64,
+    list: &[&str],
+    kind: PracticeKindEnum,
+    chosen: &[&str],
+) -> Result<Vec<String>, PracticeError> {
     let group = if kind == PracticeKindEnum::Combinations {
         "3"
     } else {
         "all"
     };
     let choice = practice(kind, group, chosen).by_mistakes();
-    let mut order = RandomOrderDomainService::new(1);
+    let mut order = RandomOrderDomainService::new(seed);
     let text = MistakeTextDomainService::write(&catalogue(list), &choice, COUNT, &mut order)?;
     Ok(text.words().to_vec())
 }
@@ -76,10 +87,14 @@ fn words_have_no_warm_up_and_the_worst_comes_most_often() {
 
     assert!(half_hold(&text, &spots));
     assert!(none_follows_itself(&text));
-    let [worst, second, third] = spots.map(|spot| holding(&text, spot));
-    assert!((60..=90).contains(&worst), "{worst}");
-    assert!((37..=63).contains(&second), "{second}");
-    assert!((13..=37).contains(&third), "{third}");
+    let texts: Vec<String> = (1..=TEXTS)
+        .flat_map(|seed| write_seeded(seed, &WORDS, PracticeKindEnum::Words, &spots).unwrap())
+        .collect();
+    let [worst, second, third] = spots.map(|spot| holding(&texts, spot));
+    assert_eq!(worst + second + third, 3_000);
+    assert!((1_400..=1_600).contains(&worst), "{worst}");
+    assert!((900..=1_100).contains(&second), "{second}");
+    assert!((400..=600).contains(&third), "{third}");
 }
 
 #[test]

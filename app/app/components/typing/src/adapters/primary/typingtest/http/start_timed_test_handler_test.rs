@@ -6,7 +6,7 @@ use http_body_util::BodyExt as _;
 
 use super::start_timed_test;
 use crate::adapters::primary::typingtest::http::practice_request::{
-    PracticeKindRequest, PracticeRequest,
+    PracticeKindRequest, PracticeRequest, PracticeWayRequest,
 };
 use crate::adapters::primary::typingtest::http::start_timed_test_request::StartTimedTestRequest;
 use crate::lib_test::{MINUTE, use_cases};
@@ -53,6 +53,7 @@ async fn practice(what: PracticeKindRequest, group: &str, chosen: &[&str]) -> (S
             group: group.to_owned(),
             chosen: chosen.iter().map(|&item| item.to_owned()).collect(),
             capitals: false,
+            by: PracticeWayRequest::Random,
         }),
     };
     let answer = start_timed_test(State(use_cases()), Ok(Json(request))).await;

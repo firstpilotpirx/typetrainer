@@ -5,14 +5,15 @@ use axum::http::{Method, StatusCode};
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
 
+use super::typed_text::{open_trainer, read};
 use super::typing_test::{begin, call, send_keys};
-use super::word_list::{built_in, made_up, read_new_test, start_in_memory};
+use super::word_list::{built_in, made_up, read_new_test};
 use crate::TypingWorld;
 use crate::support::practice_wish::NamedChoice;
 
 const SECONDS: u32 = 60;
 /// A minute has 300 words; a fifth of them is more than the longest warm-up.
-const WARM_UP: usize = 20;
+pub(super) const WARM_UP: usize = 20;
 const WORDS_OF_A_MINUTE: usize = 300;
 const GROUP_LENGTH: usize = 4;
 const LEFT_HAND: &str = "qwertasdfgzxcvb";
@@ -49,16 +50,14 @@ pub(super) async fn begin_practice(world: &mut TypingWorld) {
 
 /// Opens the trainer and reads what it offers.
 async fn open(world: &mut TypingWorld) {
-    if world.list.is_empty() {
-        world.list = built_in();
+    open_trainer(world).await;
+    world.practice.groups = read(world, "/api/practice").await;
+    if world.practice.is_by_mistakes() {
+        world.practice.mistakes = read(world, "/api/practice/mistakes").await;
     }
-    start_in_memory(world).await;
-    let (status, groups) = call(world, Method::GET, "/api/practice", &Value::Null).await;
-    assert_eq!(status, StatusCode::OK, "{groups}");
-    world.practice.groups = groups;
 }
 
-async fn refusal(world: &TypingWorld) -> (StatusCode, Value) {
+pub(super) async fn refusal(world: &TypingWorld) -> (StatusCode, Value) {
     let wish = json!({ "seconds": SECONDS, "practice": world.practice.choice });
     call(world, Method::POST, "/api/timed-tests", &wish).await
 }

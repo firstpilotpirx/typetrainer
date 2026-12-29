@@ -7,6 +7,7 @@ fn the_answer_is_that_of_the_newer_call() {
         id: "a".to_owned(),
         seconds: 120,
         words: vec!["their".to_owned()],
+        trained: None,
     };
     let expected = serde_json::to_value(&newer).unwrap();
 

@@ -2,7 +2,7 @@ use super::TypingTestEntity;
 use crate::core::domain::practice::practice_kind_enum::PracticeKindEnum;
 use crate::core::domain::test_id_value_object::TestIdValueObject;
 use crate::core::domain::test_words_value_object::TestWordsValueObject;
-use crate::lib_test::{length, practice};
+use crate::lib_test::{length, practice, test_of};
 
 #[test]
 fn a_test_tells_its_id_length_words_and_practice() {
@@ -15,4 +15,17 @@ fn a_test_tells_its_id_length_words_and_practice() {
     assert_eq!(test.length(), length(120));
     assert_eq!(test.words(), &words);
     assert_eq!(test.practice(), Some(&choice));
+}
+
+#[test]
+fn only_practice_by_mistakes_tells_what_it_trains() {
+    let trained = |choice| test_of(choice).trained().map(<[String]>::to_vec);
+    let choice = practice(PracticeKindEnum::Letters, "all", &["r"]);
+
+    assert_eq!(trained(None), None);
+    assert_eq!(trained(Some(choice.clone())), None);
+    assert_eq!(
+        trained(Some(choice.by_mistakes())),
+        Some(vec!["r".to_owned()])
+    );
 }

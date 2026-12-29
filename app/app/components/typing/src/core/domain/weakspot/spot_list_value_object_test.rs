@@ -1,14 +1,10 @@
 use super::{SpotListStateEnum, SpotListValueObject, WeakSpotValueObject};
-use crate::core::domain::practice::practice_kind_enum::PracticeKindEnum;
 use crate::core::domain::weakspot::samples_value_object::SamplesValueObject;
-use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
+use crate::lib_test::weak_combination;
 
 fn list(judged: bool, names: &[&str]) -> SpotListValueObject {
     let samples = SamplesValueObject::one(false, []);
-    let spots = names.iter().map(|&name| {
-        let key = SpotKeyValueObject::new(PracticeKindEnum::Combinations, name.to_owned());
-        WeakSpotValueObject::new(key, samples, samples)
-    });
+    let spots = names.iter().map(|name| weak_combination(name, samples));
     SpotListValueObject::from_ranked(judged, spots)
 }
 

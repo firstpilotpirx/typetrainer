@@ -46,6 +46,16 @@ Feature: Key journal
       When the user types in it
       Then the journal names that test practice of the letters "r" and "b"
 
+    Scenario: Recorded practice by mistakes
+      Given the trainer picked "r" and "b" for practice of letters by mistakes
+      When the user types in it
+      Then the journal names that test practice by mistakes of the letters "r" and "b"
+
+    Scenario: Trainer started again before practice is typed
+      Given practice by mistakes of "r" and "b" is shown and the trainer is started again
+      When the user types in it
+      Then the journal still names "r" and "b" as trained
+
     Scenario: Journal of an older version
       Given a journal with a finished test of the version before practice
       When the trainer starts and the results of that test are asked for

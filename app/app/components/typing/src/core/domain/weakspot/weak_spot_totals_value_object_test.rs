@@ -1,8 +1,6 @@
-use super::{WeakSpotTotalsValueObject, WordListValueObject};
-use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
-use crate::core::domain::practice::practice_kind_enum::PracticeKindEnum;
+use super::{PracticeKindEnum, WeakSpotTotalsValueObject, WordListValueObject};
 use crate::core::domain::weakspot::spot_list_state_enum::SpotListStateEnum;
-use crate::lib_test::{presses, spot_names as names, start_of_text};
+use crate::lib_test::{catalogue, presses, spot_names as names, start_of_text};
 
 const WORDS: [&str; 6] = ["the", "their", "about", "strength", "tho", "thy"];
 const DAY: &str = "2026-01-31";
@@ -176,9 +174,19 @@ fn only_this_test() {
 }
 
 #[test]
+fn a_letter_without_a_word_is_no_mistake_to_practise() {
+    let catalogue = catalogue(&WORDS);
+    let totals = after(&Typed::default().and("q", 5, "x", 5).and("r", 9, "x", 1));
+
+    let mistakes = totals.mistakes(&catalogue.groups()[0]);
+
+    assert_eq!(names(&mistakes), ["r"]);
+    assert_eq!(names(&totals.report().letters), ["q", "r"]);
+}
+
+#[test]
 fn mistakes_of_a_group() {
-    let catalogue =
-        PracticeCatalogueValueObject::from_list(&WordListValueObject::from_entries(WORDS).unwrap());
+    let catalogue = catalogue(&WORDS);
     let totals = after(
         &Typed::default()
             .and("about", 5, "abxut", 5)

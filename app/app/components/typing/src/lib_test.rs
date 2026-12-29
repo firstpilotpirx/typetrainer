@@ -9,13 +9,16 @@ use crate::core::application::random_error::RandomError;
 use crate::core::application::random_service::RandomService;
 use crate::core::application::typing_use_cases::TypingUseCases;
 use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
+use crate::core::domain::typing_test_entity::TypingTestEntity;
+use crate::core::domain::weakspot::samples_value_object::SamplesValueObject;
+use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
 use crate::core::domain::weakspot::spot_list_value_object::SpotListValueObject;
 use crate::core::domain::weakspot::weak_spot_value_object::WeakSpotValueObject;
 use crate::{
     JournalRecordEnum, KeyEventValueObject, KeyKindEnum, KeyPlaceValueObject,
     PracticeChoiceValueObject, PracticeKindEnum, StartTimeValueObject, TestEndEnum,
-    TestEndingValueObject, TestLengthValueObject, TestStartValueObject, TestWordsValueObject,
-    TypedKeyValueObject, WordListValueObject,
+    TestEndingValueObject, TestIdValueObject, TestLengthValueObject, TestStartValueObject,
+    TestWordsValueObject, TypedKeyValueObject, WordListValueObject,
 };
 
 /// The end of a test of 60 seconds.
@@ -124,6 +127,23 @@ pub(crate) fn practice(
 ) -> PracticeChoiceValueObject {
     let chosen = chosen.iter().map(|&item| item.to_owned()).collect();
     PracticeChoiceValueObject::new(kind, group.to_owned(), chosen, false).unwrap()
+}
+
+/// A test of a minute with one word.
+pub(crate) fn test_of(practice: Option<PracticeChoiceValueObject>) -> TypingTestEntity {
+    let words = TestWordsValueObject::new(vec!["their".to_owned()]);
+    TypingTestEntity::new(
+        TestIdValueObject::from_numbers(0, 1),
+        length(MINUTE),
+        words,
+        practice,
+    )
+}
+
+/// A weak combination with these samples.
+pub(crate) fn weak_combination(name: &str, samples: SamplesValueObject) -> WeakSpotValueObject {
+    let key = SpotKeyValueObject::new(PracticeKindEnum::Combinations, name.to_owned());
+    WeakSpotValueObject::new(key, samples, samples)
 }
 
 /// Counts the calls and the facts of the journal, takes none while it is full, and always draws
