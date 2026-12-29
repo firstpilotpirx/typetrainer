@@ -1,4 +1,4 @@
 depends_on:
-  - change: add-trainer-foundation
-    why: reads the key journal it records
+  - change: add-practice
+    why: adds My mistakes to the Practice page it builds
 priority: normal
