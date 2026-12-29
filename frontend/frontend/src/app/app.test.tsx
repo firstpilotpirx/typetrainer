@@ -69,6 +69,16 @@ it("keeps the keys of the length field out of the test", async () => {
   expect(screen.getByRole("timer")).toHaveClass("text-accent");
 });
 
+it("leaves the length field with Tab and keeps the test", async () => {
+  render(<App />);
+  await userEvent.click(await screen.findByRole("radio", { name: "Custom" }));
+
+  await userEvent.keyboard("{Tab}");
+
+  expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  expect(fetching.mock.calls.filter(([url]) => url === "/api/tests")).toHaveLength(1);
+});
+
 it("keeps a key pressed in the length field out of the test that began before its release", async () => {
   render(<App />);
   await userEvent.click(await screen.findByRole("radio", { name: "Custom" }));
