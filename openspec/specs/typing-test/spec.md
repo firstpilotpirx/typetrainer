@@ -14,20 +14,17 @@ the first typed letter.
 
 #### Scenario: Clock waits for the first letter
 
-
 - **GIVEN** a new test is shown
 - **WHEN** the user types nothing
 - **THEN** the full time stays on the screen
 
 #### Scenario: Time is over
 
-
 - **GIVEN** the user is typing a test of 60 seconds
 - **WHEN** 60 seconds have passed since the first letter
 - **THEN** the test ends and its results are shown
 
 #### Scenario: Longer test
-
 
 - **GIVEN** a new test is shown
 - **WHEN** the user chooses 120 seconds
@@ -40,14 +37,12 @@ coming letters. It SHALL show no keyboard. It SHALL judge the letter it receives
 
 #### Scenario: Right and wrong letters
 
-
 - **GIVEN** the text begins with "their"
 - **WHEN** the user types "thri"
 - **THEN** "t", "h" and "i" are shown as right and "e" as wrong
 - **AND** "r" is the current letter
 
 #### Scenario: Corrected letter
-
 
 - **GIVEN** the user typed a wrong letter
 - **WHEN** the user removes it with Backspace and types the right one
@@ -59,20 +54,17 @@ The user SHALL be able to run tests without the mouse.
 
 #### Scenario: New text
 
-
 - **GIVEN** a test or its results are shown
 - **WHEN** the user presses Tab
 - **THEN** a new test with other words is shown and its clock waits
 
 #### Scenario: Early finish
 
-
 - **GIVEN** the user is typing a test
 - **WHEN** the user presses Escape
 - **THEN** the test ends and its results cover the time typed
 
 #### Scenario: Escape before typing
-
 
 - **GIVEN** a new test is shown and nothing is typed
 - **WHEN** the user presses Escape
@@ -87,13 +79,11 @@ spreads, never below 0 %.
 
 #### Scenario: Speed
 
-
 - **GIVEN** a test of 60 seconds
 - **WHEN** the user ends it with 200 right letters and 5 wrong ones in the text
 - **THEN** the speed is 40 words per minute
 
 #### Scenario: A corrected mistake counts
-
 
 - **GIVEN** the user pressed 9 right letters and 1 wrong one
 - **WHEN** the user corrects the wrong one with 1 right press and the test ends
@@ -101,13 +91,11 @@ spreads, never below 0 %.
 
 #### Scenario: Even speed
 
-
 - **GIVEN** the user typed the same number of letters in every second
 - **WHEN** the test ends
 - **THEN** the consistency is 100 %
 
 #### Scenario: Results are the same after a restart
-
 
 - **GIVEN** a finished test with its results shown
 - **WHEN** the trainer is started again and the results of that test are asked for

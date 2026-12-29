@@ -13,7 +13,6 @@ named source with a licence that allows a public repository. Offensive words SHA
 
 #### Scenario: Built-in words
 
-
 - **GIVEN** the settings name no word list
 - **WHEN** the user starts a test
 - **THEN** every word of the test is in the built-in list
@@ -25,13 +24,11 @@ typed in the last 10 tests while enough others are available.
 
 #### Scenario: Recent words are avoided
 
-
 - **GIVEN** the user typed some words in the last 10 tests
 - **WHEN** a new test starts
 - **THEN** none of these words is in it
 
 #### Scenario: Too few other words
-
 
 - **GIVEN** a word list so short that a new test cannot avoid the recent words
 - **WHEN** a new test starts
@@ -43,13 +40,11 @@ The settings SHALL be able to name another word list, a text file with one word 
 
 #### Scenario: Own list
 
-
 - **GIVEN** the settings name a file with words
 - **WHEN** a new test starts
 - **THEN** every word of the test comes from that file
 
 #### Scenario: Missing or empty list
-
 
 - **GIVEN** the settings name a file that is missing or holds no word
 - **WHEN** the user starts the trainer
