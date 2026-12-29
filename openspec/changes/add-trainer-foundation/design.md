@@ -86,7 +86,7 @@ Described in Rust with utoipa, written to `api/openapi.yaml`, turned into Zod sc
 - The port is taken: `GET /api/status` on it; an answer with the trainer's name means a running trainer.
 - `Host` must be `localhost` or an IP address, so a foreign name pointed at this computer is refused; `Origin`, when present, must equal the page's own address. This stops other sites from reading or writing.
 - With `network: true` and no network the start says so and prints only the local link.
-- Color is off without a terminal, with `NO_COLOR`, `--no-color` or `TERM=dumb`; `FORCE_COLOR` turns it on.
+- Color is off without a terminal, with `NO_COLOR`, `--no-color` or `TERM=dumb`; `FORCE_COLOR=1` turns it on without a terminal or with `TERM=dumb`, unless `NO_COLOR` or `--no-color` is set.
 - The page works from 375 px wide.
 - All assets, fonts included, are inside the binary; a Content-Security-Policy allows only the page's own origin.
 
