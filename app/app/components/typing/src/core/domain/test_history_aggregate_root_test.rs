@@ -2,8 +2,9 @@ use super::{
     JournalRecordEnum, KeyBatchValueObject, TestHistoryAggregateRoot, TestIdValueObject,
     TestStartValueObject, TypingTestEntity,
 };
+use crate::core::domain::practice::practice_kind_enum::PracticeKindEnum;
 use crate::core::domain::test_words_value_object::TestWordsValueObject;
-use crate::lib_test::{WHOLE, length, press, start};
+use crate::lib_test::{WHOLE, length, practice, press, start};
 
 fn id(low: u64) -> TestIdValueObject {
     TestIdValueObject::from_numbers(0, low)
@@ -49,7 +50,12 @@ fn the_first_keys_need_the_start_of_the_test() {
 #[test]
 fn the_words_the_trainer_gave_count() {
     let mut history = TestHistoryAggregateRoot::default();
-    history.offer(TypingTestEntity::new(id(1), length(120), words("given")));
+    history.offer(TypingTestEntity::new(
+        id(1),
+        length(120),
+        words("given"),
+        None,
+    ));
 
     let records = history
         .typed(&id(1), Some(start("their")), batch([0]))
@@ -70,7 +76,12 @@ fn the_words_the_trainer_gave_count() {
 fn only_the_last_hundred_untyped_tests_are_remembered() {
     let mut history = TestHistoryAggregateRoot::default();
     for low in 0..=100 {
-        history.offer(TypingTestEntity::new(id(low), length(60), words("given")));
+        history.offer(TypingTestEntity::new(
+            id(low),
+            length(60),
+            words("given"),
+            None,
+        ));
     }
     let recorded_words = |low| {
         let records = history.typed(&id(low), Some(start("their")), batch([0]));
@@ -92,6 +103,42 @@ fn the_words_of_a_typed_test_are_recent() {
     type_keys(&mut history, [0]);
 
     assert!(history.recent().contains("their"));
+}
+
+#[test]
+fn practice_leaves_tests_alone() {
+    let mut history = TestHistoryAggregateRoot::default();
+    let practised = TestStartValueObject {
+        practice: Some(practice(PracticeKindEnum::Words, "all", &[])),
+        ..start("their")
+    };
+
+    let records = history.typed(&id(1), Some(practised), batch([0])).unwrap();
+    for record in records {
+        history.apply(record);
+    }
+
+    assert!(!history.recent().contains("their"));
+    assert_eq!(history.typed(&id(1), None, batch([1])).unwrap().len(), 1);
+}
+
+#[test]
+fn the_practice_the_trainer_gave_counts() {
+    let mut history = TestHistoryAggregateRoot::default();
+    let given = practice(PracticeKindEnum::Letters, "all", &["r", "b"]);
+    history.offer(TypingTestEntity::new(
+        id(1),
+        length(120),
+        words("given"),
+        Some(given.clone()),
+    ));
+
+    let records = history.typed(&id(1), Some(start("their")), batch([0]));
+
+    let JournalRecordEnum::TestStarted { start, .. } = records.unwrap().remove(0) else {
+        panic!("no start");
+    };
+    assert_eq!(start.practice, Some(given));
 }
 
 #[test]

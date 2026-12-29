@@ -18,8 +18,12 @@ const BUILT_IN: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/words/
 const LAST_TESTS: usize = 10;
 const WORDS_OF_A_TEST: usize = 300;
 
-fn made_up(count: usize) -> Vec<String> {
+pub(super) fn made_up(count: usize) -> Vec<String> {
     (0..count).map(|number| format!("word{number}")).collect()
+}
+
+pub(super) fn built_in() -> Vec<String> {
+    BUILT_IN.lines().map(str::to_owned).collect()
 }
 
 fn journal(recent: &[String]) -> Arc<FakeJournalRepository> {
@@ -32,6 +36,7 @@ fn journal(recent: &[String]) -> Arc<FakeJournalRepository> {
                 length: TestLengthValueObject::from_seconds(60).unwrap(),
                 started_at: StartTimeValueObject::from_text("2026-01-31T08:30:00Z").unwrap(),
                 words: TestWordsValueObject::new(words.to_vec()),
+                practice: None,
             },
         });
     Arc::new(FakeJournalRepository {
@@ -42,7 +47,7 @@ fn journal(recent: &[String]) -> Arc<FakeJournalRepository> {
 
 #[given("the settings name no word list")]
 fn no_word_list(world: &mut TypingWorld) {
-    world.list = BUILT_IN.lines().map(str::to_owned).collect();
+    world.list = built_in();
 }
 
 #[given(expr = "a word list of {int} words")]
@@ -101,17 +106,22 @@ async fn new_test(world: &mut TypingWorld) {
     if world.words_file.is_some() {
         start_trainer(world).await;
     } else {
-        let ports = TypingPorts {
-            words: Arc::new(FakeWordListRepository(world.list.clone())),
-            journal: journal(&world.recent),
-            random: Arc::new(FakeRandomService::default()),
-        };
-        world.started = Some(TypingConfig::connect(ports).await);
+        start_in_memory(world).await;
     }
     read_new_test(world).await;
 }
 
-async fn read_new_test(world: &mut TypingWorld) {
+/// A trainer without a disk, with the words of the scenario and those typed before.
+pub(super) async fn start_in_memory(world: &mut TypingWorld) {
+    let ports = TypingPorts {
+        words: Arc::new(FakeWordListRepository(world.list.clone())),
+        journal: journal(&world.recent),
+        random: Arc::new(FakeRandomService::default()),
+    };
+    world.started = Some(TypingConfig::connect(ports).await);
+}
+
+pub(super) async fn read_new_test(world: &mut TypingWorld) {
     let Some(Ok(router)) = &world.started else {
         panic!("the trainer did not start: {:?}", world.started);
     };

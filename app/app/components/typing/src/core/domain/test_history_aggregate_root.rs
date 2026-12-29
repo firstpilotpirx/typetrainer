@@ -79,6 +79,7 @@ impl TestHistoryAggregateRoot {
             Some(given) => TestStartValueObject {
                 length: given.length(),
                 words: given.words().clone(),
+                practice: given.practice().cloned(),
                 ..start
             },
             None => start,
@@ -121,9 +122,16 @@ impl TestHistoryAggregateRoot {
             return;
         }
         self.untyped.retain(|given| *given.id() != test);
-        self.recent.add(start.words);
         self.unfinished
             .insert(test, UnfinishedTestEntity::new(start.length));
+        self.remember_words(start);
+    }
+
+    /// Practice repeats words on purpose, so only the words of a normal test become recent.
+    fn remember_words(&mut self, start: TestStartValueObject) {
+        if start.practice.is_none() {
+            self.recent.add(start.words);
+        }
     }
 }
 

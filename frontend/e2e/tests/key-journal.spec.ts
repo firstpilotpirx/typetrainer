@@ -42,7 +42,7 @@ test("Keys that are no letters are recorded and do not move the cursor", async (
 
   await page.keyboard.press("Shift");
   await page.keyboard.press("ArrowLeft");
-  await page.keyboard.press("Alt+KeyX");
+  await page.keyboard.press("Control+KeyX");
 
   expect(await typing.looks(2)).toEqual(["right", "current"]);
   await page.keyboard.press("Escape");
@@ -51,7 +51,7 @@ test("Keys that are no letters are recorded and do not move the cursor", async (
   expect(presses.map(({ typed, position }) => [typed, position])).toEqual([
     ["Shift", 1],
     ["Other", 1],
-    ["Alt", 1],
+    ["Control", 1],
     ["Other", 1],
   ]);
 });

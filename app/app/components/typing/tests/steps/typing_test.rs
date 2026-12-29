@@ -37,17 +37,21 @@ async fn new_test(world: &mut TypingWorld, seconds: u32) {
         random: Arc::new(FakeRandomService::default()),
     };
     world.started = Some(TypingConfig::connect(ports).await);
-    begin(world, seconds).await;
+    begin_seconds(world, seconds).await;
 }
 
 /// Shows the user a new test of 60 seconds.
 pub(super) async fn begin_test(world: &mut TypingWorld) {
-    begin(world, SECONDS).await;
+    begin_seconds(world, SECONDS).await;
 }
 
-async fn begin(world: &mut TypingWorld, seconds: u32) {
-    let wish = json!({ "seconds": seconds });
-    let (status, test) = call(world, Method::POST, "/api/tests", &wish).await;
+async fn begin_seconds(world: &mut TypingWorld, seconds: u32) {
+    begin(world, "/api/tests", &json!({ "seconds": seconds })).await;
+}
+
+/// Shows the user the new test a call gives.
+pub(super) async fn begin(world: &mut TypingWorld, path: &str, wish: &Value) {
+    let (status, test) = call(world, Method::POST, path, wish).await;
     assert_eq!(status, StatusCode::OK, "{test}");
     world.id = test["id"].as_str().unwrap().to_owned();
     world.test = serde_json::from_value(test["words"].clone()).unwrap();
@@ -56,7 +60,7 @@ async fn begin(world: &mut TypingWorld, seconds: u32) {
 
 /// Sends the keys typed so far.
 pub(super) async fn send_keys(world: &mut TypingWorld) {
-    let body = json!({
+    let mut body = json!({
         "start": {
             "seconds": SECONDS,
             "words": world.test,
@@ -64,6 +68,9 @@ pub(super) async fn send_keys(world: &mut TypingWorld) {
         },
         "keys": world.typist.keys(),
     });
+    if !world.practice.choice.is_null() {
+        body["start"]["practice"] = world.practice.choice.clone();
+    }
     let path = format!("/api/tests/{}/keys", world.id);
     let (status, answer) = call(world, Method::POST, &path, &body).await;
     assert_eq!(status, StatusCode::NO_CONTENT, "{answer}");

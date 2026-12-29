@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import type { LetterLookEnum } from "../model";
@@ -51,4 +51,13 @@ it("shows the time left in minutes and seconds from one minute up", () => {
   show({ started: true, seconds: 90, secondsLeft: 70 });
 
   expect(screen.getByRole("timer", { name: "Time left" })).toHaveTextContent("1:10");
+});
+
+it("says what is trained until the clock runs", () => {
+  show({ title: "Practice: home row" });
+
+  expect(screen.getByText("Practice: home row")).toBeVisible();
+  cleanup();
+  show({ title: "Practice: home row", started: true });
+  expect(screen.getByText("Practice: home row").closest(".invisible")).not.toBeNull();
 });

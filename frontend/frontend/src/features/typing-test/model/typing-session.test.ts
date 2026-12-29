@@ -1,49 +1,10 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { ResultsResponse, StartTimedTestResponse } from "../../../shared/api";
-import { type Clock, systemClock } from "../../../shared/clock";
-import type { CallOutcome } from "./call-outcome";
-import type { KeyPress } from "./key-name";
+import type { ResultsResponse } from "../../../shared/api";
+import type { CallOutcome } from "../../../shared/call-outcome";
+import { clock, fakeCalls, open, press, results, settle } from "./fake-trainer";
 import { TypingSession } from "./typing-session";
 
-const results: ResultsResponse = { speed: 40, accuracy: 90, consistency: 80, speed_by_time: [] };
-/** Runs with the made-up timers of the tests. */
-const clock: Clock = { elapsed: systemClock.elapsed, dateTime: () => "2026-01-31T12:00:00.000+00:00" };
 const silent = { kind: "silent" } as const;
-
-function fakeCalls() {
-  let tests = 0;
-  const done: CallOutcome<undefined> = { kind: "done", value: undefined };
-  return {
-    startTest: vi.fn((seconds: number): Promise<CallOutcome<StartTimedTestResponse>> => {
-      tests += 1;
-      return Promise.resolve({ kind: "done", value: { id: `t${String(tests)}`, seconds, words: ["their", "a"] } });
-    }),
-    recordKeys: vi.fn(() => Promise.resolve<CallOutcome<undefined>>(done)),
-    finishTest: vi.fn(() => Promise.resolve<CallOutcome<ResultsResponse>>({ kind: "done", value: results })),
-    checkTrainer: vi.fn(() => Promise.resolve<CallOutcome<undefined>>(done)),
-  };
-}
-
-const press = (key: string, change: Partial<KeyPress> = {}): KeyPress => ({
-  key,
-  code: `Key${key}`,
-  altKey: false,
-  ctrlKey: false,
-  metaKey: false,
-  repeat: false,
-  isComposing: false,
-  ...change,
-});
-
-const settle = () => vi.advanceTimersByTimeAsync(0);
-
-async function open() {
-  const calls = fakeCalls();
-  const session = new TypingSession(calls, clock);
-  const close = session.open();
-  await settle();
-  return { calls, session, close };
-}
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -242,7 +203,11 @@ it("the chosen length holds for the next tests", async () => {
   session.press(press("Tab"));
   await settle();
 
-  expect(calls.startTest.mock.calls).toEqual([[60], [120], [120]]);
+  expect(calls.startTest.mock.calls).toEqual([
+    [60, undefined],
+    [120, undefined],
+    [120, undefined],
+  ]);
   expect(session.getView()).toMatchObject({ seconds: 120, test: { secondsLeft: 120 } });
 });
 

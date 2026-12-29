@@ -40,7 +40,11 @@ pub(crate) async fn start_test(
     if !FIRST_LENGTHS.contains(&seconds) {
         return Err(ErrorResponse::bad_request(&"seconds is 60 or 120"));
     }
-    let Json(test) = start_timed_test(cases, Ok(Json(StartTimedTestRequest { seconds }))).await?;
+    let wish = StartTimedTestRequest {
+        seconds,
+        practice: None,
+    };
+    let Json(test) = start_timed_test(cases, Ok(Json(wish))).await?;
     Ok(Json(test.into()))
 }
 

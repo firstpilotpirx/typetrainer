@@ -8,12 +8,18 @@ use cucumber::{given, then, when};
 use serde_json::{Value, json};
 use typing::StartTypingError;
 
+use super::practice::begin_practice;
 use super::typing_test::{begin_test, call, end_test, send_keys};
 use super::word_list::start_trainer;
 use crate::{TypingWorld, journal_folder};
 
 const CUT_LINE: &str = r#"{"type":"key","v":1,"te"#;
 const STEP_MS: u32 = 250;
+const OLD_TEST: &str = "000000000000000000000000000000aa";
+/// The made-up test of version 0.2.0: a press of `t` in every second, the third one wrong.
+const OLD_PRESSES: u32 = 60;
+const OLD_WRONG: u32 = 2;
+const OLD_STEP_MS: u32 = 1_000;
 
 fn journal_file(world: &mut TypingWorld) -> PathBuf {
     journal_folder(world).join("journal.jsonl")
@@ -73,6 +79,76 @@ async fn finished_test(world: &mut TypingWorld) {
     finish_a_test(world).await;
     world.first_test = (world.id.clone(), world.results.clone());
     world.journal_before = journal_bytes(world);
+}
+
+/// The lines version 0.2.0 wrote for a made-up test.
+fn old_lines() -> String {
+    let word = "t".repeat(60);
+    let start = format!(
+        r#"{{"type":"test_started","v":1,"test":"{OLD_TEST}","mode":"normal","seconds":60,"started_at":"2026-01-31T09:30:00+01:00","words":["{word}"]}}"#
+    );
+    let end = format!(
+        r#"{{"type":"test_finished","v":1,"test":"{OLD_TEST}","ended":"time","elapsed_ms":60000}}"#
+    );
+    let mut lines = vec![start];
+    lines.extend((0..OLD_PRESSES).map(old_press));
+    lines.extend([end, String::new()]);
+    lines.join("\n")
+}
+
+fn old_press(seq: u32) -> String {
+    let at_ms = seq * OLD_STEP_MS;
+    let typed = if seq == OLD_WRONG { 'r' } else { 't' };
+    format!(
+        r#"{{"type":"key","v":1,"test":"{OLD_TEST}","seq":{seq},"kind":"press","at_ms":{at_ms},"expected":"t","typed":"{typed}","word":0,"position":{seq},"correction":false}}"#
+    )
+}
+
+#[given("a journal with a finished test of the version before practice")]
+fn old_journal(world: &mut TypingWorld) {
+    std::fs::create_dir(journal_folder(world)).unwrap();
+    std::fs::write(journal_file(world), old_lines()).unwrap();
+}
+
+#[when("the trainer starts and the results of that test are asked for")]
+async fn ask_for_old_results(world: &mut TypingWorld) {
+    start_trainer(world).await;
+    let path = format!("/api/tests/{OLD_TEST}/results");
+    let (status, results) = call(world, Method::GET, &path, &Value::Null).await;
+    assert_eq!(status, StatusCode::OK, "{results}");
+    world.results = results;
+}
+
+#[then("the results are the same as before")]
+fn old_results(world: &mut TypingWorld) {
+    let points: Vec<Value> = (1..=12)
+        .map(|part| json!({ "second": part * 5, "speed": if part == 1 { 9.6 } else { 12.0 } }))
+        .collect();
+    let before = json!({
+        "speed": 11.8, "accuracy": 98.333, "consistency": 100.0, "speed_by_time": points,
+    });
+    assert_eq!(world.results, before);
+}
+
+#[when("the user types in it")]
+async fn types_practice(world: &mut TypingWorld) {
+    start_trainer(world).await;
+    begin_practice(world).await;
+    type_right(world, 0..4);
+    send_keys(world).await;
+}
+
+#[then("the journal names that test practice of the letters \"r\" and \"b\"")]
+fn names_practice(world: &mut TypingWorld) {
+    let mut begun = lines(world);
+    begun.retain(|line| line["type"] == "test_started");
+
+    assert_eq!(begun.len(), 1);
+    assert_eq!(begun[0]["test"], world.id.as_str());
+    assert_eq!(begun[0]["mode"], "practice");
+    let practice =
+        json!({ "what": "letters", "group": "all", "chosen": ["r", "b"], "capitals": false });
+    assert_eq!(begun[0]["practice"], practice);
 }
 
 #[given("the user is typing a test")]

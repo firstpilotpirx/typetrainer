@@ -21,6 +21,16 @@ it("gets a test", async () => {
   expect(fetching).toHaveBeenCalledWith("/api/timed-tests", expect.objectContaining({ body: '{"seconds":60}' }));
 });
 
+it("gets practice", async () => {
+  const practice = { what: "letters", group: "all", chosen: ["r"], capitals: false } as const;
+  const fetching = answerWith(() => Promise.resolve(Response.json({ id, seconds: 60, words: ["rrrr"] })));
+
+  await trainerCalls.startTest(60, { ...practice, chosen: ["r"] });
+
+  const body = JSON.stringify({ seconds: 60, practice });
+  expect(fetching).toHaveBeenCalledWith("/api/timed-tests", expect.objectContaining({ body }));
+});
+
 it("sends keys, also while the page closes", async () => {
   const fetching = answerWith(() => Promise.resolve(new Response(null, { status: 204 })));
 

@@ -9,9 +9,10 @@ use crate::core::application::random_error::RandomError;
 use crate::core::application::random_service::RandomService;
 use crate::core::application::typing_use_cases::TypingUseCases;
 use crate::{
-    JournalRecordEnum, KeyEventValueObject, KeyKindEnum, KeyPlaceValueObject, StartTimeValueObject,
-    TestEndEnum, TestEndingValueObject, TestLengthValueObject, TestStartValueObject,
-    TestWordsValueObject, TypedKeyValueObject, WordListValueObject,
+    JournalRecordEnum, KeyEventValueObject, KeyKindEnum, KeyPlaceValueObject,
+    PracticeChoiceValueObject, PracticeKindEnum, StartTimeValueObject, TestEndEnum,
+    TestEndingValueObject, TestLengthValueObject, TestStartValueObject, TestWordsValueObject,
+    TypedKeyValueObject, WordListValueObject,
 };
 
 /// The end of a test of 60 seconds.
@@ -54,7 +55,18 @@ pub(crate) fn start(word: &str) -> TestStartValueObject {
         length: length(MINUTE),
         started_at: StartTimeValueObject::from_text("2026-01-31T08:30:00Z").unwrap(),
         words: TestWordsValueObject::new(vec![word.to_owned()]),
+        practice: None,
     }
+}
+
+/// The practice of a group without capital letters.
+pub(crate) fn practice(
+    kind: PracticeKindEnum,
+    group: &str,
+    chosen: &[&str],
+) -> PracticeChoiceValueObject {
+    let chosen = chosen.iter().map(|&item| item.to_owned()).collect();
+    PracticeChoiceValueObject::new(kind, group.to_owned(), chosen, false).unwrap()
 }
 
 /// Counts the calls and the facts of the journal, takes none while it is full, and always draws

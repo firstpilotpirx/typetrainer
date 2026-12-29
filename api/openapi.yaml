@@ -7,11 +7,31 @@ info:
   license:
     name: MIT OR Apache-2.0
     identifier: MIT OR Apache-2.0
-  version: 0.2.0
+  version: 0.3.0
 servers:
 - url: /
   description: The running trainer
 paths:
+  /api/practice:
+    get:
+      tags:
+      - practice
+      summary: Show what can be trained
+      description: Gives the groups of letters, combinations, words, numbers and symbols for the word list in use.
+      operationId: showPractice
+      responses:
+        '200':
+          description: The groups
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PracticeResponse'
+        '403':
+          description: Another site made the call
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/status:
     get:
       tags:
@@ -203,7 +223,7 @@ paths:
       tags:
       - tests
       summary: Start a test of any length
-      description: Gives a new test of random words; it leaves no trace until it is typed.
+      description: Gives a new test of random words, or practice of what the user chose; it leaves no trace until it is typed.
       operationId: startTimedTest
       requestBody:
         content:
@@ -219,7 +239,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/StartTimedTestResponse'
         '400':
-          description: The length is wrong
+          description: The length or the practice is wrong
           content:
             application/json:
               schema:
@@ -317,6 +337,94 @@ components:
       enum:
       - press
       - release
+    PracticeGroupResponse:
+      type: object
+      description: A group of things to train together.
+      required:
+      - id
+      - items
+      - available
+      properties:
+        available:
+          type: boolean
+          description: Whether the word list has a word for it.
+        id:
+          type: string
+          description: The name of the group in the calls.
+        items:
+          type: array
+          items:
+            type: string
+          description: Its letters, combinations, digits or symbols; a group of words has none.
+      additionalProperties: false
+    PracticeKindRequest:
+      type: string
+      description: What can be trained.
+      enum:
+      - letters
+      - combinations
+      - words
+      - numbers
+      - symbols
+    PracticeRequest:
+      type: object
+      description: The choice of the user.
+      required:
+      - what
+      - group
+      - chosen
+      - capitals
+      properties:
+        capitals:
+          type: boolean
+          description: Words begin with a capital letter now and then; not for numbers and symbols.
+        chosen:
+          type: array
+          items:
+            type: string
+          description: Single items of the group; none for the whole group.
+        group:
+          type: string
+          description: The id of a group.
+        what:
+          $ref: '#/components/schemas/PracticeKindRequest'
+      additionalProperties: false
+    PracticeResponse:
+      type: object
+      description: The groups of every kind, in the order to show.
+      required:
+      - letters
+      - combinations
+      - words
+      - numbers
+      - symbols
+      properties:
+        combinations:
+          type: array
+          items:
+            $ref: '#/components/schemas/PracticeGroupResponse'
+          description: The most frequent combinations by their number of letters.
+        letters:
+          type: array
+          items:
+            $ref: '#/components/schemas/PracticeGroupResponse'
+          description: All letters, rows and hands.
+        numbers:
+          type: array
+          items:
+            $ref: '#/components/schemas/PracticeGroupResponse'
+          description: All digits and hands.
+        symbols:
+          type: array
+          items:
+            $ref: '#/components/schemas/PracticeGroupResponse'
+          description: All symbols, punctuation, brackets and signs.
+        words:
+          type: array
+          items:
+            $ref: '#/components/schemas/PracticeGroupResponse'
+          description: Words by their length.
+      additionalProperties: false
     RecordKeysRequest:
       type: object
       description: The keys the trainer has not confirmed yet.
@@ -430,6 +538,11 @@ components:
       required:
       - seconds
       properties:
+        practice:
+          oneOf:
+          - $ref: '#/components/schemas/PracticeRequest'
+            description: What to train; left out for a normal test.
+          - type: 'null'
         seconds:
           type: integer
           format: int32
@@ -470,6 +583,11 @@ components:
       - words
       - started_at
       properties:
+        practice:
+          oneOf:
+          - $ref: '#/components/schemas/PracticeRequest'
+            description: What is trained; left out for a normal test.
+          - type: 'null'
         seconds:
           type: integer
           format: int32
@@ -512,3 +630,5 @@ tags:
   description: The program itself
 - name: tests
   description: Typing tests, their keys and their results
+- name: practice
+  description: What can be trained

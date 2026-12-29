@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import type { KeyEventRequest, ResultsResponse } from "../../../shared/api";
-import type { CallOutcome } from "./call-outcome";
+import type { CallOutcome } from "../../../shared/call-outcome";
 import { TestDelivery } from "./test-delivery";
 
 const start = { seconds: 60, words: ["a"], started_at: "2026-01-31T09:30:00+01:00" };

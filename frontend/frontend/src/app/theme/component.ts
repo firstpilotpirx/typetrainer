@@ -2,12 +2,18 @@
 export const component = {
   "font-body": 'system-ui, -apple-system, "Segoe UI", sans-serif',
   "font-code": 'ui-monospace, "SF Mono", "JetBrains Mono Variable", Menlo, monospace',
+  "font-tile": 'Menlo, ui-monospace, "JetBrains Mono Variable", monospace',
   "text-small": "0.75rem",
   "text-small--line-height": "1.5",
+  "leading-choice": "1.55",
   "text-body": "0.8125rem",
   "text-body--line-height": "1.5",
   "text-large": "0.9375rem",
   "text-large--line-height": "1.5",
+  "text-button": "0.875rem",
+  "text-button--line-height": "1.5",
+  "text-tile": "1.125rem",
+  "text-tile--line-height": "1.5",
   "text-unit": "1.25rem",
   "text-unit--line-height": "1",
   // Smaller on a narrow page: a line of 45 letters, each 0.6 of the size wide, fits between the margins.
@@ -22,6 +28,7 @@ export const component = {
   "font-weight-semibold": "600",
   "radius-letter": "0.25rem",
   "radius-control": "0.375rem",
+  "radius-tile": "0.625rem",
   "radius-pill": "9999px",
   "shadow-raised": "0 1px 2px var(--color-shade-near), 0 4px 12px var(--color-shade-far)",
 } as const;

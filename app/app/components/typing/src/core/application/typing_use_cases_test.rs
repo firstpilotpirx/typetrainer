@@ -5,7 +5,7 @@ use crate::lib_test::{WHOLE, length, press, start, use_cases};
 #[test]
 fn a_test_goes_through_all_use_cases() {
     let cases = use_cases();
-    let test = cases.start.execute(length(60)).unwrap();
+    let test = cases.start.execute(length(60), None).unwrap();
     let start = TestStartValueObject {
         words: test.words().clone(),
         ..start("other")

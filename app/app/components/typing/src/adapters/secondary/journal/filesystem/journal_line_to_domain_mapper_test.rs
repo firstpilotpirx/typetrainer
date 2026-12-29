@@ -3,8 +3,9 @@ use super::{
     KeyKindEnum, KeyKindRecord, KeyPlaceValueObject, StartTimeValueObject, TestEndEnum,
     TestEndingValueObject, TestIdValueObject, TestStartValueObject, VersionRecord,
 };
+use crate::PracticeKindEnum;
 use crate::adapters::secondary::journal::filesystem::journal_line_record::ModeRecord;
-use crate::lib_test::{length, start, typed};
+use crate::lib_test::{length, practice, start, typed};
 
 const SEQ: u32 = 7;
 const AT_MS: u32 = 1_234;
@@ -28,14 +29,17 @@ fn key(kind: KeyKindEnum) -> KeyEventValueObject {
 #[test]
 fn every_fact_comes_back_from_its_line() {
     let test = || TestIdValueObject::from_numbers(1, 2);
-    let mut facts = vec![JournalRecordEnum::TestStarted {
+    let begun = |practice| JournalRecordEnum::TestStarted {
         test: test(),
         start: TestStartValueObject {
             length: length(120),
             started_at: StartTimeValueObject::from_text("2026-01-31T09:30:00+01:00").unwrap(),
+            practice,
             ..start("their")
         },
-    }];
+    };
+    let trained = practice(PracticeKindEnum::Letters, "all", &["t"]);
+    let mut facts = vec![begun(None), begun(Some(trained))];
     facts.extend(
         [KeyKindEnum::Press, KeyKindEnum::Release].map(|kind| JournalRecordEnum::Key {
             test: test(),
@@ -66,6 +70,7 @@ fn a_line_is_a_fact_only_with_a_length_a_test_can_have() {
             v: VersionRecord,
             test: "0".repeat(32),
             mode: ModeRecord::Normal,
+            practice: None,
             seconds,
             started_at: "2026-01-31T09:30:00+01:00".to_owned(),
             words: vec!["their".to_owned()],
@@ -75,6 +80,23 @@ fn a_line_is_a_fact_only_with_a_length_a_test_can_have() {
 
     assert_eq!([60, 120, 90].map(read), [true, true, true]);
     assert_eq!([9, 301].map(read), [false, false]);
+}
+
+#[test]
+fn a_line_whose_mode_does_not_fit_its_practice_is_no_fact() {
+    let read = |mode: &str| {
+        let line = format!(
+            r#"{{"type":"test_started","v":1,"test":"{}",{mode},"seconds":60,"started_at":"2026-01-31T09:30:00+01:00","words":["their"]}}"#,
+            "0".repeat(32)
+        );
+        JournalLineToDomainMapper::to_domain(serde_json::from_str(&line).unwrap()).is_some()
+    };
+    let practice = r#""practice":{"what":"words","group":"all","chosen":[],"capitals":false}"#;
+
+    assert!(read(r#""mode":"normal""#));
+    assert!(read(&format!(r#""mode":"practice",{practice}"#)));
+    assert!(!read(r#""mode":"practice""#));
+    assert!(!read(&format!(r#""mode":"normal",{practice}"#)));
 }
 
 #[test]

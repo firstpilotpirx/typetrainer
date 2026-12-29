@@ -23,6 +23,11 @@ impl RandomOrderDomainService {
         words.sort_by_cached_key(|_| self.next_number());
     }
 
+    /// One of the items; nothing when there are none.
+    pub(crate) fn pick<'a, T>(&mut self, items: &'a [T]) -> Option<&'a T> {
+        items.iter().min_by_key(|_| self.next_number())
+    }
+
     fn next_number(&mut self) -> u64 {
         self.state = self.state.wrapping_add(STEP);
         let mut mixed = self.state;

@@ -1,5 +1,6 @@
 //! One test the user can type.
 
+use super::practice::practice_choice_value_object::PracticeChoiceValueObject;
 use super::test_id_value_object::TestIdValueObject;
 use super::test_length_value_object::TestLengthValueObject;
 use super::test_words_value_object::TestWordsValueObject;
@@ -10,6 +11,7 @@ pub(crate) struct TypingTestEntity {
     id: TestIdValueObject,
     length: TestLengthValueObject,
     words: TestWordsValueObject,
+    practice: Option<PracticeChoiceValueObject>,
 }
 
 impl TypingTestEntity {
@@ -17,8 +19,14 @@ impl TypingTestEntity {
         id: TestIdValueObject,
         length: TestLengthValueObject,
         words: TestWordsValueObject,
+        practice: Option<PracticeChoiceValueObject>,
     ) -> Self {
-        Self { id, length, words }
+        Self {
+            id,
+            length,
+            words,
+            practice,
+        }
     }
 
     pub(crate) fn id(&self) -> &TestIdValueObject {
@@ -31,6 +39,11 @@ impl TypingTestEntity {
 
     pub(crate) fn words(&self) -> &TestWordsValueObject {
         &self.words
+    }
+
+    /// What it trains; nothing for a normal test.
+    pub(crate) fn practice(&self) -> Option<&PracticeChoiceValueObject> {
+        self.practice.as_ref()
     }
 }
 

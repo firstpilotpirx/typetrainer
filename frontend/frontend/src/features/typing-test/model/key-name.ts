@@ -4,7 +4,8 @@ export type KeyPress = Readonly<
 >;
 
 const HOLDING_KEYS: ReadonlySet<string> = new Set(["Shift", "Control", "Alt", "Meta"]);
-const NAMED_KEYS: ReadonlySet<string> = new Set(["Backspace", "Dead"]);
+/** The symbols a key gives only together with the next one. */
+const DEAD_SYMBOLS: ReadonlySet<string> = new Set(["^", "~", "'", '"', "`"]);
 
 /** One letter, whatever the keyboard layout; a space is one too. */
 export function isLetterName(name: string): boolean {
@@ -16,10 +17,14 @@ export function isShortcut({ altKey, ctrlKey, metaKey }: KeyPress): boolean {
   return altKey || ctrlKey || metaKey;
 }
 
-/** The letter or the name the journal holds for a key. */
-export function keyName(press: KeyPress): string {
-  const { key, isComposing } = press;
+/**
+ * The letter or the name the journal holds for a key. A symbol typed with Option is a letter too. The browser does not
+ * tell the symbol of a dead key, so it is the expected one when a dead key can give that.
+ */
+export function keyName(press: KeyPress, expected: string): string {
+  const { key, altKey, ctrlKey, metaKey, isComposing } = press;
   if (HOLDING_KEYS.has(key)) return key;
-  if (isShortcut(press) || isComposing) return "Other";
-  return isLetterName(key) || NAMED_KEYS.has(key) ? key : "Other";
+  if (ctrlKey || metaKey || isComposing) return "Other";
+  if (key === "Dead") return DEAD_SYMBOLS.has(expected) ? expected : "Other";
+  return isLetterName(key) || (key === "Backspace" && !altKey) ? key : "Other";
 }

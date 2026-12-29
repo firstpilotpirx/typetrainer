@@ -4,6 +4,8 @@ import { LengthChoice } from "./length-choice";
 import { TextToType } from "./text-to-type";
 
 export interface TypingScreenProps {
+  /** What is trained; nothing in a normal test. */
+  readonly title?: string | undefined;
   readonly text: string;
   readonly cursor: number;
   readonly lookOf: (place: number) => LetterLookEnum;
@@ -16,7 +18,7 @@ export interface TypingScreenProps {
 
 /** The typing screen: nothing but the time left and the text. */
 export function TypingScreen(props: TypingScreenProps) {
-  const { text, cursor, lookOf, secondsLeft, started, seconds, onSecondsChange } = props;
+  const { title, text, cursor, lookOf, secondsLeft, started, seconds, onSecondsChange } = props;
   return (
     <div className="flex min-h-155 flex-col justify-center">
       <div className="mx-auto flex w-fit flex-col">
@@ -28,7 +30,14 @@ export function TypingScreen(props: TypingScreenProps) {
           >
             {timeText(secondsLeft)}
           </span>
-          <div className={started ? "invisible" : ""}>
+          <div className={`flex flex-wrap items-start justify-end gap-x-3 ${started ? "invisible" : ""}`}>
+            {title !== undefined && (
+              <p className="flex h-10 items-center text-small text-text-muted">
+                <span title={title} className="max-w-60 truncate">
+                  {title}
+                </span>
+              </p>
+            )}
             <LengthChoice seconds={seconds} onChoose={onSecondsChange} />
           </div>
         </div>
