@@ -4,7 +4,10 @@ The user wants to see whether practice helps over days and months, and wants an 
 
 ## What Changes
 
-- Progress on the page: from test to test, by day, week and month; overall, per letter and per combination.
+- A Statistics page the user can open at any time, not only after a test.
+- Progress on it for a day, a week, a month, a year and all time; overall, per letter, per combination and per word.
+- The user picks what the progress shows: speed, accuracy or consistency.
+- Three tables, letters, combinations (2 to 5 letters) and words: the accuracy in percent and the speed of each one in the chosen period, so the weak ones are seen at once.
 - Progress uses normal tests only; practice is shown apart, since it is harder.
 - A command prints the same statistics as JSON for a chosen period, so an agent can read them; it works with the server stopped.
 - An agent skill: on a phrase such as "open the trainer" the agent starts the server and opens the page; on a question about progress it reads the statistics and says what to practise.
@@ -34,6 +37,8 @@ Interface: web (the progress screen), CLI/TUI (the statistics command).
 
 ## Open points
 
+- Look of the Statistics page: a mock is agreed with the user before design.
+- Speed of one letter, combination or word: proposed as words per minute counted from the time between the key before it and its last letter.
 - Speed on a journal of several years: proposed to count from the journal each time and add a rebuildable summary file only if a measurement shows it is slow.
 - When a day starts: proposed local midnight.
 
