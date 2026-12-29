@@ -90,10 +90,8 @@ test("Own length", async ({ page, trainer }) => {
   await page.clock.install();
   const typing = new TypingPage(page);
   await typing.open();
-  await typing.openLengthField();
 
-  await page.keyboard.type("90");
-  await page.keyboard.press("Enter");
+  await typing.enterLength(90);
 
   await expect(typing.timeLeft).toHaveText("1:30");
   await expect(page.getByRole("radio", { name: "1:30" })).toBeChecked();
@@ -109,9 +107,7 @@ test("Time left in a long test", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-01-31T09:30:00Z") });
   const typing = new TypingPage(page);
   await typing.open();
-  await typing.openLengthField();
-  await page.keyboard.type("90");
-  await page.keyboard.press("Enter");
+  await typing.enterLength(90);
   await expect(typing.timeLeft).toHaveText("1:30");
   await page.clock.pauseAt(new Date("2026-01-31T10:30:00Z"));
   await typing.typeRight(1);

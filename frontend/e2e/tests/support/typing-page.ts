@@ -39,6 +39,13 @@ export class TypingPage {
     return field;
   }
 
+  /** Takes an own length in the field of Custom. */
+  async enterLength(seconds: number): Promise<void> {
+    await this.openLengthField();
+    await this.page.keyboard.type(String(seconds));
+    await this.page.keyboard.press("Enter");
+  }
+
   /** The letters on the screen. */
   async letters(): Promise<string> {
     return (await this.text.textContent()) ?? "";

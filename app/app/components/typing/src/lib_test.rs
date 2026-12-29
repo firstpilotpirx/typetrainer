@@ -40,6 +40,9 @@ pub(crate) fn typed(text: &str) -> TypedKeyValueObject {
     TypedKeyValueObject::from_text(text).unwrap()
 }
 
+/// The seconds of the usual test.
+pub(crate) const MINUTE: u16 = 60;
+
 /// The length of that many seconds.
 pub(crate) fn length(seconds: u16) -> TestLengthValueObject {
     TestLengthValueObject::from_seconds(seconds).unwrap()
@@ -48,7 +51,7 @@ pub(crate) fn length(seconds: u16) -> TestLengthValueObject {
 /// The begin of a test of 60 seconds with one word.
 pub(crate) fn start(word: &str) -> TestStartValueObject {
     TestStartValueObject {
-        length: length(60),
+        length: length(MINUTE),
         started_at: StartTimeValueObject::from_text("2026-01-31T08:30:00Z").unwrap(),
         words: TestWordsValueObject::new(vec![word.to_owned()]),
     }
