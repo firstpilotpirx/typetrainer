@@ -22,6 +22,8 @@ The program and the page each hold the two lengths 60 and 120 as a closed list. 
 
 - The API limits of `seconds` become minimum 10, maximum 300, with no step; the generated schemas follow.
 - A refused length answers 400 with the allowed range in `message`; the page checks the same range before it asks.
+- Tab inside the open field moves the focus and gives no new test; Escape closes the field and gives the focus back to the test.
+- The clock's label becomes "Time left".
 - After a length is taken the field loses the focus, so the next key is a letter of the test.
 
 ### Test levels
@@ -38,7 +40,7 @@ The program and the page each hold the two lengths 60 and 120 as a closed list. 
 | `typing-test` | Corrected letter | Vitest, Playwright |
 | `typing-test` | Time left in a long test | Vitest, Playwright |
 
-The scenarios that do not change keep their tests; the tests that name the button "120 s" follow its new name.
+The scenarios that do not change keep their tests; the tests that name the button "120 s" or read the clock as "60" or "120" follow the new texts.
 
 ## Interface mock
 

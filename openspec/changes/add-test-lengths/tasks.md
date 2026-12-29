@@ -19,7 +19,7 @@ Needs: 1
 - [ ] 2.5 Green: make the field of Custom pass, as the agreed mock shows
 - [ ] 2.6 Red: Playwright for "Longer test", "Own length" and "Entering a length is not typing"
 - [ ] 2.7 Green: leave the keys of a text field out of the session
-- [ ] 2.8 Update the design pictures of the typing screen to the agreed choice of length
+- [ ] 2.8 Add a design test, light and dark, for the waiting screen with the field of Custom open, against the agreed pictures
 - [ ] 2.9 Commit the group
 
 ## 3. Version and documents
