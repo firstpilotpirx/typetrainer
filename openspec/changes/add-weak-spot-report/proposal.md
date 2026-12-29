@@ -4,22 +4,21 @@ Speed and accuracy alone do not say what to practise. The user needs to see whic
 
 ## What Changes
 
-- The report after a test lists weak letters, combinations of 2 to 5 letters, and words, by mistakes and by slowness.
+- The report after a test lists weak letters, combinations of 2 to 5 letters, words, and numbers and symbols, by mistakes, then by slowness.
 - The report shows confusion pairs: which letter was expected, which was typed, how many times.
-- The report shows presses that gave no letter at all where the journal can tell, since they look like a finger mistake.
 - A spot is called weak only when there are enough samples; otherwise the report says that more tests are needed.
 - Long pauses are left out of the time per letter; corrected mistakes still count.
-- My mistakes on the Practice page, beside Random, for letters, combinations of 2 to 5 letters and words, in every group: the program takes the user's weak spots of that group, the worst first, and mixes words that contain them with ordinary words.
+- My mistakes on the Practice page, beside Random, for letters, combinations of 2 to 5 letters, words, numbers and symbols, in every group: the program takes the user's weak spots of that group, the worst first, and mixes words that contain them with ordinary words.
 - The next practice picks again, so the choice follows new mistakes; a spot that stays nearly free of mistakes for several days gives its place to the next one.
 - A group with too few samples or no mistakes says so.
-- A click on a weak letter, combination or word in the report starts practice for it.
-- Weak spots use the recorded history, not only the last test; the report shows which of the two a number covers.
+- A click on a weak spot in the report starts practice for it; one button starts practice for the listed ones.
+- Weak spots use the whole recorded history, practice included, since numbers and symbols come only there; a switch shows the last test alone.
 
 Current stage: PoC. Target stage: MVP.
 Scope: the counting rules, the report after a test and practice by mistakes.
 Acceptance bar: for a journal with known mistakes the report names exactly the expected weak spots and pairs, and in a browser the user goes from a test through its report to practice whose words contain those spots.
-Out of scope: charts over time, advice in words.
-Interface: web (the report after a test, My mistakes on the Practice page); the mock of My mistakes agreed, the report not yet: [dark](mock/practice-mistakes-dark.png), [light](mock/practice-mistakes-light.png); the design stage starts from it.
+Out of scope: charts over time, advice in words, settings for the counting rules, presses that gave no letter (Shift and media keys give none either, so they prove no mistake).
+Interface: web (the report after a test, My mistakes on the Practice page); both mocks agreed with the user: report [dark](mock/weak-report-dark.png), [light](mock/weak-report-light.png); My mistakes [dark](mock/weak-practice-dark.png), [light](mock/weak-practice-light.png).
 
 ## Capabilities
 
@@ -29,7 +28,8 @@ Interface: web (the report after a test, My mistakes on the Practice page); the 
 
 ### Modified Capabilities
 
-- `practice`: practice by mistakes, when a spot is replaced, start from the report.
+- `practice`: practice by mistakes, start from the report.
+- `key-journal`: practice by mistakes is told apart from random practice.
 
 ## Impact
 
@@ -43,10 +43,7 @@ Interface: web (the report after a test, My mistakes on the Practice page); the 
 
 ## Open points
 
-- Smallest number of samples per kind of spot and the length of a long pause: proposed as settings, defaults chosen at design.
-- How mistakes and slowness are joined into one order: proposed mistakes first, then slowness.
-- Share of ordinary words in practice by mistakes: proposed about half, changeable in settings.
-- When a spot counts as learned: proposed 3 days with nearly no mistakes.
+None; the numbers of the counting rules are chosen in `design.md`.
 
 ## Release
 
