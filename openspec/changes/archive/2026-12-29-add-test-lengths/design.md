@@ -22,6 +22,7 @@ The program and the page each hold the two lengths 60 and 120 as a closed list. 
 
 - The API limits of `seconds` become minimum 10, maximum 300, with no step; the generated schemas follow.
 - A refused length answers 400 with the allowed range in `message`; the page checks the same range before it asks.
+- `POST /api/timed-tests` takes every length; `POST /api/tests` stays as version 0.1 had it (60 or 120 seconds), so no caller of it breaks (R-171).
 - Tab inside the open field moves the focus and gives no new test; Escape closes the field and gives the focus back to the test.
 - The field also closes, with no change of the length, when it loses the focus.
 - The field opens with the present length selected, so typing replaces it.

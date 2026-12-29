@@ -1,4 +1,4 @@
-import type { ResultsResponse, StartTestResponse } from "../../../shared/api";
+import type { ResultsResponse, StartTimedTestResponse } from "../../../shared/api";
 import type { Clock } from "../../../shared/clock";
 import type { CallOutcome } from "./call-outcome";
 import { isLetterName, isShortcut, type KeyPress, keyName } from "./key-name";
@@ -124,7 +124,7 @@ export class TypingSession {
     this.note(outcome);
   }
 
-  private begin(test: StartTestResponse): void {
+  private begin(test: StartTimedTestResponse): void {
     const delivery: TestDelivery = new TestDelivery(test.id, this.calls, {
       onOutcome: (outcome) => {
         this.note(outcome);

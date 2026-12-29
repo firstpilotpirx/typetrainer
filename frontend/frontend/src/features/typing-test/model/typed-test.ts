@@ -1,4 +1,4 @@
-import type { FinishTestRequest, StartTestResponse } from "../../../shared/api";
+import type { FinishTestRequest, StartTimedTestResponse } from "../../../shared/api";
 import type { Clock } from "../../../shared/clock";
 import { isLetterName, type KeyPress, keyName } from "./key-name";
 import { KeyRecorder } from "./key-recorder";
@@ -27,7 +27,7 @@ export class TypedTest {
   private readonly recorder = new KeyRecorder();
 
   constructor(
-    private readonly test: StartTestResponse,
+    private readonly test: StartTimedTestResponse,
     private readonly delivery: TestDelivery,
     private readonly clock: Clock,
   ) {

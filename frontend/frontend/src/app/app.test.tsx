@@ -6,7 +6,7 @@ import { App } from "./app";
 const results = { speed: 41.6, accuracy: 90.9, consistency: 70.2, speed_by_time: [{ second: 5, speed: 40 }] };
 
 function trainer(url: string): Response {
-  if (url === "/api/tests") return Response.json({ id: "0".repeat(32), seconds: 60, words: ["their", "house"] });
+  if (url === "/api/timed-tests") return Response.json({ id: "0".repeat(32), seconds: 60, words: ["their", "house"] });
   if (url.endsWith("/finish")) return Response.json(results);
   if (url.endsWith("/keys")) return new Response(null, { status: 204 });
   return Response.json({ name: "typetrainer", version: "0.1.0" });
@@ -40,7 +40,7 @@ it("the menu leads from the results to a new test and leaves a test alone", asyn
   render(<App />);
   await screen.findByRole("timer");
   await userEvent.click(screen.getByRole("button", { name: "Test" }));
-  expect(fetching.mock.calls.filter(([url]) => url === "/api/tests")).toHaveLength(1);
+  expect(fetching.mock.calls.filter(([url]) => url === "/api/timed-tests")).toHaveLength(1);
   await userEvent.keyboard("t{Escape}");
   await screen.findByRole("group", { name: "Speed" });
 
@@ -62,7 +62,7 @@ it("keeps the keys of the length field out of the test", async () => {
 
   await userEvent.keyboard("90{Enter}");
 
-  const bodies = fetching.mock.calls.filter(([url]) => url === "/api/tests").map(([, request]) => request?.body);
+  const bodies = fetching.mock.calls.filter(([url]) => url === "/api/timed-tests").map(([, request]) => request?.body);
   expect(bodies).toEqual(['{"seconds":60}', '{"seconds":90}']);
   expect(await screen.findByRole("timer")).toHaveClass("text-text-muted");
   await userEvent.keyboard("t");
@@ -76,7 +76,7 @@ it("leaves the length field with Tab and keeps the test", async () => {
   await userEvent.keyboard("{Tab}");
 
   expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
-  expect(fetching.mock.calls.filter(([url]) => url === "/api/tests")).toHaveLength(1);
+  expect(fetching.mock.calls.filter(([url]) => url === "/api/timed-tests")).toHaveLength(1);
 });
 
 it("keeps a key pressed in the length field out of the test that began before its release", async () => {

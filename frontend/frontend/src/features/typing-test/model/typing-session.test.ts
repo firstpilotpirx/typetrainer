@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { ResultsResponse, StartTestResponse } from "../../../shared/api";
+import type { ResultsResponse, StartTimedTestResponse } from "../../../shared/api";
 import { type Clock, systemClock } from "../../../shared/clock";
 import type { CallOutcome } from "./call-outcome";
 import type { KeyPress } from "./key-name";
@@ -14,7 +14,7 @@ function fakeCalls() {
   let tests = 0;
   const done: CallOutcome<undefined> = { kind: "done", value: undefined };
   return {
-    startTest: vi.fn((seconds: number): Promise<CallOutcome<StartTestResponse>> => {
+    startTest: vi.fn((seconds: number): Promise<CallOutcome<StartTimedTestResponse>> => {
       tests += 1;
       return Promise.resolve({ kind: "done", value: { id: `t${String(tests)}`, seconds, words: ["their", "a"] } });
     }),

@@ -9,8 +9,14 @@ use crate::lib_test::use_cases;
 async fn every_call_has_one_method() {
     let router = routes(use_cases());
 
-    for path in ["", "/1/keys", "/1/finish", "/1/results"] {
-        let request = Request::delete(format!("/api/tests{path}"))
+    for path in [
+        "tests",
+        "timed-tests",
+        "tests/1/keys",
+        "tests/1/finish",
+        "tests/1/results",
+    ] {
+        let request = Request::delete(format!("/api/{path}"))
             .body(Body::empty())
             .unwrap();
         let response = router.clone().oneshot(request).await.unwrap();

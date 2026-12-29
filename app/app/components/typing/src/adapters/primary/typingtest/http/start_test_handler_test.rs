@@ -1,37 +1,19 @@
 use axum::Json;
 use axum::extract::State;
-use axum::http::StatusCode;
-use axum::response::IntoResponse as _;
-use http_body_util::BodyExt as _;
 
 use super::start_test;
 use crate::adapters::primary::typingtest::http::start_test_request::StartTestRequest;
 use crate::lib_test::use_cases;
 
-#[tokio::test]
-async fn an_own_length_gives_a_test() {
-    let request = StartTestRequest { seconds: 90 };
-
-    let Json(answer) = start_test(State(use_cases()), Ok(Json(request)))
-        .await
-        .unwrap();
-
-    assert_eq!(answer.seconds, 90);
+async fn answered(seconds: u16) -> Option<u16> {
+    let wish = Ok(Json(StartTestRequest { seconds }));
+    let answer = start_test(State(use_cases()), wish).await.ok()?;
+    Some(answer.0.seconds)
 }
 
 #[tokio::test]
-async fn a_refused_length_names_the_allowed_ones() {
-    let request = StartTestRequest { seconds: 9 };
-
-    let refused = start_test(State(use_cases()), Ok(Json(request)))
-        .await
-        .unwrap_err()
-        .into_response();
-
-    assert_eq!(refused.status(), StatusCode::BAD_REQUEST);
-    let body = refused.into_body().collect().await.unwrap().to_bytes();
-    assert_eq!(
-        body.as_ref(),
-        br#"{"message":"seconds is a whole number from 10 to 300"}"#
-    );
+async fn only_the_lengths_of_version_0_1_are_taken() {
+    assert_eq!(answered(60).await, Some(60));
+    assert_eq!(answered(120).await, Some(120));
+    assert_eq!(answered(90).await, None);
 }

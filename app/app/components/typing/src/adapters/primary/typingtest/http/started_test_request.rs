@@ -3,7 +3,7 @@
 use serde::Deserialize;
 use utoipa::ToSchema;
 
-use super::start_test_request::REFUSED_LENGTH;
+use super::start_timed_test_request::REFUSED_LENGTH;
 use crate::core::domain::start_time_value_object::StartTimeValueObject;
 use crate::core::domain::test_length_value_object::TestLengthValueObject;
 use crate::core::domain::test_start_value_object::TestStartValueObject;

@@ -1,4 +1,9 @@
-import { RecordKeysResponse, ShowStatusResponse, FinishTestResponse, StartTestResponse } from "../../../shared/api";
+import {
+  RecordKeysResponse,
+  ShowStatusResponse,
+  FinishTestResponse,
+  StartTimedTestResponse,
+} from "../../../shared/api";
 import { AnswerRefusedError, type ApiCall, FetchApiClient, TrainerSilentError } from "../../../shared/api/client";
 import type { CallOutcome, TrainerCalls } from "../model";
 
@@ -22,7 +27,7 @@ async function outcomeOf<Answer>(call: ApiCall<Answer>): Promise<CallOutcome<Ans
 /** The calls to the program that serves the page. */
 export const trainerCalls: TrainerCalls = {
   startTest: (seconds) =>
-    outcomeOf({ method: "POST", path: "/api/tests", body: { seconds }, answer: StartTestResponse }),
+    outcomeOf({ method: "POST", path: "/api/timed-tests", body: { seconds }, answer: StartTimedTestResponse }),
   recordKeys: async (test, body, closing) => {
     const path = `/api/tests/${test}/keys`;
     const outcome = await outcomeOf({ method: "POST", path, body, answer: RecordKeysResponse, keepalive: closing });

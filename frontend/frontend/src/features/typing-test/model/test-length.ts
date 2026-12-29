@@ -1,4 +1,7 @@
-import { startTestRequestSecondsMax as LONGEST, startTestRequestSecondsMin as SHORTEST } from "../../../shared/api";
+import {
+  startTimedTestRequestSecondsMax as LONGEST,
+  startTimedTestRequestSecondsMin as SHORTEST,
+} from "../../../shared/api";
 import { timeText } from "./time-text";
 
 const HALF_MINUTE = 30;
