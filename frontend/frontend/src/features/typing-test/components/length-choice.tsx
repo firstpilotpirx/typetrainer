@@ -1,20 +1,9 @@
-import { type InputHTMLAttributes, useState } from "react";
+import { useState } from "react";
+import { ChoiceGroup, ChoiceOption } from "../../../shared/ui/choice-group";
 import { isReadyLength, lengthName, READY_LENGTHS } from "../model";
 import { LengthField } from "./length-field";
 
-interface LengthOptionProps extends Pick<InputHTMLAttributes<HTMLInputElement>, "onChange" | "onClick" | "readOnly"> {
-  readonly name: string;
-  readonly checked: boolean;
-}
-
-function LengthOption({ name, ...input }: Readonly<LengthOptionProps>) {
-  return (
-    <label className="cursor-pointer rounded-control px-1 py-0.75 text-small font-medium whitespace-nowrap text-text-muted has-checked:bg-surface has-checked:text-text has-checked:shadow-raised has-focus-visible:outline-2 has-focus-visible:outline-accent sm:px-3">
-      <input type="radio" name="test-length" className="sr-only" {...input} />
-      {name}
-    </label>
-  );
-}
+const GROUP = "test-length";
 
 interface LengthChoiceProps {
   /** The chosen length, in seconds. */
@@ -26,15 +15,13 @@ interface LengthChoiceProps {
 function LengthButtons({ seconds, onChoose, onCustom }: LengthChoiceProps & { readonly onCustom: () => void }) {
   const isCustom = !isReadyLength(seconds);
   return (
-    <div
-      role="radiogroup"
-      aria-label="Length of the test"
-      className="flex gap-0.5 rounded-control border border-border bg-background p-0.5"
-    >
+    <ChoiceGroup label="Length of the test">
       {READY_LENGTHS.map((length) => (
-        <LengthOption
+        <ChoiceOption
           key={length}
-          name={lengthName(length)}
+          group={GROUP}
+          look="raised"
+          label={lengthName(length)}
           checked={length === seconds}
           onChange={(event) => {
             // The next key is a letter of the test, not a move of the choice.
@@ -44,8 +31,15 @@ function LengthButtons({ seconds, onChoose, onCustom }: LengthChoiceProps & { re
         />
       ))}
       {/* A click opens the field also when the button is checked already, which is no change. */}
-      <LengthOption name={isCustom ? lengthName(seconds) : "Custom"} checked={isCustom} readOnly onClick={onCustom} />
-    </div>
+      <ChoiceOption
+        group={GROUP}
+        look="raised"
+        label={isCustom ? lengthName(seconds) : "Custom"}
+        checked={isCustom}
+        readOnly
+        onClick={onCustom}
+      />
+    </ChoiceGroup>
   );
 }
 

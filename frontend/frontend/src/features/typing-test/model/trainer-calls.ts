@@ -1,14 +1,16 @@
 import type {
   FinishTestRequest,
+  PracticeRequest,
   RecordKeysRequest,
   ResultsResponse,
   StartTimedTestResponse,
 } from "../../../shared/api";
-import type { CallOutcome } from "./call-outcome";
+import type { CallOutcome } from "../../../shared/call-outcome";
 
 /** What the trainer does for the page. */
 export interface TrainerCalls {
-  readonly startTest: (seconds: number) => Promise<CallOutcome<StartTimedTestResponse>>;
+  /** A test of this length; of what the user chose to train, when `practice` tells it. */
+  readonly startTest: (seconds: number, practice?: PracticeRequest) => Promise<CallOutcome<StartTimedTestResponse>>;
   /** `closing` when the page may be gone before the answer. */
   readonly recordKeys: (test: string, keys: RecordKeysRequest, closing: boolean) => Promise<CallOutcome<undefined>>;
   readonly finishTest: (test: string, ending: FinishTestRequest) => Promise<CallOutcome<ResultsResponse>>;

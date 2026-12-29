@@ -28,7 +28,45 @@ export type Area = Readonly<Record<"x" | "y" | "width" | "height", number>>;
 /** The part of the page at that place looks like the picture within 2 pixels. */
 export async function expectDesign(page: Page, info: TestInfo, picture: string, clip: Area): Promise<void> {
   const shot = info.outputPath("program.png");
-  const report = info.outputPath("report");
   await page.screenshot({ path: shot, clip, animations: "disabled" });
+  await expectShot(shot, info, picture);
+}
+
+/** Some rows of the page, in pixels of the screen. */
+export type Rows = Readonly<Record<"top" | "height", number>>;
+
+/**
+ * As `expectDesign`, for a picture whose height is no whole number of CSS pixels: a screenshot has whole ones only, and
+ * the comparison would stretch it and blur its lines.
+ */
+export async function expectDesignRows(page: Page, info: TestInfo, picture: string, rows: Rows): Promise<void> {
+  const shot = info.outputPath("program.png");
+  const whole = await page.screenshot({ animations: "disabled" });
+  // The program lets its own page show no picture from outside.
+  const blank = await page.context().newPage();
+  const saving = blank.waitForEvent("download");
+  await blank.evaluate(cutRows, { url: `data:image/png;base64,${whole.toString("base64")}`, ...rows });
+  await (await saving).saveAs(shot);
+  await blank.close();
+  await expectShot(shot, info, picture);
+}
+
+/** Runs in the browser: saves the rows of a picture as a picture of their own. */
+async function cutRows({ url, top, height }: Rows & { readonly url: string }): Promise<void> {
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = image.width;
+  canvas.height = height;
+  canvas.getContext("2d")?.drawImage(image, 0, -top);
+  const link = document.createElement("a");
+  link.href = canvas.toDataURL("image/png");
+  link.download = "rows.png";
+  link.click();
+}
+
+async function expectShot(shot: string, info: TestInfo, picture: string): Promise<void> {
+  const report = info.outputPath("report");
   expect(await differences(path.join(DESIGNS, picture), shot, report)).toBe("");
 }

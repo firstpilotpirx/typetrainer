@@ -1,12 +1,26 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { App } from "./app";
 
 const results = { speed: 41.6, accuracy: 90.9, consistency: 70.2, speed_by_time: [{ second: 5, speed: 40 }] };
 
+const group = (id: string, items: string[]) => ({ id, items, available: true });
+const practice = {
+  letters: [group("all", ["a", "s", "r"]), group("home-row", ["a", "s"])],
+  combinations: [group("2", ["th"])],
+  words: [group("all", [])],
+  numbers: [group("all", ["1"])],
+  symbols: [group("all", ["("])],
+};
+
+const startBodies = () =>
+  fetching.mock.calls.filter(([url]) => url === "/api/timed-tests").map(([, request]) => request?.body);
+const openPlace = (name: string) => userEvent.click(screen.getByRole("button", { name }));
+
 function trainer(url: string): Response {
   if (url === "/api/timed-tests") return Response.json({ id: "0".repeat(32), seconds: 60, words: ["their", "house"] });
+  if (url === "/api/practice") return Response.json(practice);
   if (url.endsWith("/finish")) return Response.json(results);
   if (url.endsWith("/keys")) return new Response(null, { status: 204 });
   return Response.json({ name: "typetrainer", version: "0.1.0" });
@@ -62,8 +76,7 @@ it("keeps the keys of the length field out of the test", async () => {
 
   await userEvent.keyboard("90{Enter}");
 
-  const bodies = fetching.mock.calls.filter(([url]) => url === "/api/timed-tests").map(([, request]) => request?.body);
-  expect(bodies).toEqual(['{"seconds":60}', '{"seconds":90}']);
+  expect(startBodies()).toEqual(['{"seconds":60}', '{"seconds":90}']);
   expect(await screen.findByRole("timer")).toHaveClass("text-text-muted");
   await userEvent.keyboard("t");
   expect(screen.getByRole("timer")).toHaveClass("text-accent");
@@ -92,6 +105,78 @@ it("keeps a key pressed in the length field out of the test that began before it
   const sent = fetching.mock.calls.filter(([url]) => url.endsWith("/keys")).map(([, request]) => request?.body);
   expect(sent).toEqual([expect.stringContaining('"typed":"t"')]);
   expect(sent).toEqual([expect.not.stringContaining("Other")]);
+});
+
+it("trains what the user chose, and keeps the choice for the next time", async () => {
+  render(<App />);
+  await screen.findByRole("timer");
+  await openPlace("Practice");
+  expect(screen.queryByRole("timer")).toBeNull();
+  expect(screen.getByRole("button", { name: "Practice" })).toHaveAttribute("aria-current", "page");
+  await userEvent.click(await screen.findByRole("radio", { name: "Home row" }));
+
+  await openPlace("Start");
+
+  expect(await screen.findByText("Practice: home row")).toBeVisible();
+  expect(startBodies().at(-1)).toBe(
+    '{"seconds":60,"practice":{"what":"letters","group":"home-row","chosen":[],"capitals":false}}',
+  );
+  await userEvent.keyboard("t{Escape}");
+  await screen.findByRole("group", { name: "Speed" });
+  await openPlace("Practice");
+  expect(await screen.findByRole("radio", { name: "Home row" })).toBeChecked();
+});
+
+it("the menu leads from practice to a normal test", async () => {
+  render(<App />);
+  await screen.findByRole("timer");
+  await openPlace("Practice");
+  await waitFor(() => {
+    expect(screen.getByRole("button", { name: "Start" })).toBeEnabled();
+  });
+  await openPlace("Start");
+  await screen.findByText(/^Practice: /u);
+
+  await openPlace("Test");
+
+  expect(await screen.findByRole("timer")).toBeVisible();
+  expect(screen.queryByText(/^Practice: /u)).toBeNull();
+  expect(screen.getByRole("button", { name: "Test" })).toHaveAttribute("aria-current", "page");
+  expect(startBodies().at(-1)).toBe('{"seconds":60}');
+});
+
+it("Tab moves through the choice of practice", async () => {
+  render(<App />);
+  await screen.findByRole("timer");
+  await openPlace("Practice");
+  await screen.findByRole("button", { name: "a" });
+
+  await userEvent.tab();
+
+  expect(screen.getByRole("radio", { name: "Letters" })).toHaveFocus();
+  expect(startBodies()).toHaveLength(1);
+});
+
+it("shows why there are no groups to choose from", async () => {
+  render(<App />);
+  await screen.findByRole("timer");
+  fetching.mockResolvedValueOnce(Response.json({ message: "the page is not for you" }, { status: 403 }));
+
+  await openPlace("Practice");
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("the page is not for you");
+});
+
+it("asks again for the groups while the trainer does not answer", async () => {
+  render(<App />);
+  await screen.findByRole("timer");
+  fetching.mockRejectedValueOnce(new TypeError("failed"));
+
+  await openPlace("Practice");
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("does not answer");
+  expect(await screen.findByRole("radio", { name: "Home row" }, { timeout: 4000 })).toBeVisible();
+  expect(screen.queryByRole("alert")).toBeNull();
 });
 
 it("says that the trainer does not answer and how to start it", async () => {

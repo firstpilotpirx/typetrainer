@@ -1,5 +1,5 @@
 import type { FinishTestRequest, KeyEventRequest, ResultsResponse, StartedTestRequest } from "../../../shared/api";
-import type { CallOutcome } from "./call-outcome";
+import type { CallOutcome } from "../../../shared/call-outcome";
 import type { TrainerCalls } from "./trainer-calls";
 
 interface DeliveryListener {

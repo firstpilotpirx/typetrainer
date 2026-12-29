@@ -1,6 +1,8 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { RecordKeysResponse, StatusResponse } from "..";
-import { AnswerRefusedError, FetchApiClient, TrainerSilentError } from ".";
+import { AnswerRefusedError } from "./answer-refused-error";
+import { FetchApiClient } from "./fetch-api-client";
+import { TrainerSilentError } from "./trainer-silent-error";
 
 const status = { method: "GET", path: "/api/status", answer: StatusResponse } as const;
 

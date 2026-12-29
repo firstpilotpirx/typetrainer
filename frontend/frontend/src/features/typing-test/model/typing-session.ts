@@ -1,7 +1,7 @@
-import type { ResultsResponse, StartTimedTestResponse } from "../../../shared/api";
+import type { PracticeRequest, ResultsResponse, StartTimedTestResponse } from "../../../shared/api";
 import type { Clock } from "../../../shared/clock";
-import type { CallOutcome } from "./call-outcome";
-import { isLetterName, isShortcut, type KeyPress, keyName } from "./key-name";
+import type { CallOutcome } from "../../../shared/call-outcome";
+import { isLetterName, isShortcut, type KeyPress } from "./key-name";
 import { TestDelivery } from "./test-delivery";
 import { USUAL_LENGTH } from "./test-length";
 import type { TrainerCalls } from "./trainer-calls";
@@ -18,6 +18,10 @@ export interface TypingView {
   readonly results: ResultsResponse | undefined;
   /** The chosen length of the tests, in seconds. */
   readonly seconds: number;
+  /** What is trained; nothing in a normal test. */
+  readonly practice: PracticeRequest | undefined;
+  /** There is no test until one is started: the user chooses a practice. */
+  readonly resting: boolean;
   /** The trainer does not answer. */
   readonly silent: boolean;
   /** Why the trainer refused the last call. */
@@ -30,6 +34,8 @@ export class TypingSession {
     test: undefined,
     results: undefined,
     seconds: USUAL_LENGTH,
+    practice: undefined,
+    resting: false,
     silent: false,
     trouble: undefined,
   };
@@ -75,7 +81,23 @@ export class TypingSession {
     };
   }
 
-  /** Another test of the chosen length instead of this one. */
+  /** Begins with tests of this practice, or with normal ones. */
+  start(practice?: PracticeRequest): void {
+    this.change({ practice, resting: false });
+    this.newTest();
+  }
+
+  /** Leaves the test and gives no other one until the next start. */
+  rest(): void {
+    this.test?.leave();
+    this.test = undefined;
+    this.wish += 1;
+    this.wanted = false;
+    this.loading = false;
+    this.change({ resting: true, test: undefined, results: undefined, trouble: undefined });
+  }
+
+  /** Another test of the chosen length and practice instead of this one. */
   newTest(): void {
     this.test?.leave();
     this.wish += 1;
@@ -90,15 +112,16 @@ export class TypingSession {
 
   /** Takes a key; whether the browser must leave it alone. */
   press(key: KeyPress): boolean {
+    if (this.view.resting) return false;
     if (key.key === "Tab" && !isShortcut(key)) {
       if (!key.repeat) this.newTest();
       return true;
     }
     if (this.test === undefined) return false;
+    const name = this.test.nameOf(key);
     if (key.key === "Escape" && !isShortcut(key)) this.test.stop();
     else this.test.press(key);
     this.showTest();
-    const name = keyName(key);
     return isLetterName(name) || name === "Backspace";
   }
 
@@ -114,7 +137,7 @@ export class TypingSession {
   private async load(): Promise<void> {
     const { wish } = this;
     this.loading = true;
-    const outcome = await this.calls.startTest(this.view.seconds);
+    const outcome = await this.calls.startTest(this.view.seconds, this.view.practice);
     if (wish !== this.wish) return;
     this.loading = false;
     if (outcome.kind === "done") {
@@ -135,7 +158,7 @@ export class TypingSession {
         this.change({ results, test: undefined });
       },
     });
-    const typed = new TypedTest(test, delivery, this.clock);
+    const typed = new TypedTest(test, delivery, this.clock, this.view.practice);
     this.test = typed;
     this.deliveries = [...this.deliveries.filter(({ settled }) => !settled), delivery];
     this.change({ test: typed.show(), results: undefined });

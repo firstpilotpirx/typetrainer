@@ -26,12 +26,12 @@ Needs: 1
 Files: `frontend/`
 Needs: 2
 
-- [ ] 3.1 Red: Vitest for the choice of what, group and single items, for "Group without words", the switch of capital letters, "Small letter for a capital one", "Symbol typed with Option", "Wrong symbol typed with Option" and "Dead key"
-- [ ] 3.2 Green: the choice of practice as the agreed mock shows, and Practice in the menu
-- [ ] 3.3 Red: Playwright for "New practice text", "Back to the choice" and "Brackets"
-- [ ] 3.4 Green: run practice on the typing screen with its name; take symbols typed with Option
-- [ ] 3.5 Add design tests, light and dark, for the choice of practice against the agreed pictures
-- [ ] 3.6 Commit the group
+- [x] 3.1 Red: Vitest for the choice of what, group and single items, for "Group without words", the switch of capital letters, "Small letter for a capital one", "Symbol typed with Option", "Wrong symbol typed with Option" and "Dead key"
+- [x] 3.2 Green: the choice of practice as the agreed mock shows, and Practice in the menu
+- [x] 3.3 Red: Playwright for "New practice text", "Back to the choice" and "Brackets"
+- [x] 3.4 Green: run practice on the typing screen with its name; take symbols typed with Option
+- [x] 3.5 Add design tests, light and dark, for the choice of practice against the agreed pictures
+- [x] 3.6 Commit the group
 
 ## 4. Version and documents
 

@@ -1,4 +1,4 @@
-import type { FinishTestRequest, StartTimedTestResponse } from "../../../shared/api";
+import type { FinishTestRequest, PracticeRequest, StartTimedTestResponse } from "../../../shared/api";
 import type { Clock } from "../../../shared/clock";
 import { isLetterName, type KeyPress, keyName } from "./key-name";
 import { KeyRecorder } from "./key-recorder";
@@ -30,6 +30,7 @@ export class TypedTest {
     private readonly test: StartTimedTestResponse,
     private readonly delivery: TestDelivery,
     private readonly clock: Clock,
+    private readonly practice?: PracticeRequest,
   ) {
     this.state = beginTyping(test.words);
     this.secondsLeft = test.seconds;
@@ -46,9 +47,14 @@ export class TypedTest {
     };
   }
 
+  /** What the journal holds for a key pressed now. */
+  nameOf(key: KeyPress): string {
+    return keyName(key, this.place().letter);
+  }
+
   press(key: KeyPress): void {
     this.checkTime();
-    const typed = keyName(key);
+    const typed = this.nameOf(key);
     if (this.ended || key.repeat || (this.startedAt === undefined && !isLetterName(typed))) return;
     const { places, typed: before, mistakes } = this.state;
     if (isLetterName(typed) && before.length === places.length) return;
@@ -63,7 +69,7 @@ export class TypedTest {
   release(key: KeyPress): void {
     this.checkTime();
     if (this.ended || this.startedAt === undefined) return;
-    const typed = keyName(key);
+    const typed = this.nameOf(key);
     this.delivery.add(this.recorder.release({ code: key.code, typed, place: this.place(), atMs: this.elapsed() }));
   }
 
@@ -92,7 +98,8 @@ export class TypedTest {
   private begin(): void {
     this.startedAt = this.clock.elapsed();
     const { seconds, words } = this.test;
-    this.delivery.begin({ seconds, words, started_at: this.clock.dateTime() });
+    const practice = this.practice === undefined ? {} : { practice: this.practice };
+    this.delivery.begin({ seconds, words, started_at: this.clock.dateTime(), ...practice });
   }
 
   private end(ending: FinishTestRequest): void {

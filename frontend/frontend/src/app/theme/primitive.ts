@@ -1,10 +1,12 @@
 const colors = {
   white: "#ffffff",
   gray50: "#fafafa",
+  gray150: "#f0f0f0",
   gray200: "#e5e5e5",
   gray400: "#a1a1a1",
   gray600: "#666666",
   gray800: "#2e2e2e",
+  gray825: "#242424",
   gray850: "#1a1a1a",
   gray900: "#111111",
   gray950: "#0a0a0a",

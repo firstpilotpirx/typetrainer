@@ -1,4 +1,4 @@
-import { expect, test, TypingPage } from "./support";
+import { expect, PracticePage, test, TypingPage } from "./support";
 
 for (const width of [375, 768]) {
   test(`Nothing leaves a page ${String(width)} pixels wide`, async ({ page }) => {
@@ -22,5 +22,27 @@ for (const width of [375, 768]) {
 
     await expect(typing.figure("Consistency")).toBeVisible();
     expect(await contentWidth()).toBeLessThanOrEqual(width);
+  });
+
+  test(`Nothing leaves the choice of practice ${String(width)} pixels wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 720 });
+    const practice = new PracticePage(page);
+    const contentWidth = () => page.evaluate(() => document.documentElement.scrollWidth);
+    await practice.open();
+    expect(await contentWidth()).toBeLessThanOrEqual(width);
+
+    await practice.choose("Combinations");
+    await practice.choose("5 letters");
+    expect(await contentWidth()).toBeLessThanOrEqual(width);
+    const cut = await page
+      .getByRole("group", { name: "Single ones" })
+      .evaluate(({ children }) => [...children].some(({ scrollWidth, clientWidth }) => scrollWidth > clientWidth));
+    expect(cut).toBe(false);
+    await practice.choose("Numbers");
+    await practice.choose("Left hand");
+    await practice.start();
+
+    expect(await contentWidth()).toBeLessThanOrEqual(width);
+    await expect(page.getByText("Practice: numbers of the left hand")).toBeInViewport({ ratio: 1 });
   });
 }

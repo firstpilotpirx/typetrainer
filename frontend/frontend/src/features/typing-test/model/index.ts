@@ -1,4 +1,3 @@
-export type { CallOutcome } from "./call-outcome";
 export type { LetterLookEnum } from "./letter-look-enum";
 export { ALLOWED_LENGTHS, isReadyLength, lengthName, parseLength, READY_LENGTHS } from "./test-length";
 export { timeText } from "./time-text";
