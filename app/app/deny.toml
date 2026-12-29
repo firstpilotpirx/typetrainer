@@ -39,6 +39,12 @@ include-build = false
 # one version of each crate in the graph (R-159)
 [bans]
 multiple-versions = "deny"
+# WHY: rust-embed 8.14.0, the newest release, still uses syn 2, the rest of the graph syn 3
+skip = [{ crate = "syn@2" }]
+
+[advisories]
+# WHY: humantime is unmaintained with no upgrade; only cucumber 0.23.0 brings it in, for tests
+ignore = ["RUSTSEC-2026-0542"]
 
 # the platforms the program runs on
 [graph]

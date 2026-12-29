@@ -6,9 +6,6 @@ license.workspace = true
 publish.workspace = true
 default-run = "typetrainer"
 
-[lints]
-workspace = true
-
 [dependencies]
 clap.workspace = true
 env_logger.workspace = true
@@ -16,3 +13,6 @@ launcher.workspace = true
 rust-embed.workspace = true
 tokio.workspace = true
 typing.workspace = true
+
+[lints]
+workspace = true
