@@ -9,8 +9,8 @@ speed, accuracy and consistency at the end.
 
 ### Requirement: Normal test
 
-The trainer SHALL give a test on random words that lasts 60 or 120 seconds, 60 by default. The clock SHALL start with
-the first typed letter.
+The trainer SHALL give a test on random words that lasts 30 seconds, 1, 2, 3, 4 or 5 minutes, or any whole number of
+seconds from 10 to 300 that the user enters; 1 minute by default. The clock SHALL start with the first typed letter.
 
 #### Scenario: Clock waits for the first letter
 
@@ -27,13 +27,34 @@ the first typed letter.
 #### Scenario: Longer test
 
 - **GIVEN** a new test is shown
-- **WHEN** the user chooses 120 seconds
-- **THEN** the test lasts 120 seconds from its first letter
+- **WHEN** the user chooses 5 minutes
+- **THEN** the test lasts 300 seconds from its first letter
+
+#### Scenario: Own length
+
+- **GIVEN** a new test is shown
+- **WHEN** the user enters a length of 90 seconds
+- **THEN** a new test is shown that lasts 90 seconds from its first letter
+
+#### Scenario: Wrong own length
+
+- **GIVEN** the user is entering a length
+- **WHEN** the user confirms 5 seconds
+- **THEN** the allowed lengths are named
+- **AND** the test keeps its length
+
+#### Scenario: Entering a length is not typing
+
+- **GIVEN** a new test is shown
+- **WHEN** the user enters a length
+- **THEN** the clock of the test waits
+- **AND** the journal does not grow
 
 ### Requirement: Typing screen
 
 The typing screen SHALL show the time left and the text, and SHALL tell apart right, wrong, corrected, current and
-coming letters. It SHALL show no keyboard. It SHALL judge the letter it receives, whatever the keyboard layout.
+coming letters. It SHALL show the time left in seconds below one minute, and in minutes and seconds from one minute
+up. It SHALL show no keyboard. It SHALL judge the letter it receives, whatever the keyboard layout.
 
 #### Scenario: Right and wrong letters
 
@@ -47,6 +68,12 @@ coming letters. It SHALL show no keyboard. It SHALL judge the letter it receives
 - **GIVEN** the user typed a wrong letter
 - **WHEN** the user removes it with Backspace and types the right one
 - **THEN** the letter is shown as corrected
+
+#### Scenario: Time left in a long test
+
+- **GIVEN** the user is typing a test of 90 seconds
+- **WHEN** 20 seconds have passed since the first letter
+- **THEN** the time left is shown as 1:10
 
 ### Requirement: Keyboard control
 
