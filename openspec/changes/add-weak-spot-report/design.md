@@ -93,7 +93,13 @@ Only new calls, an optional request field and an optional answer field; nothing 
 
 ## Interface mock
 
-Agreed with the user: the report [dark](mock/weak-report-dark.png), [light](mock/weak-report-light.png); My mistakes [dark](mock/weak-practice-dark.png), [light](mock/weak-practice-light.png). The sources `mock/report.tsx` and `mock/practice.tsx` hold the texts of the empty state too.
+Agreed with the user: the report [dark](mock/weak-report-dark.png), [light](mock/weak-report-light.png); My mistakes [dark](mock/weak-practice-dark.png), [light](mock/weak-practice-light.png). Texts of the empty states:
+
+| Where | Too few samples | No weak spot |
+| --- | --- | --- |
+| Report, all tests | "Too few samples yet. Type more tests." | "No weak spots." |
+| Report, this test | none | "No mistakes." |
+| My mistakes | "Too few samples here yet. Practise at random first, then your mistakes appear." | "No weak spots here now." |
 
 | What | Chosen | Rejected | Why |
 | --- | --- | --- | --- |
