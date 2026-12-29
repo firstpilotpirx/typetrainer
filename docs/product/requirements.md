@@ -12,8 +12,10 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 4. **Chosen practice:** letters by row or hand, frequent combinations of 2, 3, 4 and 5 letters, words by length,
    numbers, or symbols; a whole group or single ones of it. Letters, combinations and symbols begin with a short
    isolated warm-up, then come real words that contain them. Capital letters can be turned on.
-5. **Weak-spot practice:** one button; the program picks 2–3 weak spots and mixes words that contain them with
-   ordinary words.
+5. **Weak-spot practice:** one button under the report trains the listed weak combinations; without any, the letters,
+   then the words, the symbols, the numbers. Any group of the chosen practice can also be trained by mistakes: the
+   program picks its up to 3 worst ones. After the warm-up half of the text holds them, the rest is ordinary words, or
+   ordinary numbers in practice of numbers.
 
 ## Journal
 
@@ -24,16 +26,22 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 
 ## Reports and statistics
 
-1. **After a test:** speed, accuracy and consistency; weak letters, combinations and words; confusion pairs
-   ("expected `e`, typed `i`, 6 times").
-2. **From the report:** a click on a weak letter, combination or word starts practice for it.
+1. **After a test:** speed, accuracy and consistency; up to 3 weak letters, combinations, words, and numbers and
+   symbols, over all tests or only this one; up to 4 confusion pairs ("expected `e`, typed `i`, 6 times").
+2. **From the report:** a click on a weak spot starts practice for it alone.
 3. **Over time:** by test, day, week and month; overall, per letter and per combination.
 
 ## Counting rules
 
 - A corrected error still counts as an error.
-- Long pauses are left out of letter latency.
-- A spot is called weak only with enough samples.
+- Several wrong letters in a row are one mistake: only the first counts.
+- Pauses of more than 2 seconds are left out of letter latency.
+- A spot is called weak over all tests only with enough samples: 10 for a letter, 5 for a combination, a digit or a
+  symbol, 2 for a word.
+- A spot is weak when less than 95 % of its samples are right, over all of them or over the last 3 days it was typed, or
+  when it takes at least one and a half times the average time of its kind; mistakes come before slowness.
+- A spot weak by mistakes is learned when at least 98 % of enough samples of the last 3 days it was typed are right.
+- Weak spots are counted from normal tests and practice alike.
 - Progress uses normal tests only; practice statistics are kept apart, since practice is harder.
 - The transition from the previous letter is counted, not only the letter.
 

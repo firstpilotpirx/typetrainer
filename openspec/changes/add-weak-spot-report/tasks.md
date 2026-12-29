@@ -49,7 +49,7 @@ Needs: 3
 Files: `app/app/Cargo.toml`, `app/app/Cargo.lock`, `README.md`, `docs/product/requirements.md`
 Needs: 4
 
-- [ ] 5.1 Set the version 0.4.0; describe the report and My mistakes in `README.md`; bring weak-spot practice, the report and the counting rules in `docs/product/requirements.md` in line with the specs
-- [ ] 5.2 Commit the group
+- [x] 5.1 Set the version 0.4.0; describe the report and My mistakes in `README.md`; bring weak-spot practice, the report and the counting rules in `docs/product/requirements.md` in line with the specs
+- [x] 5.2 Commit the group
 
 Manual checks by the user: none.
