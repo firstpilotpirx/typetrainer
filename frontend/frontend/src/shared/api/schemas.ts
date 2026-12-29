@@ -3,7 +3,7 @@
  * Do not edit manually.
  * typetrainer
  * The calls between the page and the program of the touch-typing trainer.
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import * as zod from 'zod';
 
@@ -64,16 +64,15 @@ export const KeyEventRequest = zod.strictObject({
 export type KeyEventRequest = zod.input<typeof KeyEventRequest>;
 export type KeyEventRequestOutput = zod.output<typeof KeyEventRequest>;
 
-export const startedTestRequestSecondsMin = 60;
-export const startedTestRequestSecondsMax = 120;
-export const startedTestRequestSecondsMultipleOf = 60;
+export const startedTestRequestSecondsMin = 10;
+export const startedTestRequestSecondsMax = 300;
 
 export const startedTestRequestWordsMin = 1;
 
 
 
 export const StartedTestRequest = zod.strictObject({
-  "seconds": zod.int().min(startedTestRequestSecondsMin).max(startedTestRequestSecondsMax).multipleOf(startedTestRequestSecondsMultipleOf).describe('How long the test lasts: 60 or 120.'),
+  "seconds": zod.int().min(startedTestRequestSecondsMin).max(startedTestRequestSecondsMax).describe('How long the test lasts: 10 to 300.'),
   "started_at": zod.iso.datetime({"offset":true}).describe('The date and time of the first letter with the offset of the time zone.'),
   "words": zod.array(zod.string()).min(startedTestRequestWordsMin).describe('The text, word by word.')
 }).describe('What the trainer needs to know of a test it may have forgotten.');
@@ -154,6 +153,35 @@ export const StartTestResponse = zod.strictObject({
 export type StartTestResponse = zod.input<typeof StartTestResponse>;
 export type StartTestResponseOutput = zod.output<typeof StartTestResponse>;
 
+export const startTimedTestRequestSecondsMin = 10;
+export const startTimedTestRequestSecondsMax = 300;
+
+
+
+export const StartTimedTestRequest = zod.strictObject({
+  "seconds": zod.int().min(startTimedTestRequestSecondsMin).max(startTimedTestRequestSecondsMax).describe('How long the test lasts: 10 to 300.')
+}).describe('The wish for a new test.');
+
+export type StartTimedTestRequest = zod.input<typeof StartTimedTestRequest>;
+export type StartTimedTestRequestOutput = zod.output<typeof StartTimedTestRequest>;
+
+export const startTimedTestResponseIdRegExp = new RegExp('^[0-9a-f]{32}$');
+export const startTimedTestResponseSecondsMin = 10;
+export const startTimedTestResponseSecondsMax = 300;
+
+export const startTimedTestResponseWordsMin = 1;
+
+
+
+export const StartTimedTestResponse = zod.strictObject({
+  "id": zod.string().regex(startTimedTestResponseIdRegExp).describe('32 hexadecimal digits.'),
+  "seconds": zod.int().min(startTimedTestResponseSecondsMin).max(startTimedTestResponseSecondsMax).describe('How long the test lasts: 10 to 300.'),
+  "words": zod.array(zod.string()).min(startTimedTestResponseWordsMin).describe('The text, word by word.')
+}).describe('A new test.');
+
+export type StartTimedTestResponse = zod.input<typeof StartTimedTestResponse>;
+export type StartTimedTestResponseOutput = zod.output<typeof StartTimedTestResponse>;
+
 export const StatusResponse = zod.strictObject({
   "name": zod.string().describe('Always `typetrainer`.'),
   "version": zod.string().describe('The version of the program.')
@@ -172,8 +200,8 @@ export type ShowStatusResponseOutput = zod.output<typeof ShowStatusResponse>;
 
 
 /**
- * Gives a new test of random words; it leaves no trace until it is typed.
- * @summary Start a test
+ * The call of version 0.1; `POST /api/timed-tests` takes every length.
+ * @summary Start a test of 60 or 120 seconds
  */
 export const StartTestBody = StartTestRequest
 
@@ -254,3 +282,18 @@ export const ShowResultsResponse = ResultsResponse
 
 export type ShowResultsResponse = zod.input<typeof ShowResultsResponse>;
 export type ShowResultsResponseOutput = zod.output<typeof ShowResultsResponse>;
+
+
+/**
+ * Gives a new test of random words; it leaves no trace until it is typed.
+ * @summary Start a test of any length
+ */
+export const StartTimedTestBody = StartTimedTestRequest
+
+export type StartTimedTestBody = zod.input<typeof StartTimedTestBody>;
+export type StartTimedTestBodyOutput = zod.output<typeof StartTimedTestBody>;
+
+export const StartTimedTestResponseSchema = StartTimedTestResponse
+
+export type StartTimedTestResponseSchema = zod.input<typeof StartTimedTestResponseSchema>;
+export type StartTimedTestResponseSchemaOutput = zod.output<typeof StartTimedTestResponseSchema>;

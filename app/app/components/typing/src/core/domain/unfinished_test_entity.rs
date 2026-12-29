@@ -2,19 +2,19 @@
 
 use super::key_event_value_object::KeyEventValueObject;
 use super::test_ending_value_object::TestEndingValueObject;
-use super::test_length_enum::TestLengthEnum;
+use super::test_length_value_object::TestLengthValueObject;
 use super::typing_result_domain_service::TypingResultDomainService;
 use super::typing_result_value_object::TypingResultValueObject;
 
 /// The length of a test and its keys so far.
 #[derive(Debug)]
 pub(crate) struct UnfinishedTestEntity {
-    length: TestLengthEnum,
+    length: TestLengthValueObject,
     keys: Vec<KeyEventValueObject>,
 }
 
 impl UnfinishedTestEntity {
-    pub(crate) fn new(length: TestLengthEnum) -> Self {
+    pub(crate) fn new(length: TestLengthValueObject) -> Self {
         Self {
             length,
             keys: Vec::new(),

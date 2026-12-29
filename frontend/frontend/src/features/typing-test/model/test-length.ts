@@ -1,7 +1,37 @@
-const SHORT_SECONDS = 60;
-const LONG_SECONDS = 120;
+import {
+  startTimedTestRequestSecondsMax as LONGEST,
+  startTimedTestRequestSecondsMin as SHORTEST,
+} from "../../../shared/api";
+import { timeText } from "./time-text";
 
-/** How long a test can last, in seconds; the first one is the usual length. */
-export const TEST_LENGTHS = [SHORT_SECONDS, LONG_SECONDS] as const;
+const HALF_MINUTE = 30;
+const MINUTE = 60;
 
-export type TestSeconds = (typeof TEST_LENGTHS)[number];
+/** The usual length of a test, in seconds. */
+export const USUAL_LENGTH = MINUTE;
+
+/** The lengths one click away, in seconds: half a minute, then every whole minute. */
+export const READY_LENGTHS: readonly number[] = [
+  HALF_MINUTE,
+  ...Array.from({ length: LONGEST / MINUTE }, (_, before) => (before + 1) * MINUTE),
+];
+
+/** What a wrong length is answered with. */
+export const ALLOWED_LENGTHS = `${String(SHORTEST)} to ${String(LONGEST)} seconds`;
+
+export function isReadyLength(seconds: number): boolean {
+  return READY_LENGTHS.includes(seconds);
+}
+
+/** What the button of a length shows. */
+export function lengthName(seconds: number): string {
+  if (seconds < MINUTE) return `${String(seconds)} s`;
+  return isReadyLength(seconds) ? `${String(seconds / MINUTE)} min` : timeText(seconds);
+}
+
+/** The length the user entered; nothing when no test can last so long. */
+export function parseLength(text: string): number | undefined {
+  if (!/^\d+$/u.test(text.trim())) return undefined;
+  const seconds = Number(text);
+  return seconds >= SHORTEST && seconds <= LONGEST ? seconds : undefined;
+}

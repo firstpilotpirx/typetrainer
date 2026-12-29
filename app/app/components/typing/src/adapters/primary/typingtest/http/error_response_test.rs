@@ -6,11 +6,11 @@ use super::ErrorResponse;
 
 #[tokio::test]
 async fn an_error_answers_with_its_status_and_a_message_only() {
-    let response = ErrorResponse::bad_request(&"seconds is 60 or 120").into_response();
+    let response = ErrorResponse::bad_request(&"seconds is wrong").into_response();
 
     assert_eq!(response.status(), StatusCode::BAD_REQUEST);
     let body = response.into_body().collect().await.unwrap().to_bytes();
-    assert_eq!(body.as_ref(), br#"{"message":"seconds is 60 or 120"}"#);
+    assert_eq!(body.as_ref(), br#"{"message":"seconds is wrong"}"#);
 }
 
 #[test]

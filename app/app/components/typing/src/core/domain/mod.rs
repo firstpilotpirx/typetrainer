@@ -14,7 +14,7 @@ pub(crate) mod test_end_enum;
 pub(crate) mod test_ending_value_object;
 pub(crate) mod test_history_aggregate_root;
 pub(crate) mod test_id_value_object;
-pub(crate) mod test_length_enum;
+pub(crate) mod test_length_value_object;
 pub(crate) mod test_start_value_object;
 pub(crate) mod test_words_value_object;
 pub(crate) mod typed_key_value_object;

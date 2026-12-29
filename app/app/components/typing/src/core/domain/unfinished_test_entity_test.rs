@@ -1,10 +1,9 @@
 use super::UnfinishedTestEntity;
-use crate::core::domain::test_length_enum::TestLengthEnum;
-use crate::lib_test::{WHOLE, press};
+use crate::lib_test::{WHOLE, length, press};
 
 #[test]
 fn a_key_is_added_once() {
-    let mut test = UnfinishedTestEntity::new(TestLengthEnum::Short);
+    let mut test = UnfinishedTestEntity::new(length(60));
     assert_eq!(test.last_seq(), None);
 
     for seq in [0, 1, 1, 0] {

@@ -7,7 +7,7 @@ info:
   license:
     name: MIT OR Apache-2.0
     identifier: MIT OR Apache-2.0
-  version: 0.1.0
+  version: 0.2.0
 servers:
 - url: /
   description: The running trainer
@@ -36,8 +36,8 @@ paths:
     post:
       tags:
       - tests
-      summary: Start a test
-      description: Gives a new test of random words; it leaves no trace until it is typed.
+      summary: Start a test of 60 or 120 seconds
+      description: The call of version 0.1; `POST /api/timed-tests` takes every length.
       operationId: startTest
       requestBody:
         content:
@@ -53,19 +53,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/StartTestResponse'
         '400':
-          description: The length is wrong
+          description: The length is not 60 or 120
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: The call came from another site
+          description: Another site made the call
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '500':
-          description: There are no random numbers
+          description: No random numbers
           content:
             application/json:
               schema:
@@ -194,6 +194,44 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
           description: No such test was finished
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/timed-tests:
+    post:
+      tags:
+      - tests
+      summary: Start a test of any length
+      description: Gives a new test of random words; it leaves no trace until it is typed.
+      operationId: startTimedTest
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartTimedTestRequest'
+        required: true
+      responses:
+        '200':
+          description: The new test
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StartTimedTestResponse'
+        '400':
+          description: The length is wrong
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: The call came from another site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: There are no random numbers
           content:
             application/json:
               schema:
@@ -386,6 +424,44 @@ components:
           description: The text, word by word.
           minItems: 1
       additionalProperties: false
+    StartTimedTestRequest:
+      type: object
+      description: The wish for a new test.
+      required:
+      - seconds
+      properties:
+        seconds:
+          type: integer
+          format: int32
+          description: 'How long the test lasts: 10 to 300.'
+          maximum: 300
+          minimum: 10
+      additionalProperties: false
+    StartTimedTestResponse:
+      type: object
+      description: A new test.
+      required:
+      - id
+      - seconds
+      - words
+      properties:
+        id:
+          type: string
+          description: 32 hexadecimal digits.
+          pattern: ^[0-9a-f]{32}$
+        seconds:
+          type: integer
+          format: int32
+          description: 'How long the test lasts: 10 to 300.'
+          maximum: 300
+          minimum: 10
+        words:
+          type: array
+          items:
+            type: string
+          description: The text, word by word.
+          minItems: 1
+      additionalProperties: false
     StartedTestRequest:
       type: object
       description: What the trainer needs to know of a test it may have forgotten.
@@ -397,10 +473,9 @@ components:
         seconds:
           type: integer
           format: int32
-          description: 'How long the test lasts: 60 or 120.'
-          multipleOf: 60
-          maximum: 120
-          minimum: 60
+          description: 'How long the test lasts: 10 to 300.'
+          maximum: 300
+          minimum: 10
         started_at:
           type: string
           format: date-time

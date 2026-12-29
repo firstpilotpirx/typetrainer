@@ -3,7 +3,7 @@
 use serde::Serialize;
 use utoipa::ToSchema;
 
-use crate::core::domain::typing_test_entity::TypingTestEntity;
+use super::start_timed_test_response::StartTimedTestResponse;
 
 /// A new test.
 #[derive(Debug, Serialize, ToSchema)]
@@ -20,13 +20,9 @@ pub(crate) struct StartTestResponse {
     pub(crate) words: Vec<String>,
 }
 
-impl From<&TypingTestEntity> for StartTestResponse {
-    fn from(test: &TypingTestEntity) -> Self {
-        Self {
-            id: test.id().as_str().to_owned(),
-            seconds: test.length().seconds(),
-            words: test.words().words().to_vec(),
-        }
+impl From<StartTimedTestResponse> for StartTestResponse {
+    fn from(StartTimedTestResponse { id, seconds, words }: StartTimedTestResponse) -> Self {
+        Self { id, seconds, words }
     }
 }
 

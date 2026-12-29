@@ -2,9 +2,8 @@ use super::{
     JournalRecordEnum, KeyBatchValueObject, TestHistoryAggregateRoot, TestIdValueObject,
     TestStartValueObject, TypingTestEntity,
 };
-use crate::core::domain::test_length_enum::TestLengthEnum;
 use crate::core::domain::test_words_value_object::TestWordsValueObject;
-use crate::lib_test::{WHOLE, press, start};
+use crate::lib_test::{WHOLE, length, press, start};
 
 fn id(low: u64) -> TestIdValueObject {
     TestIdValueObject::from_numbers(0, low)
@@ -50,18 +49,14 @@ fn the_first_keys_need_the_start_of_the_test() {
 #[test]
 fn the_words_the_trainer_gave_count() {
     let mut history = TestHistoryAggregateRoot::default();
-    history.offer(TypingTestEntity::new(
-        id(1),
-        TestLengthEnum::Long,
-        words("given"),
-    ));
+    history.offer(TypingTestEntity::new(id(1), length(120), words("given")));
 
     let records = history
         .typed(&id(1), Some(start("their")), batch([0]))
         .unwrap();
 
     let own = TestStartValueObject {
-        length: TestLengthEnum::Long,
+        length: length(120),
         ..start("given")
     };
     let expected = JournalRecordEnum::TestStarted {
@@ -75,11 +70,7 @@ fn the_words_the_trainer_gave_count() {
 fn only_the_last_hundred_untyped_tests_are_remembered() {
     let mut history = TestHistoryAggregateRoot::default();
     for low in 0..=100 {
-        history.offer(TypingTestEntity::new(
-            id(low),
-            TestLengthEnum::Short,
-            words("given"),
-        ));
+        history.offer(TypingTestEntity::new(id(low), length(60), words("given")));
     }
     let recorded_words = |low| {
         let records = history.typed(&id(low), Some(start("their")), batch([0]));

@@ -9,7 +9,7 @@ test("Page opened", async ({ page }) => {
   await page.goto("/");
 
   await expect(page).toHaveTitle("typetrainer");
-  await expect(typing.secondsLeft).toHaveText("60");
+  await expect(typing.timeLeft).toHaveText("1:00");
   await expect(typing.text).toHaveText(/^[a-z ]+$/);
   const words = (await typing.letters()).trimEnd().split(" ");
   expect(words.filter((word) => word === "")).toEqual([]);

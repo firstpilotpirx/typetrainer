@@ -14,6 +14,7 @@ fn describes_every_call() {
             "/api/tests/{id}/finish",
             "/api/tests/{id}/keys",
             "/api/tests/{id}/results",
+            "/api/timed-tests",
         ]
     );
 }

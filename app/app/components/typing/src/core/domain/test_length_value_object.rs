@@ -1,46 +1,40 @@
 //! How long a test lasts.
 
-const SHORT_SECONDS: u16 = 60;
-const LONG_SECONDS: u16 = 120;
+const SHORTEST_SECONDS: u16 = 10;
+const LONGEST_SECONDS: u16 = 300;
 /// Enough words for 300 words per minute.
 const WORDS_PER_SECOND: usize = 5;
 
 const MILLISECONDS: u32 = 1_000;
 
-/// The lengths a test can have.
+/// A length a test can have, in whole seconds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum TestLengthEnum {
-    Short,
-    Long,
-}
+pub struct TestLengthValueObject(u16);
 
-impl TestLengthEnum {
+impl TestLengthValueObject {
     /// The length of that many seconds, when a test can last so long.
     #[must_use]
     pub fn from_seconds(seconds: u16) -> Option<Self> {
-        [Self::Short, Self::Long]
-            .into_iter()
-            .find(|length| length.seconds() == seconds)
+        (SHORTEST_SECONDS..=LONGEST_SECONDS)
+            .contains(&seconds)
+            .then_some(Self(seconds))
     }
 
     #[must_use]
     pub fn seconds(self) -> u16 {
-        match self {
-            Self::Short => SHORT_SECONDS,
-            Self::Long => LONG_SECONDS,
-        }
+        self.0
     }
 
     pub(crate) fn milliseconds(self) -> u32 {
-        u32::from(self.seconds()) * MILLISECONDS
+        u32::from(self.0) * MILLISECONDS
     }
 
     /// How many words a test of this length gets.
     pub(crate) fn word_count(self) -> usize {
-        usize::from(self.seconds()) * WORDS_PER_SECOND
+        usize::from(self.0) * WORDS_PER_SECOND
     }
 }
 
 #[cfg(test)]
-#[path = "test_length_enum_test.rs"]
-mod test_length_enum_test;
+#[path = "test_length_value_object_test.rs"]
+mod test_length_value_object_test;

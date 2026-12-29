@@ -22,11 +22,13 @@ async function differences(design: string, shot: string, report: string): Promis
   }
 }
 
-/** The top of the page, as high as the design picture, looks like that picture within 2 pixels. */
-export async function expectDesign(page: Page, info: TestInfo, picture: string, height: number): Promise<void> {
+/** A part of the page, in CSS pixels. */
+export type Area = Readonly<Record<"x" | "y" | "width" | "height", number>>;
+
+/** The part of the page at that place looks like the picture within 2 pixels. */
+export async function expectDesign(page: Page, info: TestInfo, picture: string, clip: Area): Promise<void> {
   const shot = info.outputPath("program.png");
   const report = info.outputPath("report");
-  const width = page.viewportSize()?.width ?? 0;
-  await page.screenshot({ path: shot, clip: { x: 0, y: 0, width, height }, animations: "disabled" });
+  await page.screenshot({ path: shot, clip, animations: "disabled" });
   expect(await differences(path.join(DESIGNS, picture), shot, report)).toBe("");
 }

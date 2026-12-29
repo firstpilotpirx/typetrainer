@@ -7,7 +7,7 @@ use super::random_service::RandomService;
 use crate::core::domain::random_order_domain_service::RandomOrderDomainService;
 use crate::core::domain::test_history_aggregate_root::TestHistoryAggregateRoot;
 use crate::core::domain::test_id_value_object::TestIdValueObject;
-use crate::core::domain::test_length_enum::TestLengthEnum;
+use crate::core::domain::test_length_value_object::TestLengthValueObject;
 use crate::core::domain::typing_test_entity::TypingTestEntity;
 use crate::core::domain::word_choice_policy::WordChoicePolicy;
 use crate::core::domain::word_list_value_object::WordListValueObject;
@@ -33,7 +33,10 @@ impl StartTestUseCase {
         }
     }
 
-    pub(crate) fn execute(&self, length: TestLengthEnum) -> Result<TypingTestEntity, RandomError> {
+    pub(crate) fn execute(
+        &self,
+        length: TestLengthValueObject,
+    ) -> Result<TypingTestEntity, RandomError> {
         let id = TestIdValueObject::from_numbers(self.random.number()?, self.random.number()?);
         let mut order = RandomOrderDomainService::new(self.random.number()?);
         let mut history = self.history.lock().unwrap_or_else(PoisonError::into_inner);

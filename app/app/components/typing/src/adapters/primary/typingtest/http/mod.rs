@@ -14,4 +14,7 @@ pub(crate) mod speed_point_response;
 pub(crate) mod start_test_handler;
 pub(crate) mod start_test_request;
 pub(crate) mod start_test_response;
+pub(crate) mod start_timed_test_handler;
+pub(crate) mod start_timed_test_request;
+pub(crate) mod start_timed_test_response;
 pub(crate) mod started_test_request;

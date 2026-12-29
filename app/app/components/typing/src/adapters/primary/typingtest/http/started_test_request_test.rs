@@ -1,6 +1,6 @@
 use super::StartedTestRequest;
-use crate::core::domain::test_length_enum::TestLengthEnum;
 use crate::core::domain::test_start_value_object::TestStartValueObject;
+use crate::lib_test::length;
 
 const TIME: &str = "2026-01-31T09:30:00+01:00";
 
@@ -18,9 +18,9 @@ fn start(
 
 #[test]
 fn every_field_reaches_the_start() {
-    let start = start(120, &["their", "way"], TIME).unwrap();
+    let start = start(90, &["their", "way"], TIME).unwrap();
 
-    assert_eq!(start.length, TestLengthEnum::Long);
+    assert_eq!(start.length, length(90));
     assert_eq!(start.words.words(), ["their", "way"]);
     assert_eq!(start.started_at.as_str(), TIME);
 }
@@ -31,7 +31,7 @@ fn a_wrong_field_is_named() {
         result.unwrap_err().contains(field)
     };
 
-    assert!(refused(start(61, &["their"], TIME), "seconds"));
+    assert!(refused(start(301, &["their"], TIME), "from 10 to 300"));
     assert!(refused(start(60, &[], TIME), "words"));
     assert!(refused(start(60, &["their"], "today"), "started_at"));
 }

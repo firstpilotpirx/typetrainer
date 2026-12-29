@@ -1,6 +1,7 @@
 export type { CallOutcome } from "./call-outcome";
 export type { LetterLookEnum } from "./letter-look-enum";
-export { TEST_LENGTHS, type TestSeconds } from "./test-length";
+export { ALLOWED_LENGTHS, isReadyLength, lengthName, parseLength, READY_LENGTHS } from "./test-length";
+export { timeText } from "./time-text";
 export type { TrainerCalls } from "./trainer-calls";
 export { TypingSession, type TypingView } from "./typing-session";
 export { visibleLines } from "./visible-lines";

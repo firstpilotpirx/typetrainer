@@ -1,10 +1,9 @@
 use super::{
-    KeyEventValueObject, TestEndingValueObject, TestLengthEnum, TypingResultDomainService,
-    TypingResultValueObject,
+    KeyEventValueObject, TestEndingValueObject, TypingResultDomainService, TypingResultValueObject,
 };
 use crate::core::domain::key_kind_enum::KeyKindEnum;
 use crate::core::domain::test_end_enum::TestEndEnum;
-use crate::lib_test::{self, typed};
+use crate::lib_test::{self, MINUTE, length, typed};
 
 const RIGHT: &str = "t";
 const WRONG: &str = "b";
@@ -26,7 +25,7 @@ fn row(presses: impl IntoIterator<Item = (u32, &'static str)>) -> Vec<KeyEventVa
 }
 
 fn whole(keys: &[KeyEventValueObject]) -> TypingResultValueObject {
-    TypingResultDomainService::count(TestLengthEnum::Short, lib_test::WHOLE, keys)
+    TypingResultDomainService::count(length(MINUTE), lib_test::WHOLE, keys)
 }
 
 fn stopped(elapsed_ms: u32, keys: &[KeyEventValueObject]) -> TypingResultValueObject {
@@ -34,7 +33,7 @@ fn stopped(elapsed_ms: u32, keys: &[KeyEventValueObject]) -> TypingResultValueOb
         ended: TestEndEnum::Stopped,
         elapsed_ms,
     };
-    TypingResultDomainService::count(TestLengthEnum::Short, ending, keys)
+    TypingResultDomainService::count(length(MINUTE), ending, keys)
 }
 
 #[test]

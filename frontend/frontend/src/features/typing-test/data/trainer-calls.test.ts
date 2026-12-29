@@ -18,7 +18,7 @@ it("gets a test", async () => {
   const fetching = answerWith(() => Promise.resolve(Response.json(test)));
 
   await expect(trainerCalls.startTest(60)).resolves.toEqual({ kind: "done", value: test });
-  expect(fetching).toHaveBeenCalledWith("/api/tests", expect.objectContaining({ body: '{"seconds":60}' }));
+  expect(fetching).toHaveBeenCalledWith("/api/timed-tests", expect.objectContaining({ body: '{"seconds":60}' }));
 });
 
 it("sends keys, also while the page closes", async () => {

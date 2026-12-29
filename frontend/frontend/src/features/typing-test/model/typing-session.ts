@@ -1,9 +1,9 @@
-import type { ResultsResponse, StartTestResponse } from "../../../shared/api";
+import type { ResultsResponse, StartTimedTestResponse } from "../../../shared/api";
 import type { Clock } from "../../../shared/clock";
 import type { CallOutcome } from "./call-outcome";
 import { isLetterName, isShortcut, type KeyPress, keyName } from "./key-name";
 import { TestDelivery } from "./test-delivery";
-import { TEST_LENGTHS, type TestSeconds } from "./test-length";
+import { USUAL_LENGTH } from "./test-length";
 import type { TrainerCalls } from "./trainer-calls";
 import { type ShownTest, TypedTest } from "./typed-test";
 
@@ -16,8 +16,8 @@ export interface TypingView {
   readonly test: ShownTest | undefined;
   /** The results of the last test, until the next one comes. */
   readonly results: ResultsResponse | undefined;
-  /** The chosen length of the tests. */
-  readonly seconds: TestSeconds;
+  /** The chosen length of the tests, in seconds. */
+  readonly seconds: number;
   /** The trainer does not answer. */
   readonly silent: boolean;
   /** Why the trainer refused the last call. */
@@ -29,7 +29,7 @@ export class TypingSession {
   private view: TypingView = {
     test: undefined,
     results: undefined,
-    seconds: TEST_LENGTHS[0],
+    seconds: USUAL_LENGTH,
     silent: false,
     trouble: undefined,
   };
@@ -83,7 +83,7 @@ export class TypingSession {
     void this.load();
   }
 
-  chooseLength(seconds: TestSeconds): void {
+  chooseLength(seconds: number): void {
     this.change({ seconds });
     this.newTest();
   }
@@ -124,7 +124,7 @@ export class TypingSession {
     this.note(outcome);
   }
 
-  private begin(test: StartTestResponse): void {
+  private begin(test: StartTimedTestResponse): void {
     const delivery: TestDelivery = new TestDelivery(test.id, this.calls, {
       onOutcome: (outcome) => {
         this.note(outcome);

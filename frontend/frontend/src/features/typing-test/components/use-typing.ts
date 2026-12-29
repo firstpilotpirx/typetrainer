@@ -3,21 +3,38 @@ import type { Clock } from "../../../shared/clock";
 import { trainerCalls } from "../data";
 import { TypingSession, type TypingView } from "../model";
 
-/** Gives the session every key of the page and tells it when the page may be closed. */
+function isTextField(target: EventTarget | null): boolean {
+  return target instanceof HTMLInputElement && target.type === "text";
+}
+
+/** Tells the keys of a text field, which are no typing: also their repeats and releases after the field closed. */
+function watchFields(): (event: KeyboardEvent) => boolean {
+  const pressed = new Set<string>();
+  return ({ type, target, code, repeat }) => {
+    const isPress = type === "keydown";
+    const isOfField = isTextField(target) || (pressed.has(code) && (repeat || !isPress));
+    if (isOfField && isPress) pressed.add(code);
+    else pressed.delete(code);
+    return isOfField;
+  };
+}
+
+/** Gives the session every key typed outside a text field and tells it when the page may be closed. */
 function listen(session: TypingSession): () => void {
   const listening = new AbortController();
   const { signal } = listening;
+  const isOfField = watchFields();
   globalThis.addEventListener(
     "keydown",
     (event) => {
-      if (session.press(event)) event.preventDefault();
+      if (!isOfField(event) && session.press(event)) event.preventDefault();
     },
     { signal },
   );
   globalThis.addEventListener(
     "keyup",
     (event) => {
-      session.release(event);
+      if (!isOfField(event)) session.release(event);
     },
     { signal },
   );

@@ -7,6 +7,7 @@ use utoipa::OpenApi;
 #[openapi(
     paths(
         super::start_test_handler::start_test,
+        super::start_timed_test_handler::start_timed_test,
         super::record_keys_handler::record_keys,
         super::finish_test_handler::finish_test,
         super::show_results_handler::show_results,

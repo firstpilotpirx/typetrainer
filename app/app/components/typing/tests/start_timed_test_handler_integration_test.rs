@@ -1,4 +1,4 @@
-//! `POST /api/tests` with wrong bodies and a computer without random numbers.
+//! `POST /api/timed-tests` with wrong bodies and a computer without random numbers.
 
 #[cfg(test)]
 #[path = "support/call_json.rs"]
@@ -37,13 +37,14 @@ async fn send(body: &str) -> (StatusCode, String) {
         random: Arc::new(NoRandom),
     };
     let router = TypingConfig::connect(ports).await.unwrap();
-    let (status, answer) = call_json(&router, Method::POST, "/api/tests", body.to_owned()).await;
+    let (status, answer) =
+        call_json(&router, Method::POST, "/api/timed-tests", body.to_owned()).await;
     (status, answer["message"].as_str().unwrap().to_owned())
 }
 
 #[tokio::test]
 async fn a_wrong_body_is_refused_with_a_message() {
-    for body in [r#"{"seconds":61}"#, r#"{"seconds":"60"}"#, "{}", "no json"] {
+    for body in [r#"{"seconds":301}"#, r#"{"seconds":"60"}"#, "{}", "no json"] {
         let (status, message) = send(body).await;
 
         assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
