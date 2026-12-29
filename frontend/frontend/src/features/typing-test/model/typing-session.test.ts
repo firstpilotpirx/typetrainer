@@ -138,7 +138,7 @@ it("ends when the time is over and shows the results", async () => {
   await vi.advanceTimersByTimeAsync(1000);
 
   expect(calls.finishTest).toHaveBeenCalledExactlyOnceWith("t1", { ended: "time", elapsed_ms: 60_000 });
-  expect(session.getView()).toMatchObject({ results, test: undefined });
+  expect(session.getView()).toMatchObject({ results, finished: "t1", test: undefined });
   expect(session.press(press("x"))).toBe(false);
 });
 

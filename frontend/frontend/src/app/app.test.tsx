@@ -14,6 +14,24 @@ const practice = {
   symbols: [group("all", ["("])],
 };
 
+const spot = (name: string, what: string, group: string) => ({ name, what, group, right: 84_000 });
+const none = { state: "none", spots: [] };
+const weakSpots = {
+  letters: { state: "found", spots: [spot("r", "letters", "all")] },
+  combinations: { state: "found", spots: [spot("th", "combinations", "2"), spot("ou", "combinations", "2")] },
+  words: none,
+  symbols: none,
+  mixed_up: [],
+};
+const inGroup = (id: string) => ({ id, mistakes: none });
+const mistakes = {
+  letters: [{ id: "all", mistakes: weakSpots.letters }, inGroup("home-row")],
+  combinations: [inGroup("2")],
+  words: [inGroup("all")],
+  numbers: [inGroup("all")],
+  symbols: [inGroup("all")],
+};
+
 const startBodies = () =>
   fetching.mock.calls.filter(([url]) => url === "/api/timed-tests").map(([, request]) => request?.body);
 const openPlace = (name: string) => userEvent.click(screen.getByRole("button", { name }));
@@ -21,6 +39,8 @@ const openPlace = (name: string) => userEvent.click(screen.getByRole("button", {
 function trainer(url: string): Response {
   if (url === "/api/timed-tests") return Response.json({ id: "0".repeat(32), seconds: 60, words: ["their", "house"] });
   if (url === "/api/practice") return Response.json(practice);
+  if (url === "/api/practice/mistakes") return Response.json(mistakes);
+  if (url.endsWith("/weak-spots")) return Response.json(weakSpots);
   if (url.endsWith("/finish")) return Response.json(results);
   if (url.endsWith("/keys")) return new Response(null, { status: 204 });
   return Response.json({ name: "typetrainer", version: "0.1.0" });
@@ -177,6 +197,42 @@ it("asks again for the groups while the trainer does not answer", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent("does not answer");
   expect(await screen.findByRole("radio", { name: "Home row" }, { timeout: 4000 })).toBeVisible();
   expect(screen.queryByRole("alert")).toBeNull();
+});
+
+it("All listed spots: one click starts practice of them and the keyboard belongs to it", async () => {
+  render(<App />);
+  await screen.findByRole("timer");
+  await userEvent.keyboard("t{Escape}");
+  await userEvent.click(await screen.findByRole("button", { name: "Practise weak spots" }));
+
+  expect(await screen.findByText("Practice: th ou")).toBeVisible();
+  expect(screen.getByRole("timer")).toHaveTextContent("1:00");
+  expect(startBodies().at(-1)).toBe(
+    '{"seconds":60,"practice":{"what":"combinations","group":"2","chosen":["th","ou"],"capitals":false,"by":"mistakes"}}',
+  );
+  expect(document.body).toHaveFocus();
+  await userEvent.keyboard("t");
+  expect(screen.getByRole("timer")).toHaveClass("text-accent");
+});
+
+it("trains the mistakes of a group and asks for them again each time the choice opens", async () => {
+  render(<App />);
+  await screen.findByRole("timer");
+  await openPlace("Practice");
+  await userEvent.click(await screen.findByRole("radio", { name: "My mistakes" }));
+  await waitFor(() => {
+    expect(screen.getByRole("button", { name: "Start" })).toBeEnabled();
+  });
+
+  await openPlace("Start");
+
+  await screen.findByRole("timer");
+  expect(startBodies().at(-1)).toBe(
+    '{"seconds":60,"practice":{"what":"letters","group":"all","chosen":[],"capitals":false,"by":"mistakes"}}',
+  );
+  await openPlace("Practice");
+  expect(screen.getByRole("radio", { name: "My mistakes" })).toBeChecked();
+  expect(fetching.mock.calls.filter(([url]) => url === "/api/practice/mistakes")).toHaveLength(2);
 });
 
 it("says that the trainer does not answer and how to start it", async () => {

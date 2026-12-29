@@ -35,14 +35,14 @@ Needs: 1, 2
 Files: `frontend/`
 Needs: 3
 
-- [ ] 4.1 Red: Vitest for the report: "Report after a test", "Only this test", "Too few samples in the report", "Mixed up pair", "Weak spots cannot be loaded" and "All listed spots"
-- [ ] 4.2 Green: the report under the results as the agreed mock shows
-- [ ] 4.3 Red: Vitest for My mistakes: "Trainer started again before practice is typed", "Mistakes of a group", "Too few samples" and "No mistakes in a group"
-- [ ] 4.4 Green: Random / My mistakes on the Practice page as the agreed mock shows
-- [ ] 4.5 Red: Playwright for "Report after a test", "One spot of the report" and "All listed spots"
-- [ ] 4.6 Green: start practice from the report
+- [x] 4.1 Red: Vitest for the report: "Report after a test", "Only this test", "Too few samples in the report", "Mixed up pair", "Weak spots cannot be loaded" and "All listed spots"
+- [x] 4.2 Green: the report under the results as the agreed mock shows
+- [x] 4.3 Red: Vitest for My mistakes: "Trainer started again before practice is typed", "Mistakes of a group", "Too few samples" and "No mistakes in a group"
+- [x] 4.4 Green: Random / My mistakes on the Practice page as the agreed mock shows
+- [x] 4.5 Red: Playwright for "Report after a test", "One spot of the report" and "All listed spots"
+- [x] 4.6 Green: start practice from the report
 - [ ] 4.7 Add design tests, light and dark, for both screens against the agreed pictures
-- [ ] 4.8 Commit the group
+- [x] 4.8 Commit the group
 
 ## 5. Version and documents
 

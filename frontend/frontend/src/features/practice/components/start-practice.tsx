@@ -1,33 +1,22 @@
-import type { PracticeGroupResponse } from "../../../shared/api";
+import { Button } from "../../../shared/ui/button";
 
 interface StartPracticeProps {
-  /** The chosen group; nothing until the groups are known. */
-  readonly group: PracticeGroupResponse | undefined;
-  /** Single items of the group are chosen. */
-  readonly hasChosen: boolean;
+  readonly look: "main" | "small";
+  readonly canStart: boolean;
+  /** What the text is made of, or why there is none. */
+  readonly hint: string;
   readonly onStart: () => void;
 }
 
-function hintOf({ items, available }: PracticeGroupResponse, hasChosen: boolean): string {
-  if (!available) return "The word list has no such word";
-  if (hasChosen) return "Only the chosen ones";
-  return items.length > 0 ? "Random from this group; click to choose only some" : "Random from this group";
-}
-
 /** The start of the practice, and what its text is made of. */
-export function StartPractice({ group, hasChosen, onStart }: StartPracticeProps) {
+export function StartPractice({ look, canStart, hint, onStart }: StartPracticeProps) {
   return (
-    <div className="flex flex-wrap items-baseline gap-3">
-      <button
-        type="button"
-        disabled={group?.available !== true}
-        className="cursor-pointer rounded-pill bg-accent px-5 py-1.75 text-button font-medium text-on-accent disabled:cursor-default disabled:opacity-40"
-        onClick={onStart}
-      >
+    <div className="flex flex-wrap items-center gap-3">
+      <Button look={look} disabled={!canStart} onClick={onStart}>
         Start
-      </button>
+      </Button>
       <p role="status" className="text-text-muted">
-        {group === undefined ? "" : hintOf(group, hasChosen)}
+        {hint}
       </p>
     </div>
   );

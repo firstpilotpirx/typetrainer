@@ -1,17 +1,25 @@
-import type { PracticeKindRequest, PracticeRequest } from "../../../shared/api";
+import type { PracticeKindRequest, PracticeRequest, PracticeWayRequest } from "../../../shared/api";
 
 /** What the user chose to train. */
 export interface PracticeChoice {
   readonly what: PracticeKindRequest;
   /** The id of the group. */
   readonly group: string;
-  /** The single items in the order chosen; none for the whole group. */
+  /** Who picks what is trained: the user or the user's mistakes. */
+  readonly by: PracticeWayRequest;
+  /** The single items in the order chosen, for random practice; none for the whole group. */
   readonly chosen: readonly string[];
   /** The switch for capital letters; it stays as it is while numbers and symbols are chosen. */
   readonly capitals: boolean;
 }
 
-export const FIRST_CHOICE: PracticeChoice = { what: "letters", group: "all", chosen: [], capitals: false };
+export const FIRST_CHOICE: PracticeChoice = {
+  what: "letters",
+  group: "all",
+  by: "random",
+  chosen: [],
+  capitals: false,
+};
 
 const FEWEST_LETTERS = "2";
 
@@ -35,6 +43,7 @@ export function hasCapitals(what: PracticeKindRequest): boolean {
 }
 
 /** The choice as the trainer takes it. */
-export function practiceRequest({ what, group, chosen, capitals }: PracticeChoice): PracticeRequest {
-  return { what, group, chosen: [...chosen], capitals: capitals && hasCapitals(what) };
+export function practiceRequest({ what, group, by, chosen, capitals }: PracticeChoice): PracticeRequest {
+  const wish = { what, group, chosen: [...chosen], capitals: capitals && hasCapitals(what) };
+  return by === "random" ? wish : { ...wish, chosen: [], by };
 }

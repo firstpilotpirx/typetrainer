@@ -23,5 +23,7 @@ export const semantic = {
   warning: { light: "orange500", dark: "orange400" },
   "warning-soft": { light: "orange50", dark: "orange950" },
   "shade-near": { light: "shade6", dark: "shade40" },
+  // The agreed pictures give a chosen option the same faint shadow on both screens.
+  "shade-soft": { light: "shade6", dark: "shade6" },
   "shade-far": { light: "shade6", dark: "shade35" },
 } as const satisfies Readonly<Record<string, LightAndDark>>;

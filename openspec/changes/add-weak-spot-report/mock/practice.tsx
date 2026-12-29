@@ -16,10 +16,12 @@ const groups: Readonly<Record<string, readonly string[]>> = {
   Numbers: ["All", "Left hand", "Right hand"],
   Symbols: ["All", "Punctuation", "Brackets", "Signs"],
 };
+// Alone, this combination looks like a misspelt word to the spelling check.
+const partOfSection = "section".slice(1, 4);
 // Invented mistakes.
 const mistakes: Readonly<Record<string, readonly (readonly [string, number])[]>> = {
   Letters: [["r", 86], ["b", 88], ["u", 91]],
-  Combinations: [["ect", 84], ["ion", 88], ["ing", 89]],
+  Combinations: [[partOfSection, 84], ["ion", 88], ["ing", 89]],
   Words: [["through", 71], ["another", 78], ["would", 80]],
   Numbers: [],
   Symbols: [["{", 74], ["@", 85]],

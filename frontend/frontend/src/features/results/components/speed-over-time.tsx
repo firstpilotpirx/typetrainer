@@ -67,7 +67,7 @@ export function SpeedOverTime({ points }: SpeedOverTimeProps) {
   const told = points.map(({ second, speed }) => `${String(second)} s: ${String(Math.round(speed))} wpm`).join(", ");
   return (
     <figure className="flex flex-col gap-2">
-      <figcaption className="relative top-px font-semibold">Speed during the test</figcaption>
+      <figcaption className="font-semibold">Speed during the test</figcaption>
       <div className="overflow-x-auto">
         <svg
           role="img"

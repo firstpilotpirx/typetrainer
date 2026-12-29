@@ -70,6 +70,25 @@ it("keeps the practice for new texts and lengths and records it with the first k
   expect(calls.recordKeys).toHaveBeenCalledWith("t4", expect.objectContaining({ start }), false);
 });
 
+it("Trainer started again before practice is typed", async () => {
+  const mistakes: PracticeRequest = { ...homeRow, by: "mistakes" };
+  const { calls, session } = await open();
+  const trained = ["r", "b"];
+  const answer = { id: "t2", seconds: 60, words: ["their"], trained };
+  calls.startTest.mockResolvedValueOnce({ kind: "done", value: answer });
+  session.start(mistakes);
+  await settle();
+  session.press(press("t"));
+  await vi.advanceTimersByTimeAsync(1000);
+
+  const practice = { ...mistakes, chosen: trained };
+  expect(session.getView().practice).toEqual(practice);
+  const start: unknown = expect.objectContaining({ practice });
+  expect(calls.recordKeys).toHaveBeenCalledWith("t2", expect.objectContaining({ start }), false);
+  session.press(press("Tab"));
+  expect(calls.startTest).toHaveBeenLastCalledWith(60, mistakes);
+});
+
 it("a normal test after practice is no practice", async () => {
   const { calls, session } = await open();
   session.start(homeRow);

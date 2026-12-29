@@ -3,7 +3,7 @@ import { type ChartPoint, curveThrough } from "./curve-through";
 import { speedScale } from "./speed-scale";
 
 /** The drawing and the plot in it, in the units of the drawing. */
-export const PLOT = { width: 1024, height: 149, left: 53, right: 1019, top: 4.5, bottom: 113.5 } as const;
+export const PLOT = { width: 1024, height: 148.5, left: 53, right: 1019, top: 5, bottom: 114 } as const;
 /** More labels than this would touch each other. */
 const MOST_LABELS = 12;
 
