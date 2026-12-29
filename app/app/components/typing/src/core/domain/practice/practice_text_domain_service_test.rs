@@ -153,23 +153,43 @@ fn brackets() {
     }));
 }
 
+fn with_capitals(kind: PracticeKindEnum, group: &str) -> Vec<String> {
+    let choice = PracticeChoiceValueObject::new(kind, group.to_owned(), Vec::new(), true).unwrap();
+    write_from(&WORDS.map(str::to_owned), &choice, COUNT)
+}
+
+fn begins_with_a_capital(word: &str) -> bool {
+    word.starts_with(char::is_uppercase)
+}
+
 #[test]
 fn capitals_on() {
-    let choice =
-        PracticeChoiceValueObject::new(PracticeKindEnum::Words, "all".to_owned(), Vec::new(), true)
-            .unwrap();
+    for (kind, group) in [
+        (PracticeKindEnum::Words, "all"),
+        (PracticeKindEnum::Letters, "all"),
+        (PracticeKindEnum::Combinations, "3"),
+    ] {
+        let text = with_capitals(kind, group);
 
-    let text = write_from(&WORDS.map(str::to_owned), &choice, COUNT);
+        let capital = text
+            .iter()
+            .filter(|word| begins_with_a_capital(word))
+            .count();
+        assert!((70..=130).contains(&capital), "{group}: {capital}");
+        assert!(
+            text.iter()
+                .all(|word| word.chars().skip(1).all(char::is_lowercase))
+        );
+    }
+}
 
-    let capital = text
-        .iter()
-        .filter(|word| word.starts_with(char::is_uppercase))
-        .count();
-    assert!((70..=130).contains(&capital), "{capital}");
-    assert!(
-        text.iter()
-            .all(|word| word.chars().skip(1).all(char::is_lowercase))
-    );
+#[test]
+fn the_warm_up_has_capitals_too() {
+    let text = with_capitals(PracticeKindEnum::Letters, "all");
+
+    let warm_up = &text[..WARM_UP];
+    assert!(warm_up.iter().any(|word| begins_with_a_capital(word)));
+    assert!(!warm_up.iter().all(|word| begins_with_a_capital(word)));
 }
 
 #[test]

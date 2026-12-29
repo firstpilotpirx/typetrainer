@@ -29,6 +29,19 @@ fn groups_of_combinations_have_two_to_five_letters() {
 }
 
 #[test]
+fn words_are_short_up_to_four_letters_and_long_from_eight() {
+    let list = catalogue(&["a", "four", "fives", "sevenly", "eighteen"]);
+    let words = |group| {
+        let choice = practice(PracticeKindEnum::Words, group, &[]);
+        list.find(&choice).unwrap().1
+    };
+
+    assert_eq!(words("short"), ["a", "four"]);
+    assert_eq!(words("medium"), ["fives", "sevenly"]);
+    assert_eq!(words("long"), ["eighteen"]);
+}
+
+#[test]
 fn rows_and_hands_share_out_every_letter() {
     let letters = |group| trained(PracticeKindEnum::Letters, group);
     let sorted = |text: String| {

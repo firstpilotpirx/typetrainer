@@ -36,7 +36,7 @@ The typing component makes tests of random words, records them and counts result
 
 - Every call the page of 0.2.0 makes stays valid: `practice` is optional, no field, limit or path changes (R-171). `POST /api/tests` stays as it is, without practice.
 - `start` of the first key batch carries `practice` too, so a trainer started again still knows it.
-- An unknown group, an item outside its group, `capitals` with numbers or symbols, or a group with no word answers 400 with the reason in `message`.
+- In `POST /api/timed-tests` an unknown group, an item outside its group, `capitals` with numbers or symbols, or a group with no word answers 400 with the reason in `message`. In `start` only `capitals` with numbers or symbols is refused: the word list may have changed since the text was given, and nothing typed is lost.
 
 ### Page
 

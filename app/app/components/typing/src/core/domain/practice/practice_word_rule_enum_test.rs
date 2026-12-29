@@ -44,3 +44,15 @@ fn a_hundred_words_of_a_row_need_no_others() {
 
     assert_eq!(found, list[..101]);
 }
+
+#[test]
+fn a_row_with_fewer_words_is_filled_up_to_a_hundred() {
+    let mut list: Vec<String> = (1..=40).map(|count| "a".repeat(count)).collect();
+    list.extend((1..=80).map(|count| "a".repeat(count) + "b"));
+    let row = owned(&["a"]);
+
+    let found = PracticeWordRuleEnum::MadeOf.words(&list, &row, &row);
+
+    assert_eq!(found.len(), 100);
+    assert_eq!(found[..40], list[..40]);
+}
