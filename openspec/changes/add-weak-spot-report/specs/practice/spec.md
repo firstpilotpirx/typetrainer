@@ -9,9 +9,9 @@ SHALL name the trained mistakes.
 
 #### Scenario: Mistakes of a group
 
-- **GIVEN** the user often mistypes "ect" and "ing" and rarely other combinations of 3 letters
+- **GIVEN** the user often mistypes "ent" and "ing" and rarely other combinations of 3 letters
 - **WHEN** the user chooses combinations of 3 letters by mistakes
-- **THEN** "ect" and "ing" are shown with their share of right ones, the worse one first
+- **THEN** "ent" and "ing" are shown with their share of right ones, the worse one first
 
 #### Scenario: The next text follows new mistakes
 

@@ -21,6 +21,7 @@ pub use core::domain::key_place_value_object::KeyPlaceValueObject;
 pub use core::domain::practice::practice_choice_value_object::PracticeChoiceValueObject;
 pub use core::domain::practice::practice_error::PracticeError;
 pub use core::domain::practice::practice_kind_enum::PracticeKindEnum;
+pub use core::domain::practice::practice_way_enum::PracticeWayEnum;
 pub use core::domain::start_time_value_object::StartTimeValueObject;
 pub use core::domain::test_end_enum::TestEndEnum;
 pub use core::domain::test_ending_value_object::TestEndingValueObject;

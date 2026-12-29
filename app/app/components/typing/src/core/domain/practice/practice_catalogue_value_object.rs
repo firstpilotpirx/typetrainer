@@ -84,21 +84,66 @@ impl PracticeCatalogueValueObject {
         &self.groups
     }
 
+    /// The group a choice names.
+    pub(crate) fn group(
+        &self,
+        choice: &PracticeChoiceValueObject,
+    ) -> Result<&PracticeGroupValueObject, PracticeError> {
+        self.groups
+            .iter()
+            .find(|group| group.is(choice.kind(), choice.group()))
+            .ok_or_else(|| PracticeError::UnknownGroup {
+                group: choice.group().to_owned(),
+            })
+    }
+
+    /// Every word of the list, when it has all single items of the choice; these need not be in
+    /// its group.
+    pub(crate) fn words_with(
+        &self,
+        choice: &PracticeChoiceValueObject,
+    ) -> Result<&[String], PracticeError> {
+        self.group(choice)?;
+        let mut items = choice.chosen().iter();
+        match items.find(|item| !is_in_words(&self.words, choice.kind(), item)) {
+            Some(item) => Err(PracticeError::NotInWords { item: item.clone() }),
+            None => Ok(&self.words),
+        }
+    }
+
     /// The items a choice trains and the words of the list for them.
     pub(crate) fn find<'a>(
         &'a self,
         choice: &'a PracticeChoiceValueObject,
     ) -> Result<(&'a [String], Vec<String>), PracticeError> {
-        let group = self
-            .groups
-            .iter()
-            .find(|group| group.is(choice.kind(), choice.group()))
-            .ok_or_else(|| PracticeError::UnknownGroup {
-                group: choice.group().to_owned(),
-            })?;
+        let group = self.group(choice)?;
         let trained = group.trained(choice.chosen())?;
         Ok((trained, group.words(&self.words, trained)?))
     }
+}
+
+/// Whether the item is of the kind and, when it has letters, in one of the words.
+fn is_in_words(words: &[String], kind: PracticeKindEnum, item: &str) -> bool {
+    let letters = item.chars().count();
+    match kind {
+        PracticeKindEnum::Letters => letters == 1 && is_held(words, item),
+        PracticeKindEnum::Combinations => {
+            COMBINATION_SIZES.contains(&letters) && is_held(words, item)
+        }
+        PracticeKindEnum::Words => words.iter().any(|word| word == item),
+        PracticeKindEnum::Numbers => is_one(item, |sign| sign.is_ascii_digit()),
+        PracticeKindEnum::Symbols => is_one(item, |sign| sign.is_ascii_punctuation()),
+    }
+}
+
+/// Whether the item is one letter or sign that fits.
+fn is_one(item: &str, fits: fn(char) -> bool) -> bool {
+    let mut signs = item.chars();
+    signs.next().is_some_and(fits) && signs.next().is_none()
+}
+
+fn is_held(words: &[String], letters: &str) -> bool {
+    letters.chars().all(char::is_alphabetic) && words.iter().any(|word| word.contains(letters))
 }
 
 fn groups_of(

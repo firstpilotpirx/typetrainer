@@ -1,10 +1,5 @@
-use super::{PracticeCatalogueValueObject, PracticeError, PracticeKindEnum, WordListValueObject};
-use crate::lib_test::practice;
-
-fn catalogue(words: &[&str]) -> PracticeCatalogueValueObject {
-    let list = WordListValueObject::from_entries(words.iter().copied()).unwrap();
-    PracticeCatalogueValueObject::from_list(&list)
-}
+use super::{PracticeError, PracticeKindEnum};
+use crate::lib_test::{catalogue, practice};
 
 fn trained(kind: PracticeKindEnum, group: &str) -> String {
     let choice = practice(kind, group, &[]);

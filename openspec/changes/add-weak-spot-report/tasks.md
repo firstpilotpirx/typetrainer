@@ -14,9 +14,9 @@ Needs: none
 Files: `app/app/components/typing/src/core/`
 Needs: 1
 
-- [ ] 2.1 Red: unit tests for "Words with the mistakes" and "Numbers with the mistakes", for every kind
-- [ ] 2.2 Green: practice by mistakes with picked and with named spots
-- [ ] 2.3 Commit the group
+- [x] 2.1 Red: unit tests for "Words with the mistakes" and "Numbers with the mistakes", for every kind
+- [x] 2.2 Green: practice by mistakes with picked and with named spots
+- [x] 2.3 Commit the group
 
 ## 3. Journal and API
 

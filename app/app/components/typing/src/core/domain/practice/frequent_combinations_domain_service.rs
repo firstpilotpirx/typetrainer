@@ -33,16 +33,16 @@ impl FrequentCombinationsDomainService {
 
     /// The different combinations of one word.
     pub(crate) fn in_word(word: &str, letters: usize) -> BTreeSet<String> {
-        combinations(word, letters)
+        let held: Vec<char> = word.chars().collect();
+        held.windows(letters)
+            .filter(|part| is_of_letters(part))
+            .map(|part| part.iter().collect())
+            .collect()
     }
 }
 
-fn combinations(word: &str, letters: usize) -> BTreeSet<String> {
-    let held: Vec<char> = word.chars().collect();
-    held.windows(letters)
-        .filter(|part| part.iter().all(|letter| letter.is_alphabetic()))
-        .map(|part| part.iter().collect())
-        .collect()
+fn is_of_letters(part: &[char]) -> bool {
+    part.iter().all(|letter| letter.is_alphabetic())
 }
 
 #[cfg(test)]

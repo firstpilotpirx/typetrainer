@@ -8,6 +8,7 @@ use crate::core::application::journal_repository::JournalRepository;
 use crate::core::application::random_error::RandomError;
 use crate::core::application::random_service::RandomService;
 use crate::core::application::typing_use_cases::TypingUseCases;
+use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
 use crate::core::domain::weakspot::spot_list_value_object::SpotListValueObject;
 use crate::core::domain::weakspot::weak_spot_value_object::WeakSpotValueObject;
 use crate::{
@@ -107,6 +108,12 @@ pub(crate) fn presses(text: &str, typed: &str, gap_ms: u32) -> Vec<KeyEventValue
 /// The names of the spots of a list, the weakest first.
 pub(crate) fn spot_names(list: &SpotListValueObject) -> Vec<&str> {
     list.spots().iter().map(WeakSpotValueObject::name).collect()
+}
+
+/// What can be trained with a list of these words.
+pub(crate) fn catalogue(words: &[&str]) -> PracticeCatalogueValueObject {
+    let list = WordListValueObject::from_entries(words.iter().copied()).unwrap();
+    PracticeCatalogueValueObject::from_list(&list)
 }
 
 /// The practice of a group without capital letters.
