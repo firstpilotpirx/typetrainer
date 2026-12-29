@@ -3,9 +3,9 @@
 Files: `app/app/components/typing/`
 Needs: none
 
-- [ ] 1.1 Red: unit tests for "Longer test", "Own length" and "Wrong own length": 10, 90 and 300 seconds are lengths, 9 and 301 are not
-- [ ] 1.2 Green: replace `TestLengthEnum` with `TestLengthValueObject`, its uses, the API limits and the message of a refused length
-- [ ] 1.3 Commit the group
+- [x] 1.1 Red: unit tests for "Longer test", "Own length" and "Wrong own length": 10, 90 and 300 seconds are lengths, 9 and 301 are not
+- [x] 1.2 Green: replace `TestLengthEnum` with `TestLengthValueObject`, its uses, the API limits and the message of a refused length
+- [x] 1.3 Commit the group
 
 ## 2. Choice of length on the page
 

@@ -1,9 +1,10 @@
 use super::{
     JournalLineRecord, JournalLineToDomainMapper, JournalRecordEnum, KeyEventValueObject,
     KeyKindEnum, KeyKindRecord, KeyPlaceValueObject, StartTimeValueObject, TestEndEnum,
-    TestEndingValueObject, TestIdValueObject, TestLengthEnum, TestStartValueObject, VersionRecord,
+    TestEndingValueObject, TestIdValueObject, TestStartValueObject, VersionRecord,
 };
-use crate::lib_test::{start, typed};
+use crate::adapters::secondary::journal::filesystem::journal_line_record::ModeRecord;
+use crate::lib_test::{length, start, typed};
 
 const SEQ: u32 = 7;
 const AT_MS: u32 = 1_234;
@@ -30,7 +31,7 @@ fn every_fact_comes_back_from_its_line() {
     let mut facts = vec![JournalRecordEnum::TestStarted {
         test: test(),
         start: TestStartValueObject {
-            length: TestLengthEnum::Long,
+            length: length(120),
             started_at: StartTimeValueObject::from_text("2026-01-31T09:30:00+01:00").unwrap(),
             ..start("their")
         },
@@ -56,6 +57,24 @@ fn every_fact_comes_back_from_its_line() {
 
         assert_eq!(JournalLineToDomainMapper::to_domain(line), Some(fact));
     }
+}
+
+#[test]
+fn a_line_is_a_fact_only_with_a_length_a_test_can_have() {
+    let read = |seconds| {
+        JournalLineToDomainMapper::to_domain(JournalLineRecord::TestStarted {
+            v: VersionRecord,
+            test: "0".repeat(32),
+            mode: ModeRecord::Normal,
+            seconds,
+            started_at: "2026-01-31T09:30:00+01:00".to_owned(),
+            words: vec!["their".to_owned()],
+        })
+        .is_some()
+    };
+
+    assert_eq!([60, 120, 90].map(read), [true, true, true]);
+    assert_eq!([9, 301].map(read), [false, false]);
 }
 
 #[test]

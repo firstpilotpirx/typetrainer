@@ -1,21 +1,21 @@
 //! One test the user can type.
 
 use super::test_id_value_object::TestIdValueObject;
-use super::test_length_enum::TestLengthEnum;
+use super::test_length_value_object::TestLengthValueObject;
 use super::test_words_value_object::TestWordsValueObject;
 
 /// A test with its words.
 #[derive(Debug, Clone)]
 pub(crate) struct TypingTestEntity {
     id: TestIdValueObject,
-    length: TestLengthEnum,
+    length: TestLengthValueObject,
     words: TestWordsValueObject,
 }
 
 impl TypingTestEntity {
     pub(crate) fn new(
         id: TestIdValueObject,
-        length: TestLengthEnum,
+        length: TestLengthValueObject,
         words: TestWordsValueObject,
     ) -> Self {
         Self { id, length, words }
@@ -25,7 +25,7 @@ impl TypingTestEntity {
         &self.id
     }
 
-    pub(crate) fn length(&self) -> TestLengthEnum {
+    pub(crate) fn length(&self) -> TestLengthValueObject {
         self.length
     }
 

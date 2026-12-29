@@ -43,7 +43,7 @@ async fn send(body: &str) -> (StatusCode, String) {
 
 #[tokio::test]
 async fn a_wrong_body_is_refused_with_a_message() {
-    for body in [r#"{"seconds":61}"#, r#"{"seconds":"60"}"#, "{}", "no json"] {
+    for body in [r#"{"seconds":301}"#, r#"{"seconds":"60"}"#, "{}", "no json"] {
         let (status, message) = send(body).await;
 
         assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");

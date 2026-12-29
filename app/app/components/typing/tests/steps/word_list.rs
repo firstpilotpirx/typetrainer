@@ -4,8 +4,8 @@ use std::sync::{Arc, Mutex};
 use axum::http::{Method, StatusCode};
 use cucumber::{given, then, when};
 use typing::{
-    JournalRecordEnum, StartTimeValueObject, StartTypingError, TestIdValueObject, TestLengthEnum,
-    TestStartValueObject, TestWordsValueObject, TypingConfig, TypingPorts,
+    JournalRecordEnum, StartTimeValueObject, StartTypingError, TestIdValueObject,
+    TestLengthValueObject, TestStartValueObject, TestWordsValueObject, TypingConfig, TypingPorts,
 };
 
 use crate::support::call_json::call_json;
@@ -29,7 +29,7 @@ fn journal(recent: &[String]) -> Arc<FakeJournalRepository> {
         .map(|(number, words)| JournalRecordEnum::TestStarted {
             test: TestIdValueObject::from_numbers(u64::MAX, number),
             start: TestStartValueObject {
-                length: TestLengthEnum::Short,
+                length: TestLengthValueObject::from_seconds(60).unwrap(),
                 started_at: StartTimeValueObject::from_text("2026-01-31T08:30:00Z").unwrap(),
                 words: TestWordsValueObject::new(words.to_vec()),
             },

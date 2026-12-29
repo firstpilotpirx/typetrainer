@@ -22,7 +22,7 @@ pub use core::domain::start_time_value_object::StartTimeValueObject;
 pub use core::domain::test_end_enum::TestEndEnum;
 pub use core::domain::test_ending_value_object::TestEndingValueObject;
 pub use core::domain::test_id_value_object::TestIdValueObject;
-pub use core::domain::test_length_enum::TestLengthEnum;
+pub use core::domain::test_length_value_object::TestLengthValueObject;
 pub use core::domain::test_start_value_object::TestStartValueObject;
 pub use core::domain::test_words_value_object::TestWordsValueObject;
 pub use core::domain::typed_key_value_object::TypedKeyValueObject;

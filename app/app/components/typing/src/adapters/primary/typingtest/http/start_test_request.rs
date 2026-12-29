@@ -3,12 +3,15 @@
 use serde::Deserialize;
 use utoipa::ToSchema;
 
+/// Why a length was refused.
+pub(crate) const REFUSED_LENGTH: &str = "seconds is a whole number from 10 to 300";
+
 /// The wish for a new test.
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct StartTestRequest {
-    /// How long the test lasts: 60 or 120.
-    #[schema(minimum = 60, maximum = 120, multiple_of = 60)]
+    /// How long the test lasts: 10 to 300.
+    #[schema(minimum = 10, maximum = 300)]
     pub(crate) seconds: u16,
 }
 

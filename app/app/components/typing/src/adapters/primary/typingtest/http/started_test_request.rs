@@ -3,8 +3,9 @@
 use serde::Deserialize;
 use utoipa::ToSchema;
 
+use super::start_test_request::REFUSED_LENGTH;
 use crate::core::domain::start_time_value_object::StartTimeValueObject;
-use crate::core::domain::test_length_enum::TestLengthEnum;
+use crate::core::domain::test_length_value_object::TestLengthValueObject;
 use crate::core::domain::test_start_value_object::TestStartValueObject;
 use crate::core::domain::test_words_value_object::TestWordsValueObject;
 
@@ -12,8 +13,8 @@ use crate::core::domain::test_words_value_object::TestWordsValueObject;
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct StartedTestRequest {
-    /// How long the test lasts: 60 or 120.
-    #[schema(minimum = 60, maximum = 120, multiple_of = 60)]
+    /// How long the test lasts: 10 to 300.
+    #[schema(minimum = 10, maximum = 300)]
     pub(crate) seconds: u16,
     /// The text, word by word.
     #[schema(min_items = 1)]
@@ -31,7 +32,7 @@ impl TryFrom<StartedTestRequest> for TestStartValueObject {
             return Err("words holds the words of the test");
         }
         Ok(Self {
-            length: TestLengthEnum::from_seconds(request.seconds).ok_or("seconds is 60 or 120")?,
+            length: TestLengthValueObject::from_seconds(request.seconds).ok_or(REFUSED_LENGTH)?,
             started_at: StartTimeValueObject::from_text(&request.started_at)
                 .ok_or("started_at is a date and time with an offset")?,
             words: TestWordsValueObject::new(request.words),

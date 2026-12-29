@@ -10,8 +10,8 @@ use crate::core::application::random_service::RandomService;
 use crate::core::application::typing_use_cases::TypingUseCases;
 use crate::{
     JournalRecordEnum, KeyEventValueObject, KeyKindEnum, KeyPlaceValueObject, StartTimeValueObject,
-    TestEndEnum, TestEndingValueObject, TestLengthEnum, TestStartValueObject, TestWordsValueObject,
-    TypedKeyValueObject, WordListValueObject,
+    TestEndEnum, TestEndingValueObject, TestLengthValueObject, TestStartValueObject,
+    TestWordsValueObject, TypedKeyValueObject, WordListValueObject,
 };
 
 /// The end of a test of 60 seconds.
@@ -40,10 +40,15 @@ pub(crate) fn typed(text: &str) -> TypedKeyValueObject {
     TypedKeyValueObject::from_text(text).unwrap()
 }
 
+/// The length of that many seconds.
+pub(crate) fn length(seconds: u16) -> TestLengthValueObject {
+    TestLengthValueObject::from_seconds(seconds).unwrap()
+}
+
 /// The begin of a test of 60 seconds with one word.
 pub(crate) fn start(word: &str) -> TestStartValueObject {
     TestStartValueObject {
-        length: TestLengthEnum::Short,
+        length: length(60),
         started_at: StartTimeValueObject::from_text("2026-01-31T08:30:00Z").unwrap(),
         words: TestWordsValueObject::new(vec![word.to_owned()]),
     }

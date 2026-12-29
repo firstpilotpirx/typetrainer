@@ -3,10 +3,10 @@ use std::sync::{Arc, Mutex};
 
 use super::{
     RandomError, RandomService, StartTestUseCase, TestHistoryAggregateRoot, TestIdValueObject,
-    TestLengthEnum, WordListValueObject,
+    WordListValueObject,
 };
 use crate::core::domain::journal_record_enum::JournalRecordEnum;
-use crate::lib_test;
+use crate::lib_test::{self, length};
 
 #[derive(Debug, Default)]
 struct CountingRandom(AtomicU64);
@@ -41,10 +41,10 @@ fn every_test_has_its_own_id_and_words() {
         Arc::new(CountingRandom::default()),
     );
 
-    let first = start.execute(TestLengthEnum::Short).unwrap();
-    let second = start.execute(TestLengthEnum::Short).unwrap();
+    let first = start.execute(length(60)).unwrap();
+    let second = start.execute(length(60)).unwrap();
 
-    assert_eq!(first.length(), TestLengthEnum::Short);
+    assert_eq!(first.length(), length(60));
     assert_eq!(first.words().words().len(), 300);
     assert_ne!(first.id(), second.id());
     assert_ne!(first.words(), second.words());
@@ -66,7 +66,7 @@ fn words_that_become_recent_are_avoided_from_then_on() {
             start: lib_test::start("word7"),
         });
 
-    let test = start.execute(TestLengthEnum::Short).unwrap();
+    let test = start.execute(length(60)).unwrap();
 
     assert!(!test.words().words().iter().any(|held| held == "word7"));
 }
@@ -75,5 +75,5 @@ fn words_that_become_recent_are_avoided_from_then_on() {
 fn without_random_numbers_there_is_no_test() {
     let start = StartTestUseCase::new(list(1), Arc::default(), Arc::new(NoRandom));
 
-    assert!(start.execute(TestLengthEnum::Short).is_err());
+    assert!(start.execute(length(60)).is_err());
 }

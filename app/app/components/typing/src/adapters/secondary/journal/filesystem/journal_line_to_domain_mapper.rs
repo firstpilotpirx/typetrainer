@@ -11,7 +11,7 @@ use crate::core::domain::start_time_value_object::StartTimeValueObject;
 use crate::core::domain::test_end_enum::TestEndEnum;
 use crate::core::domain::test_ending_value_object::TestEndingValueObject;
 use crate::core::domain::test_id_value_object::TestIdValueObject;
-use crate::core::domain::test_length_enum::TestLengthEnum;
+use crate::core::domain::test_length_value_object::TestLengthValueObject;
 use crate::core::domain::test_start_value_object::TestStartValueObject;
 use crate::core::domain::test_words_value_object::TestWordsValueObject;
 use crate::core::domain::typed_key_value_object::TypedKeyValueObject;
@@ -50,7 +50,7 @@ impl JournalLineToDomainMapper {
             } => Some(JournalRecordEnum::TestStarted {
                 test: TestIdValueObject::from_text(&test)?,
                 start: TestStartValueObject {
-                    length: TestLengthEnum::from_seconds(seconds)?,
+                    length: TestLengthValueObject::from_seconds(seconds)?,
                     started_at: StartTimeValueObject::from_text(&started_at)?,
                     words: TestWordsValueObject::new(words),
                 },

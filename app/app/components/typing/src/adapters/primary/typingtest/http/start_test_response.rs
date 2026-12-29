@@ -12,8 +12,8 @@ pub(crate) struct StartTestResponse {
     /// 32 hexadecimal digits.
     #[schema(pattern = "^[0-9a-f]{32}$")]
     pub(crate) id: String,
-    /// How long the test lasts: 60 or 120.
-    #[schema(minimum = 60, maximum = 120, multiple_of = 60)]
+    /// How long the test lasts: 10 to 300.
+    #[schema(minimum = 10, maximum = 300)]
     pub(crate) seconds: u16,
     /// The text, word by word.
     #[schema(min_items = 1)]

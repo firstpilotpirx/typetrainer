@@ -4,7 +4,7 @@ use super::final_text_value_object::FinalTextValueObject;
 use super::key_event_value_object::KeyEventValueObject;
 use super::speed_point_value_object::SpeedPointValueObject;
 use super::test_ending_value_object::TestEndingValueObject;
-use super::test_length_enum::TestLengthEnum;
+use super::test_length_value_object::TestLengthValueObject;
 use super::typing_result_value_object::TypingResultValueObject;
 
 const SECOND_MS: u32 = 1_000;
@@ -23,7 +23,7 @@ pub(crate) struct TypingResultDomainService;
 
 impl TypingResultDomainService {
     pub(crate) fn count(
-        length: TestLengthEnum,
+        length: TestLengthValueObject,
         ending: TestEndingValueObject,
         keys: &[KeyEventValueObject],
     ) -> TypingResultValueObject {

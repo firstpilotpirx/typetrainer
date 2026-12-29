@@ -7,10 +7,10 @@ use axum::extract::State;
 use axum::extract::rejection::JsonRejection;
 
 use super::error_response::ErrorResponse;
-use super::start_test_request::StartTestRequest;
+use super::start_test_request::{REFUSED_LENGTH, StartTestRequest};
 use super::start_test_response::StartTestResponse;
 use crate::core::application::typing_use_cases::TypingUseCases;
-use crate::core::domain::test_length_enum::TestLengthEnum;
+use crate::core::domain::test_length_value_object::TestLengthValueObject;
 
 /// Answers with a new test of the wished length.
 #[utoipa::path(
@@ -33,8 +33,8 @@ pub(crate) async fn start_test(
     request: Result<Json<StartTestRequest>, JsonRejection>,
 ) -> Result<Json<StartTestResponse>, ErrorResponse> {
     let Json(request) = request?;
-    let length = TestLengthEnum::from_seconds(request.seconds)
-        .ok_or_else(|| ErrorResponse::bad_request(&"seconds is 60 or 120"))?;
+    let length = TestLengthValueObject::from_seconds(request.seconds)
+        .ok_or_else(|| ErrorResponse::bad_request(&REFUSED_LENGTH))?;
     let test = cases
         .start
         .execute(length)
