@@ -11,7 +11,7 @@ Speed and accuracy alone do not say what to practise. The user needs to see whic
 - My mistakes on the Practice page, beside Random, for letters, combinations of 2 to 5 letters, words, numbers and symbols, in every group: the program takes the user's weak spots of that group, the worst first, and mixes words that contain them with ordinary words.
 - The next practice picks again, so the choice follows new mistakes; a spot that stays nearly free of mistakes for several days gives its place to the next one.
 - A group with too few samples or no mistakes says so.
-- A click on a weak spot in the report starts practice for it; one button starts practice for the listed ones.
+- A click on a weak spot in the report starts practice for it; one button starts practice for the listed combinations, or, without any, for the next kind that has weak spots.
 - Weak spots use the whole recorded history, practice included, since numbers and symbols come only there; a switch shows the last test alone.
 
 Current stage: PoC. Target stage: MVP.

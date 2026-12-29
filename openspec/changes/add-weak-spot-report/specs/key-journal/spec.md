@@ -22,3 +22,9 @@ whether capital letters were on and whether it was random or by mistakes. Practi
 - **GIVEN** the trainer picked "r" and "b" for practice of letters by mistakes
 - **WHEN** the user types in it
 - **THEN** the journal names that test practice by mistakes of the letters "r" and "b"
+
+#### Scenario: Trainer started again before practice is typed
+
+- **GIVEN** practice by mistakes of "r" and "b" is shown and the trainer is started again
+- **WHEN** the user types in it
+- **THEN** the journal still names "r" and "b" as trained

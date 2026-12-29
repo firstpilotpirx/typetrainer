@@ -20,28 +20,28 @@ The journal holds every key with its expected letter, place and time. The histor
 | Report of one test | the journal is read again for that test | right for every old test, without keeping its spots in memory; asked only on the switch | keeping spots of every test: about 20 KB each |
 | Day of a test | the date in its start time, in the user's own zone | "3 days" are the user's days | UTC days |
 | Smallest samples | letters 10, combinations, digits and symbols 5, words 2 | one minute gives 200 letters; the list has 5000 words, so one comes back rarely | 20 for all: the report stays empty for weeks |
-| Weak and learned | under 95 %; learned from 98 % on its last 3 days typed | a spot between the two neither comes nor goes with one slip | one border |
+| Weak and learned | under 95 % over all or over its last 3 days typed; learned from 98 % on those days | old good samples do not hide new mistakes; a spot leaves only when it is nearly free of mistakes, and new mistakes bring it back at once | one border over all samples |
 | Slowness | 1.5 times the average time of its kind; not among My mistakes | the page is named My mistakes; slow spots are in the report and can be practised from it | one mixed score: nobody can check it |
 | Numbers of the rules | constants | nobody asked to change them; a setting is a promise | settings |
 | Spots in one practice | 3; chance of 3, 2 and 1 parts of 6, with fewer spots the first ones of 3, 2, 1 | "the worst most often" | equal parts |
-| Mixed text | after the warm-up each word is by an even chance one with a spot or an ordinary one, never the same twice in a row; ordinary words come from the whole list | a text of only hard words tires and is unlike real typing | fixed turns |
-| Numbers by mistakes | a number with a spot has 2 to 4 digits, one of them the spot at a random place; an ordinary one has 1 to 4 digits | `777` trains nothing | only spots |
+| Mixed text | after the warm-up words come in pairs, one with a spot and one without any, in random order, turned when a word would follow itself; ordinary words come from the whole list | exactly half, also for one single word | an even chance per word: a letter as common as "e" would fill most of the text |
+| Numbers by mistakes | a number with a spot has 2 to 4 digits, one of them the spot at a random place; an ordinary one has 1 to 4 digits, none of them a spot | `777` trains nothing | only spots |
 | Button of the report | the listed combinations first, then letters, words, symbols, numbers | a slip is mostly in the movement between letters | a mix of kinds: the text of each kind is made in its own way |
 
 ### API
 
-Only new calls and optional request fields; nothing that exists changes (R-171).
+Only new calls, an optional request field and an optional answer field; nothing that exists changes (R-171).
 
 | Call | Answer |
 | --- | --- |
 | `GET /api/weak-spots` | the report over all tests |
 | `GET /api/tests/{id}/weak-spots` | the report of one finished test; 404 when there is none, 500 when the journal cannot be read |
 | `GET /api/practice/mistakes` | for each of the five kinds its groups: `id` and a list as below |
-| `POST /api/timed-tests`, and `start` of the first key batch | `practice` takes an optional `by`: `random` (default) or `mistakes` |
+| `POST /api/timed-tests`, and `start` of the first key batch | `practice` takes an optional `by`: `random` (default) or `mistakes`; the answer of the first call gets an optional `trained`, the spots of a practice by mistakes |
 
 - A report holds `letters`, `combinations`, `words`, `symbols` (digits too) and `mixed_up`. The first four hold `state` (`found`, `none`, `too_few`) and `spots`; a spot has `name`, `what` (the practice kind), `group`, `right` (thousandths of a percent) and optional `delay_ms`. A pair has `expected`, `typed`, `times`. The report of one test has `found` or `none` only.
-- With `by: mistakes` an empty `chosen` lets the trainer pick; a filled one names the spots. They must be of that kind and in the word list's words, need not be weak, and need not fit `group`, which only names where the choice came from. A wrong item, or an empty `chosen` for a group without mistakes, answers 400.
-- The journal line of a test gets `by: mistakes` in `practice`, and `chosen` holds the picked spots. Without `by` it is random. `v` stays 1.
+- With `by: mistakes` an empty `chosen` lets the trainer pick; a filled one names the spots. They must be of that kind and in the word list's words, need not be weak, and need not fit `group`, which only names where the choice came from. A wrong item, or an empty `chosen` for a group without mistakes, answers 400 in `POST /api/timed-tests`. In `start` still only `capitals` with numbers or symbols is refused, so nothing typed is lost.
+- The journal line of a test gets `by: mistakes` in `practice`, and `chosen` holds the picked spots. Without `by` it is random. `v` stays 1. The page sends `trained` back as `chosen` in `start`, so a trainer started again still knows the spots; it asks for the next text with its own choice.
 
 ### Page
 
@@ -62,6 +62,7 @@ Only new calls and optional request fields; nothing that exists changes (R-171).
 | `weak-spots` | Long pause | unit, slice |
 | `weak-spots` | Too few samples in the report | slice, Vitest |
 | `weak-spots` | Known weak spots | unit, slice |
+| `weak-spots` | New mistakes in a well known letter | unit, slice |
 | `weak-spots` | Slow letter | unit, slice |
 | `weak-spots` | Learned letter | unit, slice |
 | `weak-spots` | Report after a test | Vitest, Playwright |
@@ -79,6 +80,9 @@ Only new calls and optional request fields; nothing that exists changes (R-171).
 | `practice` | One spot of the report | slice, Playwright |
 | `practice` | All listed spots | Vitest, Playwright |
 | `key-journal` | Recorded practice by mistakes | component, real folder |
+| `key-journal` | Trainer started again before practice is typed | component, real folder, Vitest |
+| `practice` | Long words | unit, slice, kept |
+| `practice` | Combinations of a group | unit, slice, kept |
 | `practice` | Numbers of the left hand | unit, slice, kept |
 | `practice` | Brackets | unit, slice, Playwright, kept |
 | `practice` | Chosen letters | unit, slice, kept |

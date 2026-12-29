@@ -5,7 +5,7 @@ Needs: none
 
 - [ ] 1.1 Red: unit tests for "Corrected mistake", "Combination with one wrong letter", "Skipped letter" and "Long pause"
 - [ ] 1.2 Green: the samples and times of the spots of one test
-- [ ] 1.3 Red: unit tests for "Unfinished test", "Known weak spots", "Slow letter", "Learned letter", "Overlapping combinations" and "Mixed up pair"
+- [ ] 1.3 Red: unit tests for "Unfinished test", "Known weak spots", "New mistakes in a well known letter", "Slow letter", "Learned letter", "Overlapping combinations" and "Mixed up pair"
 - [ ] 1.4 Green: totals in the history, the choice and order of weak spots, the pairs
 - [ ] 1.5 Commit the group
 
@@ -23,10 +23,10 @@ Needs: 1
 Files: `app/app/components/typing/`, `api/`, `frontend/frontend/src/shared/api/`
 Needs: 1, 2
 
-- [ ] 3.1 Red: component scenarios "Recorded practice by mistakes" and "Report after a restart"
+- [ ] 3.1 Red: component scenarios "Recorded practice by mistakes", "Trainer started again before practice is typed" and "Report after a restart"
 - [ ] 3.2 Green: write and read `by`; read one test from the journal
 - [ ] 3.3 Red: slice scenarios of `weak-spots` and `practice` that `design.md` names
-- [ ] 3.4 Green: the three new calls and the optional `by`
+- [ ] 3.4 Green: the three new calls, the optional `by` and the answer's `trained`
 - [ ] 3.5 Generate `api/openapi.yaml` and the schemas again
 - [ ] 3.6 Commit the group
 
@@ -37,7 +37,7 @@ Needs: 3
 
 - [ ] 4.1 Red: Vitest for the report: "Report after a test", "Only this test", "Too few samples in the report", "Mixed up pair", "Weak spots cannot be loaded" and "All listed spots"
 - [ ] 4.2 Green: the report under the results as the agreed mock shows
-- [ ] 4.3 Red: Vitest for My mistakes: "Mistakes of a group", "Too few samples" and "No mistakes in a group"
+- [ ] 4.3 Red: Vitest for My mistakes: "Trainer started again before practice is typed", "Mistakes of a group", "Too few samples" and "No mistakes in a group"
 - [ ] 4.4 Green: Random / My mistakes on the Practice page as the agreed mock shows
 - [ ] 4.5 Red: Playwright for "Report after a test", "One spot of the report" and "All listed spots"
 - [ ] 4.6 Green: start practice from the report

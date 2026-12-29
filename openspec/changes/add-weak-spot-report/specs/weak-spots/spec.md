@@ -66,8 +66,10 @@ Where nothing of a kind has enough samples, the report SHALL say that more tests
 
 ### Requirement: Weak spots
 
-Over all tests a spot SHALL be weak by mistakes when less than 95 % of its samples are right, and weak by slowness when
-its time is at least one and a half times the average of its kind. Weak spots by mistakes SHALL come first, the smallest
+Over all tests a spot SHALL be weak by mistakes when less than 95 % of its samples are right, over all of them or over
+those of the last 3 days it was typed, each with enough samples; the smaller share SHALL be shown. It SHALL be weak by
+slowness when its time is at least one and a half times the average time of the judged spots of its kind; digits and
+symbols are one kind. Weak spots by mistakes SHALL come first, the smallest
 share of right ones first, then those by slowness, the slowest first.
 
 #### Scenario: Known weak spots
@@ -75,6 +77,12 @@ share of right ones first, then those by slowness, the slowest first.
 - **GIVEN** a journal in which "r" is right in 80 %, "b" in 90 % and every other letter in 99 % of many samples
 - **WHEN** the report for all tests is shown
 - **THEN** the weak letters are "r" and "b", in that order
+
+#### Scenario: New mistakes in a well known letter
+
+- **GIVEN** "n" was right in 99 % of many samples, and in half of its samples of the last 3 days
+- **WHEN** the report for all tests is shown
+- **THEN** "n" is among the weak letters with the share of the last 3 days
 
 #### Scenario: Slow letter
 
@@ -96,27 +104,13 @@ and at least 98 % of them are right. New mistakes SHALL bring it back.
 ### Requirement: Report after a test
 
 After a test or practice, under its results, the trainer SHALL show up to 3 weak letters, combinations, words, and
-numbers and symbols, each with its share of right ones and its time, when it has one. A combination that holds, or is
-part of, a listed worse one SHALL be left out. The report SHALL cover all tests, and on a switch only this test: then it
-lists what was mistyped in it, however few the samples, the most mistakes first.
+numbers and symbols, each with its share of right ones and its time, when it has one.
 
 #### Scenario: Report after a test
 
 - **GIVEN** the user has weak spots of every kind
 - **WHEN** a test ends
 - **THEN** its results are shown with the weak spots over all tests under them
-
-#### Scenario: Only this test
-
-- **GIVEN** the report for all tests is shown
-- **WHEN** the user switches to this test
-- **THEN** only what was mistyped in this test is listed
-
-#### Scenario: Overlapping combinations
-
-- **GIVEN** "th" and "the" are weak and "th" is worse
-- **WHEN** the report is shown
-- **THEN** "th" is listed and "the" is not
 
 #### Scenario: Report after a restart
 
@@ -130,10 +124,32 @@ lists what was mistyped in it, however few the samples, the most mistakes first.
 - **WHEN** a test ends
 - **THEN** its results stay on the screen and the report says that the weak spots could not be loaded
 
+### Requirement: Report of one test
+
+The report SHALL cover all tests, and on a switch only this test: then it lists what was mistyped in it, however few the
+samples, the most mistakes first.
+
+#### Scenario: Only this test
+
+- **GIVEN** the report for all tests is shown
+- **WHEN** the user switches to this test
+- **THEN** only what was mistyped in this test is listed
+
+### Requirement: No doubled combinations
+
+A combination that holds, or is part of, one listed before it SHALL be left out of the report. Of equally weak ones the
+shorter SHALL come first, then the alphabet decides.
+
+#### Scenario: Overlapping combinations
+
+- **GIVEN** "th" and "the" are weak and "th" is worse
+- **WHEN** the report is shown
+- **THEN** "th" is listed and "the" is not
+
 ### Requirement: Mixed up letters
 
 The report SHALL show up to 4 pairs of an expected and a typed letter with how many times they were mixed up, the most
-frequent first; over all tests only pairs that came at least twice.
+frequent first; over all tests only pairs that came at least twice. A capital letter SHALL be shown as a capital here.
 
 #### Scenario: Mixed up pair
 

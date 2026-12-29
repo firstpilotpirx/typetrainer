@@ -3,9 +3,9 @@
 ### Requirement: Practice by mistakes
 
 Practice SHALL be random or by the user's mistakes, random by default. By mistakes the trainer SHALL show the up to 3
-worst mistakes of the chosen group, the worst first, and train them, the worst most often. About half of the text after
-the warm-up SHALL hold one of them; the rest SHALL be ordinary words, or in practice of numbers ordinary numbers. Each
-new text SHALL pick the mistakes again.
+worst mistakes of the chosen group, the worst first, and train them. For combinations the group SHALL be every
+combination of that size, not only the frequent ones. Each new text SHALL pick the mistakes again. The typing screen
+SHALL name the trained mistakes.
 
 #### Scenario: Mistakes of a group
 
@@ -13,24 +13,30 @@ new text SHALL pick the mistakes again.
 - **WHEN** the user chooses combinations of 3 letters by mistakes
 - **THEN** "ect" and "ing" are shown with their share of right ones, the worse one first
 
+#### Scenario: The next text follows new mistakes
+
+- **GIVEN** the user is in practice of letters by mistakes, and another letter has just become one of the 3 worst
+- **WHEN** the user asks for a new text after the results
+- **THEN** the new text trains that letter too
+
+### Requirement: Text by mistakes
+
+After the warm-up, half of a text by mistakes SHALL hold one of the trained mistakes, the worst most often. The rest
+SHALL be ordinary words without them, while the list has such words, or in practice of numbers ordinary numbers without
+them.
+
 #### Scenario: Words with the mistakes
 
 - **GIVEN** the user's worst letters are "r" and "b"
 - **WHEN** practice of letters by mistakes starts
 - **THEN** the text begins with groups of only "r" and "b"
-- **AND** about half of the later words hold "r" or "b" and the others are ordinary words
+- **AND** half of the later words hold "r" or "b" and the others are ordinary words without them
 
 #### Scenario: Numbers with the mistakes
 
 - **GIVEN** the user's worst digit is "7"
 - **WHEN** practice of numbers by mistakes starts
-- **THEN** about half of the numbers hold "7" beside other digits and the rest are ordinary numbers
-
-#### Scenario: The next text follows new mistakes
-
-- **GIVEN** the user is in practice by mistakes and now mistypes another letter more often
-- **WHEN** the user asks for a new text after the results
-- **THEN** the new text trains that letter too
+- **THEN** half of the numbers hold "7" beside other digits and the rest are numbers without it
 
 ### Requirement: Group without mistakes
 
@@ -70,6 +76,29 @@ practice SHALL be mixed with ordinary words like practice by mistakes, and a new
 - **THEN** practice of "th" and "ou" is shown and its clock waits
 
 ## MODIFIED Requirements
+
+### Requirement: Groups of letters and words
+
+Letters SHALL come as all, top row, home row, bottom row, left hand and right hand, by the places of a US keyboard.
+Words SHALL come as all, short (up to 4 letters), medium (5 to 7) and long (8 and more).
+
+#### Scenario: Long words
+
+- **GIVEN** the user chose long words at random
+- **WHEN** practice starts
+- **THEN** every word of the text has 8 letters or more
+
+### Requirement: Warm-up
+
+A practice of letters, combinations or symbols SHALL begin with a warm-up of only the trained ones, a fifth of the
+text but at most 20 groups, and go on with real words. A practice of words SHALL have no warm-up.
+
+#### Scenario: Combinations of a group
+
+- **GIVEN** the user chose combinations of 3 letters at random and no single one
+- **WHEN** practice starts
+- **THEN** the text begins with combinations of that group
+- **AND** every later word holds one of them
 
 ### Requirement: Numbers
 
