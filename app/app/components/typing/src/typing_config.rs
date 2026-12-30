@@ -9,6 +9,7 @@ use utoipa::{OpenApi as _, openapi::OpenApi};
 use crate::adapters::primary::typingtest::http::axum_config;
 use crate::adapters::primary::typingtest::http::openapi_config::OpenapiConfig;
 use crate::adapters::secondary::journal::filesystem::filesystem_journal_repository::FilesystemJournalRepository;
+use crate::adapters::secondary::pagesettings::filesystem::filesystem_page_settings_repository::FilesystemPageSettingsRepository;
 use crate::adapters::secondary::randomness::os::os_random_service::OsRandomService;
 use crate::adapters::secondary::wordlist::embedded::embedded_word_list_repository::EmbeddedWordListRepository;
 use crate::adapters::secondary::wordlist::filesystem::filesystem_word_list_repository::FilesystemWordListRepository;
@@ -23,7 +24,7 @@ use crate::core::domain::test_history_aggregate_root::TestHistoryAggregateRoot;
 pub struct TypingConfig {
     /// The user's own word list; without it the built-in words are used.
     pub words_file: Option<PathBuf>,
-    /// Where the record of the typed tests is.
+    /// Where the record of the typed tests and the choices made on the page are.
     pub journal_folder: PathBuf,
 }
 
@@ -40,6 +41,7 @@ impl TypingConfig {
         };
         Self::connect(TypingPorts {
             words,
+            page_settings: Arc::new(FilesystemPageSettingsRepository::new(&self.journal_folder)),
             journal: Arc::new(FilesystemJournalRepository::new(self.journal_folder)),
             random: Arc::new(OsRandomService),
         })
@@ -55,7 +57,7 @@ impl TypingConfig {
         let list = ports.words.load().await?;
         let mut history = TestHistoryAggregateRoot::new(&list);
         ports.journal.replay(&mut |record| history.apply(record))?;
-        let cases = TypingUseCases::new(list, history, ports.journal, ports.random);
+        let cases = TypingUseCases::new(list, history, ports);
         Ok(axum_config::routes(Arc::new(cases)))
     }
 

@@ -7,6 +7,9 @@ mod call_json;
 #[path = "support/fake_journal_repository.rs"]
 mod fake_journal_repository;
 #[cfg(test)]
+#[path = "support/fake_page_settings_repository.rs"]
+mod fake_page_settings_repository;
+#[cfg(test)]
 #[path = "support/fake_word_list_repository.rs"]
 mod fake_word_list_repository;
 
@@ -15,6 +18,7 @@ use std::sync::Arc;
 use axum::http::{Method, StatusCode};
 use call_json::call_json;
 use fake_journal_repository::FakeJournalRepository;
+use fake_page_settings_repository::FakePageSettingsRepository;
 use fake_word_list_repository::FakeWordListRepository;
 use typing::{RandomError, RandomService, TypingConfig, TypingPorts};
 
@@ -35,6 +39,7 @@ async fn send(body: &str) -> (StatusCode, String) {
         words: Arc::new(FakeWordListRepository(vec!["their".to_owned()])),
         journal: Arc::new(FakeJournalRepository::default()),
         random: Arc::new(NoRandom),
+        page_settings: Arc::new(FakePageSettingsRepository::default()),
     };
     let router = TypingConfig::connect(ports).await.unwrap();
     let (status, answer) =

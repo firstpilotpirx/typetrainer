@@ -7,6 +7,13 @@
  */
 import * as zod from 'zod';
 
+export const ChangePageSettingsRequest = zod.strictObject({
+  "enter_at_line_end": zod.boolean().describe('Whether a line of the text ends with Enter instead of a space.')
+}).describe('The choices to keep.');
+
+export type ChangePageSettingsRequest = zod.input<typeof ChangePageSettingsRequest>;
+export type ChangePageSettingsRequestOutput = zod.output<typeof ChangePageSettingsRequest>;
+
 export const ErrorResponse = zod.strictObject({
   "message": zod.string().describe('The reason, for the user.')
 }).describe('Tells the caller what went wrong.');
@@ -141,6 +148,13 @@ export const MixedUpPairResponse = zod.strictObject({
 
 export type MixedUpPairResponse = zod.input<typeof MixedUpPairResponse>;
 export type MixedUpPairResponseOutput = zod.output<typeof MixedUpPairResponse>;
+
+export const PageSettingsResponse = zod.strictObject({
+  "enter_at_line_end": zod.boolean().describe('Whether a line of the text ends with Enter instead of a space.')
+}).describe('The choices made on the page that outlast a start.');
+
+export type PageSettingsResponse = zod.input<typeof PageSettingsResponse>;
+export type PageSettingsResponseOutput = zod.output<typeof PageSettingsResponse>;
 
 export const PracticeGroupResponse = zod.strictObject({
   "available": zod.boolean().describe('Whether the word list has a word for it.'),
@@ -326,6 +340,31 @@ export const WeakSpotReportResponse = zod.strictObject({
 
 export type WeakSpotReportResponse = zod.input<typeof WeakSpotReportResponse>;
 export type WeakSpotReportResponseOutput = zod.output<typeof WeakSpotReportResponse>;
+/**
+ * Gives the choices the trainer keeps for the page; without any choice each of them is off.
+ * @summary Show the choices made on the page
+ */
+export const ShowPageSettingsResponse = PageSettingsResponse
+
+export type ShowPageSettingsResponse = zod.input<typeof ShowPageSettingsResponse>;
+export type ShowPageSettingsResponseOutput = zod.output<typeof ShowPageSettingsResponse>;
+
+
+/**
+ * Replaces the kept choices, also for the next starts of the trainer.
+ * @summary Keep the choices made on the page
+ */
+export const ChangePageSettingsBody = ChangePageSettingsRequest
+
+export type ChangePageSettingsBody = zod.input<typeof ChangePageSettingsBody>;
+export type ChangePageSettingsBodyOutput = zod.output<typeof ChangePageSettingsBody>;
+
+export const ChangePageSettingsResponse = zod.void()
+
+export type ChangePageSettingsResponse = zod.input<typeof ChangePageSettingsResponse>;
+export type ChangePageSettingsResponseOutput = zod.output<typeof ChangePageSettingsResponse>;
+
+
 /**
  * Gives the groups of letters, combinations, words, numbers and symbols for the word list in use.
  * @summary Show what can be trained

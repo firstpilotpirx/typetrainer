@@ -11,6 +11,8 @@ use super::show_practice_handler::show_practice;
 use super::show_results_handler::show_results;
 use super::start_test_handler::start_test;
 use super::start_timed_test_handler::start_timed_test;
+use crate::adapters::primary::pagesettings::http::change_page_settings_handler::change_page_settings;
+use crate::adapters::primary::pagesettings::http::show_page_settings_handler::show_page_settings;
 use crate::adapters::primary::weakspot::http::show_mistakes_handler::show_mistakes;
 use crate::adapters::primary::weakspot::http::show_test_weak_spots_handler::show_test_weak_spots;
 use crate::adapters::primary::weakspot::http::show_weak_spots_handler::show_weak_spots;
@@ -19,6 +21,10 @@ use crate::core::application::typing_use_cases::TypingUseCases;
 /// Every call about typing tests.
 pub(crate) fn routes(cases: Arc<TypingUseCases>) -> Router {
     Router::new()
+        .route(
+            "/api/page-settings",
+            get(show_page_settings).put(change_page_settings),
+        )
         .route("/api/practice", get(show_practice))
         .route("/api/practice/mistakes", get(show_mistakes))
         .route("/api/tests", post(start_test))

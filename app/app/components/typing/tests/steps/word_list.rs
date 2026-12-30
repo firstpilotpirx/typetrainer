@@ -83,7 +83,7 @@ fn name_file(world: &mut TypingWorld, text: Option<&str>) {
         std::fs::write(&file, text).unwrap();
     }
     world.words_file = Some(file);
-    world.folder = Some(folder);
+    world.storage.folder = Some(folder);
 }
 
 #[when("the user starts the trainer")]
@@ -117,6 +117,7 @@ pub(super) async fn start_in_memory(world: &mut TypingWorld) {
         words: Arc::new(FakeWordListRepository(world.list.clone())),
         journal: journal(&world.recent),
         random: Arc::new(FakeRandomService::default()),
+        page_settings: world.storage.page_settings.clone(),
     };
     world.started = Some(TypingConfig::connect(ports).await);
 }

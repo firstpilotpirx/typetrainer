@@ -6,10 +6,11 @@ use super::routes;
 use crate::lib_test::use_cases;
 
 #[tokio::test]
-async fn every_call_has_one_method() {
+async fn every_call_takes_only_its_methods() {
     let router = routes(use_cases());
 
     for path in [
+        "page-settings",
         "practice",
         "practice/mistakes",
         "tests",

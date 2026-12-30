@@ -12,9 +12,9 @@ Needs: none
 Files: `app/app/components/typing/`, `api/`, `frontend/frontend/src/shared/api/`
 Needs: 1
 
-- [ ] 2.1 Red: slice and component scenarios "First start", "Changed on the page", "File of page choices is damaged", "Choice cannot be kept" and "Kept after a restart"
-- [ ] 2.2 Green: the two calls and the file; generate `api/openapi.yaml` and the schemas again
-- [ ] 2.3 Commit the group
+- [x] 2.1 Red: slice and component scenarios "First start", "Changed on the page", "File of page choices is damaged", "Choice cannot be kept" and "Kept after a restart"
+- [x] 2.2 Green: the two calls and the file; generate `api/openapi.yaml` and the schemas again
+- [x] 2.3 Commit the group
 
 ## 3. Typing screen
 

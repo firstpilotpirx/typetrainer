@@ -4,6 +4,8 @@
 mod call_json;
 #[path = "fake_journal_repository.rs"]
 mod fake_journal_repository;
+#[path = "fake_page_settings_repository.rs"]
+mod fake_page_settings_repository;
 #[path = "fake_random_service.rs"]
 mod fake_random_service;
 #[path = "fake_word_list_repository.rs"]
@@ -18,6 +20,7 @@ use typing::{TypingConfig, TypingPorts};
 
 use call_json::call_json;
 pub(crate) use fake_journal_repository::FakeJournalRepository;
+use fake_page_settings_repository::FakePageSettingsRepository;
 use fake_random_service::FakeRandomService;
 use fake_word_list_repository::FakeWordListRepository;
 
@@ -28,6 +31,7 @@ pub(crate) async fn trainer(journal: &Arc<FakeJournalRepository>) -> Router {
         words: Arc::new(FakeWordListRepository(vec!["their".to_owned()])),
         journal: journal.clone(),
         random: Arc::new(FakeRandomService::default()),
+        page_settings: Arc::new(FakePageSettingsRepository::default()),
     };
     TypingConfig::connect(ports).await.unwrap()
 }

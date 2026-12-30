@@ -6,6 +6,7 @@ pub(crate) mod key_batch_value_object;
 pub(crate) mod key_event_value_object;
 pub(crate) mod key_kind_enum;
 pub(crate) mod key_place_value_object;
+pub(crate) mod page_settings_value_object;
 pub(crate) mod practice;
 pub(crate) mod random_order_domain_service;
 pub(crate) mod recent_words_value_object;

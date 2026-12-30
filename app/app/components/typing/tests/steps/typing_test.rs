@@ -1,19 +1,15 @@
-use std::sync::Arc;
-
 use axum::http::{Method, StatusCode};
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
-use typing::{TypingConfig, TypingPorts};
 
+use super::word_list::{made_up, start_in_memory};
 use crate::TypingWorld;
-use crate::support::{
-    call_json::call_json, fake_journal_repository::FakeJournalRepository,
-    fake_random_service::FakeRandomService, fake_word_list_repository::FakeWordListRepository,
-    typist::WORDS_IN_LINE,
-};
+use crate::support::{call_json::call_json, typist::WORDS_IN_LINE};
 
 /// The day of a test when it does not matter.
 pub(super) const DAY: &str = "2026-01-31";
+/// Enough words for a test of 60 seconds.
+const WORDS: usize = 400;
 const SECONDS: u32 = 60;
 const SECOND_MS: u32 = 1_000;
 const STEP_MS: u32 = 250;
@@ -34,13 +30,8 @@ pub(super) async fn call(
 
 #[given(expr = "a test of {int} seconds")]
 async fn new_test(world: &mut TypingWorld, seconds: u32) {
-    let words = (0..400).map(|number| format!("word{number}")).collect();
-    let ports = TypingPorts {
-        words: Arc::new(FakeWordListRepository(words)),
-        journal: Arc::new(FakeJournalRepository::default()),
-        random: Arc::new(FakeRandomService::default()),
-    };
-    world.started = Some(TypingConfig::connect(ports).await);
+    world.list = made_up(WORDS);
+    start_in_memory(world).await;
     begin_seconds(world, seconds).await;
 }
 
