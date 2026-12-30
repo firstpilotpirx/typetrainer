@@ -9,7 +9,8 @@ use crate::lib_test::use_cases;
 async fn a_choice_reaches_the_kept_ones() {
     let cases = use_cases();
     let request = ChangePageSettingsRequest {
-        enter_at_line_end: true,
+        enter_at_line_end: Some(true),
+        ..<_>::default()
     };
 
     let status = change_page_settings(State(cases.clone()), Ok(Json(request))).await;

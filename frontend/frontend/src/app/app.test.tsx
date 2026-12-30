@@ -22,6 +22,7 @@ const weakSpots = {
   words: none,
   symbols: none,
   mixed_up: [],
+  keyboard_letters: [],
 };
 const inGroup = (id: string) => ({ id, mistakes: none });
 const mistakes = {
@@ -40,7 +41,7 @@ function trainer(url: string, request?: RequestInit): Response {
   if (url === "/api/page-settings") {
     return request?.method === "PUT"
       ? new Response(null, { status: 204 })
-      : Response.json({ enter_at_line_end: false });
+      : Response.json({ enter_at_line_end: false, keyboard: "standard", layout: "qwerty" });
   }
   if (url === "/api/timed-tests") return Response.json({ id: "0".repeat(32), seconds: 60, words: ["their", "house"] });
   if (url === "/api/practice") return Response.json(practice);

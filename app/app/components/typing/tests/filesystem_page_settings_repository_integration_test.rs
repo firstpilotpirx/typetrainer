@@ -9,31 +9,43 @@ mod file_rights;
 
 use std::path::Path;
 
+use axum::Router;
 use axum::http::{Method, StatusCode};
 use built_in_trainer::{built_in_trainer as trainer, call_json};
 use file_rights::{rights, set_rights};
 use serde_json::{Value, json};
 
+const ADDRESS: &str = "/api/page-settings";
+const ROUNDS: usize = 20;
 const FILE: &str = "page-settings.yaml";
-const ON: &str = "enter_at_line_end: true\n";
+const ON: &str = "enter_at_line_end: true\nkeyboard: standard\nlayout: qwerty\n";
 
 #[cfg(test)]
 async fn keep(folder: &Path, on: bool) -> StatusCode {
-    let body = json!({ "enter_at_line_end": on }).to_string();
-    let router = trainer(folder).await;
-    call_json(&router, Method::PUT, "/api/page-settings", body)
+    change(&trainer(folder).await, &json!({ "enter_at_line_end": on })).await
+}
+
+#[cfg(test)]
+async fn change(router: &Router, change: &Value) -> StatusCode {
+    call_json(router, Method::PUT, ADDRESS, change.to_string())
         .await
         .0
 }
 
 /// What a trainer that was started again knows.
 #[cfg(test)]
-async fn kept(folder: &Path) -> Value {
+async fn all_kept(folder: &Path) -> Value {
     let router = trainer(folder).await;
     let body = String::new();
-    let (status, answer) = call_json(&router, Method::GET, "/api/page-settings", body).await;
+    let (status, answer) = call_json(&router, Method::GET, ADDRESS, body).await;
     assert_eq!(status, StatusCode::OK, "{answer}");
-    answer["enter_at_line_end"].clone()
+    answer
+}
+
+/// Whether a trainer that was started again asks for Enter.
+#[cfg(test)]
+async fn kept(folder: &Path) -> Value {
+    all_kept(folder).await["enter_at_line_end"].clone()
 }
 
 /// The names of the files in the folder.
@@ -101,4 +113,43 @@ async fn a_choice_that_cannot_be_written_leaves_no_trace() {
     assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
     assert_eq!(kept(folder.path()).await, json!(false));
     assert_eq!(names(folder.path()), ["journal.jsonl", FILE]);
+}
+
+#[tokio::test]
+async fn a_choice_of_a_wrong_type_leaves_the_others() {
+    let folder = tempfile::tempdir().unwrap();
+    let text = "enter_at_line_end: later\nkeyboard: [1]\nlayout: colemak_dh\n";
+    std::fs::write(folder.path().join(FILE), text).unwrap();
+
+    let kept = all_kept(folder.path()).await;
+
+    let expected =
+        json!({ "enter_at_line_end": false, "keyboard": "standard", "layout": "colemak_dh" });
+    assert_eq!(kept, expected);
+}
+
+/// Many rounds, since a lost choice shows only when the two calls meet.
+#[tokio::test(flavor = "multi_thread")]
+async fn two_changes_close_together_lose_nothing() {
+    for _ in 0..ROUNDS {
+        let folder = tempfile::tempdir().unwrap();
+        let router = trainer(folder.path()).await;
+        let calls = [
+            json!({ "enter_at_line_end": true }),
+            json!({ "keyboard": "dactyl_4x6" }),
+            json!({ "layout": "colemak" }),
+        ]
+        .map(|choice| {
+            let router = router.clone();
+            tokio::spawn(async move { change(&router, &choice).await })
+        });
+
+        for call in calls {
+            assert_eq!(call.await.unwrap(), StatusCode::NO_CONTENT);
+        }
+
+        let expected =
+            json!({ "enter_at_line_end": true, "keyboard": "dactyl_4x6", "layout": "colemak" });
+        assert_eq!(all_kept(folder.path()).await, expected);
+    }
 }

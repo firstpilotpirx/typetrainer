@@ -24,6 +24,7 @@ const overAll: WeakSpotReportResponse = {
       { name: "{", what: "symbols", group: "all", right: 85_000 },
     ],
   },
+  keyboard_letters: [],
   mixed_up: [
     { expected: "e", typed: "i", times: 6 },
     { expected: " ", typed: "s", times: 1 },
@@ -35,6 +36,7 @@ const ofThisTest: WeakSpotReportResponse = {
   words: none,
   symbols: none,
   mixed_up: [],
+  keyboard_letters: [],
 };
 
 const fetching = vi.fn<(url: string) => Promise<Response>>();
@@ -121,7 +123,14 @@ it("drops a report that comes after the user switched", async () => {
 });
 
 it("Too few samples in the report", async () => {
-  answerWith({ letters: none, combinations: tooFew, words: tooFew, symbols: tooFew, mixed_up: [] });
+  answerWith({
+    letters: none,
+    combinations: tooFew,
+    words: tooFew,
+    symbols: tooFew,
+    mixed_up: [],
+    keyboard_letters: [],
+  });
   show();
 
   expect(await screen.findByText("No weak spots.")).toBeVisible();

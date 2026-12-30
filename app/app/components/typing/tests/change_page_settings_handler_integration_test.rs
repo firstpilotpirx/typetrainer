@@ -20,7 +20,8 @@ async fn a_wrong_body_is_refused_and_changes_nothing() {
     for body in [
         r#"{"enter_at_line_end":"no"}"#,
         r#"{"enter_at_line_end":false,"colour":"red"}"#,
-        "{}",
+        r#"{"keyboard":"ball"}"#,
+        r#"{"enter_at_line_end":false,"layout":"dvorak"}"#,
         "no json",
     ] {
         let (status, answer) = call_json(&router, Method::PUT, ADDRESS, body.to_owned()).await;
@@ -31,5 +32,21 @@ async fn a_wrong_body_is_refused_and_changes_nothing() {
 
     assert_eq!(taken, (StatusCode::NO_CONTENT, Value::Null));
     let (_, kept) = call_json(&router, Method::GET, ADDRESS, String::new()).await;
-    assert_eq!(kept, json!({ "enter_at_line_end": true }));
+    let expected = json!({ "enter_at_line_end": true, "keyboard": "standard", "layout": "qwerty" });
+    assert_eq!(kept, expected);
+}
+
+#[tokio::test]
+async fn a_change_without_a_choice_changes_nothing() {
+    let folder = tempfile::tempdir().unwrap();
+    let router = built_in_trainer(folder.path()).await;
+    let choices =
+        json!({ "enter_at_line_end": true, "keyboard": "dactyl_3x6", "layout": "colemak" });
+    let (all, _) = call_json(&router, Method::PUT, ADDRESS, choices.to_string()).await;
+
+    let (none, _) = call_json(&router, Method::PUT, ADDRESS, "{}".to_owned()).await;
+
+    assert_eq!([all, none], [StatusCode::NO_CONTENT; 2]);
+    let (_, kept) = call_json(&router, Method::GET, ADDRESS, String::new()).await;
+    assert_eq!(kept, choices);
 }

@@ -16,7 +16,7 @@ async fn nothing_typed_gives_too_few_samples_everywhere() {
     let too_few = json!({ "state": "too_few", "spots": [] });
     let expected = json!({
         "letters": too_few, "combinations": too_few, "words": too_few, "symbols": too_few,
-        "mixed_up": [],
+        "mixed_up": [], "keyboard_letters": [],
     });
     assert_eq!((report_status, report), (StatusCode::OK, expected));
     assert_eq!(mistakes_status, StatusCode::OK);

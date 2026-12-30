@@ -48,9 +48,10 @@ it("finishes a test", async () => {
 });
 
 it("loads the choices made on the page", async () => {
-  const fetching = answerWith(() => Promise.resolve(Response.json({ enter_at_line_end: true })));
+  const kept = { enter_at_line_end: true, keyboard: "standard", layout: "qwerty" };
+  const fetching = answerWith(() => Promise.resolve(Response.json(kept)));
 
-  await expect(trainerCalls.loadPageSettings()).resolves.toEqual({ kind: "done", value: { enter_at_line_end: true } });
+  await expect(trainerCalls.loadPageSettings()).resolves.toEqual({ kind: "done", value: kept });
   expect(fetching).toHaveBeenCalledWith("/api/page-settings", expect.objectContaining({ method: "GET" }));
 });
 

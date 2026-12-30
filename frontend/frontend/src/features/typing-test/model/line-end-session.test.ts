@@ -51,7 +51,7 @@ async function openWithLateChoice() {
   session.open();
   await settle();
   const tell = async () => {
-    answer({ kind: "done", value: { enter_at_line_end: true } });
+    answer({ kind: "done", value: { enter_at_line_end: true, keyboard: "standard", layout: "qwerty" } });
     await settle();
   };
   return { session, tell };

@@ -3,12 +3,12 @@
 Files: `app/app/components/typing/`, `api/`, `frontend/frontend/orval.config.ts`, `frontend/frontend/src/shared/api/`, `frontend/frontend/src/app/`
 Needs: none
 
-- [ ] 1.1 Red: slice and component scenarios "One choice leaves the others", also when only the keyboard is sent, "Choices of an older version", "Unknown keyboard in the file" and "Keyboard kept after a restart"
-- [ ] 1.2 Green: the keyboard and the layout among the page's choices, in the file and in both calls
-- [ ] 1.3 Red: unit tests and slice scenarios "Same share as the weak spot", "Keyboard of this test", "Letter with too few samples" and "Nothing to show yet"
-- [ ] 1.4 Green: `keyboard_letters` in both reports; generate `api/openapi.yaml` and the schemas again
-- [ ] 1.5 Generate the schemas for `zod/mini` and use its types in the client; the tests of the page that exist stay green
-- [ ] 1.6 Commit the group
+- [x] 1.1 Red: slice and component scenarios "One choice leaves the others", also when only the keyboard is sent, "Choices of an older version", "Unknown keyboard in the file" and "Keyboard kept after a restart"
+- [x] 1.2 Green: the keyboard and the layout among the page's choices, in the file and in both calls
+- [x] 1.3 Red: unit tests and slice scenarios "Same share as the weak spot", "Keyboard of this test", "Letter with too few samples" and "Nothing to show yet"
+- [x] 1.4 Green: `keyboard_letters` in both reports; generate `api/openapi.yaml` and the schemas again
+- [x] 1.5 Generate the schemas for `zod/mini` and use its types in the client; the tests of the page that exist stay green
+- [x] 1.6 Commit the group
 
 ## 2. Keyboard on the page
 

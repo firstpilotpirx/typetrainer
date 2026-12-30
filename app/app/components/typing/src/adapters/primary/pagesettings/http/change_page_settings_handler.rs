@@ -18,7 +18,7 @@ use crate::core::application::typing_use_cases::TypingUseCases;
     operation_id = "changePageSettings",
     tag = "page-settings",
     summary = "Keep the choices made on the page",
-    description = "Replaces the kept choices, also for the next starts of the trainer.",
+    description = "Changes the kept choices, also for the next starts of the trainer; one that is left out stays as it is.",
     request_body = ChangePageSettingsRequest,
     responses(
         (status = 204, description = "The choices are kept"),

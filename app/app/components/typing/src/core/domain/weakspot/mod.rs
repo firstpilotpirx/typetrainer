@@ -1,6 +1,7 @@
 //! Weak spots: what is counted in the typed tests and which letters, combinations, words, digits
 //! and symbols need practice.
 
+pub(crate) mod keyboard_letters_domain_service;
 pub(crate) mod mixed_up_pair_value_object;
 pub(crate) mod samples_value_object;
 pub(crate) mod spot_history_value_object;

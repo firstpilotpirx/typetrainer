@@ -17,7 +17,7 @@ paths:
       tags:
       - page-settings
       summary: Show the choices made on the page
-      description: Gives the choices the trainer keeps for the page; without any choice each of them is off.
+      description: Gives the choices the trainer keeps for the page; without any choice a line ends with a space and the keyboard is a standard one with QWERTY.
       operationId: showPageSettings
       responses:
         '200':
@@ -36,7 +36,7 @@ paths:
       tags:
       - page-settings
       summary: Keep the choices made on the page
-      description: Replaces the kept choices, also for the next starts of the trainer.
+      description: Changes the kept choices, also for the next starts of the trainer; one that is left out stays as it is.
       operationId: changePageSettings
       requestBody:
         content:
@@ -495,13 +495,15 @@ components:
   schemas:
     ChangePageSettingsRequest:
       type: object
-      description: The choices to keep.
-      required:
-      - enter_at_line_end
+      description: The choices to keep; one that is left out stays as it is.
       properties:
         enter_at_line_end:
           type: boolean
           description: Whether a line of the text ends with Enter instead of a space.
+        keyboard:
+          $ref: '#/components/schemas/KeyboardRequest'
+        layout:
+          $ref: '#/components/schemas/LayoutRequest'
       additionalProperties: false
     ErrorResponse:
       type: object
@@ -619,6 +621,36 @@ components:
       enum:
       - press
       - release
+    KeyboardRequest:
+      type: string
+      description: The shape of the keyboard; a Dactyl is split and named by its rows and columns.
+      enum:
+      - standard
+      - dactyl_3x5
+      - dactyl_3x6
+      - dactyl_4x6
+    KeyboardResponse:
+      type: string
+      description: The shape of the keyboard; a Dactyl is split and named by its rows and columns.
+      enum:
+      - standard
+      - dactyl_3x5
+      - dactyl_3x6
+      - dactyl_4x6
+    LayoutRequest:
+      type: string
+      description: The places of the letters.
+      enum:
+      - qwerty
+      - colemak
+      - colemak_dh
+    LayoutResponse:
+      type: string
+      description: The places of the letters.
+      enum:
+      - qwerty
+      - colemak
+      - colemak_dh
     MistakesResponse:
       type: object
       description: The mistakes in the groups of every kind, in the order to show.
@@ -677,10 +709,16 @@ components:
       description: The choices made on the page that outlast a start.
       required:
       - enter_at_line_end
+      - keyboard
+      - layout
       properties:
         enter_at_line_end:
           type: boolean
           description: Whether a line of the text ends with Enter instead of a space.
+        keyboard:
+          $ref: '#/components/schemas/KeyboardResponse'
+        layout:
+          $ref: '#/components/schemas/LayoutResponse'
       additionalProperties: false
     PeriodRequest:
       type: string
@@ -1179,9 +1217,17 @@ components:
       - words
       - symbols
       - mixed_up
+      - keyboard_letters
       properties:
         combinations:
           $ref: '#/components/schemas/SpotListResponse'
+        keyboard_letters:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpotRowResponse'
+          description: |-
+            The letters with numbers on the picture of the keyboard, by the alphabet: over all tests
+            those with enough samples, in one test every letter typed in it.
         letters:
           $ref: '#/components/schemas/SpotListResponse'
         mixed_up:

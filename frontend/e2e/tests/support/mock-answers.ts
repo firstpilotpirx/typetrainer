@@ -40,6 +40,7 @@ const WEAK_SPOTS = {
   words: spots("words", "all", ["through", 71, 510], ["another", 78, 450], ["would", 80, 430]),
   symbols: spots("symbols", "all", ["{", 74, 620], ["7", 82, 540], ["@", 85, 580]),
   mixed_up: [mixedUp("e", "i", 6), mixedUp("r", "s", 4), mixedUp("b", "v", 3), mixedUp("{", "[", 2)],
+  keyboard_letters: [],
 };
 
 /** The combination of the picture; alone it looks like a misspelt word to the spelling check. */
@@ -53,7 +54,14 @@ const MISTAKES = {
 };
 
 const NONE = { state: "none", spots: [] };
-const NO_WEAK_SPOTS = { letters: NONE, combinations: NONE, words: NONE, symbols: NONE, mixed_up: [] };
+const NO_WEAK_SPOTS = {
+  letters: NONE,
+  combinations: NONE,
+  words: NONE,
+  symbols: NONE,
+  mixed_up: [],
+  keyboard_letters: [],
+};
 
 const ENTER_LINES = [
   "their house would never change after three",
@@ -63,7 +71,9 @@ const ENTER_LINES = [
 
 /** Makes the trainer answer with the three lines of the pictures with Enter; returns the lines. */
 export async function answerWithEnter(page: Page): Promise<readonly string[]> {
-  await page.route("**/api/page-settings", (route) => route.fulfill({ json: { enter_at_line_end: true } }));
+  await page.route("**/api/page-settings", (route) =>
+    route.fulfill({ json: { enter_at_line_end: true, keyboard: "standard", layout: "qwerty" } }),
+  );
   await page.route("**/api/timed-tests", (route) =>
     route.fulfill({ json: { id: "0".repeat(32), seconds: 60, words: ENTER_LINES.join(" ").split(" ") } }),
   );

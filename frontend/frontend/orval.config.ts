@@ -10,6 +10,7 @@ export default defineConfig({
       override: {
         zod: {
           version: 4,
+          variant: "mini",
           unsupported: "error",
           generateReusableSchemas: true,
           generateCompanionTypes: true,
