@@ -11,11 +11,14 @@ async fn every_call_has_one_method() {
 
     for path in [
         "practice",
+        "practice/mistakes",
         "tests",
         "timed-tests",
         "tests/1/keys",
         "tests/1/finish",
         "tests/1/results",
+        "tests/1/weak-spots",
+        "weak-spots",
     ] {
         let request = Request::delete(format!("/api/{path}"))
             .body(Body::empty())

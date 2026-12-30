@@ -21,8 +21,12 @@ pub(crate) struct StartTestResponse {
 }
 
 impl From<StartTimedTestResponse> for StartTestResponse {
-    fn from(StartTimedTestResponse { id, seconds, words }: StartTimedTestResponse) -> Self {
-        Self { id, seconds, words }
+    fn from(newer: StartTimedTestResponse) -> Self {
+        Self {
+            id: newer.id,
+            seconds: newer.seconds,
+            words: newer.words,
+        }
     }
 }
 

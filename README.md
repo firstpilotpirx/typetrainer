@@ -6,8 +6,8 @@ real English words.
 It runs on your own computer: one program serves the page in the browser and keeps every result in plain files on
 your disk. No account, no cloud.
 
-**Status:** version 0.3 gives the normal test, practice of what you choose, their results and the full record of keys.
-Weak spots and progress over time come next; the requirements are in
+**Status:** version 0.4 gives the normal test, practice of what you choose or of your mistakes, the results with your
+weak spots and the full record of keys. Progress over time comes next; the requirements are in
 [docs/product/requirements.md](docs/product/requirements.md), the planned work in `openspec/changes/`.
 
 ## Install
@@ -47,6 +47,24 @@ Practice in the menu trains one thing at a time:
 A click on single letters, combinations, digits or symbols trains only those. Letters, combinations and symbols begin
 with a short warm-up, then come real words that hold them. Capitals makes about every third word begin with a capital
 letter. Rows and hands are those of a US keyboard. The words of practice do not count as recent words of normal tests.
+
+My mistakes, beside Random, trains the up to 3 worst mistakes of the chosen group: half of the text after the warm-up
+holds them, the rest is ordinary words, or ordinary numbers in practice of numbers. A group with too few samples or
+without weak spots says so.
+
+### Weak spots
+
+Under the results of a test or practice stand up to 3 weak letters, combinations, words, and numbers and symbols, each
+with its share of right ones and its time, then the letters you mix up. All tests counts the whole journal; This test
+lists what was mistyped in the last one.
+
+Over all tests a spot is weak when less than 95 % of its samples are right, over all of them or over the last 3 days you
+typed it, or when it takes at least one and a half times the average time of its kind. It is judged from 10 samples for
+a letter, 5 for a combination, digit or symbol, and 2 for a word. A corrected mistake still counts. A mistyped spot
+leaves the list once 98 % of it is right over the last 3 days you typed it.
+
+A click on a spot starts practice of that one alone; Practise weak spots trains the listed combinations, or the letters,
+words, symbols or numbers when there is none.
 
 ### Settings
 

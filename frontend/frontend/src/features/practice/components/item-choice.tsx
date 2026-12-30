@@ -17,7 +17,7 @@ export function ItemChoice({ items, chosen, onToggle }: ItemChoiceProps) {
           key={item}
           type="button"
           aria-pressed={chosen.includes(item)}
-          className={`cursor-pointer rounded-tile border py-1.25 font-tile text-large lg:text-tile ${lookOf(chosen.includes(item))}`}
+          className={`cursor-pointer rounded-tile border py-2 font-code text-large lg:text-tile ${lookOf(chosen.includes(item))}`}
           onClick={() => {
             onToggle(item);
           }}

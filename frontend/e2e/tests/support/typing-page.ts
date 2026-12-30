@@ -70,6 +70,13 @@ export class TypingPage {
     await this.page.keyboard.type(letters);
   }
 
+  /** Types as many of the first letters of a new text, changed by `mistype`, ends the test and waits for its results. */
+  async finishWithMistakes(count: number, mistype: (text: string) => string): Promise<void> {
+    await this.type(mistype((await this.letters()).slice(0, count)));
+    await this.page.keyboard.press("Escape");
+    await expect(this.figure("Speed")).toBeVisible();
+  }
+
   /** Types letters, then a wrong one, removes it and types on. */
   async typeWithBackspace(before: string, wrong: string, after: string): Promise<void> {
     await this.type(before + wrong);

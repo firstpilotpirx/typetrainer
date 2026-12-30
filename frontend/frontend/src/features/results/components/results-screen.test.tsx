@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ResultsScreen } from "./results-screen";
 
 const results = {
@@ -13,8 +13,23 @@ const results = {
   ],
 };
 
+function show(onNewTest = vi.fn()) {
+  render(<ResultsScreen test="t1" results={results} onNewTest={onNewTest} onPractise={vi.fn()} />);
+}
+
+beforeEach(() => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(() => new Promise(() => undefined)),
+  );
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 it("shows the three figures as whole numbers", () => {
-  render(<ResultsScreen results={results} onNewTest={vi.fn()} />);
+  show();
 
   expect(screen.getByRole("group", { name: "Speed" })).toHaveTextContent("42wpm");
   expect(screen.getByRole("group", { name: "Accuracy" })).toHaveTextContent("94%");
@@ -22,7 +37,7 @@ it("shows the three figures as whole numbers", () => {
 });
 
 it("draws the speed during the test and tells it in words", () => {
-  render(<ResultsScreen results={results} onNewTest={vi.fn()} />);
+  show();
 
   const chart = screen.getByRole("img", { name: "Speed during the test, 5 s: 48 wpm, 10 s: 36 wpm" });
   expect(chart.querySelectorAll("circle")).toHaveLength(2);
@@ -31,7 +46,7 @@ it("draws the speed during the test and tells it in words", () => {
 
 it("asks for a new test", async () => {
   const onNewTest = vi.fn();
-  render(<ResultsScreen results={results} onNewTest={onNewTest} />);
+  show(onNewTest);
 
   await userEvent.click(screen.getByRole("button", { name: /New test/u }));
 

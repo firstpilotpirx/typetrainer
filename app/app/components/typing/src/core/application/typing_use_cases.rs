@@ -6,8 +6,11 @@ use super::finish_test_use_case::FinishTestUseCase;
 use super::journal_repository::JournalRepository;
 use super::random_service::RandomService;
 use super::record_keys_use_case::RecordKeysUseCase;
+use super::show_mistakes_use_case::ShowMistakesUseCase;
 use super::show_practice_use_case::ShowPracticeUseCase;
 use super::show_results_use_case::ShowResultsUseCase;
+use super::show_test_weak_spots_use_case::ShowTestWeakSpotsUseCase;
+use super::show_weak_spots_use_case::ShowWeakSpotsUseCase;
 use super::start_test_use_case::StartTestUseCase;
 use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
 use crate::core::domain::test_history_aggregate_root::TestHistoryAggregateRoot;
@@ -21,6 +24,9 @@ pub(crate) struct TypingUseCases {
     pub(crate) finish: FinishTestUseCase,
     pub(crate) show: ShowResultsUseCase,
     pub(crate) practice: ShowPracticeUseCase,
+    pub(crate) mistakes: ShowMistakesUseCase,
+    pub(crate) weak_spots: ShowWeakSpotsUseCase,
+    pub(crate) test_weak_spots: ShowTestWeakSpotsUseCase,
 }
 
 impl TypingUseCases {
@@ -40,9 +46,12 @@ impl TypingUseCases {
                 random,
             ),
             record: RecordKeysUseCase::new(Arc::clone(&history), Arc::clone(&journal)),
-            finish: FinishTestUseCase::new(Arc::clone(&history), journal),
-            show: ShowResultsUseCase::new(history),
-            practice: ShowPracticeUseCase::new(catalogue),
+            finish: FinishTestUseCase::new(Arc::clone(&history), Arc::clone(&journal)),
+            show: ShowResultsUseCase::new(Arc::clone(&history)),
+            practice: ShowPracticeUseCase::new(Arc::clone(&catalogue)),
+            mistakes: ShowMistakesUseCase::new(catalogue, Arc::clone(&history)),
+            weak_spots: ShowWeakSpotsUseCase::new(Arc::clone(&history)),
+            test_weak_spots: ShowTestWeakSpotsUseCase::new(history, journal),
         }
     }
 }

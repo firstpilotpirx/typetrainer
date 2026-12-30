@@ -1,6 +1,6 @@
 //! When a test began.
 
-use jiff::Timestamp;
+use jiff::{Timestamp, civil::Date};
 
 /// The date and time of the first letter, with the offset of the user's time zone.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -12,6 +12,14 @@ impl StartTimeValueObject {
     pub fn from_text(text: &str) -> Option<Self> {
         let time = text.parse::<Timestamp>();
         time.is_ok().then(|| Self(text.to_owned()))
+    }
+
+    /// The day the user saw on the calendar.
+    pub(crate) fn day(&self) -> Date {
+        self.0
+            .trim_end_matches(['Z', 'z'])
+            .parse()
+            .unwrap_or_default()
     }
 
     #[must_use]

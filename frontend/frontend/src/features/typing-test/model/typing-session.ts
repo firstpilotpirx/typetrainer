@@ -16,6 +16,8 @@ export interface TypingView {
   readonly test: ShownTest | undefined;
   /** The results of the last test, until the next one comes. */
   readonly results: ResultsResponse | undefined;
+  /** The id of the last test with results. */
+  readonly finished: string | undefined;
   /** The chosen length of the tests, in seconds. */
   readonly seconds: number;
   /** What is trained; nothing in a normal test. */
@@ -33,6 +35,7 @@ export class TypingSession {
   private view: TypingView = {
     test: undefined,
     results: undefined,
+    finished: undefined,
     seconds: USUAL_LENGTH,
     practice: undefined,
     resting: false,
@@ -42,6 +45,8 @@ export class TypingSession {
   private readonly listeners = new Set<() => void>();
   private test: TypedTest | undefined;
   private deliveries: readonly TestDelivery[] = [];
+  /** What every new text is asked with; the shown practice also names what the trainer picked. */
+  private asked: PracticeRequest | undefined;
   /** Counts the wishes for a test, so an answer to an earlier wish is dropped. */
   private wish = 0;
   /** The last wish has no test yet. */
@@ -83,6 +88,7 @@ export class TypingSession {
 
   /** Begins with tests of this practice, or with normal ones. */
   start(practice?: PracticeRequest): void {
+    this.asked = practice;
     this.change({ practice, resting: false });
     this.newTest();
   }
@@ -137,7 +143,7 @@ export class TypingSession {
   private async load(): Promise<void> {
     const { wish } = this;
     this.loading = true;
-    const outcome = await this.calls.startTest(this.view.seconds, this.view.practice);
+    const outcome = await this.calls.startTest(this.view.seconds, this.asked);
     if (wish !== this.wish) return;
     this.loading = false;
     if (outcome.kind === "done") {
@@ -155,13 +161,15 @@ export class TypingSession {
       onResults: (results) => {
         if (typed !== this.test) return;
         this.test = undefined;
-        this.change({ results, test: undefined });
+        this.change({ results, finished: test.id, test: undefined });
       },
     });
-    const typed = new TypedTest(test, delivery, this.clock, this.view.practice);
+    const { trained } = test;
+    const practice = this.asked && trained ? { ...this.asked, chosen: trained } : this.asked;
+    const typed = new TypedTest(test, delivery, this.clock, practice);
     this.test = typed;
     this.deliveries = [...this.deliveries.filter(({ settled }) => !settled), delivery];
-    this.change({ test: typed.show(), results: undefined });
+    this.change({ practice, test: typed.show(), results: undefined });
   }
 
   private deliver(): void {

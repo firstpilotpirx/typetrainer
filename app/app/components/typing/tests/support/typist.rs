@@ -4,7 +4,7 @@ use serde_json::{Value, json};
 
 /// The time between the press and the release of a key.
 const HOLD_MS: u32 = 20;
-const WRONG: &str = "#";
+const WRONG: char = '#';
 
 /// Knows the text, the place of the cursor and every key so far.
 #[derive(Debug, Default)]
@@ -13,6 +13,8 @@ pub(crate) struct Typist {
     cursor: usize,
     mistakes: Vec<usize>,
     keys: Vec<Value>,
+    /// When `write` types its next letter.
+    clock_ms: u32,
 }
 
 impl Typist {
@@ -30,12 +32,33 @@ impl Typist {
 
     /// Presses and releases the letter of the cursor, or a wrong one.
     pub(crate) fn letter(&mut self, at_ms: u32, right: bool) {
-        let expected = self.text[self.cursor].0.to_string();
-        self.press(at_ms, if right { &expected } else { WRONG });
-        if !right {
+        let expected = self.text[self.cursor].0;
+        self.put(at_ms, if right { expected } else { WRONG });
+    }
+
+    fn put(&mut self, at_ms: u32, letter: char) {
+        self.press(at_ms, &letter.to_string());
+        if letter != self.text[self.cursor].0 {
             self.mistakes.push(self.cursor);
         }
         self.cursor += 1;
+    }
+
+    /// Goes on typing these letters, one per `gap_ms`; `⌫` takes the letter before back.
+    pub(crate) fn write(&mut self, typed: &str, gap_ms: u32) {
+        for letter in typed.chars() {
+            if letter == '⌫' {
+                self.backspace(self.clock_ms);
+            } else {
+                self.put(self.clock_ms, letter);
+            }
+            self.clock_ms += gap_ms;
+        }
+    }
+
+    /// Lets the next letter of `write` come so much later.
+    pub(crate) fn wait(&mut self, pause_ms: u32) {
+        self.clock_ms += pause_ms;
     }
 
     /// Empties the place before the cursor.

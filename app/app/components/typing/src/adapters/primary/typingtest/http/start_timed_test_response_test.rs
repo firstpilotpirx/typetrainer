@@ -1,21 +1,31 @@
+use serde_json::{Value, json};
+
 use super::StartTimedTestResponse;
-use crate::core::domain::test_id_value_object::TestIdValueObject;
-use crate::core::domain::test_words_value_object::TestWordsValueObject;
-use crate::core::domain::typing_test_entity::TypingTestEntity;
-use crate::lib_test::length;
+use crate::core::domain::practice::practice_choice_value_object::PracticeChoiceValueObject;
+use crate::core::domain::practice::practice_kind_enum::PracticeKindEnum;
+use crate::lib_test::{MINUTE, practice, test_of};
+
+fn answer(practice: Option<PracticeChoiceValueObject>) -> Value {
+    serde_json::to_value(StartTimedTestResponse::from(&test_of(practice))).unwrap()
+}
 
 #[test]
 fn the_answer_holds_the_test() {
-    let id = TestIdValueObject::from_numbers(0, 1);
-    let words = TestWordsValueObject::new(vec!["their".to_owned()]);
-    let test = TypingTestEntity::new(id, length(60), words, None);
-
-    let answer = serde_json::to_value(StartTimedTestResponse::from(&test)).unwrap();
-
-    let expected = serde_json::json!({
+    let expected = json!({
         "id": "00000000000000000000000000000001",
-        "seconds": 60,
+        "seconds": MINUTE,
         "words": ["their"],
     });
-    assert_eq!(answer, expected);
+    assert_eq!(answer(None), expected);
+}
+
+#[test]
+fn only_practice_by_mistakes_tells_what_is_trained() {
+    let choice = practice(PracticeKindEnum::Letters, "all", &["r", "b"]);
+
+    assert_eq!(answer(Some(choice.clone())).get("trained"), None);
+    assert_eq!(
+        answer(Some(choice.by_mistakes()))["trained"],
+        json!(["r", "b"])
+    );
 }

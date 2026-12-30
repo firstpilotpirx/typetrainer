@@ -9,6 +9,7 @@ use serde_json::{Value, json};
 use typing::StartTypingError;
 
 use super::practice::begin_practice;
+use super::practice_by_mistakes::mistype_r_and_b;
 use super::typing_test::{begin_test, call, end_test, send_keys};
 use super::word_list::start_trainer;
 use crate::{TypingWorld, journal_folder};
@@ -130,25 +131,60 @@ fn old_results(world: &mut TypingWorld) {
     assert_eq!(world.results, before);
 }
 
+/// Shows a new practice, unless one by mistakes is shown already.
 #[when("the user types in it")]
 async fn types_practice(world: &mut TypingWorld) {
-    start_trainer(world).await;
-    begin_practice(world).await;
+    if world.practice.trained.is_empty() {
+        start_trainer(world).await;
+        begin_practice(world).await;
+    }
     type_right(world, 0..4);
     send_keys(world).await;
 }
 
-#[then("the journal names that test practice of the letters \"r\" and \"b\"")]
-fn names_practice(world: &mut TypingWorld) {
+/// What the journal says was trained in the present test.
+fn recorded_practice(world: &mut TypingWorld) -> Value {
     let mut begun = lines(world);
-    begun.retain(|line| line["type"] == "test_started");
+    begun.retain(|line| line["type"] == "test_started" && line["test"] == world.id.as_str());
 
     assert_eq!(begun.len(), 1);
-    assert_eq!(begun[0]["test"], world.id.as_str());
     assert_eq!(begun[0]["mode"], "practice");
+    begun[0]["practice"].take()
+}
+
+#[then("the journal names that test practice of the letters \"r\" and \"b\"")]
+fn names_practice(world: &mut TypingWorld) {
     let practice =
         json!({ "what": "letters", "group": "all", "chosen": ["r", "b"], "capitals": false });
-    assert_eq!(begun[0]["practice"], practice);
+    assert_eq!(recorded_practice(world), practice);
+}
+
+/// Practice by mistakes after a test in which "r" and "b" were the worst letters.
+#[given("the trainer picked \"r\" and \"b\" for practice of letters by mistakes")]
+async fn picked(world: &mut TypingWorld) {
+    start_trainer(world).await;
+    mistype_r_and_b(world).await;
+    world
+        .practice
+        .choose("letters by mistakes".parse().unwrap());
+    begin_practice(world).await;
+    assert_eq!(world.practice.trained, ["r", "b"]);
+}
+
+#[given("practice by mistakes of \"r\" and \"b\" is shown and the trainer is started again")]
+async fn picked_before_a_restart(world: &mut TypingWorld) {
+    picked(world).await;
+    start_trainer(world).await;
+}
+
+#[then("the journal names that test practice by mistakes of the letters \"r\" and \"b\"")]
+#[then("the journal still names \"r\" and \"b\" as trained")]
+fn names_mistakes(world: &mut TypingWorld) {
+    let practice = json!({
+        "what": "letters", "group": "all", "chosen": ["r", "b"], "capitals": false,
+        "by": "mistakes",
+    });
+    assert_eq!(recorded_practice(world), practice);
 }
 
 #[given("the user is typing a test")]

@@ -12,14 +12,18 @@ const PLACES = [
 
 /** The present test, or the results of the last one. */
 function TestOrResults({ view, session }: ReturnType<typeof useTyping>) {
-  const { test, results, seconds, practice } = view;
+  const { test, results, finished, seconds, practice } = view;
   return (
     <>
-      {results !== undefined && (
+      {results !== undefined && finished !== undefined && (
         <ResultsScreen
+          test={finished}
           results={results}
           onNewTest={() => {
             session.newTest();
+          }}
+          onPractise={(chosen) => {
+            session.start(chosen);
           }}
         />
       )}
@@ -41,7 +45,7 @@ function TestOrResults({ view, session }: ReturnType<typeof useTyping>) {
 export function App() {
   const { view, session } = useTyping(systemClock);
   const { results, practice, resting } = view;
-  const { choice, setChoice, groups, ...calls } = usePractice(resting);
+  const { choice, setChoice, groups, mistakes, ...calls } = usePractice(resting);
   const silent = view.silent || calls.silent;
   const trouble = view.trouble ?? calls.trouble;
   const isPractice = resting || practice !== undefined;
@@ -63,6 +67,7 @@ export function App() {
           <PracticeScreen
             choice={choice}
             groups={groups}
+            mistakes={mistakes}
             onChange={setChoice}
             onStart={() => {
               session.start(practiceRequest(choice));

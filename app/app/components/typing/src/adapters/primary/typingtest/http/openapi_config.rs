@@ -12,10 +12,14 @@ use utoipa::OpenApi;
         super::record_keys_handler::record_keys,
         super::finish_test_handler::finish_test,
         super::show_results_handler::show_results,
+        crate::adapters::primary::weakspot::http::show_mistakes_handler::show_mistakes,
+        crate::adapters::primary::weakspot::http::show_weak_spots_handler::show_weak_spots,
+        crate::adapters::primary::weakspot::http::show_test_weak_spots_handler::show_test_weak_spots,
     ),
     tags(
         (name = "tests", description = "Typing tests, their keys and their results"),
         (name = "practice", description = "What can be trained"),
+        (name = "weak-spots", description = "What the user often mistypes"),
     )
 )]
 pub(crate) struct OpenapiConfig;

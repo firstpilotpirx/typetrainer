@@ -16,7 +16,7 @@ export function OptionRow<Id extends string>({ label, options, chosen, onChoose 
         <ChoiceOption
           key={id}
           group={label}
-          look="flat"
+          look="tall"
           label={name}
           checked={id === chosen}
           onChange={() => {

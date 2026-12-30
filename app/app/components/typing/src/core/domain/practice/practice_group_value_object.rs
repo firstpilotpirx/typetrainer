@@ -54,6 +54,18 @@ impl PracticeGroupValueObject {
         self.kind == kind && self.id == id
     }
 
+    /// Whether a spot of the kind belongs to the group. For combinations only the size counts, so
+    /// a rare one belongs too.
+    pub(crate) fn takes(&self, name: &str) -> bool {
+        match self.kind {
+            PracticeKindEnum::Letters | PracticeKindEnum::Numbers | PracticeKindEnum::Symbols => {
+                self.items.iter().any(|item| item == name)
+            }
+            PracticeKindEnum::Combinations => self.id == name.chars().count().to_string(),
+            PracticeKindEnum::Words => !self.rule.words(&[name.to_owned()], &[], &[]).is_empty(),
+        }
+    }
+
     /// The chosen items, or all of the group when none is chosen.
     pub(crate) fn trained<'a>(
         &'a self,

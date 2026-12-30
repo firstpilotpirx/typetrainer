@@ -5,12 +5,13 @@ use std::sync::{Arc, Mutex, PoisonError};
 use super::random_error::RandomError;
 use super::random_service::RandomService;
 use super::start_test_error::StartTestError;
+use crate::core::domain::practice::mistake_text_domain_service::MistakeTextDomainService;
 use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
 use crate::core::domain::practice::practice_choice_value_object::PracticeChoiceValueObject;
 use crate::core::domain::practice::practice_error::PracticeError;
 use crate::core::domain::practice::practice_text_domain_service::PracticeTextDomainService;
+use crate::core::domain::practice::practice_way_enum::PracticeWayEnum;
 use crate::core::domain::random_order_domain_service::RandomOrderDomainService;
-use crate::core::domain::recent_words_value_object::RecentWordsValueObject;
 use crate::core::domain::test_history_aggregate_root::TestHistoryAggregateRoot;
 use crate::core::domain::test_id_value_object::TestIdValueObject;
 use crate::core::domain::test_length_value_object::TestLengthValueObject;
@@ -51,24 +52,55 @@ impl StartTestUseCase {
         let id = self.new_id()?;
         let mut order = RandomOrderDomainService::new(self.random.number()?);
         let mut history = self.history.lock().unwrap_or_else(PoisonError::into_inner);
-        let words = self.words(practice.as_ref(), length, history.recent(), &mut order)?;
+        let (practice, words) = self.write(practice, length, &history, &mut order)?;
         let test = TypingTestEntity::new(id, length, words, practice);
         history.offer(test.clone());
         Ok(test)
     }
 
-    fn words(
+    /// The practice with everything it trains, and the words of the test.
+    fn write(
         &self,
-        practice: Option<&PracticeChoiceValueObject>,
+        practice: Option<PracticeChoiceValueObject>,
         length: TestLengthValueObject,
-        recent: &RecentWordsValueObject,
+        history: &TestHistoryAggregateRoot,
         order: &mut RandomOrderDomainService,
-    ) -> Result<TestWordsValueObject, PracticeError> {
+    ) -> Result<(Option<PracticeChoiceValueObject>, TestWordsValueObject), PracticeError> {
         let count = length.word_count();
-        match practice {
-            Some(choice) => PracticeTextDomainService::write(&self.catalogue, choice, count, order),
-            None => Ok(WordChoicePolicy::choose(&self.list, recent, count, order)),
+        let Some(choice) = practice else {
+            let words = WordChoicePolicy::choose(&self.list, history.recent(), count, order);
+            return Ok((None, words));
+        };
+        let choice = self.with_mistakes(choice, history)?;
+        let words = match choice.way() {
+            PracticeWayEnum::Random => {
+                PracticeTextDomainService::write(&self.catalogue, &choice, count, order)?
+            }
+            PracticeWayEnum::Mistakes => {
+                MistakeTextDomainService::write(&self.catalogue, &choice, count, order)?
+            }
+        };
+        Ok((Some(choice), words))
+    }
+
+    /// Picks the worst mistakes of the group for practice by mistakes that names none.
+    fn with_mistakes(
+        &self,
+        choice: PracticeChoiceValueObject,
+        history: &TestHistoryAggregateRoot,
+    ) -> Result<PracticeChoiceValueObject, PracticeError> {
+        if choice.way() == PracticeWayEnum::Random || !choice.chosen().is_empty() {
+            return Ok(choice);
         }
+        let mistakes = history.spots().mistakes(self.catalogue.group(&choice)?);
+        let names = mistakes.spots().iter().map(|spot| spot.name().to_owned());
+        let picked: Vec<String> = names.collect();
+        if picked.is_empty() {
+            return Err(PracticeError::NoMistakes {
+                group: choice.group().to_owned(),
+            });
+        }
+        Ok(choice.of_items(picked))
     }
 
     fn new_id(&self) -> Result<TestIdValueObject, RandomError> {

@@ -7,7 +7,7 @@ info:
   license:
     name: MIT OR Apache-2.0
     identifier: MIT OR Apache-2.0
-  version: 0.3.0
+  version: 0.4.0
 servers:
 - url: /
   description: The running trainer
@@ -26,6 +26,26 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PracticeResponse'
+        '403':
+          description: Another site made the call
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/practice/mistakes:
+    get:
+      tags:
+      - practice
+      summary: Show what practice by mistakes trains
+      description: Gives the worst mistakes of the user for every group of practice, over all finished tests.
+      operationId: showMistakes
+      responses:
+        '200':
+          description: The mistakes of the groups
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MistakesResponse'
         '403':
           description: Another site made the call
           content:
@@ -218,6 +238,46 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /api/tests/{id}/weak-spots:
+    get:
+      tags:
+      - weak-spots
+      summary: Show the weak spots of one test
+      description: Gives the mistakes of one finished test only; no list of it is in the state too_few.
+      operationId: showTestWeakSpots
+      parameters:
+      - name: id
+        in: path
+        description: The id of the test
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-f]{32}$
+      responses:
+        '200':
+          description: The report of the test
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeakSpotReportResponse'
+        '403':
+          description: The call came from another site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: No such test was finished
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: The journal cannot be read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/timed-tests:
     post:
       tags:
@@ -256,6 +316,26 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /api/weak-spots:
+    get:
+      tags:
+      - weak-spots
+      summary: Show the weak spots
+      description: Gives the letters, combinations, words and symbols the user is weak in, and the letters mixed up, over all finished tests.
+      operationId: showWeakSpots
+      responses:
+        '200':
+          description: The report
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeakSpotReportResponse'
+        '403':
+          description: The call came from another site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 components:
   schemas:
     ErrorResponse:
@@ -282,6 +362,19 @@ components:
           minimum: 0
         ended:
           $ref: '#/components/schemas/TestEndRequest'
+      additionalProperties: false
+    GroupMistakesResponse:
+      type: object
+      description: A group of practice with the worst mistakes of the user in it.
+      required:
+      - id
+      - mistakes
+      properties:
+        id:
+          type: string
+          description: The name of the group in the calls.
+        mistakes:
+          $ref: '#/components/schemas/SpotListResponse'
       additionalProperties: false
     KeyEventRequest:
       type: object
@@ -337,6 +430,59 @@ components:
       enum:
       - press
       - release
+    MistakesResponse:
+      type: object
+      description: The mistakes in the groups of every kind, in the order to show.
+      required:
+      - letters
+      - combinations
+      - words
+      - numbers
+      - symbols
+      properties:
+        combinations:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupMistakesResponse'
+        letters:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupMistakesResponse'
+        numbers:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupMistakesResponse'
+        symbols:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupMistakesResponse'
+        words:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupMistakesResponse'
+      additionalProperties: false
+    MixedUpPairResponse:
+      type: object
+      description: A letter of the text and what the user typed for it.
+      required:
+      - expected
+      - typed
+      - times
+      properties:
+        expected:
+          type: string
+          description: The letter of the text; it can be a space.
+          minLength: 1
+        times:
+          type: integer
+          format: int32
+          description: How often this happened.
+          minimum: 1
+        typed:
+          type: string
+          description: The letter that was typed; it can be a space.
+          minLength: 1
+      additionalProperties: false
     PracticeGroupResponse:
       type: object
       description: A group of things to train together.
@@ -366,6 +512,15 @@ components:
       - words
       - numbers
       - symbols
+    PracticeKindResponse:
+      type: string
+      description: The kind of practice that trains the spot.
+      enum:
+      - letters
+      - combinations
+      - words
+      - numbers
+      - symbols
     PracticeRequest:
       type: object
       description: The choice of the user.
@@ -375,6 +530,9 @@ components:
       - chosen
       - capitals
       properties:
+        by:
+          $ref: '#/components/schemas/PracticeWayRequest'
+          description: Practice by mistakes trains the chosen items, or the worst mistakes of the group.
         capitals:
           type: boolean
           description: Words begin with a capital letter now and then; not for numbers and symbols.
@@ -425,6 +583,12 @@ components:
             $ref: '#/components/schemas/PracticeGroupResponse'
           description: Words by their length.
       additionalProperties: false
+    PracticeWayRequest:
+      type: string
+      description: 'Who picks what is trained: the user or the user''s mistakes.'
+      enum:
+      - random
+      - mistakes
     RecordKeysRequest:
       type: object
       description: The keys the trainer has not confirmed yet.
@@ -492,6 +656,29 @@ components:
           description: Words per minute.
           minimum: 0
       additionalProperties: false
+    SpotListResponse:
+      type: object
+      description: Up to 3 weak spots.
+      required:
+      - state
+      - spots
+      properties:
+        spots:
+          type: array
+          items:
+            $ref: '#/components/schemas/WeakSpotResponse'
+          description: The weakest first; only a list in the state `found` has any.
+          maxItems: 3
+        state:
+          $ref: '#/components/schemas/SpotListStateResponse'
+      additionalProperties: false
+    SpotListStateResponse:
+      type: string
+      description: 'Whether there are weak spots: `none` with enough samples, `too_few` without them.'
+      enum:
+      - found
+      - none
+      - too_few
     StartTestRequest:
       type: object
       description: The wish for a new test.
@@ -568,6 +755,11 @@ components:
           description: 'How long the test lasts: 10 to 300.'
           maximum: 300
           minimum: 10
+        trained:
+          type: array
+          items:
+            type: string
+          description: The mistakes a practice by mistakes trains, the worst first; no other test has them.
         words:
           type: array
           items:
@@ -625,6 +817,62 @@ components:
       enum:
       - time
       - stopped
+    WeakSpotReportResponse:
+      type: object
+      description: What the user often mistypes, over all tests or in one.
+      required:
+      - letters
+      - combinations
+      - words
+      - symbols
+      - mixed_up
+      properties:
+        combinations:
+          $ref: '#/components/schemas/SpotListResponse'
+        letters:
+          $ref: '#/components/schemas/SpotListResponse'
+        mixed_up:
+          type: array
+          items:
+            $ref: '#/components/schemas/MixedUpPairResponse'
+          description: The most frequent pairs of mixed up letters.
+          maxItems: 4
+        symbols:
+          $ref: '#/components/schemas/SpotListResponse'
+          description: Digits and symbols together.
+        words:
+          $ref: '#/components/schemas/SpotListResponse'
+      additionalProperties: false
+    WeakSpotResponse:
+      type: object
+      description: A letter, combination, word, digit or symbol the user often mistypes or types slowly.
+      required:
+      - name
+      - what
+      - group
+      - right
+      properties:
+        delay_ms:
+          type: integer
+          format: int32
+          description: The time of a letter in milliseconds; left out when none was measured.
+          minimum: 0
+        group:
+          type: string
+          description: The id of the group of practice it belongs to.
+        name:
+          type: string
+          description: The letter, combination, word, digit or symbol itself.
+          minLength: 1
+        right:
+          type: integer
+          format: int32
+          description: The share of right ones in thousandths of a percent.
+          maximum: 100000
+          minimum: 0
+        what:
+          $ref: '#/components/schemas/PracticeKindResponse'
+      additionalProperties: false
 tags:
 - name: trainer
   description: The program itself
@@ -632,3 +880,5 @@ tags:
   description: Typing tests, their keys and their results
 - name: practice
   description: What can be trained
+- name: weak-spots
+  description: What the user often mistypes

@@ -31,31 +31,75 @@ impl PracticeTextDomainService {
         order: &mut RandomOrderDomainService,
     ) -> Result<TestWordsValueObject, PracticeError> {
         let (trained, words) = catalogue.find(choice)?;
-        let warm_up = (count / WARM_UP_PART).min(LONGEST_WARM_UP);
-        let mut text = Vec::with_capacity(count);
+        let mut text = Self::warm_up(choice.kind(), trained, count, order);
         match choice.kind() {
-            PracticeKindEnum::Letters => {
-                text = groups(trained, warm_up, order);
+            PracticeKindEnum::Letters
+            | PracticeKindEnum::Combinations
+            | PracticeKindEnum::Words => {
                 fill(&mut text, &words, count, order);
             }
-            PracticeKindEnum::Combinations => {
-                fill(&mut text, trained, warm_up, order);
-                fill(&mut text, &words, count, order);
-            }
-            PracticeKindEnum::Words => fill(&mut text, &words, count, order),
             PracticeKindEnum::Numbers => {
                 text = PracticeNumberDomainService::numbers(trained, count, order);
             }
             PracticeKindEnum::Symbols => {
                 let trained = SymbolPlaceDomainService::with_pairs(trained);
-                text = groups(&trained, warm_up, order);
-                text.extend(with_symbols(&trained, &words, count - warm_up, order));
+                let rest = count - text.len();
+                text.extend(Self::with_symbols(&trained, &words, rest, order));
             }
         }
+        Ok(Self::finish(choice, text, order))
+    }
+
+    /// The begin of a text of so many words: only what is trained.
+    pub(crate) fn warm_up(
+        kind: PracticeKindEnum,
+        trained: &[String],
+        count: usize,
+        order: &mut RandomOrderDomainService,
+    ) -> Vec<String> {
+        let size = (count / WARM_UP_PART).min(LONGEST_WARM_UP);
+        match kind {
+            PracticeKindEnum::Letters => groups(trained, size, order),
+            PracticeKindEnum::Combinations => {
+                let mut text = Vec::new();
+                fill(&mut text, trained, size, order);
+                text
+            }
+            PracticeKindEnum::Symbols => {
+                groups(&SymbolPlaceDomainService::with_pairs(trained), size, order)
+            }
+            PracticeKindEnum::Words | PracticeKindEnum::Numbers => Vec::new(),
+        }
+    }
+
+    /// Random words with one of the symbols each, where writing puts it.
+    pub(crate) fn with_symbols(
+        symbols: &[String],
+        words: &[String],
+        count: usize,
+        order: &mut RandomOrderDomainService,
+    ) -> Vec<String> {
+        let mut plain = Vec::new();
+        fill(&mut plain, words, count * WORDS_PER_SYMBOL, order);
+        let mut plain = plain.into_iter();
+        (0..count)
+            .filter_map(|_| {
+                let symbol = order.pick(symbols)?;
+                Some(SymbolPlaceDomainService::place(symbol, &mut plain, order))
+            })
+            .collect()
+    }
+
+    /// The text with capital letters, when the choice wants them.
+    pub(crate) fn finish(
+        choice: &PracticeChoiceValueObject,
+        mut text: Vec<String>,
+        order: &mut RandomOrderDomainService,
+    ) -> TestWordsValueObject {
         if choice.capitals() {
             capitalize(&mut text, order);
         }
-        Ok(TestWordsValueObject::new(text))
+        TestWordsValueObject::new(text)
     }
 }
 
@@ -71,7 +115,7 @@ fn groups(trained: &[String], count: usize, order: &mut RandomOrderDomainService
 
 /// Goes on with rounds of the words until the text has so many; no word follows itself while there
 /// is another.
-fn fill(
+pub(crate) fn fill(
     text: &mut Vec<String>,
     words: &[String],
     count: usize,
@@ -86,24 +130,6 @@ fn fill(
         text.append(&mut round);
     }
     text.truncate(count);
-}
-
-/// Random words with one of the symbols each, where writing puts it.
-fn with_symbols(
-    symbols: &[String],
-    words: &[String],
-    count: usize,
-    order: &mut RandomOrderDomainService,
-) -> Vec<String> {
-    let mut plain = Vec::new();
-    fill(&mut plain, words, count * WORDS_PER_SYMBOL, order);
-    let mut plain = plain.into_iter();
-    (0..count)
-        .filter_map(|_| {
-            let symbol = order.pick(symbols)?;
-            Some(SymbolPlaceDomainService::place(symbol, &mut plain, order))
-        })
-        .collect()
 }
 
 fn capitalize(text: &mut [String], order: &mut RandomOrderDomainService) {

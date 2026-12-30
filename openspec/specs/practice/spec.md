@@ -26,7 +26,7 @@ Words SHALL come as all, short (up to 4 letters), medium (5 to 7) and long (8 an
 
 #### Scenario: Long words
 
-- **GIVEN** the user chose long words
+- **GIVEN** the user chose long words at random
 - **WHEN** practice starts
 - **THEN** every word of the text has 8 letters or more
 
@@ -43,8 +43,8 @@ the list that hold them.
 
 ### Requirement: Numbers
 
-Numbers SHALL come as all, left hand (1 to 5) and right hand (6 to 0). Their text SHALL hold only numbers of 1 to 4
-trained digits and have no warm-up.
+Numbers SHALL come as all, left hand (1 to 5) and right hand (6 to 0). The text of random practice SHALL
+hold only numbers of 1 to 4 trained digits; no practice of numbers SHALL have a warm-up.
 
 #### Scenario: Numbers of the left hand
 
@@ -55,7 +55,8 @@ trained digits and have no warm-up.
 ### Requirement: Symbols
 
 Symbols SHALL come as all, punctuation, brackets and signs; together every symbol of a US keyboard. After a warm-up of
-only the trained symbols, real words SHALL carry them where writing uses them: a mark after a word, a pair of brackets
+only the trained symbols, real words SHALL carry them, in random practice every word, where writing uses them: a mark
+after a word, a pair of brackets
 or quotes around it, a sign between or beside words and numbers.
 
 #### Scenario: Brackets
@@ -95,14 +96,15 @@ text but at most 20 groups, and go on with real words. A practice of words SHALL
 
 #### Scenario: Combinations of a group
 
-- **GIVEN** the user chose combinations of 3 letters and no single one
+- **GIVEN** the user chose combinations of 3 letters at random and no single one
 - **WHEN** practice starts
 - **THEN** the text begins with combinations of that group
 - **AND** every later word holds one of them
 
 ### Requirement: Words of a practice
 
-In a practice of letters or combinations every word after the warm-up SHALL hold a trained one. The same word SHALL NOT
+In random practice of letters or combinations every word after the warm-up SHALL hold a trained one. The same word
+SHALL NOT
 come twice in a row while the group has another; the word rules of normal tests SHALL NOT bind practice. Words SHALL be
 in small letters, whatever the list holds, unless capital letters are on.
 
@@ -115,7 +117,8 @@ in small letters, whatever the list holds, unless capital letters are on.
 
 ### Requirement: Words of a row or a hand
 
-For a row or a hand the words SHALL be made of its letters only. When the list has fewer than 100 such words, the words
+In random practice of a row or a hand the words SHALL be made of its letters only. When the list has fewer than 100
+such words, the words
 with the largest share of its letters SHALL fill up to 100.
 
 #### Scenario: Left hand
@@ -178,3 +181,78 @@ tests.
 - **GIVEN** the user practised some words
 - **WHEN** a normal test starts
 - **THEN** these words may be in it
+
+### Requirement: Practice by mistakes
+
+Practice SHALL be random or by the user's mistakes, random by default. By mistakes the trainer SHALL show the up to 3
+worst mistakes of the chosen group, the worst first, and train them. For combinations the group SHALL be every
+combination of that size, not only the frequent ones. Each new text SHALL pick the mistakes again. The typing screen
+SHALL name the trained mistakes.
+
+#### Scenario: Mistakes of a group
+
+- **GIVEN** the user often mistypes "ent" and "ing" and rarely other combinations of 3 letters
+- **WHEN** the user chooses combinations of 3 letters by mistakes
+- **THEN** "ent" and "ing" are shown with their share of right ones, the worse one first
+
+#### Scenario: The next text follows new mistakes
+
+- **GIVEN** the user is in practice of letters by mistakes, and another letter has just become one of the 3 worst
+- **WHEN** the user asks for a new text after the results
+- **THEN** the new text trains that letter too
+
+### Requirement: Text by mistakes
+
+After the warm-up, half of a text by mistakes SHALL hold one of the trained mistakes, the worst most often. The rest
+SHALL be ordinary words without them, while the list has such words, or in practice of numbers ordinary numbers without
+them.
+
+#### Scenario: Words with the mistakes
+
+- **GIVEN** the user's worst letters are "r" and "b"
+- **WHEN** practice of letters by mistakes starts
+- **THEN** the text begins with groups of only "r" and "b"
+- **AND** half of the later words hold "r" or "b" and the others are ordinary words without them
+
+#### Scenario: Numbers with the mistakes
+
+- **GIVEN** the user's worst digit is "7"
+- **WHEN** practice of numbers by mistakes starts
+- **THEN** half of the numbers hold "7" beside other digits and the rest are numbers without it
+
+### Requirement: Group without mistakes
+
+A group with too few samples and a group without weak spots by mistakes SHALL each say so, and SHALL NOT start practice
+by mistakes.
+
+#### Scenario: Too few samples
+
+- **GIVEN** the user has typed no symbol yet
+- **WHEN** the user chooses symbols by mistakes
+- **THEN** the trainer says that there are too few samples and advises random practice first
+- **AND** practice cannot be started
+
+#### Scenario: No mistakes in a group
+
+- **GIVEN** the user typed the letters of the home row often and nearly always right
+- **WHEN** the user chooses the home row by mistakes
+- **THEN** the trainer says that this group has no weak spot now
+- **AND** practice cannot be started
+
+### Requirement: Practice from the report
+
+A chosen weak spot of the report SHALL start practice for that spot alone. One button SHALL start practice for the
+listed weak combinations; without any, for the letters, then the words, then the symbols, then the numbers. Such
+practice SHALL be mixed with ordinary words like practice by mistakes, and a new text SHALL train the same spots.
+
+#### Scenario: One spot of the report
+
+- **GIVEN** the report lists the combination "th"
+- **WHEN** the user chooses it
+- **THEN** practice of "th" is shown and its clock waits
+
+#### Scenario: All listed spots
+
+- **GIVEN** the report lists the combinations "th" and "ou"
+- **WHEN** the user asks to practise the weak spots
+- **THEN** practice of "th" and "ou" is shown and its clock waits

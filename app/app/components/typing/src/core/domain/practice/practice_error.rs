@@ -11,6 +11,10 @@ pub enum PracticeError {
     NoCapitals,
     #[error("the word list has no such word")]
     NoWord,
+    #[error("the group \"{group}\" has no weak spot by mistakes")]
+    NoMistakes { group: String },
+    #[error("the word list has no \"{item}\" to practise")]
+    NotInWords { item: String },
 }
 
 #[cfg(test)]

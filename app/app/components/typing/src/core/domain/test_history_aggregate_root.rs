@@ -11,6 +11,8 @@ use super::test_start_value_object::TestStartValueObject;
 use super::typing_result_value_object::TypingResultValueObject;
 use super::typing_test_entity::TypingTestEntity;
 use super::unfinished_test_entity::UnfinishedTestEntity;
+use super::weakspot::weak_spot_totals_value_object::WeakSpotTotalsValueObject;
+use super::word_list_value_object::WordListValueObject;
 
 /// How many new tests without a key are remembered.
 const UNTYPED_TESTS: usize = 100;
@@ -23,9 +25,23 @@ pub(crate) struct TestHistoryAggregateRoot {
     unfinished: HashMap<TestIdValueObject, UnfinishedTestEntity>,
     finished: HashMap<TestIdValueObject, TypingResultValueObject>,
     recent: RecentWordsValueObject,
+    spots: WeakSpotTotalsValueObject,
 }
 
 impl TestHistoryAggregateRoot {
+    /// A history without tests that counts the weak spots of the words of a list.
+    pub(crate) fn new(list: &WordListValueObject) -> Self {
+        Self {
+            spots: WeakSpotTotalsValueObject::new(list),
+            ..Self::default()
+        }
+    }
+
+    /// The weak spots of the finished tests.
+    pub(crate) fn spots(&self) -> &WeakSpotTotalsValueObject {
+        &self.spots
+    }
+
     pub(crate) fn recent(&self) -> &RecentWordsValueObject {
         &self.recent
     }
@@ -111,6 +127,7 @@ impl TestHistoryAggregateRoot {
             }
             JournalRecordEnum::TestFinished { test, ending } => {
                 if let Some(unfinished) = self.unfinished.remove(&test) {
+                    self.spots.add(unfinished.start(), unfinished.keys());
                     self.finished.insert(test, unfinished.result(ending));
                 }
             }
@@ -122,15 +139,15 @@ impl TestHistoryAggregateRoot {
             return;
         }
         self.untyped.retain(|given| *given.id() != test);
+        self.remember_words(&start);
         self.unfinished
-            .insert(test, UnfinishedTestEntity::new(start.length));
-        self.remember_words(start);
+            .insert(test, UnfinishedTestEntity::new(start));
     }
 
     /// Practice repeats words on purpose, so only the words of a normal test become recent.
-    fn remember_words(&mut self, start: TestStartValueObject) {
+    fn remember_words(&mut self, start: &TestStartValueObject) {
         if start.practice.is_none() {
-            self.recent.add(start.words);
+            self.recent.add(start.words.clone());
         }
     }
 }

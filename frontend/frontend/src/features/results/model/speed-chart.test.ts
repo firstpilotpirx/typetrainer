@@ -11,9 +11,9 @@ it("spreads the points over the plot and puts them at their speed", () => {
   ]);
 
   expect(dots).toEqual([
-    { x: 53, y: 113.5 },
-    { x: 536, y: 59 },
-    { x: 1019, y: 4.5 },
+    { x: 53, y: 114 },
+    { x: 536, y: 59.5 },
+    { x: 1019, y: 5 },
   ]);
 });
 

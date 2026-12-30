@@ -1,8 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { expect, it, vi } from "vitest";
-import type { PracticeResponse } from "../../../shared/api";
+import type { GroupMistakesResponse, MistakesResponse, PracticeResponse } from "../../../shared/api";
 import { FIRST_CHOICE, type PracticeChoice } from "../model";
 import { PracticeScreen } from "./practice-screen";
 
@@ -15,6 +15,20 @@ const groups: PracticeResponse = {
   symbols: [group("all", ["(", ")"]), group("brackets", ["(", ")"])],
 };
 
+const mistake = (name: string, right: number) => ({ name, what: "combinations", group: "3", right }) as const;
+const none = (id: string): GroupMistakesResponse => ({ id, mistakes: { state: "none", spots: [] } });
+const tooFew = (id: string): GroupMistakesResponse => ({ id, mistakes: { state: "too_few", spots: [] } });
+const mistakes: MistakesResponse = {
+  letters: [tooFew("all"), none("home-row")],
+  combinations: [
+    none("2"),
+    { id: "3", mistakes: { state: "found", spots: [mistake("ent", 83_600), mistake("ing", 90_000)] } },
+  ],
+  words: [none("all"), none("short"), none("long")],
+  numbers: [none("all")],
+  symbols: [tooFew("all"), tooFew("brackets")],
+};
+
 function show(given: PracticeResponse | undefined = groups) {
   const onStart = vi.fn();
   const seen = vi.fn<(choice: PracticeChoice) => void>();
@@ -24,6 +38,7 @@ function show(given: PracticeResponse | undefined = groups) {
       <PracticeScreen
         choice={choice}
         groups={given}
+        mistakes={mistakes}
         onChange={(next) => {
           seen(next);
           setChoice(next);
@@ -87,7 +102,15 @@ it("starts the choice", async () => {
 });
 
 it("waits for the groups before it can start", () => {
-  render(<PracticeScreen choice={FIRST_CHOICE} groups={undefined} onChange={vi.fn()} onStart={vi.fn()} />);
+  render(
+    <PracticeScreen
+      choice={FIRST_CHOICE}
+      groups={undefined}
+      mistakes={undefined}
+      onChange={vi.fn()}
+      onStart={vi.fn()}
+    />,
+  );
 
   expect(start()).toBeDisabled();
 });
@@ -110,4 +133,42 @@ it.each(["Numbers", "Symbols"])("No capitals for numbers and symbols: %s", async
   expect(screen.queryByRole("switch")).toBeNull();
   await choose("Letters");
   expect(screen.getByRole("switch", { name: "Capitals" })).toBeChecked();
+});
+
+it("Mistakes of a group", async () => {
+  const { onStart, seen } = show();
+  expect(screen.getByRole("radio", { name: "Random" })).toBeChecked();
+  await choose("My mistakes");
+  await choose("Combinations");
+  await choose("3 letters");
+
+  const listed = within(screen.getByRole("list", { name: "Mistakes" })).getAllByRole("listitem");
+  expect(listed.map(({ textContent }) => textContent)).toEqual(["ent84 %", "ing90 %"]);
+  expect(screen.queryByRole("group", { name: "Single ones" })).toBeNull();
+  expect(screen.getByText("Practises these mistakes, the worst first")).toBeVisible();
+  expect(screen.getByRole("switch", { name: "Capitals" })).toBeVisible();
+  await userEvent.click(start());
+  expect(onStart).toHaveBeenCalledOnce();
+  expect(seen).toHaveBeenLastCalledWith(expect.objectContaining({ by: "mistakes", group: "3" }));
+});
+
+it.each([
+  {
+    scenario: "Too few samples",
+    kind: "Symbols",
+    group: "All",
+    says: "Too few samples here yet. Practise at random first, then your mistakes appear.",
+  },
+  { scenario: "No mistakes in a group", kind: "Letters", group: "Home row", says: "No weak spots here now." },
+])("$scenario", async ({ kind, group: name, says }) => {
+  const { onStart } = show();
+  await choose(kind);
+  await choose(name);
+  await choose("My mistakes");
+
+  expect(screen.getByText(says)).toBeVisible();
+  expect(screen.queryByRole("list")).toBeNull();
+  expect(start()).toBeDisabled();
+  await userEvent.click(start());
+  expect(onStart).not.toHaveBeenCalled();
 });

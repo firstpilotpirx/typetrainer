@@ -1,4 +1,6 @@
-use super::{PracticeChoiceValueObject, PracticeError, PracticeKindEnum, PracticeRecord};
+use super::{
+    PracticeChoiceValueObject, PracticeError, PracticeKindEnum, PracticeRecord, PracticeWayEnum,
+};
 use crate::lib_test::practice;
 
 #[test]
@@ -33,4 +35,20 @@ fn capitals_are_kept_and_numbers_cannot_have_them() {
 
     assert!(read("words").unwrap().capitals());
     assert_eq!(read("numbers"), Err(PracticeError::NoCapitals));
+}
+
+#[test]
+fn practice_by_mistakes_is_told_and_an_old_line_is_random() {
+    let read = |by: &str| {
+        let text =
+            format!(r#"{{"what":"letters","group":"all","chosen":["r"],"capitals":false{by}}}"#);
+        let record: PracticeRecord = serde_json::from_str(&text).unwrap();
+        let choice = PracticeChoiceValueObject::try_from(record.clone()).unwrap();
+        assert_eq!(PracticeRecord::from(&choice), record);
+        assert_eq!(serde_json::to_string(&record).unwrap(), text);
+        choice.way()
+    };
+
+    assert_eq!(read(r#","by":"mistakes""#), PracticeWayEnum::Mistakes);
+    assert_eq!(read(""), PracticeWayEnum::Random);
 }

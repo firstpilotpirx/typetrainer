@@ -4,7 +4,8 @@ use super::{
 };
 use crate::core::domain::practice::practice_kind_enum::PracticeKindEnum;
 use crate::core::domain::test_words_value_object::TestWordsValueObject;
-use crate::lib_test::{WHOLE, length, practice, press, start};
+use crate::core::domain::word_list_value_object::WordListValueObject;
+use crate::lib_test::{WHOLE, length, practice, press, presses, start};
 
 fn id(low: u64) -> TestIdValueObject {
     TestIdValueObject::from_numbers(0, low)
@@ -172,4 +173,23 @@ fn facts_about_an_unknown_test_change_nothing() {
 
     assert_eq!(history.result(&id(1)), None);
     assert_eq!(history.ended(&id(1), WHOLE), None);
+}
+
+#[test]
+fn an_unfinished_test_changes_no_weak_spot() {
+    let list = WordListValueObject::from_entries(["their"]).unwrap();
+    let mut history = TestHistoryAggregateRoot::new(&list);
+    let before = history.spots().report();
+    history.apply(JournalRecordEnum::TestStarted {
+        test: id(1),
+        start: start("their"),
+    });
+    for key in presses("their", "x⌫x⌫their", 10) {
+        history.apply(JournalRecordEnum::Key { test: id(1), key });
+    }
+
+    assert_eq!(history.spots().report(), before);
+
+    history.apply(history.ended(&id(1), WHOLE).unwrap());
+    assert_eq!(history.spots().report().mixed_up.len(), 1);
 }
