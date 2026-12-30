@@ -89,8 +89,7 @@ it("Weakest letter by accuracy", () => {
   expect(key("b")).toHaveTextContent("b86 %");
   expect(redness("b")).toBe(70);
   expect(redness("z")).toBe(70);
-  expect(redness("g")).toBeGreaterThan(0);
-  expect(redness("g")).toBeLessThan(redness("b"));
+  expect(redness("g")).toBe(18);
   expect([redness("d"), redness("e")]).toEqual([0, 0]);
 });
 
@@ -103,8 +102,8 @@ it("Switched to speed", async () => {
   expect(key("p")).toHaveTextContent("p20");
   expect(redness("p")).toBe(70);
   expect(redness("e")).toBe(0);
-  expect(redness("o")).toBeGreaterThan(0);
-  expect(redness("o")).toBeLessThan(70);
+  expect(redness("o")).toBe(34);
+  expect(redness("n")).toBe(0);
   expect(key("q")).toHaveTextContent("q–");
   expect(redness("q")).toBe(0);
 });

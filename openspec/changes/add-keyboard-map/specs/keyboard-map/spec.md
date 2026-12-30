@@ -3,8 +3,8 @@
 ### Requirement: Letters on the keyboard
 
 The Statistics page and the report after a test SHALL show a picture of a keyboard with every letter at its place. A
-letter with enough samples SHALL show its share of right ones; one without SHALL stay plain. While no letter has enough
-samples, no keyboard SHALL be shown. Digits, symbols and the keys of the thumbs SHALL be drawn without numbers.
+letter with enough samples SHALL show its share of right ones; one without SHALL stay plain, except in the report of one
+test, where every typed letter is shown. While no letter that has a key can be shown, no keyboard SHALL be drawn. Digits, symbols and the keys of the thumbs SHALL be drawn without numbers.
 
 #### Scenario: Keyboard of a period
 
