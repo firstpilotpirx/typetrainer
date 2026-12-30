@@ -1,5 +1,6 @@
 //! Which letter, combination or word the page asks about.
 
+use clap::ValueEnum;
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
 
@@ -8,7 +9,7 @@ use crate::core::domain::practice::practice_kind_enum::PracticeKindEnum;
 use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
 
 /// The table a spot stands in.
-#[derive(Debug, Clone, Copy, Deserialize, ToSchema)]
+#[derive(Debug, Clone, Copy, Deserialize, ToSchema, ValueEnum)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum SpotKindRequest {
     Letters,

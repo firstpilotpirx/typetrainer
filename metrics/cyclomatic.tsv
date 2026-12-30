@@ -2,8 +2,12 @@ app/app/apps/typetrainer/src/bin/openapi/main.rs	main	5
 app/app/apps/typetrainer/src/main.rs	<anonymous>	3
 app/app/apps/typetrainer/src/main.rs	main	5
 app/app/apps/typetrainer/src/main.rs	page	2
+app/app/apps/typetrainer/src/main.rs	print_statistics	4
+app/app/apps/typetrainer/src/main.rs	run	3
 app/app/apps/typetrainer/src/main.rs	serve	5
+app/app/apps/typetrainer/src/main.rs	stats	5
 app/app/apps/typetrainer/src/main.rs	stopped	3
+app/app/apps/typetrainer/src/main.rs	typing	1
 app/app/components/launcher/src/adapters/primary/serving/cli/load_settings_command.rs	LoadSettingsCommand::<anonymous>	1
 app/app/components/launcher/src/adapters/primary/serving/cli/load_settings_command.rs	LoadSettingsCommand::fmt	1
 app/app/components/launcher/src/adapters/primary/serving/cli/load_settings_command.rs	LoadSettingsCommand::new	1
@@ -113,6 +117,7 @@ app/app/components/launcher/src/core/domain/trainer_settings_value_object.rs	Tra
 app/app/components/launcher/src/core/domain/trainer_settings_value_object.rs	TrainerSettingsValueObject::port	1
 app/app/components/launcher/src/core/domain/trainer_settings_value_object.rs	TrainerSettingsValueObject::words_file	1
 app/app/components/launcher/src/launcher_config.rs	LauncherConfig::api	1
+app/app/components/launcher/src/launcher_config.rs	LauncherConfig::failed	1
 app/app/components/launcher/src/launcher_config.rs	LauncherConfig::load_settings_command	1
 app/app/components/launcher/src/launcher_config.rs	LauncherConfig::new	1
 app/app/components/launcher/src/launcher_config.rs	LauncherConfig::serve_command	1
@@ -123,6 +128,12 @@ app/app/components/typing/src/adapters/primary/pagesettings/http/change_page_set
 app/app/components/typing/src/adapters/primary/pagesettings/http/change_page_settings_request.rs	PageSettingsValueObject::from	1
 app/app/components/typing/src/adapters/primary/pagesettings/http/page_settings_response.rs	PageSettingsResponse::from	1
 app/app/components/typing/src/adapters/primary/pagesettings/http/show_page_settings_handler.rs	show_page_settings	1
+app/app/components/typing/src/adapters/primary/statistics/cli/stats_command.rs	<anonymous>	1
+app/app/components/typing/src/adapters/primary/statistics/cli/stats_command.rs	StatsCommand::new	1
+app/app/components/typing/src/adapters/primary/statistics/cli/stats_command.rs	StatsCommand::run	5
+app/app/components/typing/src/adapters/primary/statistics/cli/stats_command.rs	print	6
+app/app/components/typing/src/adapters/primary/statistics/cli/stats_request.rs	StatsRequest::limit	1
+app/app/components/typing/src/adapters/primary/statistics/cli/stats_request.rs	StatsRequest::spot	3
 app/app/components/typing/src/adapters/primary/statistics/http/figures_response.rs	FiguresResponse::from	1
 app/app/components/typing/src/adapters/primary/statistics/http/figures_response.rs	accuracy	1
 app/app/components/typing/src/adapters/primary/statistics/http/figures_response.rs	consistency	1
@@ -547,5 +558,7 @@ app/app/components/typing/src/core/domain/word_list_value_object.rs	WordListValu
 app/app/components/typing/src/core/domain/word_list_value_object.rs	WordListValueObject::words	1
 app/app/components/typing/src/typing_config.rs	TypingConfig::<anonymous>	1
 app/app/components/typing/src/typing_config.rs	TypingConfig::api	1
-app/app/components/typing/src/typing_config.rs	TypingConfig::build	3
+app/app/components/typing/src/typing_config.rs	TypingConfig::build	1
 app/app/components/typing/src/typing_config.rs	TypingConfig::connect	4
+app/app/components/typing/src/typing_config.rs	TypingConfig::stats_command	2
+app/app/components/typing/src/typing_config.rs	word_list	3

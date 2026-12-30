@@ -3,6 +3,7 @@
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 
+use super::ended::Ended;
 use super::network::{free_port, own};
 use super::start::Start;
 use crate::E2eWorld;
@@ -45,6 +46,12 @@ impl E2eWorld {
     pub(crate) async fn start_with(&mut self, arguments: &[&str]) {
         let start = Start::of(self.home(), arguments).await;
         self.starts.push(start);
+    }
+
+    /// Runs the statistics command with these arguments.
+    pub(crate) async fn ask_statistics(&mut self, arguments: &[&str]) {
+        let ended = Ended::of(self.home(), "stats", arguments).await;
+        self.commands.push(ended);
     }
 
     /// The last start of the trainer.

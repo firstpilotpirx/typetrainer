@@ -15,6 +15,15 @@ fn printed(config: &LauncherConfig) -> String {
 }
 
 #[test]
+fn tells_why_a_command_failed() {
+    let mut printed = Vec::new();
+
+    let code = LauncherConfig::new(PathBuf::from("/h")).failed("no words", &mut printed);
+
+    assert_eq!((code, printed), (1, "✗ no words\n".into()));
+}
+
+#[test]
 fn hands_its_home_folder_and_style_to_the_command() {
     let plain = LauncherConfig::new(PathBuf::from("/h"));
     assert!(printed(&plain).starts_with("✗ the settings file ~/s.yaml"));

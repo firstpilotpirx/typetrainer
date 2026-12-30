@@ -25,10 +25,10 @@ Needs: 1
 Files: `app/app/apps/typetrainer/`, `app/app/components/`, `app/e2e/`, `skills/typetrainer/SKILL.md`
 Needs: 2
 
-- [ ] 3.1 Red: E2E scenarios "Statistics without the server", "Same numbers as the page", "No journal yet" and "Wrong wish"
-- [ ] 3.2 Green: the command `stats`
-- [ ] 3.3 Write the agent skill
-- [ ] 3.4 Commit the group
+- [x] 3.1 Red: E2E scenarios "Statistics without the server", "Same numbers as the page", "No journal yet" and "Wrong wish"
+- [x] 3.2 Green: the command `stats`
+- [x] 3.3 Write the agent skill
+- [x] 3.4 Commit the group
 
 ## 4. Statistics page
 

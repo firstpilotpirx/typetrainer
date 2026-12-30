@@ -1,5 +1,6 @@
 //! Which statistics the page asks for.
 
+use clap::ValueEnum;
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
 
@@ -7,7 +8,7 @@ use crate::core::domain::statistics::period_enum::PeriodEnum;
 use crate::core::domain::statistics::statistics_kind_enum::StatisticsKindEnum;
 
 /// Today, the last 7 days, the last 30 days, this month and the 11 before it, or everything.
-#[derive(Debug, Clone, Copy, Deserialize, ToSchema)]
+#[derive(Debug, Clone, Copy, Deserialize, ToSchema, ValueEnum)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum PeriodRequest {
     Day,
@@ -30,7 +31,7 @@ impl From<PeriodRequest> for PeriodEnum {
 }
 
 /// Normal tests or practice.
-#[derive(Debug, Clone, Copy, Deserialize, ToSchema)]
+#[derive(Debug, Clone, Copy, Deserialize, ToSchema, ValueEnum)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum StatisticsKindRequest {
     Tests,

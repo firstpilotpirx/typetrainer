@@ -6,6 +6,7 @@ use std::sync::Arc;
 use axum::Router;
 use utoipa::{OpenApi as _, openapi::OpenApi};
 
+use crate::adapters::primary::statistics::cli::stats_command::StatsCommand;
 use crate::adapters::primary::typingtest::http::axum_config;
 use crate::adapters::primary::typingtest::http::openapi_config::OpenapiConfig;
 use crate::adapters::secondary::calendar::os::os_today_service::OsTodayService;
@@ -14,11 +15,14 @@ use crate::adapters::secondary::pagesettings::filesystem::filesystem_page_settin
 use crate::adapters::secondary::randomness::os::os_random_service::OsRandomService;
 use crate::adapters::secondary::wordlist::embedded::embedded_word_list_repository::EmbeddedWordListRepository;
 use crate::adapters::secondary::wordlist::filesystem::filesystem_word_list_repository::FilesystemWordListRepository;
+use crate::core::application::show_statistics_use_case::ShowStatisticsUseCase;
 use crate::core::application::start_typing_error::StartTypingError;
 use crate::core::application::typing_ports::TypingPorts;
 use crate::core::application::typing_use_cases::TypingUseCases;
 use crate::core::application::word_list_repository::WordListRepository;
 use crate::core::domain::test_history_aggregate_root::TestHistoryAggregateRoot;
+
+pub use crate::adapters::primary::statistics::cli::stats_request::StatsRequest;
 
 /// Builds the component for the program.
 #[derive(Debug)]
@@ -36,18 +40,28 @@ impl TypingConfig {
     ///
     /// Fails when the word list or the journal cannot be used.
     pub async fn build(self) -> Result<Router, StartTypingError> {
-        let words: Arc<dyn WordListRepository> = match self.words_file {
-            Some(file) => Arc::new(FilesystemWordListRepository::new(file)),
-            None => Arc::new(EmbeddedWordListRepository),
-        };
         Self::connect(TypingPorts {
-            words,
+            words: word_list(self.words_file),
             page_settings: Arc::new(FilesystemPageSettingsRepository::new(&self.journal_folder)),
             journal: Arc::new(FilesystemJournalRepository::new(self.journal_folder)),
             random: Arc::new(OsRandomService),
             today: Arc::new(OsTodayService),
         })
         .await
+    }
+
+    /// The command that prints statistics; it makes and changes no file.
+    ///
+    /// # Errors
+    ///
+    /// Fails when the word list cannot be used.
+    pub async fn stats_command(self) -> Result<StatsCommand, StartTypingError> {
+        let list = word_list(self.words_file).load().await?;
+        Ok(StatsCommand::new(ShowStatisticsUseCase::new(
+            &list,
+            Arc::new(FilesystemJournalRepository::new(self.journal_folder)),
+            Arc::new(OsTodayService),
+        )))
     }
 
     /// The calls of the component behind the given ports.
@@ -67,6 +81,14 @@ impl TypingConfig {
     #[must_use]
     pub fn api() -> OpenApi {
         OpenapiConfig::openapi()
+    }
+}
+
+/// The words of the user's file, or the built-in ones without a file.
+fn word_list(file: Option<PathBuf>) -> Arc<dyn WordListRepository> {
+    match file {
+        Some(file) => Arc::new(FilesystemWordListRepository::new(file)),
+        None => Arc::new(EmbeddedWordListRepository),
     }
 }
 

@@ -5,14 +5,14 @@
 use std::borrow::Cow;
 use std::future::Future;
 use std::io::{self, IsTerminal as _, stderr, stdout};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
 use launcher::LauncherConfig;
 use rust_embed::RustEmbed;
 use tokio::signal::unix::{SignalKind, signal};
-use typing::TypingConfig;
+use typing::{StatsRequest, TypingConfig};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -41,6 +41,14 @@ enum Command {
         #[arg(long, value_name = "FILE")]
         config: Option<PathBuf>,
     },
+    /// Print the statistics of a period as JSON; needs no running trainer and changes no file.
+    Stats {
+        #[command(flatten)]
+        request: StatsRequest,
+        /// Read the settings from this file only.
+        #[arg(long, value_name = "FILE")]
+        config: Option<PathBuf>,
+    },
 }
 
 fn page(file: &str) -> Option<Cow<'static, [u8]>> {
@@ -59,18 +67,22 @@ fn stopped() -> io::Result<impl Future<Output = ()> + Send + 'static> {
     })
 }
 
+fn typing(words_file: Option<&Path>, journal_folder: &Path) -> TypingConfig {
+    TypingConfig {
+        words_file: words_file.map(PathBuf::from),
+        journal_folder: journal_folder.to_path_buf(),
+    }
+}
+
 async fn serve(launcher: &LauncherConfig, config: Option<PathBuf>) -> io::Result<u8> {
     let command = launcher.serve_command(VERSION, config);
     let code = command
         .run(
             async |settings| {
-                let calls = TypingConfig {
-                    words_file: settings.words_file().map(PathBuf::from),
-                    journal_folder: settings.journal_folder().to_path_buf(),
-                }
-                .build()
-                .await
-                .map_err(|error| error.to_string())?;
+                let calls = typing(settings.words_file(), settings.journal_folder())
+                    .build()
+                    .await
+                    .map_err(|error| error.to_string())?;
                 Ok(LauncherConfig::trainer(VERSION, page, calls))
             },
             stopped()?,
@@ -79,6 +91,38 @@ async fn serve(launcher: &LauncherConfig, config: Option<PathBuf>) -> io::Result
         )
         .await;
     Ok(code)
+}
+
+async fn stats(launcher: &LauncherConfig, request: &StatsRequest, config: Option<&Path>) -> u8 {
+    let settings = match launcher.load_settings_command().run(config, &mut stderr()) {
+        Ok(settings) => settings,
+        Err(code) => return code,
+    };
+    let typing = typing(settings.words_file(), settings.journal_folder());
+    match print_statistics(typing, request).await {
+        Ok(()) => 0,
+        Err(reason) => launcher.failed(&reason, &mut stderr()),
+    }
+}
+
+async fn print_statistics(typing: TypingConfig, request: &StatsRequest) -> Result<(), String> {
+    let command = typing
+        .stats_command()
+        .await
+        .map_err(|error| error.to_string())?;
+    command
+        .run(request, &mut stdout())
+        .map_err(|error| error.to_string())
+}
+
+/// Runs the command and gives its exit code.
+async fn run(launcher: &LauncherConfig, command: Command) -> io::Result<u8> {
+    match command {
+        Command::Serve { config } => serve(launcher, config).await,
+        Command::Stats { request, config } => {
+            Ok(stats(launcher, &request, config.as_deref()).await)
+        }
+    }
 }
 
 #[tokio::main]
@@ -90,6 +134,5 @@ async fn main() -> io::Result<ExitCode> {
     let terminal = stdout().is_terminal() && stderr().is_terminal();
     let launcher =
         LauncherConfig::new(home).styled(cli.no_color, terminal, |name| std::env::var(name).ok());
-    let Command::Serve { config } = cli.command;
-    serve(&launcher, config).await.map(ExitCode::from)
+    run(&launcher, cli.command).await.map(ExitCode::from)
 }

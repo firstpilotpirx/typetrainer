@@ -35,7 +35,7 @@ pub use core::domain::test_start_value_object::TestStartValueObject;
 pub use core::domain::test_words_value_object::TestWordsValueObject;
 pub use core::domain::typed_key_value_object::TypedKeyValueObject;
 pub use core::domain::word_list_value_object::WordListValueObject;
-pub use typing_config::TypingConfig;
+pub use typing_config::{StatsRequest, TypingConfig};
 
 #[cfg(test)]
 #[path = "lib_test.rs"]
