@@ -1,7 +1,7 @@
 use clap::error::ErrorKind;
 use clap::{Args as _, Command, FromArgMatches as _};
 
-use super::StatsRequest;
+use super::{PeriodRequest, StatisticsKindRequest, StatsRequest};
 use crate::PracticeKindEnum;
 
 fn read(options: &[&str]) -> Result<StatsRequest, clap::Error> {
@@ -10,9 +10,11 @@ fn read(options: &[&str]) -> Result<StatsRequest, clap::Error> {
 }
 
 #[test]
-fn without_options_it_asks_for_the_worst_of_the_tests() {
+fn without_options_it_asks_for_the_worst_of_the_tests_of_the_month() {
     let request = read(&[]).unwrap();
 
+    assert!(matches!(request.period, PeriodRequest::Month));
+    assert!(matches!(request.of, StatisticsKindRequest::Tests));
     assert_eq!(request.limit(), Some(20));
     assert!(request.spot().is_none());
     assert_eq!(read(&["--rows", "0"]).unwrap().limit(), None);

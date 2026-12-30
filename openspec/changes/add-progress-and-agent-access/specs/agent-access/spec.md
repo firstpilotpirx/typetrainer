@@ -34,6 +34,12 @@ SHALL print a limited number of the worst rows of each table unless asked for mo
 - **WHEN** the agent asks for a period that does not exist
 - **THEN** the command prints on the error output which periods there are and ends with an error
 
+#### Scenario: Something cannot be read
+
+- **GIVEN** the settings, the word list or the journal cannot be read
+- **WHEN** the agent asks for the statistics
+- **THEN** the command prints the reason on the error output only and ends with an error
+
 ### Requirement: Agent skill
 
 The repository SHALL hold a skill that tells an agent how to open the trainer and how to answer a question about

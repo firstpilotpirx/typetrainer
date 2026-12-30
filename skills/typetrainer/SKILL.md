@@ -51,7 +51,7 @@ month the last 30, a year this month and the 11 before it. When the trainer was 
 
 | Field | Meaning |
 | --- | --- |
-| `tests` | how many finished tests, or practices, were counted |
+| `tests` | how many finished tests, or practices, were counted; not in the answer about one letter, combination or word |
 | `now` | the averages of the period; missing: nothing was typed in it |
 | `before` | the same for the period of the same length right before; missing: nothing was typed then. `--period all` never has it: compare the first and the last of `points` |
 | `points` | the progress, the oldest first. `from` is the first date of a slot, or the start time of a test; `slot` is what one point covers: `test`, `day`, `two_days`, `week`, `month`, `quarter` or `year`. A slot without typing has no point |
@@ -64,21 +64,22 @@ month the last 30, a year this month and the 11 before it. When the trainer was 
   typed too seldom to judge, not typed well. With empty tables, ask for a longer period.
 - Tests and practice are never mixed. Practice is harder, so a lower speed there is no step back.
 
-Answer in rounded numbers: how many tests, the speed and the accuracy now, and the change since the period before. Say "the
-last 30 days", not "this month". With fewer than 5 tests say that it is too early to judge.
+Answer in rounded numbers: how many tests, the speed and the accuracy now, and the change since the period before.
+Say "the last 30 days", not "this month". With fewer than 5 tests say that it is too early to judge.
 
 ## Say what to practise
 
-1. From `letters`, `combinations` and `words` take up to 3 rows each that are under 95 % right.
-2. Rows that are pieces of one word (`roba`, `obabl`, "probably") are one weak spot: name the word, or the shortest piece
-   when several words hold it.
+1. From `letters`, `combinations` and `words` take the rows under 95 % right. They come worst first; keep that order.
+2. Rows that are pieces of one word (`roba`, `obabl`, "probably") are one weak spot: name the word, or the
+   shortest piece when several words hold it. Then name up to 3 weak spots of each table.
 3. Name a letter that is right but far slower than the others, such as 34 against about 55 words per minute, as slow.
+   The worst rows are sorted by accuracy, so look for slow ones with `--rows 0`.
 4. Say where to train it. Practice is started by the user on the page: **Practice** in the menu, then
    - letters: **Letters**, a click on each letter, **Start**;
-   - combinations: **Combinations**, their length, **My mistakes**, **Start**. The tiles of **Random** show only the most
-     frequent ones;
+   - combinations: **Combinations**, their length, **My mistakes**, **Start**. The tiles of **Random** show
+     only the most frequent ones;
    - words: **Words**, their length, **My mistakes**, **Start**.
-5. **My mistakes** looks at the whole history and the last 3 days, tests and practice together, so its list and percents
-   differ from `stats`. Say so when you send the user there.
+5. **My mistakes** counts tests and practice together over all time, or only the last 3 days a spot was typed when these
+   went worse, so its list and percents differ from `stats`. Say so when you send the user there.
 
 Offer to open the trainer when it is not open yet.

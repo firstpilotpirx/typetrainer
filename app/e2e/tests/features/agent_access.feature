@@ -26,3 +26,15 @@ Feature: Agent access
       When the agent asks for a period that does not exist
       Then the command prints on the error output which periods there are
       And it ends with an error
+
+    Scenario Outline: Something cannot be read
+      Given the <part> cannot be read
+      When the agent asks for the statistics
+      Then the command prints the reason on the error output only
+      And it ends with an error of the trainer
+
+      Examples:
+        | part      |
+        | settings  |
+        | word list |
+        | journal   |

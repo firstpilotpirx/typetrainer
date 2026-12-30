@@ -6,6 +6,7 @@ use serde_json::{Value, json};
 use crate::E2eWorld;
 use crate::support::answer::get;
 use crate::support::journal::journal_of;
+use crate::support::user::SETTINGS_FILE;
 
 /// How many days ago the tests of the last 30 days were typed.
 const LAST_DAYS: [i64; 3] = [1, 8, 20];
@@ -13,6 +14,7 @@ const LAST_DAYS: [i64; 3] = [1, 8, 20];
 const MONTHS_BEFORE: [i64; 4] = [35, 50, 95, 160];
 const PERIODS: [&str; 5] = ["day", "week", "month", "year", "all"];
 const LETTER: &str = "t";
+const JOURNAL: &str = ".local/share/typetrainer/journal.jsonl";
 
 #[given("the journal holds 3 tests of the last 30 days")]
 fn last_days(world: &mut E2eWorld) {
@@ -26,10 +28,7 @@ fn several_months(world: &mut E2eWorld) {
 }
 
 fn write_journal(world: &mut E2eWorld, days_ago: &[i64]) {
-    world.write_file(
-        ".local/share/typetrainer/journal.jsonl",
-        &journal_of(days_ago),
-    );
+    world.write_file(JOURNAL, &journal_of(days_ago));
 }
 
 #[given("the user never typed a test")]
@@ -127,4 +126,32 @@ fn names_periods(world: &mut E2eWorld) {
 #[then("it ends with an error")]
 fn ends_with_error(world: &mut E2eWorld) {
     assert_eq!(world.commands[0].code, Some(2));
+}
+
+#[given("the settings cannot be read")]
+fn broken_settings(world: &mut E2eWorld) {
+    world.write_file(SETTINGS_FILE, "port: [");
+}
+
+#[given("the word list cannot be read")]
+fn missing_words(world: &mut E2eWorld) {
+    world.write_settings("words_file: /no/such/words.txt\n");
+}
+
+/// A folder stands where the journal should be.
+#[given("the journal cannot be read")]
+fn folder_as_journal(world: &mut E2eWorld) {
+    world.write_file(&format!("{JOURNAL}/inside.txt"), "");
+}
+
+#[then("the command prints the reason on the error output only")]
+fn prints_reason(world: &mut E2eWorld) {
+    let ended = &world.commands[0];
+    assert_eq!(ended.printed, "");
+    assert!(!ended.errors.trim().is_empty());
+}
+
+#[then("it ends with an error of the trainer")]
+fn ends_with_own_error(world: &mut E2eWorld) {
+    assert_eq!(world.commands[0].code, Some(1));
 }

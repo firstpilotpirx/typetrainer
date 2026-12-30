@@ -53,7 +53,7 @@ Only new calls (R-171). They take their choice from the address, so `axum` gets 
 
 | Where | Text |
 | --- | --- |
-| No tests in the period | "No tests in this period." / "No practice in this period." |
+| No tests in the period | "No tests in this period." / "No practice in this period.", also while a spot is picked |
 | Table without rows | "Too few samples yet." |
 | Spot not typed in the period | "Nothing about th in this period." |
 | Not loaded | "The statistics could not be loaded." |
@@ -94,6 +94,7 @@ Only new calls (R-171). They take their choice from the address, so `axum` gets 
 | `agent-access` | Same numbers as the page | E2E |
 | `agent-access` | No journal yet | E2E |
 | `agent-access` | Wrong wish | E2E |
+| `agent-access` | Something cannot be read | E2E |
 | `agent-access` | Open the trainer | a trial with an agent before the archive |
 | `agent-access` | Question about progress | a trial with an agent before the archive |
 

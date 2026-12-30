@@ -183,6 +183,6 @@ counted like that of a test.
 
 #### Scenario: Spot not typed in another period
 
-- **GIVEN** the progress of "th" is shown and "th" was not typed today
+- **GIVEN** the progress of "th" is shown and today's tests do not hold "th"
 - **WHEN** the user chooses the day
 - **THEN** the page says that there is nothing about "th" in this period
