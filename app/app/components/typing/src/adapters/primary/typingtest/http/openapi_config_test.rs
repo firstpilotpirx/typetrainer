@@ -13,6 +13,8 @@ fn describes_every_call() {
             "/api/page-settings",
             "/api/practice",
             "/api/practice/mistakes",
+            "/api/statistics",
+            "/api/statistics/spot",
             "/api/tests",
             "/api/tests/{id}/finish",
             "/api/tests/{id}/keys",

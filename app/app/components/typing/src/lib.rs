@@ -13,6 +13,7 @@ pub use core::application::page_settings_repository::PageSettingsRepository;
 pub use core::application::random_error::RandomError;
 pub use core::application::random_service::RandomService;
 pub use core::application::start_typing_error::StartTypingError;
+pub use core::application::today_service::TodayService;
 pub use core::application::typing_ports::TypingPorts;
 pub use core::application::word_list_error::WordListError;
 pub use core::application::word_list_repository::WordListRepository;
@@ -34,7 +35,7 @@ pub use core::domain::test_start_value_object::TestStartValueObject;
 pub use core::domain::test_words_value_object::TestWordsValueObject;
 pub use core::domain::typed_key_value_object::TypedKeyValueObject;
 pub use core::domain::word_list_value_object::WordListValueObject;
-pub use typing_config::TypingConfig;
+pub use typing_config::{StatsRequest, TypingConfig};
 
 #[cfg(test)]
 #[path = "lib_test.rs"]

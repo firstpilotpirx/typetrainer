@@ -22,6 +22,11 @@ impl StartTimeValueObject {
             .unwrap_or_default()
     }
 
+    /// The moment itself, the same in every time zone.
+    pub(crate) fn instant(&self) -> Timestamp {
+        self.0.parse().unwrap_or_default()
+    }
+
     #[must_use]
     pub fn as_str(&self) -> &str {
         &self.0

@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -96,6 +96,12 @@ export class Trainer {
     const ended = once(program, "exit");
     program.kill("SIGINT");
     await ended;
+  }
+
+  /** Puts lines of tests typed earlier into the journal. */
+  async remember(lines: readonly JournalLine[]): Promise<void> {
+    await mkdir("journal", { recursive: true });
+    await appendFile("journal/journal.jsonl", lines.map((line) => `${JSON.stringify(line)}\n`).join(""));
   }
 
   /** Every line of the journal; none before the first test is typed. */

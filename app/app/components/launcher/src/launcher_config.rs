@@ -1,5 +1,6 @@
 //! Wiring of the component: its adapters behind its ports.
 
+use std::io::Write;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -8,7 +9,7 @@ use utoipa::OpenApi as _;
 use utoipa::openapi::OpenApi;
 
 use crate::adapters::primary::serving::cli::load_settings_command::LoadSettingsCommand;
-use crate::adapters::primary::serving::cli::serve_command::ServeCommand;
+use crate::adapters::primary::serving::cli::serve_command::{FAILED, ServeCommand, print};
 use crate::adapters::primary::serving::cli::settings_error_to_text_mapper::SettingsErrorToTextMapper;
 use crate::adapters::primary::serving::cli::start_to_text_mapper::StartToTextMapper;
 use crate::adapters::primary::serving::cli::terminal_style_config::TerminalStyleConfig;
@@ -86,6 +87,13 @@ impl LauncherConfig {
             ),
             texts: StartToTextMapper::new(self.home.clone(), self.style),
         }
+    }
+
+    /// Tells why another command could not do its work, and gives its exit code.
+    pub fn failed(&self, reason: &str, err: &mut dyn Write) -> u8 {
+        let texts = StartToTextMapper::new(self.home.clone(), self.style);
+        print(err, &texts.failed(reason));
+        FAILED
     }
 
     /// The page, the status and the given calls, for the browser of this trainer only.

@@ -16,7 +16,7 @@ use crate::core::domain::start_plan_enum::StartPlanEnum;
 use crate::core::domain::trainer_settings_value_object::TrainerSettingsValueObject;
 
 const DONE: u8 = 0;
-const FAILED: u8 = 1;
+pub(crate) const FAILED: u8 = 1;
 
 /// Starts the trainer, or shows the one that runs already.
 pub struct ServeCommand {
@@ -124,7 +124,7 @@ const fn reach(settings: &TrainerSettingsValueObject) -> Ipv4Addr {
 }
 
 /// Nobody reads the text when the stream is closed; the trainer works without it.
-fn print(stream: &mut dyn Write, text: &str) {
+pub(crate) fn print(stream: &mut dyn Write, text: &str) {
     let _ = stream
         .write_all(text.as_bytes())
         .and_then(|()| stream.flush());

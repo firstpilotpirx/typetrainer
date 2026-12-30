@@ -4,6 +4,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
+use jiff::civil::{Date, date};
 
 use crate::core::application::journal_error::JournalError;
 use crate::core::application::journal_repository::JournalRepository;
@@ -11,12 +12,16 @@ use crate::core::application::page_settings_error::PageSettingsError;
 use crate::core::application::page_settings_repository::PageSettingsRepository;
 use crate::core::application::random_error::RandomError;
 use crate::core::application::random_service::RandomService;
+use crate::core::application::today_service::TodayService;
 use crate::core::application::typing_ports::TypingPorts;
 use crate::core::application::typing_use_cases::TypingUseCases;
 use crate::core::application::word_list_error::WordListError;
 use crate::core::application::word_list_repository::WordListRepository;
 use crate::core::domain::page_settings_value_object::PageSettingsValueObject;
 use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
+use crate::core::domain::statistics::period_enum::PeriodEnum;
+use crate::core::domain::statistics::statistics_kind_enum::StatisticsKindEnum;
+use crate::core::domain::statistics::statistics_question_value_object::StatisticsQuestionValueObject;
 use crate::core::domain::typing_test_entity::TypingTestEntity;
 use crate::core::domain::weakspot::samples_value_object::SamplesValueObject;
 use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
@@ -116,6 +121,39 @@ pub(crate) fn presses(text: &str, typed: &str, gap_ms: u32) -> Vec<KeyEventValue
     keys
 }
 
+/// What the journal holds about a finished test.
+pub(crate) fn facts_of(
+    id: u64,
+    start: &TestStartValueObject,
+    keys: Vec<KeyEventValueObject>,
+    ending: TestEndingValueObject,
+) -> Vec<JournalRecordEnum> {
+    let test = TestIdValueObject::from_numbers(0, id);
+    let started = JournalRecordEnum::TestStarted {
+        test: test.clone(),
+        start: start.clone(),
+    };
+    let typed = keys.into_iter().map(|key| JournalRecordEnum::Key {
+        test: test.clone(),
+        key,
+    });
+    let mut facts: Vec<JournalRecordEnum> = std::iter::once(started).chain(typed).collect();
+    facts.push(JournalRecordEnum::TestFinished { test, ending });
+    facts
+}
+
+/// The day the unit tests of the statistics run on.
+const TODAY: Date = date(2026, 6, 30);
+
+/// The question about the tests of a period that ends on 30 June 2026.
+pub(crate) fn question(period: PeriodEnum) -> StatisticsQuestionValueObject {
+    StatisticsQuestionValueObject {
+        period,
+        of: StatisticsKindEnum::Tests,
+        today: TODAY,
+    }
+}
+
 /// The names of the spots of a list, the weakest first.
 pub(crate) fn spot_names(list: &SpotListValueObject) -> Vec<&str> {
     list.spots().iter().map(WeakSpotValueObject::name).collect()
@@ -154,6 +192,25 @@ pub(crate) fn weak_combination(name: &str, samples: SamplesValueObject) -> WeakS
     WeakSpotValueObject::new(key, samples, samples)
 }
 
+/// A journal that holds these facts and takes no more.
+#[derive(Debug)]
+pub(crate) struct Recorded(pub(crate) Vec<JournalRecordEnum>);
+
+impl JournalRepository for Recorded {
+    fn replay(&self, show: &mut dyn FnMut(JournalRecordEnum)) -> Result<(), JournalError> {
+        self.read(show)
+    }
+
+    fn read(&self, show: &mut dyn FnMut(JournalRecordEnum)) -> Result<(), JournalError> {
+        self.0.iter().cloned().for_each(show);
+        Ok(())
+    }
+
+    fn append(&self, _records: &[JournalRecordEnum]) -> Result<(), JournalError> {
+        Ok(())
+    }
+}
+
 /// Counts the calls and the facts of the journal, holds the last choices of the page, takes
 /// nothing while it is full, and always draws the same number.
 #[derive(Debug, Default)]
@@ -166,6 +223,10 @@ pub(crate) struct Outside {
 
 impl JournalRepository for Outside {
     fn replay(&self, _show: &mut dyn FnMut(JournalRecordEnum)) -> Result<(), JournalError> {
+        Ok(())
+    }
+
+    fn read(&self, _show: &mut dyn FnMut(JournalRecordEnum)) -> Result<(), JournalError> {
         Ok(())
     }
 
@@ -185,6 +246,12 @@ impl JournalRepository for Outside {
 impl RandomService for Outside {
     fn number(&self) -> Result<u64, RandomError> {
         Ok(1)
+    }
+}
+
+impl TodayService for Outside {
+    fn today(&self) -> Date {
+        TODAY
     }
 }
 
@@ -221,6 +288,7 @@ pub(crate) fn ports_to(outside: &Arc<Outside>) -> TypingPorts {
         journal: outside.clone(),
         random: outside.clone(),
         page_settings: outside.clone(),
+        today: outside.clone(),
     }
 }
 

@@ -1,4 +1,4 @@
-import { expect, PracticePage, test, TypingPage } from "./support";
+import { expect, PracticePage, StatisticsPage, test, typedEarlier, TypingPage } from "./support";
 
 for (const width of [375, 768]) {
   test(`Nothing leaves a page ${String(width)} pixels wide`, async ({ page }) => {
@@ -44,5 +44,18 @@ for (const width of [375, 768]) {
 
     expect(await contentWidth()).toBeLessThanOrEqual(width);
     await expect(page.getByText("Practice: numbers of the left hand")).toBeInViewport({ ratio: 1 });
+  });
+
+  test(`Nothing leaves the statistics ${String(width)} pixels wide`, async ({ page, trainer }) => {
+    await page.setViewportSize({ width, height: 720 });
+    await trainer.remember(typedEarlier(1, 3));
+    await new TypingPage(page).open();
+    const statistics = new StatisticsPage(page);
+
+    await statistics.open();
+    await statistics.spot("e").click();
+
+    await expect(statistics.showEverything).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }

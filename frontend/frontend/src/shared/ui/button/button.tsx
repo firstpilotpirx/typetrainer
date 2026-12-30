@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 
 interface ButtonProps {
   readonly children: ReactNode;
-  /** The main button of a screen has the colour of the page. */
-  readonly look: "main" | "plain";
+  /** The main button of a screen has the colour of the page; a small one belongs to a part of the screen. */
+  readonly look: "main" | "plain" | "small";
   readonly disabled?: boolean;
   readonly onClick: () => void;
 }
@@ -11,6 +11,8 @@ interface ButtonProps {
 const LARGE = "border px-5.5 py-2.75 text-large font-semibold shadow-raised";
 
 function classesOf(look: ButtonProps["look"]): string {
+  if (look === "small")
+    return "w-fit border border-transparent px-3 py-1 text-small font-semibold hover:bg-surface-hover";
   if (look === "plain") return `${LARGE} border-border bg-surface hover:bg-surface-hover`;
   return `${LARGE} border-transparent bg-accent text-on-accent`;
 }

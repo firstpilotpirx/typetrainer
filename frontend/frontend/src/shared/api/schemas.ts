@@ -3,7 +3,7 @@
  * Do not edit manually.
  * typetrainer
  * The calls between the page and the program of the touch-typing trainer.
- * OpenAPI spec version: 0.5.0
+ * OpenAPI spec version: 0.6.0
  */
 import * as zod from 'zod';
 
@@ -20,6 +20,25 @@ export const ErrorResponse = zod.strictObject({
 
 export type ErrorResponse = zod.input<typeof ErrorResponse>;
 export type ErrorResponseOutput = zod.output<typeof ErrorResponse>;
+
+export const figuresResponseAccuracyMin = 0;
+export const figuresResponseAccuracyMax = 100;
+
+export const figuresResponseConsistencyMin = 0;
+export const figuresResponseConsistencyMax = 100;
+
+export const figuresResponseSpeedMin = 0;
+
+
+
+export const FiguresResponse = zod.strictObject({
+  "accuracy": zod.number().min(figuresResponseAccuracyMin).max(figuresResponseAccuracyMax).describe('Percent of the right ones.'),
+  "consistency": zod.number().min(figuresResponseConsistencyMin).max(figuresResponseConsistencyMax).optional().describe('Percent, 100 for an even speed; left out for a spot with fewer than 2 measured times.'),
+  "speed": zod.number().min(figuresResponseSpeedMin).optional().describe('Words per minute; left out for a spot without a measured time.')
+}).describe('How something was typed, as in the results of a test.');
+
+export type FiguresResponse = zod.input<typeof FiguresResponse>;
+export type FiguresResponseOutput = zod.output<typeof FiguresResponse>;
 
 export const TestEndRequest = zod.enum(['time', 'stopped']).describe('The time was over, or the user stopped the test.');
 
@@ -156,6 +175,11 @@ export const PageSettingsResponse = zod.strictObject({
 export type PageSettingsResponse = zod.input<typeof PageSettingsResponse>;
 export type PageSettingsResponseOutput = zod.output<typeof PageSettingsResponse>;
 
+export const PeriodRequest = zod.enum(['day', 'week', 'month', 'year', 'all']).describe('Today, the last 7 days, the last 30 days, this month and the 11 before it, or everything.');
+
+export type PeriodRequest = zod.input<typeof PeriodRequest>;
+export type PeriodRequestOutput = zod.output<typeof PeriodRequest>;
+
 export const PracticeGroupResponse = zod.strictObject({
   "available": zod.boolean().describe('Whether the word list has a word for it.'),
   "id": zod.string().describe('The name of the group in the calls.'),
@@ -196,6 +220,32 @@ export const PracticeResponse = zod.strictObject({
 
 export type PracticeResponse = zod.input<typeof PracticeResponse>;
 export type PracticeResponseOutput = zod.output<typeof PracticeResponse>;
+
+export const SlotResponse = zod.enum(['test', 'day', 'two_days', 'week', 'month', 'quarter', 'year']).describe('One test, or the days that begin with the date of the point.');
+
+export type SlotResponse = zod.input<typeof SlotResponse>;
+export type SlotResponseOutput = zod.output<typeof SlotResponse>;
+
+export const progressPointResponseAccuracyMin = 0;
+export const progressPointResponseAccuracyMax = 100;
+
+export const progressPointResponseConsistencyMin = 0;
+export const progressPointResponseConsistencyMax = 100;
+
+export const progressPointResponseSpeedMin = 0;
+
+
+
+export const ProgressPointResponse = zod.strictObject({
+  "accuracy": zod.number().min(progressPointResponseAccuracyMin).max(progressPointResponseAccuracyMax).describe('Percent of the right ones.'),
+  "consistency": zod.number().min(progressPointResponseConsistencyMin).max(progressPointResponseConsistencyMax).optional().describe('Percent, 100 for an even speed; left out for a spot with fewer than 2 measured times.'),
+  "from": zod.string().describe('The start time of the test, or the first date of the days.'),
+  "slot": SlotResponse,
+  "speed": zod.number().min(progressPointResponseSpeedMin).optional().describe('Words per minute; left out for a spot without a measured time.')
+}).describe('The numbers of a test or of some days in which something was typed.');
+
+export type ProgressPointResponse = zod.input<typeof ProgressPointResponse>;
+export type ProgressPointResponseOutput = zod.output<typeof ProgressPointResponse>;
 
 export const startedTestRequestSecondsMin = 10;
 export const startedTestRequestSecondsMax = 300;
@@ -255,6 +305,50 @@ export const ResultsResponse = zod.strictObject({
 
 export type ResultsResponse = zod.input<typeof ResultsResponse>;
 export type ResultsResponseOutput = zod.output<typeof ResultsResponse>;
+
+export const SpotKindRequest = zod.enum(['letters', 'combinations', 'words']).describe('The table a spot stands in.');
+
+export type SpotKindRequest = zod.input<typeof SpotKindRequest>;
+export type SpotKindRequestOutput = zod.output<typeof SpotKindRequest>;
+
+export const spotRowResponseNameMin = 1;
+
+export const spotRowResponseRightMin = 0;
+export const spotRowResponseRightMax = 100;
+
+export const spotRowResponseSpeedMin = 0;
+
+
+
+export const SpotRowResponse = zod.strictObject({
+  "name": zod.string().min(spotRowResponseNameMin).describe('The letter, combination or word itself.'),
+  "right": zod.number().min(spotRowResponseRightMin).max(spotRowResponseRightMax).describe('Percent of the right ones.'),
+  "speed": zod.number().min(spotRowResponseSpeedMin).optional().describe('Words per minute; left out when no time was measured.')
+}).describe('One letter, combination or word.');
+
+export type SpotRowResponse = zod.input<typeof SpotRowResponse>;
+export type SpotRowResponseOutput = zod.output<typeof SpotRowResponse>;
+
+export const SpotStatisticsResponse = zod.strictObject({
+  "before": FiguresResponse.optional().describe('The numbers of the period of the same length before; left out when it was not typed then.'),
+  "now": FiguresResponse.optional().describe('The numbers of the period; left out when it was not typed.'),
+  "points": zod.array(ProgressPointResponse).describe('The progress, the oldest first; without a point where it was not typed.')
+}).describe('How it went over a period.');
+
+export type SpotStatisticsResponse = zod.input<typeof SpotStatisticsResponse>;
+export type SpotStatisticsResponseOutput = zod.output<typeof SpotStatisticsResponse>;
+
+export const spotTableResponseCountMin = 0;
+
+
+
+export const SpotTableResponse = zod.strictObject({
+  "count": zod.int().min(spotTableResponseCountMin).describe('How many there are.'),
+  "rows": zod.array(SpotRowResponse).describe('The smallest share of right ones first.')
+}).describe('Those with enough samples in the period.');
+
+export type SpotTableResponse = zod.input<typeof SpotTableResponse>;
+export type SpotTableResponseOutput = zod.output<typeof SpotTableResponse>;
 
 export const startTestRequestSecondsMin = 60;
 export const startTestRequestSecondsMax = 120;
@@ -317,6 +411,28 @@ export const StartTimedTestResponse = zod.strictObject({
 
 export type StartTimedTestResponse = zod.input<typeof StartTimedTestResponse>;
 export type StartTimedTestResponseOutput = zod.output<typeof StartTimedTestResponse>;
+
+export const StatisticsKindRequest = zod.enum(['tests', 'practice']).describe('Normal tests or practice.');
+
+export type StatisticsKindRequest = zod.input<typeof StatisticsKindRequest>;
+export type StatisticsKindRequestOutput = zod.output<typeof StatisticsKindRequest>;
+
+export const statisticsResponseTestsMin = 0;
+
+
+
+export const StatisticsResponse = zod.strictObject({
+  "before": FiguresResponse.optional().describe('The averages of the period of the same length before; left out without a test in it.'),
+  "combinations": SpotTableResponse,
+  "letters": SpotTableResponse,
+  "now": FiguresResponse.optional().describe('The averages of the tests of the period; left out without a test.'),
+  "points": zod.array(ProgressPointResponse).describe('The progress, the oldest first; without a point where nothing was typed.'),
+  "tests": zod.int().min(statisticsResponseTestsMin).describe('How many tests were counted.'),
+  "words": SpotTableResponse
+}).describe('How the user typed in a period and what in it is weak.');
+
+export type StatisticsResponse = zod.input<typeof StatisticsResponse>;
+export type StatisticsResponseOutput = zod.output<typeof StatisticsResponse>;
 
 export const StatusResponse = zod.strictObject({
   "name": zod.string().describe('Always `typetrainer`.'),
@@ -383,6 +499,44 @@ export const ShowMistakesResponse = MistakesResponse
 
 export type ShowMistakesResponse = zod.input<typeof ShowMistakesResponse>;
 export type ShowMistakesResponseOutput = zod.output<typeof ShowMistakesResponse>;
+
+
+/**
+ * Counts the finished tests of a period that ends today: their averages, the progress, and the letters, combinations and words with enough samples.
+ * @summary Show the statistics of a period
+ */
+export const ShowStatisticsQueryParams = zod.strictObject({
+  "period": PeriodRequest.describe('The time that is counted; it ends today.'),
+  "of": StatisticsKindRequest.describe('What is counted.')
+})
+
+export type ShowStatisticsQueryParams = zod.input<typeof ShowStatisticsQueryParams>;
+export type ShowStatisticsQueryParamsOutput = zod.output<typeof ShowStatisticsQueryParams>;
+
+export const ShowStatisticsResponse = StatisticsResponse
+
+export type ShowStatisticsResponse = zod.input<typeof ShowStatisticsResponse>;
+export type ShowStatisticsResponseOutput = zod.output<typeof ShowStatisticsResponse>;
+
+
+/**
+ * Counts one letter, combination or word of the word list in the finished tests of a period that ends today; one that was not typed has no numbers.
+ * @summary Show the progress of one letter, combination or word
+ */
+export const ShowSpotStatisticsQueryParams = zod.strictObject({
+  "period": PeriodRequest.describe('The time that is counted; it ends today.'),
+  "of": StatisticsKindRequest.describe('What is counted.'),
+  "what": SpotKindRequest.describe('The table it stands in.'),
+  "name": zod.string().describe('The letter, combination or word itself.')
+})
+
+export type ShowSpotStatisticsQueryParams = zod.input<typeof ShowSpotStatisticsQueryParams>;
+export type ShowSpotStatisticsQueryParamsOutput = zod.output<typeof ShowSpotStatisticsQueryParams>;
+
+export const ShowSpotStatisticsResponse = SpotStatisticsResponse
+
+export type ShowSpotStatisticsResponse = zod.input<typeof ShowSpotStatisticsResponse>;
+export type ShowSpotStatisticsResponseOutput = zod.output<typeof ShowSpotStatisticsResponse>;
 
 
 /**

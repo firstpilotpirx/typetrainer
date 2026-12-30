@@ -13,6 +13,8 @@ async fn every_call_takes_only_its_methods() {
         "page-settings",
         "practice",
         "practice/mistakes",
+        "statistics",
+        "statistics/spot",
         "tests",
         "timed-tests",
         "tests/1/keys",

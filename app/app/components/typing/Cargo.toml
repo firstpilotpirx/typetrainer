@@ -8,6 +8,7 @@ publish.workspace = true
 [dependencies]
 async-trait.workspace = true
 axum.workspace = true
+clap.workspace = true
 getrandom.workspace = true
 jiff.workspace = true
 log.workspace = true
@@ -15,13 +16,13 @@ serde.workspace = true
 serde_json.workspace = true
 serde_norway.workspace = true
 thiserror.workspace = true
+tokio.workspace = true
 utoipa.workspace = true
 
 [dev-dependencies]
 cucumber.workspace = true
 http-body-util.workspace = true
 tempfile.workspace = true
-tokio.workspace = true
 tower.workspace = true
 
 [lints]

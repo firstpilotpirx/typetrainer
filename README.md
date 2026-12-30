@@ -6,10 +6,10 @@ real English words.
 It runs on your own computer: one program serves the page in the browser and keeps every result in plain files on
 your disk. No account, no cloud.
 
-**Status:** version 0.5 gives the normal test, practice of what you choose or of your mistakes, Enter at the end of a
-line if you want it, the results with your weak spots and the full record of keys. Progress over time comes next; the
-requirements are in [docs/product/requirements.md](docs/product/requirements.md), the planned work in
-`openspec/changes/`.
+**Status:** version 0.6 gives the normal test, practice of what you choose or of your mistakes, Enter at the end of a
+line if you want it, the results with your weak spots, the statistics over time, on the page and for an agent, and the
+full record of keys. The requirements are in [docs/product/requirements.md](docs/product/requirements.md), the planned
+work in `openspec/changes/`.
 
 ## Install
 
@@ -69,6 +69,38 @@ leaves the list once 98 % of it is right over the last 3 days you typed it.
 
 A click on a spot starts practice of that one alone; Practise weak spots trains the listed combinations, or the letters,
 words, symbols or numbers when there is none.
+
+### Statistics
+
+Statistics in the menu shows how it goes over a day (today), a week (the last 7 days), a month (the last 30 days), a
+year (this month and the 11 before it) or all time. Speed, accuracy and consistency are the averages of the tests, a
+long test counting more than a short one, each with its difference to the period before; a click on one of them draws
+its progress.
+
+Three tables list the letters, the combinations of 2 to 5 letters and the words of the period with their share of right
+ones and their speed, the worst first; a click on the head of a column sorts by it. They need as many samples as a weak
+spot. A click on a letter, combination or word shows its own numbers and progress; Show everything goes back.
+
+Normal tests and practice are never mixed: practice is harder. The switch on the right shows one or the other.
+
+### Statistics for an agent
+
+```bash
+typetrainer stats                                  # the last 30 days, the 20 worst rows of each table
+typetrainer stats --period year --of practice      # day, week, month, year or all; tests or practice
+typetrainer stats --what letters --name r          # one of letters, combinations or words
+typetrainer stats --rows 0                         # every row
+```
+
+The command prints the numbers of the page as one line of JSON. It needs no running trainer and changes no file.
+`--config <file>` names a settings file, as for `serve`.
+
+[skills/typetrainer/SKILL.md](skills/typetrainer/SKILL.md) tells an agent how to open the trainer and how to answer
+"how is my typing going?". Copy the folder `skills/typetrainer` to where your agent looks for skills; for Claude Code:
+
+```bash
+mkdir -p ~/.claude/skills && cp -r skills/typetrainer ~/.claude/skills/
+```
 
 ### Settings
 

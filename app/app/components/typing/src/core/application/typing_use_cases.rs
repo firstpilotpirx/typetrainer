@@ -9,6 +9,7 @@ use super::show_mistakes_use_case::ShowMistakesUseCase;
 use super::show_page_settings_use_case::ShowPageSettingsUseCase;
 use super::show_practice_use_case::ShowPracticeUseCase;
 use super::show_results_use_case::ShowResultsUseCase;
+use super::show_statistics_use_case::ShowStatisticsUseCase;
 use super::show_test_weak_spots_use_case::ShowTestWeakSpotsUseCase;
 use super::show_weak_spots_use_case::ShowWeakSpotsUseCase;
 use super::start_test_use_case::StartTestUseCase;
@@ -28,6 +29,7 @@ pub(crate) struct TypingUseCases {
     pub(crate) mistakes: ShowMistakesUseCase,
     pub(crate) weak_spots: ShowWeakSpotsUseCase,
     pub(crate) test_weak_spots: ShowTestWeakSpotsUseCase,
+    pub(crate) statistics: ShowStatisticsUseCase,
     pub(crate) show_page_settings: ShowPageSettingsUseCase,
     pub(crate) change_page_settings: ChangePageSettingsUseCase,
 }
@@ -44,10 +46,12 @@ impl TypingUseCases {
             journal,
             random,
             page_settings,
+            today,
         } = ports;
         let history = Arc::new(Mutex::new(history));
         let catalogue = Arc::new(PracticeCatalogueValueObject::from_list(&list));
         Self {
+            statistics: ShowStatisticsUseCase::new(&list, Arc::clone(&journal), today),
             start: StartTestUseCase::new(
                 list,
                 Arc::clone(&catalogue),

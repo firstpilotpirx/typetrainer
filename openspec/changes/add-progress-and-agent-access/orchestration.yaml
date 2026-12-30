@@ -1,4 +1,0 @@
-depends_on:
-  - change: add-weak-spot-report
-    why: uses its counting rules per letter and combination
-priority: normal

@@ -1,7 +1,7 @@
 import type { PracticeGroupResponse } from "../../../shared/api";
+import { OptionRow } from "../../../shared/ui/choice-group";
 import { Switch } from "../../../shared/ui/switch";
 import { chooseGroup, chooseKind, groupLabel, hasCapitals, KINDS, type PracticeChoice, WAYS } from "../model";
-import { OptionRow } from "./option-row";
 
 interface KindAndGroupProps {
   readonly choice: PracticeChoice;

@@ -7,7 +7,7 @@ info:
   license:
     name: MIT OR Apache-2.0
     identifier: MIT OR Apache-2.0
-  version: 0.5.0
+  version: 0.6.0
 servers:
 - url: /
   description: The running trainer
@@ -101,6 +101,108 @@ paths:
                 $ref: '#/components/schemas/MistakesResponse'
         '403':
           description: Another site made the call
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/statistics:
+    get:
+      tags:
+      - statistics
+      summary: Show the statistics of a period
+      description: 'Counts the finished tests of a period that ends today: their averages, the progress, and the letters, combinations and words with enough samples.'
+      operationId: showStatistics
+      parameters:
+      - name: period
+        in: query
+        description: The time that is counted; it ends today.
+        required: true
+        schema:
+          $ref: '#/components/schemas/PeriodRequest'
+      - name: of
+        in: query
+        description: What is counted.
+        required: true
+        schema:
+          $ref: '#/components/schemas/StatisticsKindRequest'
+      responses:
+        '200':
+          description: The statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatisticsResponse'
+        '400':
+          description: There is no such period or kind
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: The call came from another site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: The journal cannot be read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/statistics/spot:
+    get:
+      tags:
+      - statistics
+      summary: Show the progress of one letter, combination or word
+      description: Counts one letter, combination or word of the word list in the finished tests of a period that ends today; one that was not typed has no numbers.
+      operationId: showSpotStatistics
+      parameters:
+      - name: period
+        in: query
+        description: The time that is counted; it ends today.
+        required: true
+        schema:
+          $ref: '#/components/schemas/PeriodRequest'
+      - name: of
+        in: query
+        description: What is counted.
+        required: true
+        schema:
+          $ref: '#/components/schemas/StatisticsKindRequest'
+      - name: what
+        in: query
+        description: The table it stands in.
+        required: true
+        schema:
+          $ref: '#/components/schemas/SpotKindRequest'
+      - name: name
+        in: query
+        description: The letter, combination or word itself.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Its numbers and progress
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpotStatisticsResponse'
+        '400':
+          description: There is no such period, kind or table, or no name
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: The call came from another site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: The journal cannot be read
           content:
             application/json:
               schema:
@@ -411,6 +513,30 @@ components:
           type: string
           description: The reason, for the user.
       additionalProperties: false
+    FiguresResponse:
+      type: object
+      description: How something was typed, as in the results of a test.
+      required:
+      - accuracy
+      properties:
+        accuracy:
+          type: number
+          format: double
+          description: Percent of the right ones.
+          maximum: 100
+          minimum: 0
+        consistency:
+          type: number
+          format: double
+          description: Percent, 100 for an even speed; left out for a spot with fewer than 2 measured times.
+          maximum: 100
+          minimum: 0
+        speed:
+          type: number
+          format: double
+          description: Words per minute; left out for a spot without a measured time.
+          minimum: 0
+      additionalProperties: false
     FinishTestRequest:
       type: object
       description: The end of a test.
@@ -556,6 +682,15 @@ components:
           type: boolean
           description: Whether a line of the text ends with Enter instead of a space.
       additionalProperties: false
+    PeriodRequest:
+      type: string
+      description: Today, the last 7 days, the last 30 days, this month and the 11 before it, or everything.
+      enum:
+      - day
+      - week
+      - month
+      - year
+      - all
     PracticeGroupResponse:
       type: object
       description: A group of things to train together.
@@ -662,6 +797,37 @@ components:
       enum:
       - random
       - mistakes
+    ProgressPointResponse:
+      type: object
+      description: The numbers of a test or of some days in which something was typed.
+      required:
+      - from
+      - slot
+      - accuracy
+      properties:
+        accuracy:
+          type: number
+          format: double
+          description: Percent of the right ones.
+          maximum: 100
+          minimum: 0
+        consistency:
+          type: number
+          format: double
+          description: Percent, 100 for an even speed; left out for a spot with fewer than 2 measured times.
+          maximum: 100
+          minimum: 0
+        from:
+          type: string
+          description: The start time of the test, or the first date of the days.
+        slot:
+          $ref: '#/components/schemas/SlotResponse'
+        speed:
+          type: number
+          format: double
+          description: Words per minute; left out for a spot without a measured time.
+          minimum: 0
+      additionalProperties: false
     RecordKeysRequest:
       type: object
       description: The keys the trainer has not confirmed yet.
@@ -711,6 +877,17 @@ components:
             $ref: '#/components/schemas/SpeedPointResponse'
           description: The speed during the test, a point per 5 seconds.
       additionalProperties: false
+    SlotResponse:
+      type: string
+      description: One test, or the days that begin with the date of the point.
+      enum:
+      - test
+      - day
+      - two_days
+      - week
+      - month
+      - quarter
+      - year
     SpeedPointResponse:
       type: object
       description: The speed of the 5 seconds before a moment of the test.
@@ -729,6 +906,13 @@ components:
           description: Words per minute.
           minimum: 0
       additionalProperties: false
+    SpotKindRequest:
+      type: string
+      description: The table a spot stands in.
+      enum:
+      - letters
+      - combinations
+      - words
     SpotListResponse:
       type: object
       description: Up to 3 weak spots.
@@ -752,6 +936,64 @@ components:
       - found
       - none
       - too_few
+    SpotRowResponse:
+      type: object
+      description: One letter, combination or word.
+      required:
+      - name
+      - right
+      properties:
+        name:
+          type: string
+          description: The letter, combination or word itself.
+          minLength: 1
+        right:
+          type: number
+          format: double
+          description: Percent of the right ones.
+          maximum: 100
+          minimum: 0
+        speed:
+          type: number
+          format: double
+          description: Words per minute; left out when no time was measured.
+          minimum: 0
+      additionalProperties: false
+    SpotStatisticsResponse:
+      type: object
+      description: How it went over a period.
+      required:
+      - points
+      properties:
+        before:
+          $ref: '#/components/schemas/FiguresResponse'
+          description: The numbers of the period of the same length before; left out when it was not typed then.
+        now:
+          $ref: '#/components/schemas/FiguresResponse'
+          description: The numbers of the period; left out when it was not typed.
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProgressPointResponse'
+          description: The progress, the oldest first; without a point where it was not typed.
+      additionalProperties: false
+    SpotTableResponse:
+      type: object
+      description: Those with enough samples in the period.
+      required:
+      - count
+      - rows
+      properties:
+        count:
+          type: integer
+          description: How many there are.
+          minimum: 0
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpotRowResponse'
+          description: The smallest share of right ones first.
+      additionalProperties: false
     StartTestRequest:
       type: object
       description: The wish for a new test.
@@ -870,6 +1112,44 @@ components:
           description: The text, word by word.
           minItems: 1
       additionalProperties: false
+    StatisticsKindRequest:
+      type: string
+      description: Normal tests or practice.
+      enum:
+      - tests
+      - practice
+    StatisticsResponse:
+      type: object
+      description: How the user typed in a period and what in it is weak.
+      required:
+      - tests
+      - points
+      - letters
+      - combinations
+      - words
+      properties:
+        before:
+          $ref: '#/components/schemas/FiguresResponse'
+          description: The averages of the period of the same length before; left out without a test in it.
+        combinations:
+          $ref: '#/components/schemas/SpotTableResponse'
+        letters:
+          $ref: '#/components/schemas/SpotTableResponse'
+        now:
+          $ref: '#/components/schemas/FiguresResponse'
+          description: The averages of the tests of the period; left out without a test.
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProgressPointResponse'
+          description: The progress, the oldest first; without a point where nothing was typed.
+        tests:
+          type: integer
+          description: How many tests were counted.
+          minimum: 0
+        words:
+          $ref: '#/components/schemas/SpotTableResponse'
+      additionalProperties: false
     StatusResponse:
       type: object
       description: The program that answers.
@@ -955,5 +1235,7 @@ tags:
   description: What can be trained
 - name: weak-spots
   description: What the user often mistypes
+- name: statistics
+  description: How the typing went over time
 - name: page-settings
   description: The choices made on the page

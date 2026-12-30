@@ -3,7 +3,9 @@ import { Trainer } from "./trainer";
 
 export { expect } from "@playwright/test";
 export { PracticePage } from "./practice-page";
+export { StatisticsPage } from "./statistics-page";
 export type { JournalLine, Trainer } from "./trainer";
+export { typedEarlier } from "./typed-earlier";
 export { ENTER, TypingPage } from "./typing-page";
 export { WeakSpotReport } from "./weak-spot-report";
 

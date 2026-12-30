@@ -13,6 +13,7 @@ use std::path::PathBuf;
 use cucumber::World as _;
 use serde_json::Value;
 use support::answer::Answer;
+use support::ended::Ended;
 use support::start::Start;
 use tempfile::TempDir;
 use tokio::net::TcpStream;
@@ -28,6 +29,8 @@ struct E2eWorld {
     journal_folder: Option<PathBuf>,
     /// Every start of the trainer, the last one at the end.
     starts: Vec<Start>,
+    /// Every command that ended by itself, the last one at the end.
+    commands: Vec<Ended>,
     /// The other program at the port.
     other_program: Option<TcpListener>,
     /// A connection the browser keeps open.
@@ -38,7 +41,7 @@ struct E2eWorld {
     answer: Option<Answer>,
     /// The id of the typed test.
     test: String,
-    /// The results of the typed test, once for each time they were asked for.
+    /// What the trainer answered about results, once for each time it was asked.
     results: Vec<Value>,
 }
 

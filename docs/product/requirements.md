@@ -32,7 +32,11 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 1. **After a test:** speed, accuracy and consistency; up to 3 weak letters, combinations, words, and numbers and
    symbols, over all tests or only this one; up to 4 confusion pairs ("expected `e`, typed `i`, 6 times").
 2. **From the report:** a click on a weak spot starts practice for it alone.
-3. **Over time:** by test, day, week and month; overall, per letter and per combination.
+3. **Over time:** a page of its own for a day, a week, a month, a year or all time: speed, accuracy and consistency with
+   their difference to the period before, and the progress of one of them; overall, per letter, per combination and per
+   word. Three tables list the letters, combinations and words with their accuracy and speed, the worst first.
+4. **For an agent:** a command prints the same statistics as JSON, and a skill tells an agent how to open the trainer
+   and how to answer a question about progress.
 
 ## Counting rules
 

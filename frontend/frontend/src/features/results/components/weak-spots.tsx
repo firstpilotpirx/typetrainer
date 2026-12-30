@@ -1,5 +1,5 @@
 import type { WeakSpotReportResponse } from "../../../shared/api";
-import { ChoiceGroup, ChoiceOption } from "../../../shared/ui/choice-group";
+import { OptionRow } from "../../../shared/ui/choice-group";
 import { MixedUp } from "./mixed-up";
 import { type OnPractise, SpotCard } from "./spot-card";
 import type { ShownReport, TestScope } from "./use-weak-spots";
@@ -43,20 +43,7 @@ export function WeakSpots({ scope, report, hasFailed, onScopeChange, onPractise 
       <section aria-label="Weak spots" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-tile font-semibold">Weak spots</h2>
-          <ChoiceGroup label="Which tests">
-            {SCOPES.map(([id, label]) => (
-              <ChoiceOption
-                key={id}
-                group="Which tests"
-                look="tall"
-                label={label}
-                checked={id === scope}
-                onChange={() => {
-                  onScopeChange(id);
-                }}
-              />
-            ))}
-          </ChoiceGroup>
+          <OptionRow label="Which tests" options={SCOPES} chosen={scope} onChoose={onScopeChange} />
         </div>
         {hasFailed && <p role="status">The weak spots could not be loaded.</p>}
         {report !== undefined && <SpotCards report={report} scope={scope} onPractise={onPractise} />}

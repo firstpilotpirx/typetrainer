@@ -30,3 +30,13 @@ fn the_day_is_that_of_the_user() {
         assert_eq!(time.day(), date(2026, 1, 31), "{text}");
     }
 }
+
+#[test]
+fn the_instant_is_the_same_in_every_time_zone() {
+    let instant = |text| StartTimeValueObject::from_text(text).unwrap().instant();
+
+    assert_eq!(
+        instant("2026-01-31T09:30:00+01:00"),
+        instant("2026-01-31T08:30:00Z")
+    );
+}
