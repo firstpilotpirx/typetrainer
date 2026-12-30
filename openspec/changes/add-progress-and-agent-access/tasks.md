@@ -7,18 +7,18 @@ Needs: none
 - [ ] 1.2 Green: periods, the period before and their slots
 - [ ] 1.3 Red: unit tests for "Long and short test", "Better than before" and "Known accuracy and speed", and for the consistency of a spot
 - [ ] 1.4 Green: the statistics of a period and of one spot from the facts of the journal
-- [ ] 1.5 Measure a question for all time on an invented journal of 2000 tests in a release build; over 2 seconds skip the keys of tests outside the period early; write the number into `design.md`
-- [ ] 1.6 Commit the group
+- [ ] 1.5 Commit the group
 
 ## 2. Calls
 
-Files: `app/app/components/typing/`, `api/`, `frontend/frontend/src/shared/api/`
+Files: `app/app/components/typing/`, `app/app/Cargo.toml`, `app/app/Cargo.lock`, `api/`, `frontend/frontend/src/shared/api/`
 Needs: 1
 
-- [ ] 2.1 Red: slice scenarios of `progress-statistics` that `design.md` names
+- [ ] 2.1 Red: integration tests on a real folder: a missing journal is an empty history and makes no folder or file, a journal that is there keeps its content and rights; slice scenarios of `progress-statistics` that `design.md` names
 - [ ] 2.2 Green: the port for today, the reading without a trace and the two calls
 - [ ] 2.3 Generate `api/openapi.yaml` and the schemas again
-- [ ] 2.4 Commit the group
+- [ ] 2.4 Measure a question for all time on an invented journal of 2000 tests in a release build; over 2 seconds skip the lines of key releases before parsing; write the number into `design.md`
+- [ ] 2.5 Commit the group
 
 ## 3. Command and skill
 
@@ -42,12 +42,20 @@ Needs: 2
 - [ ] 4.5 Add design tests, light and dark, against the agreed pictures
 - [ ] 4.6 Commit the group
 
-## 5. Version and documents
+## 5. Trial with an agent
 
-Files: `app/app/Cargo.toml`, `app/app/Cargo.lock`, `api/openapi.yaml`, `frontend/frontend/src/shared/api/schemas.ts`, `README.md`, `docs/product/requirements.md`, `CLAUDE.md`
+Files: `skills/typetrainer/SKILL.md`, `openspec/changes/add-progress-and-agent-access/design.md`
 Needs: 3, 4
 
-- [ ] 5.1 Set the version 0.6.0 and generate the API description again; describe the page, the command and the skill in `README.md`; bring "Over time" in `docs/product/requirements.md` in line with the specs; the skill in `CLAUDE.md` is no longer planned
+- [ ] 5.1 On an invented journal, let a fresh agent with the skill do "Open the trainer" and "Question about progress"; write what happened into `design.md` and fix the skill where it failed
 - [ ] 5.2 Commit the group
+
+## 6. Version and documents
+
+Files: `app/app/Cargo.toml`, `app/app/Cargo.lock`, `api/openapi.yaml`, `frontend/frontend/src/shared/api/schemas.ts`, `README.md`, `docs/product/requirements.md`, `AGENTS.md`
+Needs: 5
+
+- [ ] 6.1 Set the version 0.6.0 and generate the API description again; describe the page, the command and the skill in `README.md`; bring "Over time" in `docs/product/requirements.md` in line with the specs; the skill in `AGENTS.md` is no longer planned
+- [ ] 6.2 Commit the group
 
 Manual checks by the user: none.

@@ -95,7 +95,8 @@ time. Each SHALL show its difference to the period of the same length before it,
 
 The page SHALL draw the chosen one of speed, accuracy and consistency over the period: a point for each test of the
 day, each day of the week, each 2 days of the month and each month of the year; over all time for each day, week, month,
-quarter or year, the shortest that gives at most 15 points. Where nothing was typed there SHALL be no point.
+quarter or year, the shortest of which at most 15 lie between the first and the last test, or each year when even
+these are more. Where nothing was typed there SHALL be no point.
 
 #### Scenario: Another number is chosen
 
