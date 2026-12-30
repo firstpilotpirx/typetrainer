@@ -55,7 +55,7 @@ Needs: 3, 4
 Files: `app/app/Cargo.toml`, `app/app/Cargo.lock`, `api/openapi.yaml`, `frontend/frontend/src/shared/api/schemas.ts`, `README.md`, `docs/product/requirements.md`, `AGENTS.md`
 Needs: 5
 
-- [ ] 6.1 Set the version 0.6.0 and generate the API description again; describe the page, the command and the skill in `README.md`; bring "Over time" in `docs/product/requirements.md` in line with the specs; the skill in `AGENTS.md` is no longer planned
-- [ ] 6.2 Commit the group
+- [x] 6.1 Set the version 0.6.0 and generate the API description again; describe the page, the command and the skill in `README.md`; bring "Over time" in `docs/product/requirements.md` in line with the specs; the skill in `AGENTS.md` is no longer planned
+- [x] 6.2 Commit the group
 
 Manual checks by the user: none.

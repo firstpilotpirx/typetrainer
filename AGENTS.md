@@ -37,8 +37,7 @@ Layout:
 - `api/openapi.yaml` — generated from the Rust code; the page's schemas are generated from it.
 - `api-chain.tsv` — the commands that generate both; run them in order after an API change and commit the results.
 - `scripts/`, `ast-grep/`, `metrics/`, `tests/gate_fixtures/` — the checks, their records and the examples that prove them.
-- `skills/typetrainer/SKILL.md` — planned (`add-progress-and-agent-access`): the agent skill that opens the trainer
-  and reads the statistics.
+- `skills/typetrainer/SKILL.md` — the agent skill that opens the trainer and reads the statistics.
 
 **Product lifecycle stage:** Idea; the target of version 1 is MVP.
 
