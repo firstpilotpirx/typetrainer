@@ -1,3 +1,5 @@
+import { ENTER_SIGN } from "../../../shared/enter-sign";
+
 /** What the browser tells about a key. */
 export type KeyPress = Readonly<
   Pick<KeyboardEvent, "key" | "code" | "altKey" | "ctrlKey" | "metaKey" | "repeat" | "isComposing">
@@ -19,12 +21,14 @@ export function isShortcut({ altKey, ctrlKey, metaKey }: KeyPress): boolean {
 
 /**
  * The letter or the name the journal holds for a key. A symbol typed with Option is a letter too. The browser does not
- * tell the symbol of a dead key, so it is the expected one when a dead key can give that.
+ * tell the symbol of a dead key, so it is the expected one when a dead key can give that. Enter is a letter only in a
+ * text that needs it.
  */
-export function keyName(press: KeyPress, expected: string): string {
+export function keyName(press: KeyPress, expected: string, enterAtLineEnd = false): string {
   const { key, altKey, ctrlKey, metaKey, isComposing } = press;
   if (HOLDING_KEYS.has(key)) return key;
   if (ctrlKey || metaKey || isComposing) return "Other";
+  if (key === "Enter" && enterAtLineEnd && !altKey) return ENTER_SIGN;
   if (key === "Dead") return DEAD_SYMBOLS.has(expected) ? expected : "Other";
   return isLetterName(key) || (key === "Backspace" && !altKey) ? key : "Other";
 }

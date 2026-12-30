@@ -5,10 +5,16 @@ use serde_json::{Value, json};
 /// The time between the press and the release of a key.
 const HOLD_MS: u32 = 20;
 const WRONG: char = '#';
+/// How the page names Enter at the end of a line.
+pub(crate) const ENTER: char = '↵';
+/// How many words of a made-up text stand in a line.
+pub(crate) const WORDS_IN_LINE: usize = 2;
 
 /// Knows the text, the place of the cursor and every key so far.
 #[derive(Debug, Default)]
 pub(crate) struct Typist {
+    /// Whether the page asks for Enter at the end of a line.
+    pub(crate) enter_at_line_end: bool,
     text: Vec<(char, usize, usize)>,
     cursor: usize,
     mistakes: Vec<usize>,
@@ -18,22 +24,42 @@ pub(crate) struct Typist {
 }
 
 impl Typist {
-    pub(crate) fn new(words: &[String]) -> Self {
+    /// Puts the user in front of a new text.
+    pub(crate) fn face(&mut self, words: &[String]) {
         let mut places = Vec::new();
         for (word, letters) in words.iter().enumerate() {
-            let letters = letters.chars().chain([' ']).enumerate();
+            let ends_line = (word + 1).is_multiple_of(WORDS_IN_LINE);
+            let last = if self.enter_at_line_end && ends_line {
+                ENTER
+            } else {
+                ' '
+            };
+            let letters = letters.chars().chain([last]).enumerate();
             places.extend(letters.map(|(position, letter)| (letter, word, position)));
         }
-        Self {
+        *self = Self {
+            enter_at_line_end: self.enter_at_line_end,
             text: places,
             ..Self::default()
-        }
+        };
     }
 
     /// Presses and releases the letter of the cursor, or a wrong one.
     pub(crate) fn letter(&mut self, at_ms: u32, right: bool) {
         let expected = self.text[self.cursor].0;
         self.put(at_ms, if right { expected } else { WRONG });
+    }
+
+    /// Types the next lines without a mistake, a letter per `gap_ms`.
+    pub(crate) fn lines(&mut self, lines: usize, gap_ms: u32) {
+        let rest = self.text.iter().skip(self.cursor);
+        let first_word = self.text[self.cursor].1;
+        let end = first_word + lines * WORDS_IN_LINE;
+        let letters: String = rest
+            .take_while(|(_, word, _)| *word < end)
+            .map(|(letter, ..)| letter)
+            .collect();
+        self.write(&letters, gap_ms);
     }
 
     fn put(&mut self, at_ms: u32, letter: char) {

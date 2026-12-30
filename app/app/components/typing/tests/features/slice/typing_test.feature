@@ -17,3 +17,11 @@ Feature: Typing test
       Given the user typed 3 letters in every second
       When the test ends
       Then the consistency is 100 percent
+
+  Rule: Enter at the end of a line
+
+    Scenario: Results with Enter
+      Given Enter at the end of a line is on
+      When the user types two lines without a mistake and the test ends
+      Then the accuracy is 100 percent
+      And the speed counts Enter like a space

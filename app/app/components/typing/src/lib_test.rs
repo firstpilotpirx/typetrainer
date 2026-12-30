@@ -1,13 +1,21 @@
 //! What the unit tests share: made-up facts about a test and a computer without a disk.
 
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
+
+use async_trait::async_trait;
 
 use crate::core::application::journal_error::JournalError;
 use crate::core::application::journal_repository::JournalRepository;
+use crate::core::application::page_settings_error::PageSettingsError;
+use crate::core::application::page_settings_repository::PageSettingsRepository;
 use crate::core::application::random_error::RandomError;
 use crate::core::application::random_service::RandomService;
+use crate::core::application::typing_ports::TypingPorts;
 use crate::core::application::typing_use_cases::TypingUseCases;
+use crate::core::application::word_list_error::WordListError;
+use crate::core::application::word_list_repository::WordListRepository;
+use crate::core::domain::page_settings_value_object::PageSettingsValueObject;
 use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
 use crate::core::domain::typing_test_entity::TypingTestEntity;
 use crate::core::domain::weakspot::samples_value_object::SamplesValueObject;
@@ -146,13 +154,14 @@ pub(crate) fn weak_combination(name: &str, samples: SamplesValueObject) -> WeakS
     WeakSpotValueObject::new(key, samples, samples)
 }
 
-/// Counts the calls and the facts of the journal, takes none while it is full, and always draws
-/// the same number.
+/// Counts the calls and the facts of the journal, holds the last choices of the page, takes
+/// nothing while it is full, and always draws the same number.
 #[derive(Debug, Default)]
 pub(crate) struct Outside {
     pub(crate) calls: AtomicUsize,
     pub(crate) records: AtomicUsize,
     pub(crate) full: AtomicBool,
+    page_settings: Mutex<PageSettingsValueObject>,
 }
 
 impl JournalRepository for Outside {
@@ -179,14 +188,45 @@ impl RandomService for Outside {
     }
 }
 
+impl PageSettingsRepository for Outside {
+    fn load(&self) -> PageSettingsValueObject {
+        *self.page_settings.lock().unwrap()
+    }
+
+    fn save(&self, settings: PageSettingsValueObject) -> Result<(), PageSettingsError> {
+        if self.full.load(Ordering::Relaxed) {
+            return Err(PageSettingsError {
+                file: "choices".to_owned(),
+                reason: "full".to_owned(),
+            });
+        }
+        *self.page_settings.lock().unwrap() = settings;
+        Ok(())
+    }
+}
+
+#[async_trait]
+impl WordListRepository for Outside {
+    async fn load(&self) -> Result<WordListValueObject, WordListError> {
+        WordListValueObject::from_entries(["their"]).ok_or_else(|| WordListError::Empty {
+            file: String::new(),
+        })
+    }
+}
+
+/// Every port of the component to the same outside.
+pub(crate) fn ports_to(outside: &Arc<Outside>) -> TypingPorts {
+    TypingPorts {
+        words: outside.clone(),
+        journal: outside.clone(),
+        random: outside.clone(),
+        page_settings: outside.clone(),
+    }
+}
+
 /// The use cases with a list of one word.
 pub(crate) fn use_cases() -> Arc<TypingUseCases> {
     let list = WordListValueObject::from_entries(["their"]).unwrap();
-    let outside = Arc::new(Outside::default());
-    Arc::new(TypingUseCases::new(
-        list,
-        <_>::default(),
-        outside.clone(),
-        outside,
-    ))
+    let ports = ports_to(&Arc::default());
+    Arc::new(TypingUseCases::new(list, <_>::default(), ports))
 }

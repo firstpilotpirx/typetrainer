@@ -6,7 +6,7 @@ import { TrainerSilentError } from "./trainer-silent-error";
 const NO_CONTENT = 204;
 
 export interface ApiCall<Answer> {
-  readonly method: "GET" | "POST";
+  readonly method: "GET" | "POST" | "PUT";
   readonly path: string;
   readonly body?: unknown;
   /** What the answer must look like. */

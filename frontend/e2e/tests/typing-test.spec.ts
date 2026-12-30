@@ -1,4 +1,30 @@
-import { expect, test, TypingPage } from "./support";
+import { ENTER, expect, test, TypingPage } from "./support";
+
+test("Enter moves to the next line", async ({ page }) => {
+  const typing = new TypingPage(page);
+  await typing.open();
+  const words = await typing.letters();
+  await typing.turnEnterOn();
+  expect((await typing.letters()).replaceAll(ENTER, " ")).toBe(words);
+
+  const line = await typing.typeFirstLine();
+
+  expect((await typing.looks(line.length + 2)).slice(-2)).toEqual(["right", "current"]);
+  await expect(typing.enterSwitch).toHaveCount(0);
+});
+
+test("Kept after a restart", async ({ page, trainer }) => {
+  const typing = new TypingPage(page);
+  await typing.open();
+  await typing.turnEnterOn();
+
+  await trainer.stop();
+  await trainer.start();
+  await page.reload();
+
+  await expect(typing.enterSwitch).toBeChecked();
+  await expect(typing.text).toContainText(ENTER);
+});
 
 test.describe("Typing screen", () => {
   test.use({ words: ["their"] });

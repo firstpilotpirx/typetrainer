@@ -6,9 +6,10 @@ real English words.
 It runs on your own computer: one program serves the page in the browser and keeps every result in plain files on
 your disk. No account, no cloud.
 
-**Status:** version 0.4 gives the normal test, practice of what you choose or of your mistakes, the results with your
-weak spots and the full record of keys. Progress over time comes next; the requirements are in
-[docs/product/requirements.md](docs/product/requirements.md), the planned work in `openspec/changes/`.
+**Status:** version 0.5 gives the normal test, practice of what you choose or of your mistakes, Enter at the end of a
+line if you want it, the results with your weak spots and the full record of keys. Progress over time comes next; the
+requirements are in [docs/product/requirements.md](docs/product/requirements.md), the planned work in
+`openspec/changes/`.
 
 ## Install
 
@@ -31,6 +32,9 @@ typetrainer serve
 It prints the link of the page, <http://127.0.0.1:4747>, and runs until Ctrl+C. A second start prints the link of the
 trainer that already runs. In the page the clock starts with the first letter; Tab gives a new text, Esc ends the test.
 A test lasts 30 seconds, 1 to 5 minutes, or any whole number of seconds from 10 to 300 entered under Custom.
+
+Enter at the end of a line, the switch under the text, makes each line end with ↵: there you press Enter, and a space is
+a mistake. It works in tests and in practice and stays as you set it for the next start.
 
 ### Practice
 
@@ -79,6 +83,9 @@ words_file: ~/words.txt                     # your own list, one word per line; 
 ```
 
 With `network: true` anyone in the same network can open the page and type tests into your journal.
+
+What you choose on the page for later starts is kept in `page-settings.yaml` in the journal's folder. The trainer writes
+that file itself and never changes your `config.yaml`; without it the page begins with its normal choices.
 
 ### Journal
 

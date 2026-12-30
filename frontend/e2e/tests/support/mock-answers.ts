@@ -55,6 +55,22 @@ const MISTAKES = {
 const NONE = { state: "none", spots: [] };
 const NO_WEAK_SPOTS = { letters: NONE, combinations: NONE, words: NONE, symbols: NONE, mixed_up: [] };
 
+const ENTER_LINES = [
+  "their house would never change after three",
+  "small people begin another long story about",
+  "water and light under the open mountain sky",
+];
+
+/** Makes the trainer answer with the three lines of the pictures with Enter; returns the lines. */
+export async function answerWithEnter(page: Page): Promise<readonly string[]> {
+  await page.route("**/api/page-settings", (route) => route.fulfill({ json: { enter_at_line_end: true } }));
+  await page.route("**/api/timed-tests", (route) =>
+    route.fulfill({ json: { id: "0".repeat(32), seconds: 60, words: ENTER_LINES.join(" ").split(" ") } }),
+  );
+  await page.route("**/api/tests/*/keys", (route) => route.fulfill({ status: 204 }));
+  return ENTER_LINES;
+}
+
 /** Makes the trainer answer with the text and the invented numbers of the design pictures; most show no weak spots. */
 export async function answerAsInTheDesign(page: Page, hasWeakSpots = false): Promise<void> {
   const weakSpots = hasWeakSpots ? WEAK_SPOTS : NO_WEAK_SPOTS;

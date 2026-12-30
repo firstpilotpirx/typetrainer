@@ -2,16 +2,17 @@
 
 use std::sync::{Arc, Mutex};
 
+use super::change_page_settings_use_case::ChangePageSettingsUseCase;
 use super::finish_test_use_case::FinishTestUseCase;
-use super::journal_repository::JournalRepository;
-use super::random_service::RandomService;
 use super::record_keys_use_case::RecordKeysUseCase;
 use super::show_mistakes_use_case::ShowMistakesUseCase;
+use super::show_page_settings_use_case::ShowPageSettingsUseCase;
 use super::show_practice_use_case::ShowPracticeUseCase;
 use super::show_results_use_case::ShowResultsUseCase;
 use super::show_test_weak_spots_use_case::ShowTestWeakSpotsUseCase;
 use super::show_weak_spots_use_case::ShowWeakSpotsUseCase;
 use super::start_test_use_case::StartTestUseCase;
+use super::typing_ports::TypingPorts;
 use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
 use crate::core::domain::test_history_aggregate_root::TestHistoryAggregateRoot;
 use crate::core::domain::word_list_value_object::WordListValueObject;
@@ -27,15 +28,23 @@ pub(crate) struct TypingUseCases {
     pub(crate) mistakes: ShowMistakesUseCase,
     pub(crate) weak_spots: ShowWeakSpotsUseCase,
     pub(crate) test_weak_spots: ShowTestWeakSpotsUseCase,
+    pub(crate) show_page_settings: ShowPageSettingsUseCase,
+    pub(crate) change_page_settings: ChangePageSettingsUseCase,
 }
 
 impl TypingUseCases {
+    /// The use cases for the words and the history the ports gave.
     pub(crate) fn new(
         list: WordListValueObject,
         history: TestHistoryAggregateRoot,
-        journal: Arc<dyn JournalRepository>,
-        random: Arc<dyn RandomService>,
+        ports: TypingPorts,
     ) -> Self {
+        let TypingPorts {
+            words: _,
+            journal,
+            random,
+            page_settings,
+        } = ports;
         let history = Arc::new(Mutex::new(history));
         let catalogue = Arc::new(PracticeCatalogueValueObject::from_list(&list));
         Self {
@@ -52,6 +61,8 @@ impl TypingUseCases {
             mistakes: ShowMistakesUseCase::new(catalogue, Arc::clone(&history)),
             weak_spots: ShowWeakSpotsUseCase::new(Arc::clone(&history)),
             test_weak_spots: ShowTestWeakSpotsUseCase::new(history, journal),
+            show_page_settings: ShowPageSettingsUseCase::new(Arc::clone(&page_settings)),
+            change_page_settings: ChangePageSettingsUseCase::new(page_settings),
         }
     }
 }

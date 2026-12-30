@@ -21,7 +21,7 @@ it("opens on a new test of 60 seconds whose clock waits", async () => {
   expect(session.getView()).toMatchObject({
     seconds: 60,
     silent: false,
-    test: { text: "their a", cursor: 0, started: false, secondsLeft: 60 },
+    test: { lines: [{ start: 0, letters: "their a " }], cursor: 0, started: false, secondsLeft: 60 },
   });
 });
 

@@ -6,7 +6,6 @@ use serde_json::Value;
 use super::typing_test::{DAY, call, end_test_of};
 use super::word_list::{built_in, start_in_memory};
 use crate::TypingWorld;
-use crate::support::typist::Typist;
 
 /// The length of a made-up test: the longest one.
 pub(super) const SECONDS: u32 = 300;
@@ -35,7 +34,7 @@ pub(super) fn show_text(world: &mut TypingWorld, number: u32, parts: &[Part<'_>]
     let text = row(|&(text, _, times)| format!("{text} ").repeat(times));
     world.id = format!("ff{number:030x}");
     world.test = text.split(' ').map(str::to_owned).collect();
-    world.typist = Typist::new(&world.test);
+    world.typist.face(&world.test);
     row(|&(_, typed, times)| format!("{typed} ").repeat(times))
 }
 

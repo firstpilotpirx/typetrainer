@@ -3,9 +3,6 @@
 #[cfg(test)]
 #[path = "support/built_in_trainer.rs"]
 mod built_in_trainer;
-#[cfg(test)]
-#[path = "support/call_json.rs"]
-mod call_json;
 
 use axum::http::Method;
 
@@ -15,7 +12,8 @@ async fn two_tests_have_other_ids_and_words() {
     let router = built_in_trainer::built_in_trainer(folder.path()).await;
     let new_test = async || {
         let body = r#"{"seconds":60}"#.to_owned();
-        let (_, test) = call_json::call_json(&router, Method::POST, "/api/tests", body).await;
+        let (_, test) =
+            built_in_trainer::call_json(&router, Method::POST, "/api/tests", body).await;
         test
     };
 

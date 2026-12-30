@@ -8,6 +8,8 @@ mod typing_config;
 
 pub use core::application::journal_error::JournalError;
 pub use core::application::journal_repository::JournalRepository;
+pub use core::application::page_settings_error::PageSettingsError;
+pub use core::application::page_settings_repository::PageSettingsRepository;
 pub use core::application::random_error::RandomError;
 pub use core::application::random_service::RandomService;
 pub use core::application::start_typing_error::StartTypingError;
@@ -18,6 +20,7 @@ pub use core::domain::journal_record_enum::JournalRecordEnum;
 pub use core::domain::key_event_value_object::KeyEventValueObject;
 pub use core::domain::key_kind_enum::KeyKindEnum;
 pub use core::domain::key_place_value_object::KeyPlaceValueObject;
+pub use core::domain::page_settings_value_object::PageSettingsValueObject;
 pub use core::domain::practice::practice_choice_value_object::PracticeChoiceValueObject;
 pub use core::domain::practice::practice_error::PracticeError;
 pub use core::domain::practice::practice_kind_enum::PracticeKindEnum;

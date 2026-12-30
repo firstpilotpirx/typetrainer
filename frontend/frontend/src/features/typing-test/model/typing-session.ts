@@ -2,6 +2,7 @@ import type { PracticeRequest, ResultsResponse, StartTimedTestResponse } from ".
 import type { Clock } from "../../../shared/clock";
 import type { CallOutcome } from "../../../shared/call-outcome";
 import { isLetterName, isShortcut, type KeyPress } from "./key-name";
+import { LineEndChoice } from "./line-end-choice";
 import { TestDelivery } from "./test-delivery";
 import { USUAL_LENGTH } from "./test-length";
 import type { TrainerCalls } from "./trainer-calls";
@@ -20,6 +21,8 @@ export interface TypingView {
   readonly finished: string | undefined;
   /** The chosen length of the tests, in seconds. */
   readonly seconds: number;
+  /** The next texts need Enter at the end of a line. */
+  readonly enterAtLineEnd: boolean;
   /** What is trained; nothing in a normal test. */
   readonly practice: PracticeRequest | undefined;
   /** There is no test until one is started: the user chooses a practice. */
@@ -37,6 +40,7 @@ export class TypingSession {
     results: undefined,
     finished: undefined,
     seconds: USUAL_LENGTH,
+    enterAtLineEnd: false,
     practice: undefined,
     resting: false,
     silent: false,
@@ -52,11 +56,23 @@ export class TypingSession {
   /** The last wish has no test yet. */
   private wanted = false;
   private loading = false;
+  private readonly lineEnd: LineEndChoice;
 
   constructor(
     private readonly calls: TrainerCalls,
     private readonly clock: Clock,
-  ) {}
+  ) {
+    this.lineEnd = new LineEndChoice(calls, {
+      onChoice: (enterAtLineEnd) => {
+        this.change({ enterAtLineEnd });
+        this.test?.endLinesWith(enterAtLineEnd);
+        this.showTest();
+      },
+      onOutcome: (outcome) => {
+        this.note(outcome);
+      },
+    });
+  }
 
   readonly subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
@@ -81,6 +97,7 @@ export class TypingSession {
       }, CHECK_TRAINER_MS),
     ];
     this.newTest();
+    this.lineEnd.bringUpToDate();
     return () => {
       timers.forEach(clearInterval);
     };
@@ -114,6 +131,11 @@ export class TypingSession {
   chooseLength(seconds: number): void {
     this.change({ seconds });
     this.newTest();
+  }
+
+  /** The text needs Enter at the end of a line, or a space there as between other words. */
+  chooseEnterAtLineEnd(enterAtLineEnd: boolean): void {
+    this.lineEnd.choose(enterAtLineEnd);
   }
 
   /** Takes a key; whether the browser must leave it alone. */
@@ -166,7 +188,7 @@ export class TypingSession {
     });
     const { trained } = test;
     const practice = this.asked && trained ? { ...this.asked, chosen: trained } : this.asked;
-    const typed = new TypedTest(test, delivery, this.clock, practice);
+    const typed = new TypedTest(test, delivery, this.clock, this.view.enterAtLineEnd, practice);
     this.test = typed;
     this.deliveries = [...this.deliveries.filter(({ settled }) => !settled), delivery];
     this.change({ practice, test: typed.show(), results: undefined });
@@ -179,7 +201,9 @@ export class TypingSession {
   private async checkTrainer(): Promise<void> {
     const { kind } = await this.calls.checkTrainer();
     this.change({ silent: kind === "silent" });
-    if (kind !== "silent" && this.wanted && !this.loading) void this.load();
+    if (kind === "silent") return;
+    this.lineEnd.bringUpToDate();
+    if (this.wanted && !this.loading) void this.load();
   }
 
   private note(outcome: CallOutcome<unknown>): void {

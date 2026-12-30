@@ -7,11 +7,64 @@ info:
   license:
     name: MIT OR Apache-2.0
     identifier: MIT OR Apache-2.0
-  version: 0.4.0
+  version: 0.5.0
 servers:
 - url: /
   description: The running trainer
 paths:
+  /api/page-settings:
+    get:
+      tags:
+      - page-settings
+      summary: Show the choices made on the page
+      description: Gives the choices the trainer keeps for the page; without any choice each of them is off.
+      operationId: showPageSettings
+      responses:
+        '200':
+          description: The choices
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageSettingsResponse'
+        '403':
+          description: The call came from another site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      tags:
+      - page-settings
+      summary: Keep the choices made on the page
+      description: Replaces the kept choices, also for the next starts of the trainer.
+      operationId: changePageSettings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePageSettingsRequest'
+        required: true
+      responses:
+        '204':
+          description: The choices are kept
+        '400':
+          description: The choices are wrong
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: The call came from another site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: The choices cannot be written
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/practice:
     get:
       tags:
@@ -338,6 +391,16 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
 components:
   schemas:
+    ChangePageSettingsRequest:
+      type: object
+      description: The choices to keep.
+      required:
+      - enter_at_line_end
+      properties:
+        enter_at_line_end:
+          type: boolean
+          description: Whether a line of the text ends with Enter instead of a space.
+      additionalProperties: false
     ErrorResponse:
       type: object
       description: Tells the caller what went wrong.
@@ -482,6 +545,16 @@ components:
           type: string
           description: The letter that was typed; it can be a space.
           minLength: 1
+      additionalProperties: false
+    PageSettingsResponse:
+      type: object
+      description: The choices made on the page that outlast a start.
+      required:
+      - enter_at_line_end
+      properties:
+        enter_at_line_end:
+          type: boolean
+          description: Whether a line of the text ends with Enter instead of a space.
       additionalProperties: false
     PracticeGroupResponse:
       type: object
@@ -882,3 +955,5 @@ tags:
   description: What can be trained
 - name: weak-spots
   description: What the user often mistypes
+- name: page-settings
+  description: The choices made on the page

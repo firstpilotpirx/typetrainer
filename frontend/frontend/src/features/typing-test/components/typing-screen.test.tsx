@@ -8,7 +8,9 @@ const looks: readonly LetterLookEnum[] = ["right", "wrong", "corrected", "curren
 
 function show(change: Partial<TypingScreenProps> = {}) {
   const props: TypingScreenProps = {
-    text: "their house",
+    lines: [{ start: 0, letters: "their house " }],
+    enterAtLineEnd: false,
+    onEnterAtLineEndChange: vi.fn(),
     cursor: 3,
     lookOf: (place) => looks.at(place) ?? "coming",
     secondsLeft: 60,
@@ -45,6 +47,34 @@ it("while the clock runs shows only the time and the text", () => {
   expect(screen.getByRole("timer")).toHaveTextContent("38");
   expect(screen.queryByText(/Start typing/u)).toBeNull();
   expect(screen.getByRole("radiogroup", { name: "Length of the test" }).closest(".invisible")).not.toBeNull();
+});
+
+it("Switching before typing", async () => {
+  const { onEnterAtLineEndChange } = show();
+  const name = "Enter at the end of a line";
+  expect(screen.getByRole("switch", { name })).not.toBeChecked();
+
+  await userEvent.click(screen.getByText(name));
+
+  expect(onEnterAtLineEndChange).toHaveBeenCalledExactlyOnceWith(true);
+  expect(document.body).toHaveFocus();
+});
+
+it("Hidden while typing", () => {
+  show({ enterAtLineEnd: true });
+  expect(screen.getByRole("switch")).toBeChecked();
+  cleanup();
+
+  show({ enterAtLineEnd: true, started: true });
+
+  expect(screen.queryByRole("switch")).toBeNull();
+});
+
+it("shows Enter smaller than the letters and with its look", () => {
+  show({ lines: [{ start: 0, letters: "a↵" }], lookOf: () => "wrong" });
+
+  expect(screen.getByText("↵")).toHaveClass("text-sign", "text-danger");
+  expect(screen.getByText("a")).not.toHaveClass("text-sign");
 });
 
 it("shows the time left in minutes and seconds from one minute up", () => {

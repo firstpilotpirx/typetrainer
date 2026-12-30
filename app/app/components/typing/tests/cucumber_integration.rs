@@ -12,8 +12,7 @@ use std::path::PathBuf;
 use axum::Router;
 use cucumber::World as _;
 use serde_json::Value;
-use support::{practice_wish::PracticeWish, typist::Typist};
-use tempfile::TempDir;
+use support::{practice_wish::PracticeWish, storage::Storage, typist::Typist};
 use typing::StartTypingError;
 
 /// The state one scenario builds up.
@@ -25,8 +24,8 @@ struct TypingWorld {
     recent: Vec<String>,
     /// Where the settings say the word list is.
     words_file: Option<PathBuf>,
-    /// The folder of the files of this scenario.
-    folder: Option<TempDir>,
+    /// Where the trainer keeps its files.
+    storage: Storage,
     /// What the start of the trainer gave.
     started: Option<Result<Router, StartTypingError>>,
     /// The words of the new test.
@@ -49,6 +48,7 @@ struct TypingWorld {
 #[cfg(test)]
 fn journal_folder(world: &mut TypingWorld) -> PathBuf {
     let folder = world
+        .storage
         .folder
         .get_or_insert_with(|| tempfile::tempdir().unwrap());
     folder.path().join("journal")

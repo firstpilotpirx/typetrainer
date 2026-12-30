@@ -10,8 +10,8 @@ export const results: ResultsResponse = { speed: 40, accuracy: 90, consistency: 
 /** Runs with the made-up timers of the tests. */
 export const clock: Clock = { elapsed: systemClock.elapsed, dateTime: () => "2026-01-31T12:00:00.000+00:00" };
 
-/** A trainer that takes every key and gives tests of these words. */
-export function fakeCalls(words: readonly string[] = ["their", "a"]) {
+/** A trainer that takes every key, gives tests of these words and keeps whether a line ends with Enter. */
+export function fakeCalls(words: readonly string[] = ["their", "a"], enterAtLineEnd = false) {
   let tests = 0;
   const done: CallOutcome<undefined> = { kind: "done", value: undefined };
   return {
@@ -22,6 +22,10 @@ export function fakeCalls(words: readonly string[] = ["their", "a"]) {
     recordKeys: vi.fn(() => Promise.resolve<CallOutcome<undefined>>(done)),
     finishTest: vi.fn(() => Promise.resolve<CallOutcome<ResultsResponse>>({ kind: "done", value: results })),
     checkTrainer: vi.fn(() => Promise.resolve<CallOutcome<undefined>>(done)),
+    loadPageSettings: vi.fn<TrainerCalls["loadPageSettings"]>(() =>
+      Promise.resolve({ kind: "done", value: { enter_at_line_end: enterAtLineEnd } }),
+    ),
+    keepPageSettings: vi.fn<TrainerCalls["keepPageSettings"]>(() => Promise.resolve(done)),
   };
 }
 
@@ -41,8 +45,8 @@ export const press = (key: string, change: Partial<KeyPress> = {}): KeyPress => 
 export const settle = () => vi.advanceTimersByTimeAsync(0);
 
 /** A session with its first test. */
-export async function open(words?: readonly string[]) {
-  const calls = fakeCalls(words);
+export async function open(words?: readonly string[], enterAtLineEnd?: boolean) {
+  const calls = fakeCalls(words, enterAtLineEnd);
   const session = new TypingSession(calls, clock);
   const close = session.open();
   await settle();

@@ -140,6 +140,14 @@ it("Mixed up pair", async () => {
   expect(pairs.map(({ textContent }) => textContent)).toEqual(["e → i6 times", "space → s1 time"]);
 });
 
+it("Enter is no weak spot: a mixed up pair names it", async () => {
+  answerWith({ ...overAll, mixed_up: [{ expected: "↵", typed: " ", times: 3 }] });
+  show();
+
+  const pairs = await screen.findByRole("list", { name: "Mixed up" });
+  expect(pairs).toHaveTextContent("Enter → space3 times");
+});
+
 it.each([
   { trainer: "is silent", answer: () => Promise.reject(new TypeError("failed")) },
   {

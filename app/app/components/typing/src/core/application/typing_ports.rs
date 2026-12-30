@@ -3,6 +3,7 @@
 use std::sync::Arc;
 
 use super::journal_repository::JournalRepository;
+use super::page_settings_repository::PageSettingsRepository;
 use super::random_service::RandomService;
 use super::word_list_repository::WordListRepository;
 
@@ -12,6 +13,7 @@ pub struct TypingPorts {
     pub words: Arc<dyn WordListRepository>,
     pub journal: Arc<dyn JournalRepository>,
     pub random: Arc<dyn RandomService>,
+    pub page_settings: Arc<dyn PageSettingsRepository>,
 }
 
 #[cfg(test)]

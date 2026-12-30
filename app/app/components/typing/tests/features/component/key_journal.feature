@@ -60,3 +60,16 @@ Feature: Key journal
       Given a journal with a finished test of the version before practice
       When the trainer starts and the results of that test are asked for
       Then the results are the same as before
+
+  Rule: Enter in the journal
+
+    Scenario: Recorded Enter
+      Given Enter at the end of a line is on
+      When the user types a line and presses Enter
+      Then the journal holds Enter as expected and as typed at the end of that line
+
+    Scenario: Enter is no weak spot
+      Given the user often pressed the space bar where Enter was needed
+      When the report is shown
+      Then Enter typed as a space is among the mixed up letters
+      And Enter is not among the numbers and symbols

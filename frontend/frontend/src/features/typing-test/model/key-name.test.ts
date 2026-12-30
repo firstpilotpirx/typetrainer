@@ -39,6 +39,16 @@ it("a dead key is no other letter", () => {
   expect(keyName({ ...plain, key: "Dead", ctrlKey: true }, "~")).toBe("Other");
 });
 
+it.each([
+  [{}, "↵"],
+  [{ altKey: true }, "Other"],
+  [{ ctrlKey: true }, "Other"],
+  [{ metaKey: true }, "Other"],
+  [{ isComposing: true }, "Other"],
+])("Enter with %o is %s in a text with Enter", (held, name) => {
+  expect(keyName({ ...plain, key: "Enter", ...held }, "a", true)).toBe(name);
+});
+
 it("tells letters from names", () => {
   expect(["a", " ", "😀", "Other", "Shift"].map(isLetterName)).toEqual([true, true, true, false, false]);
 });

@@ -16,6 +16,9 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
    then the words, the symbols, the numbers. Any group of the chosen practice can also be trained by mistakes: the
    program picks its up to 3 worst ones. After the warm-up half of the text holds them, the rest is ordinary words, or
    ordinary numbers in practice of numbers.
+6. **Enter at the end of a line:** a switch under the text, off at first, for tests and practice: the last place of each
+   line needs Enter instead of the space. Enter counts like that space, can be among the confusion pairs and is no weak
+   spot. The choice is kept for the next start.
 
 ## Journal
 
@@ -60,7 +63,7 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 | --- | --- | --- | --- |
 | Shape of the program | one Rust program that serves a React page built into it | the page is faster to build well in React; Node.js is needed only to build | everything in Rust, the page included: charts and reports take longer |
 | Where it lives | its own repository | a typing trainer has its own releases and checks | a package of a larger toolkit |
-| Storage | journal in JSONL, settings in YAML, outside the repository | easy to append, to read and to back up | SQLite: needs a schema and migrations |
+| Storage | journal in JSONL, settings in YAML, outside the repository; choices made on the page in a YAML file of the program beside the journal | easy to append, to read and to back up | SQLite: needs a schema and migrations |
 | Statistics | computed from the journal by the Rust program, never stored | one set of counting rules for the page and for agents | an agent reading the raw journal: its numbers may differ from the report |
 | Agent access | the agent starts the server and reads statistics as JSON through a command of the same program | works with any agent that can run a command | a separate statistics tool |
 
