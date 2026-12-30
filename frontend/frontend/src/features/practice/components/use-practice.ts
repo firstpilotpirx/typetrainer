@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { MistakesResponse, PracticeResponse } from "../../../shared/api";
 import { loadMistakes, loadPractice } from "../data";
 import { FIRST_CHOICE, type PracticeChoice } from "../model";
-import { useAnswer } from "./use-answer";
+import { useAnswer } from "../../../shared/answer";
 
 interface Practice {
   readonly choice: PracticeChoice;

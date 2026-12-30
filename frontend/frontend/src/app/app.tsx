@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { practiceName, practiceRequest, PracticeScreen, usePractice } from "../features/practice";
 import { ResultsScreen } from "../features/results";
+import { StatisticsScreen, useStatistics } from "../features/statistics";
 import { TypingScreen, useTyping } from "../features/typing-test";
 import { systemClock } from "../shared/clock";
 import { AppBar } from "./app-bar";
@@ -8,10 +10,14 @@ import { Banner } from "./banner";
 const PLACES = [
   { id: "test", label: "Test" },
   { id: "practice", label: "Practice" },
+  { id: "statistics", label: "Statistics" },
 ] as const;
 
+type Place = (typeof PLACES)[number]["id"];
+type Typing = ReturnType<typeof useTyping>;
+
 /** The present test, or the results of the last one. */
-function TestOrResults({ view, session }: ReturnType<typeof useTyping>) {
+function TestOrResults({ view, session }: Typing) {
   const { test, results, finished, seconds, practice } = view;
   return (
     <>
@@ -45,21 +51,52 @@ function TestOrResults({ view, session }: ReturnType<typeof useTyping>) {
   );
 }
 
+/** What to train, and the start of it. */
+function Practice({
+  session,
+  practice,
+}: {
+  readonly session: Typing["session"];
+  readonly practice: ReturnType<typeof usePractice>;
+}) {
+  const { choice, setChoice, groups, mistakes } = practice;
+  return (
+    <PracticeScreen
+      choice={choice}
+      groups={groups}
+      mistakes={mistakes}
+      onChange={setChoice}
+      onStart={() => {
+        session.start(practiceRequest(choice));
+      }}
+    />
+  );
+}
+
+/** The open place of the menu. */
+function placeOf({ resting, practice }: Typing["view"], isStatistics: boolean): Place {
+  if (resting) return isStatistics ? "statistics" : "practice";
+  return practice === undefined ? "test" : "practice";
+}
+
 /** The whole page: the menu and the screen it opens. */
 export function App() {
   const { view, session } = useTyping(systemClock);
-  const { results, practice, resting } = view;
-  const { choice, setChoice, groups, mistakes, ...calls } = usePractice(resting);
-  const silent = view.silent || calls.silent;
-  const trouble = view.trouble ?? calls.trouble;
-  const isPractice = resting || practice !== undefined;
-  const open = (place: string) => {
-    if (place === "practice") session.rest();
-    else if (isPractice || results !== undefined) session.start();
+  const { results, resting } = view;
+  const [isStatistics, setIsStatistics] = useState(false);
+  const place = placeOf(view, isStatistics);
+  const practice = usePractice(resting && !isStatistics);
+  const statistics = useStatistics(place === "statistics");
+  const silent = view.silent || practice.silent;
+  const trouble = view.trouble ?? practice.trouble;
+  const open = (next: string) => {
+    setIsStatistics(next === "statistics");
+    if (next !== "test") session.rest();
+    else if (place !== "test" || results !== undefined) session.start();
   };
   return (
     <>
-      <AppBar places={PLACES} current={isPractice ? "practice" : "test"} onOpen={open} />
+      <AppBar places={PLACES} current={place} onOpen={open} />
       {silent && (
         <Banner title="The trainer does not answer.">
           Start it in a terminal: <code className="font-code">typetrainer serve</code>
@@ -67,17 +104,8 @@ export function App() {
       )}
       {!silent && trouble !== undefined && <Banner title="The trainer could not do its part.">{trouble}</Banner>}
       <main className="px-8">
-        {resting && (
-          <PracticeScreen
-            choice={choice}
-            groups={groups}
-            mistakes={mistakes}
-            onChange={setChoice}
-            onStart={() => {
-              session.start(practiceRequest(choice));
-            }}
-          />
-        )}
+        {place === "statistics" && <StatisticsScreen {...statistics} />}
+        {resting && place === "practice" && <Practice session={session} practice={practice} />}
         <TestOrResults view={view} session={session} />
       </main>
     </>

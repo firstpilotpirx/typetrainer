@@ -192,6 +192,8 @@ it("Tab moves through the choice of practice", async () => {
   await screen.findByRole("button", { name: "a" });
 
   await userEvent.tab();
+  expect(screen.getByRole("button", { name: "Statistics" })).toHaveFocus();
+  await userEvent.tab();
 
   expect(screen.getByRole("radio", { name: "Letters" })).toHaveFocus();
   expect(startBodies()).toHaveLength(1);

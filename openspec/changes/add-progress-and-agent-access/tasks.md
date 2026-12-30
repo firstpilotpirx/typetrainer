@@ -35,12 +35,12 @@ Needs: 2
 Files: `frontend/`
 Needs: 2
 
-- [ ] 4.1 Red: Vitest for the scenarios of `progress-statistics` that `design.md` names
-- [ ] 4.2 Green: the page as the agreed mock shows
-- [ ] 4.3 Red: Playwright for "Opened without a test before", "A new test counts at once" and "One combination"
-- [ ] 4.4 Green: what the browser tests still miss
-- [ ] 4.5 Add design tests, light and dark, against the agreed pictures
-- [ ] 4.6 Commit the group
+- [x] 4.1 Red: Vitest for the scenarios of `progress-statistics` that `design.md` names
+- [x] 4.2 Green: the page as the agreed mock shows
+- [x] 4.3 Red: Playwright for "Opened without a test before", "A new test counts at once" and "One combination"
+- [x] 4.4 Green: what the browser tests still miss
+- [x] 4.5 Add design tests, light and dark, against the agreed pictures
+- [x] 4.6 Commit the group
 
 ## 5. Trial with an agent
 

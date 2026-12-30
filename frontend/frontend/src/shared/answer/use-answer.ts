@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { CallOutcome } from "../../../shared/call-outcome";
+import type { CallOutcome } from "../call-outcome";
 
 const TRY_AGAIN_MS = 2000;
 
