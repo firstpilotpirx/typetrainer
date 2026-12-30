@@ -27,7 +27,7 @@ Nothing is sent anywhere, so keep it that way: the statistics stay in the conver
 3. Open the printed link in the browser and tell it to the user. Never guess the port: the settings can change it.
 
 A start that fails prints the reason and what to do on the error output and ends with code 1. Show the user that reason.
-Never stop a trainer you did not start.
+To stop a trainer you started, end that background command. Never stop a trainer you did not start.
 
 ## Answer a question about progress
 
@@ -64,11 +64,21 @@ month the last 30, a year this month and the 11 before it. When the trainer was 
   typed too seldom to judge, not typed well. With empty tables, ask for a longer period.
 - Tests and practice are never mixed. Practice is harder, so a lower speed there is no step back.
 
-Answer in rounded numbers: how many tests, the speed and the accuracy now, and the change since the period before. With
-only a few tests say that it is too early to judge.
+Answer in rounded numbers: how many tests, the speed and the accuracy now, and the change since the period before. Say "the
+last 30 days", not "this month". With fewer than 5 tests say that it is too early to judge.
 
 ## Say what to practise
 
-Take the first rows of `letters` and `combinations`, up to 3 of each, and name those under about 95 % right; when all are
-above, name the slowest. Practice is started by the user on the page: **Practice** in the menu, then the kind, then a
-click on the letters or combinations, or **My mistakes**, which picks the worst ones itself. Offer to open the trainer.
+1. From `letters`, `combinations` and `words` take up to 3 rows each that are under 95 % right.
+2. Rows that are pieces of one word (`roba`, `obabl`, "probably") are one weak spot: name the word, or the shortest piece
+   when several words hold it.
+3. Name a letter that is right but far slower than the others, such as 34 against about 55 words per minute, as slow.
+4. Say where to train it. Practice is started by the user on the page: **Practice** in the menu, then
+   - letters: **Letters**, a click on each letter, **Start**;
+   - combinations: **Combinations**, their length, **My mistakes**, **Start**. The tiles of **Random** show only the most
+     frequent ones;
+   - words: **Words**, their length, **My mistakes**, **Start**.
+5. **My mistakes** looks at the whole history and the last 3 days, tests and practice together, so its list and percents
+   differ from `stats`. Say so when you send the user there.
+
+Offer to open the trainer when it is not open yet.

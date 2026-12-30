@@ -97,6 +97,15 @@ Only new calls (R-171). They take their choice from the address, so `axum` gets 
 | `agent-access` | Open the trainer | a trial with an agent before the archive |
 | `agent-access` | Question about progress | a trial with an agent before the archive |
 
+### Trial with an agent
+
+A fresh agent with only the skill, an invented journal of 200 days and a trainer that was not running:
+
+| Said | What it did | Fixed in the skill |
+| --- | --- | --- |
+| "open the trainer" | started `serve`, read the link and opened the page | how to stop it |
+| "how did my typing go this month, and what should I practise?" | ran `stats` and answered with its numbers, their change and the weak letters | combinations are trained by My mistakes, not by a click; pieces of one word are one spot; words and slow letters are named; why My mistakes shows other percents |
+
 ## Interface mock
 
 Agreed with the user: the page [dark](mock/statistics-dark.png), [light](mock/statistics-light.png); one combination picked [dark](mock/picked-dark.png), [light](mock/picked-light.png).

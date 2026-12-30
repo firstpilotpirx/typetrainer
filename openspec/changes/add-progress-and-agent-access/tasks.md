@@ -47,8 +47,8 @@ Needs: 2
 Files: `skills/typetrainer/SKILL.md`, `openspec/changes/add-progress-and-agent-access/design.md`
 Needs: 3, 4
 
-- [ ] 5.1 On an invented journal, let a fresh agent with the skill do "Open the trainer" and "Question about progress"; write what happened into `design.md` and fix the skill where it failed
-- [ ] 5.2 Commit the group
+- [x] 5.1 On an invented journal, let a fresh agent with the skill do "Open the trainer" and "Question about progress"; write what happened into `design.md` and fix the skill where it failed
+- [x] 5.2 Commit the group
 
 ## 6. Version and documents
 
