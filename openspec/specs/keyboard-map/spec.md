@@ -2,7 +2,8 @@
 
 ## Purpose
 
-TBD - created by archiving change add-keyboard-map. Update Purpose after archive.
+Show every letter at its place on a picture of the user's own keyboard, coloured by how well it goes, so that the user
+sees at a glance which fingers and rows are weak.
 
 ## Requirements
 
