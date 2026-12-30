@@ -1,8 +1,10 @@
 //! Counts the results of a test. All figures are whole numbers of thousandths.
 
+use super::figure_domain_service::FigureDomainService;
 use super::final_text_value_object::FinalTextValueObject;
 use super::key_event_value_object::KeyEventValueObject;
 use super::speed_point_value_object::SpeedPointValueObject;
+use super::spread_value_object::SpreadValueObject;
 use super::test_ending_value_object::TestEndingValueObject;
 use super::test_length_value_object::TestLengthValueObject;
 use super::typing_result_value_object::TypingResultValueObject;
@@ -10,8 +12,6 @@ use super::typing_result_value_object::TypingResultValueObject;
 const SECOND_MS: u32 = 1_000;
 /// The time one point of the speed during the test covers.
 const POINT_MS: u32 = 5_000;
-/// One letter in one millisecond, in thousandths of a word of 5 letters per minute.
-const LETTER_PER_MS: u64 = 12_000_000;
 /// 100 % in thousandths.
 const WHOLE: u32 = 100_000;
 /// Under so many whole seconds there is no spread to measure.
@@ -43,25 +43,17 @@ impl TypingResultDomainService {
 }
 
 fn speed(letters: usize, time_ms: u32) -> u32 {
-    u64::try_from(letters)
-        .unwrap_or(u64::MAX)
-        .saturating_mul(LETTER_PER_MS)
-        .checked_div(u64::from(time_ms))
-        .map_or(0, narrow)
+    FigureDomainService::speed(wide(letters), u64::from(time_ms)).unwrap_or(0)
 }
 
-fn narrow(number: impl TryInto<u32>) -> u32 {
-    number.try_into().unwrap_or(u32::MAX)
+fn wide(count: usize) -> u64 {
+    u64::try_from(count).unwrap_or(u64::MAX)
 }
 
 fn accuracy(presses: &[&KeyEventValueObject]) -> u32 {
     let all = presses.iter().filter(|key| key.is_letter_press()).count();
     let right = presses.iter().filter(|key| key.is_right_press()).count();
-    u64::try_from(right)
-        .unwrap_or(u64::MAX)
-        .saturating_mul(u64::from(WHOLE))
-        .checked_div(u64::try_from(all).unwrap_or(u64::MAX))
-        .map_or(0, narrow)
+    FigureDomainService::share(wide(right), wide(all)).unwrap_or(0)
 }
 
 /// 100 % less the standard deviation of the presses per whole second as a share of their mean.
@@ -84,18 +76,7 @@ fn consistency(presses: &[&KeyEventValueObject], time_ms: u32) -> u32 {
             *count += 1;
         }
     }
-    WHOLE.saturating_sub(spread(&counts))
-}
-
-/// The standard deviation divided by the mean, in thousandths of a percent. With `n` counts,
-/// their sum `s` and the sum of their squares `q` it is `sqrt(n * q - s * s) / s`.
-fn spread(counts: &[u128]) -> u32 {
-    let whole = u128::from(WHOLE);
-    let sum: u128 = counts.iter().sum();
-    let squares: u128 = counts.iter().map(|count| count * count).sum();
-    let size = u128::try_from(counts.len()).unwrap_or(u128::MAX);
-    let deviation = ((size * squares - sum * sum) * whole * whole).isqrt();
-    deviation.checked_div(sum).map_or(WHOLE, narrow)
+    FigureDomainService::consistency(SpreadValueObject::of(&counts)).unwrap_or(0)
 }
 
 /// The speed of the right presses in every 5 seconds, then in the rest of a second or more.

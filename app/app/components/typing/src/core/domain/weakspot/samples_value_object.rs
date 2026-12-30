@@ -2,11 +2,14 @@
 
 use std::cmp::Ordering;
 
-/// 100 % in thousandths.
-const WHOLE: u64 = 100_000;
+use crate::core::domain::figure_domain_service::FigureDomainService;
+use crate::core::domain::spread_value_object::SpreadValueObject;
+
 const PERCENT: u64 = 100;
 /// One millisecond in microseconds.
 const MILLISECOND_US: u64 = 1_000;
+/// Under so many times there is no spread to measure.
+const SPREAD_TIMES: u32 = 2;
 
 /// Sums of the samples of one spot.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -15,6 +18,8 @@ pub(crate) struct SamplesValueObject {
     all: u32,
     time_ms: u64,
     timed: u32,
+    /// The sum of the squares of the times.
+    squares: u64,
 }
 
 impl SamplesValueObject {
@@ -28,6 +33,7 @@ impl SamplesValueObject {
         for time_ms in times_ms {
             sample.time_ms += u64::from(time_ms);
             sample.timed += 1;
+            sample.squares += u64::from(time_ms) * u64::from(time_ms);
         }
         sample
     }
@@ -37,6 +43,7 @@ impl SamplesValueObject {
         self.all += other.all;
         self.time_ms += other.time_ms;
         self.timed += other.timed;
+        self.squares += other.squares;
     }
 
     pub(crate) fn all(self) -> u32 {
@@ -60,10 +67,7 @@ impl SamplesValueObject {
 
     /// The share of right samples in thousandths of a percent.
     pub(crate) fn right_share(self) -> u32 {
-        (u64::from(self.right) * WHOLE)
-            .checked_div(u64::from(self.all))
-            .and_then(|share| share.try_into().ok())
-            .unwrap_or_default()
+        FigureDomainService::share(u64::from(self.right), u64::from(self.all)).unwrap_or(0)
     }
 
     /// The average time in microseconds; nothing when no time was counted.
@@ -75,6 +79,23 @@ impl SamplesValueObject {
     pub(crate) fn time_ms(self) -> Option<u32> {
         let time = self.time_ms.checked_div(u64::from(self.timed))?;
         time.try_into().ok()
+    }
+
+    /// Thousandths of a word per minute, from the average time of a letter.
+    pub(crate) fn speed(self) -> Option<u32> {
+        FigureDomainService::speed(u64::from(self.timed), self.time_ms)
+    }
+
+    /// How even the times are, in thousandths of a percent; nothing with too few times.
+    pub(crate) fn consistency(self) -> Option<u32> {
+        let numbers = SpreadValueObject {
+            count: u128::from(self.timed),
+            sum: u128::from(self.time_ms),
+            squares: u128::from(self.squares),
+        };
+        (self.timed >= SPREAD_TIMES)
+            .then(|| FigureDomainService::consistency(numbers))
+            .flatten()
     }
 }
 

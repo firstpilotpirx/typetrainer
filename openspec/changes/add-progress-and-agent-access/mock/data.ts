@@ -22,7 +22,7 @@ export const letters = spots(
   "b:86:31 r:88:35 p:89:36 y:90:33 q:90:24 u:91:39 z:91:25 x:92:28 v:93:37 c:93:40 m:94:42 w:94:41 g:95:43 k:95:45 f:96:46 j:96:38 l:96:48 h:97:50 d:97:51 i:97:52 n:98:53 o:98:54 s:98:52 a:98:55 t:99:57 e:99:59",
 );
 export const combinations = spots(
-  "br:81:27 ough:82:28 th:84:34 pr:86:30 ing:88:36 ou:88:35 tion:89:33 ight:90:35 cr:91:34 ment:92:38 ch:93:41 st:94:44 er:96:50 the:97:55 in:98:56 an:98:57",
+  "br:81:27 ough:82:28 th:84:34 pr:86:30 ing:88:36 ou:88:35 tion:89:33 ight:90:35 cr:91:34 tent:92:38 ch:93:41 st:94:44 er:96:50 the:97:55 in:98:56 an:98:57",
 );
 export const words = spots(
   "through:71:25 brought:75:26 another:78:31 would:80:33 problem:82:29 probably:84:27 country:86:32 people:88:38 change:91:42 water:93:46 house:95:48 long:97:54 their:97:55 after:98:56",

@@ -3,11 +3,11 @@
 Files: `app/app/components/typing/src/core/`
 Needs: none
 
-- [ ] 1.1 Red: unit tests for "Last 7 days", "Test before midnight", "Day without a test" and "All time of a new user"
-- [ ] 1.2 Green: periods, the period before and their slots
-- [ ] 1.3 Red: unit tests for "Long and short test", "Better than before" and "Known accuracy and speed", and for the consistency of a spot
-- [ ] 1.4 Green: the statistics of a period and of one spot from the facts of the journal
-- [ ] 1.5 Commit the group
+- [x] 1.1 Red: unit tests for "Last 7 days", "Test before midnight", "Day without a test" and "All time of a new user"
+- [x] 1.2 Green: periods, the period before and their slots
+- [x] 1.3 Red: unit tests for "Long and short test", "Better than before" and "Known accuracy and speed", and for the consistency of a spot
+- [x] 1.4 Green: the statistics of a period and of one spot from the facts of the journal
+- [x] 1.5 Commit the group
 
 ## 2. Calls
 

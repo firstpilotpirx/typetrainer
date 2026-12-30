@@ -38,3 +38,16 @@ fn the_time_is_the_average_of_the_counted_ones() {
     assert_eq!(samples(1, 0).time_ms(), None);
     assert_eq!(samples(1, 0).time_us(), None);
 }
+
+#[test]
+fn speed_and_consistency_come_from_the_times() {
+    let mut sum = SamplesValueObject::one(true, [200, 300]);
+    assert_eq!(sum.speed(), Some(48_000));
+    sum.add(SamplesValueObject::one(false, [400]));
+
+    assert_eq!(sum.speed(), Some(40_000));
+    // WHY: the mean is 300 and the deviation 81.65.
+    assert_eq!(sum.consistency(), Some(72_784));
+    assert_eq!(SamplesValueObject::one(true, [200]).consistency(), None);
+    assert_eq!(samples(3, 0).speed(), None);
+}

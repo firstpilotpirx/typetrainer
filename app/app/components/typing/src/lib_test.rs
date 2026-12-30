@@ -4,6 +4,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
+use jiff::civil::{Date, date};
 
 use crate::core::application::journal_error::JournalError;
 use crate::core::application::journal_repository::JournalRepository;
@@ -17,6 +18,9 @@ use crate::core::application::word_list_error::WordListError;
 use crate::core::application::word_list_repository::WordListRepository;
 use crate::core::domain::page_settings_value_object::PageSettingsValueObject;
 use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
+use crate::core::domain::statistics::period_enum::PeriodEnum;
+use crate::core::domain::statistics::statistics_kind_enum::StatisticsKindEnum;
+use crate::core::domain::statistics::statistics_question_value_object::StatisticsQuestionValueObject;
 use crate::core::domain::typing_test_entity::TypingTestEntity;
 use crate::core::domain::weakspot::samples_value_object::SamplesValueObject;
 use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
@@ -114,6 +118,39 @@ pub(crate) fn presses(text: &str, typed: &str, gap_ms: u32) -> Vec<KeyEventValue
         });
     }
     keys
+}
+
+/// What the journal holds about a finished test.
+pub(crate) fn facts_of(
+    id: u64,
+    start: &TestStartValueObject,
+    keys: Vec<KeyEventValueObject>,
+    ending: TestEndingValueObject,
+) -> Vec<JournalRecordEnum> {
+    let test = TestIdValueObject::from_numbers(0, id);
+    let started = JournalRecordEnum::TestStarted {
+        test: test.clone(),
+        start: start.clone(),
+    };
+    let typed = keys.into_iter().map(|key| JournalRecordEnum::Key {
+        test: test.clone(),
+        key,
+    });
+    let mut facts: Vec<JournalRecordEnum> = std::iter::once(started).chain(typed).collect();
+    facts.push(JournalRecordEnum::TestFinished { test, ending });
+    facts
+}
+
+/// The day the unit tests of the statistics run on.
+const TODAY: Date = date(2026, 6, 30);
+
+/// The question about the tests of a period that ends on 30 June 2026.
+pub(crate) fn question(period: PeriodEnum) -> StatisticsQuestionValueObject {
+    StatisticsQuestionValueObject {
+        period,
+        of: StatisticsKindEnum::Tests,
+        today: TODAY,
+    }
 }
 
 /// The names of the spots of a list, the weakest first.
