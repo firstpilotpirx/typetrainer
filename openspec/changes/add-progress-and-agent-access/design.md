@@ -125,4 +125,4 @@ The mock sorts only the rows it shows and keeps the consistency and the differen
 - [A new period is read from the whole journal] → measured in task 2.4; read outside the threads that answer calls and without holding the history.
 - [Few tests in a slot make the line jump] → the numbers above the chart are for the whole period.
 - [The first change drew a Progress screen] → these pictures replace `progress-dark.png` and `progress-light.png` of `add-trainer-foundation`, which were never built.
-- [The menu gets a third place, so older pictures of whole screens differ] → the agreed pictures are compared without the menu, or a new picture needs the user's yes.
+- [The menu gets a third place, so older pictures of whole screens differ] → the user agreed to four new pictures of the choice of practice; only the menu differs.
