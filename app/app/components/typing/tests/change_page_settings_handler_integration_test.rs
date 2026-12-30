@@ -3,13 +3,9 @@
 #[cfg(test)]
 #[path = "support/built_in_trainer.rs"]
 mod built_in_trainer;
-#[cfg(test)]
-#[path = "support/call_json.rs"]
-mod call_json;
 
 use axum::http::{Method, StatusCode};
-use built_in_trainer::built_in_trainer;
-use call_json::call_json;
+use built_in_trainer::{built_in_trainer, call_json};
 use serde_json::{Value, json};
 
 const ADDRESS: &str = "/api/page-settings";

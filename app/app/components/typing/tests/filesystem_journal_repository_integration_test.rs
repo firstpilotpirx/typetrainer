@@ -4,17 +4,13 @@
 #[path = "support/built_in_trainer.rs"]
 mod built_in_trainer;
 #[cfg(test)]
-#[path = "support/call_json.rs"]
-mod call_json;
-
-use std::fs::Permissions;
-use std::os::unix::fs::PermissionsExt as _;
-use std::path::Path;
+#[path = "support/file_rights.rs"]
+mod file_rights;
 
 use axum::Router;
 use axum::http::{Method, StatusCode};
-use built_in_trainer::built_in_trainer as trainer;
-use call_json::call_json;
+use built_in_trainer::{built_in_trainer as trainer, call_json};
+use file_rights::{rights, set_rights};
 
 const TEST: &str = "/api/tests/000000000000000000000000000000aa";
 const FIRST_KEYS: &str = r#"{
@@ -39,11 +35,6 @@ async fn results_status(router: &Router) -> StatusCode {
     call_json(router, Method::GET, &path, String::new()).await.0
 }
 
-#[cfg(test)]
-fn rights(path: &Path) -> u32 {
-    std::fs::metadata(path).unwrap().permissions().mode() & 0o777
-}
-
 #[tokio::test]
 async fn a_new_journal_is_only_for_the_user() {
     let parent = tempfile::tempdir().unwrap();
@@ -60,8 +51,8 @@ async fn an_open_journal_is_closed_to_others_and_its_folder_is_left() {
     let folder = tempfile::tempdir().unwrap();
     let file = folder.path().join("journal.jsonl");
     std::fs::write(&file, "").unwrap();
-    std::fs::set_permissions(&file, Permissions::from_mode(0o644)).unwrap();
-    std::fs::set_permissions(folder.path(), Permissions::from_mode(0o755)).unwrap();
+    set_rights(&file, 0o644);
+    set_rights(folder.path(), 0o755);
 
     let _router = trainer(folder.path()).await;
 

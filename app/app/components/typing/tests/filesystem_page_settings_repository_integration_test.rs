@@ -4,16 +4,14 @@
 #[path = "support/built_in_trainer.rs"]
 mod built_in_trainer;
 #[cfg(test)]
-#[path = "support/call_json.rs"]
-mod call_json;
+#[path = "support/file_rights.rs"]
+mod file_rights;
 
-use std::fs::Permissions;
-use std::os::unix::fs::PermissionsExt as _;
 use std::path::Path;
 
 use axum::http::{Method, StatusCode};
-use built_in_trainer::built_in_trainer as trainer;
-use call_json::call_json;
+use built_in_trainer::{built_in_trainer as trainer, call_json};
+use file_rights::{rights, set_rights};
 use serde_json::{Value, json};
 
 const FILE: &str = "page-settings.yaml";
@@ -54,12 +52,11 @@ async fn the_last_choice_is_kept_in_a_file_only_for_the_user() {
     let folder = tempfile::tempdir().unwrap();
     let file = folder.path().join(FILE);
     std::fs::write(&file, "enter_at_line_end: false\n").unwrap();
-    std::fs::set_permissions(&file, Permissions::from_mode(0o644)).unwrap();
+    set_rights(&file, 0o644);
 
     assert_eq!(keep(folder.path(), true).await, StatusCode::NO_CONTENT);
 
-    let rights = std::fs::metadata(&file).unwrap().permissions().mode() & 0o777;
-    assert_eq!(rights, 0o600);
+    assert_eq!(rights(&file), 0o600);
     assert_eq!(std::fs::read_to_string(&file).unwrap(), ON);
     assert_eq!(kept(folder.path()).await, json!(true));
     assert_eq!(keep(folder.path(), false).await, StatusCode::NO_CONTENT);
