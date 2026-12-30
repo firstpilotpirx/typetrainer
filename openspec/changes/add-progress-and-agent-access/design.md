@@ -14,7 +14,7 @@ The history keeps the result of every finished test and sums per spot over all t
 | --- | --- | --- | --- |
 | Where counting lives | the typing component's core, in a folder `statistics` of its domain, on top of the results and the samples of `weakspot` | same keys, same rules | the page or the command counting on their own |
 | Source | the journal is read for each question | right for every old test; the command and the server give the same numbers; nothing new to store | sums per day and spot in memory: about 2 million entries after some years |
-| Speed on a long journal | all time is measured in task 2.4 on an invented journal of 2000 tests of a minute, in a release build; over 2 seconds the journal adapter skips the lines of key releases, half of all lines, before it parses them, since no rule counts a release | a promise only where a measurement shows the need | a summary file: a second truth |
+| Speed on a long journal | all time is measured in task 2.4 on an invented journal of 2000 tests of a minute, in a release build; over 2 seconds the journal adapter skips the lines of key releases, half of all lines, before it parses them, since no rule counts a release; only for statistics, as the start of the server needs the releases to refuse keys sent twice | a promise only where a measurement shows the need | a summary file: a second truth |
 | Week, month, year | the last 7 and 30 days with today; this calendar month and the 11 before | on the 1st of a month the page is not empty; the mock shows a year of 12 months | calendar week, month and year |
 | Period before | the same number of days, or 12 months, right before; for the day yesterday; none for all time | what "since last month" means to the user | the same days a year ago |
 | Weight of a test | its counted time | 5 minutes say more than 30 seconds; one rule for the three numbers | each test equal |
@@ -86,6 +86,7 @@ Only new calls (R-171). They take their choice from the address, so `axum` gets 
 | `progress-statistics` | Nothing with enough samples | slice, Vitest |
 | `progress-statistics` | Sorted by speed | Vitest |
 | `progress-statistics` | Combinations of three letters | Vitest |
+| `progress-statistics` | More rows than fit | Vitest |
 | `progress-statistics` | One combination | slice, Vitest, Playwright |
 | `progress-statistics` | Back to the whole typing | Vitest |
 | `progress-statistics` | Spot not typed in another period | slice, Vitest |

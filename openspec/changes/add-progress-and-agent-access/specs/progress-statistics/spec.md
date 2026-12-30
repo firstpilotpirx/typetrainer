@@ -118,10 +118,9 @@ these are more. Where nothing was typed there SHALL be no point.
 
 ### Requirement: Tables of letters, combinations and words
 
-The page SHALL list all letters, combinations of 2 to 5 letters and words of the period in three tables, each with its
+The page SHALL list the letters, combinations of 2 to 5 letters and words of the period in three tables, each with its
 share of right ones in percent and its speed, counted by the rules of the weak spots. One with fewer samples in the
-period than a weak spot needs SHALL be left out. The smallest share SHALL come first; the user SHALL be able to sort by
-every column and to show combinations of one length only.
+period than a weak spot needs SHALL be left out. The smallest share SHALL come first.
 
 #### Scenario: Known accuracy and speed
 
@@ -141,6 +140,11 @@ every column and to show combinations of one length only.
 - **WHEN** the tables are shown
 - **THEN** the table of words says that there are too few samples
 
+### Requirement: Rows of a table
+
+The user SHALL be able to sort a table by every column and to show combinations of one length only. Each table SHALL
+show its first rows and, when asked, up to 200, and SHALL say how many there are; sorting SHALL cover all of them.
+
 #### Scenario: Sorted by speed
 
 - **GIVEN** the letters are listed, only the first ones shown
@@ -152,6 +156,12 @@ every column and to show combinations of one length only.
 - **GIVEN** combinations of every length are listed
 - **WHEN** the user picks the length 3
 - **THEN** only combinations of 3 letters are listed
+
+#### Scenario: More rows than fit
+
+- **GIVEN** 300 combinations are listed, only the first ones shown
+- **WHEN** the user asks for all
+- **THEN** the first 200 are shown and the page says that there are 300
 
 ### Requirement: Progress of one spot
 
