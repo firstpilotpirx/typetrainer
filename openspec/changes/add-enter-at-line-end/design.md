@@ -17,15 +17,22 @@ The page cuts the text into lines of at most 44 letters itself; every word is fo
 | Enter with the switch off | stays `Other`, as before | nothing changes for who does not use it | a wrong letter |
 | Enter inside a line with the switch on | a wrong letter | like a space inside a word | ignored |
 | Weak spots | `↵` is left out like the space; it stays in the mixed up pairs, shown as "Enter" | it stands on no list of symbols to practise | a symbol of its own |
-| Where the choice is kept | the storage of the browser for this page | it belongs to the page; the settings file is the user's own and the trainer never writes it. The rule against browser storage is about the journal. This narrows the Storage row of `docs/product/requirements.md`: "settings in YAML" are those of the program, which the user writes; a choice made on the page is kept by the browser. The user agreed that the choice is kept for the next start, not where | the settings file: the program would have to write a file that is the user's own |
-| When the storage cannot be used | the switch works and is off at the next opening | typing must not depend on it | an error message |
+| Where the choice is kept | `page-settings.yaml` in the journal's folder, written by the program | "settings in YAML, outside the repository" (`docs/product/requirements.md`); the same in every browser and on every port | the storage of the browser: against that decision; the settings file: it is the user's own, and the program would lose its comments when writing |
+| When the file cannot be read or written | without a file, or with one that cannot be read, the switch is off and the program logs a warning; when it cannot be written, the switch works until the page is loaded again | typing must not depend on it | refusing to start |
 | Changing the switch | the same words, the clock waits; the switch gives up the focus, so the next key is typed | a new text is not needed, the words do not change | a new text, as after a new length |
 
-No call of the API changes. The program already takes `↵` in its calls and in the journal, counts it like any letter and finds no weak spot in it; tests now hold that.
+### API
+
+| Call | Body | Answer |
+| --- | --- | --- |
+| `GET /api/page-settings` | none | `enter_at_line_end`: yes or no |
+| `PUT /api/page-settings` | `enter_at_line_end` | 204; 500 when the file cannot be written |
+
+No call that exists changes. The program already takes `↵` in its calls and in the journal, counts it like any letter and finds no weak spot in it; tests now hold that. The two calls belong to the typing component, which knows the journal's folder: one use case each, a repository port and its adapter for the file.
 
 ### Page
 
-- The switch of capital letters becomes a shared part and is used here too; the storage is used only in the `data` folder of the typing feature, where the lint allows it.
+- The switch of capital letters becomes a shared part and is used here too.
 - The size limits of the built page stay; the switch and the sign reuse the classes in use.
 - The screen is centred by height, so the switch stands under the hint without taking height and nothing moves: the agreed pictures of the typing screen without it stay valid for their area.
 
@@ -40,7 +47,11 @@ No call of the API changes. The program already takes `↵` in its calls and in 
 | `typing-test` | Results with Enter | slice |
 | `typing-test` | Switching before typing | Vitest |
 | `typing-test` | Hidden while typing | Vitest |
-| `typing-test` | Kept after a restart | Vitest, Playwright |
+| `typing-test` | Kept after a restart | component, real folder, Vitest, Playwright |
+| `trainer-settings` | First start | slice, component |
+| `trainer-settings` | Changed on the page | component, real folder |
+| `trainer-settings` | File of page choices is damaged | component, real folder |
+| `trainer-settings` | Choice cannot be kept | slice, Vitest |
 | `key-journal` | Recorded Enter | component, real folder, Playwright |
 | `key-journal` | Enter is no weak spot | unit, component, Vitest |
 
@@ -55,4 +66,4 @@ Agreed with the user: before typing [dark](mock/enter-before-dark.png), [light](
 
 ## Risks / Trade-offs
 
-- [Another browser or port has its own storage] → the switch is then off, which is the normal way.
+- [Two open pages can hold different choices] → each keeps its own until it is loaded again; the last change is kept.

@@ -5,7 +5,7 @@ In real writing a line ends with Enter, not with a space. The trainer asks for a
 ## What Changes
 
 - A switch "Enter at the end of a line" under the text, off by default: with it on, the last place of each line needs Enter and shows ↵; a space there is a mistake. Between words inside a line the space stays.
-- It works in tests and in practice, is hidden while the user types, and is kept for the next start of the trainer.
+- It works in tests and in practice, is hidden while the user types, and is kept for the next start of the trainer in a YAML file beside the journal.
 - Enter counts in speed and accuracy like the space it stands for; the journal names it, and the report can show it among mixed up letters.
 
 Current stage: PoC. Target stage: MVP.
@@ -24,10 +24,11 @@ None.
 
 - `typing-test`: Enter at the end of a line.
 - `key-journal`: Enter in the record.
+- `trainer-settings`: choices made on the page are kept in a file of the trainer.
 
 ## Impact
 
-- The typing screen and its model on the page; the trainer's core only gets tests, since it already counts Enter as promised.
+- The typing screen and its model on the page; two new calls and a small file for the choice; the counting only gets tests, since it already treats Enter as promised.
 
 ## Kept apart
 
