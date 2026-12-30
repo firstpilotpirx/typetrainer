@@ -10,11 +10,6 @@ interface KindAndGroupProps {
   readonly onChange: (choice: PracticeChoice) => void;
 }
 
-/** Each way has the look of its own agreed picture. */
-const LOOKS = {
-  random: { options: "flat", gap: "gap-3", toggle: "w-8.5" },
-  mistakes: { options: "tall", gap: "gap-4", toggle: "w-9 px-0.75" },
-} as const;
 const ROW = "flex flex-wrap items-center justify-between gap-3";
 
 function KindRow({ choice, onChange }: Omit<KindAndGroupProps, "offered">) {
@@ -23,7 +18,6 @@ function KindRow({ choice, onChange }: Omit<KindAndGroupProps, "offered">) {
     <div className={ROW}>
       <OptionRow
         label="What to train"
-        look={LOOKS[choice.by].options}
         options={KINDS}
         chosen={what}
         onChoose={(kind) => {
@@ -33,7 +27,6 @@ function KindRow({ choice, onChange }: Omit<KindAndGroupProps, "offered">) {
       {hasCapitals(what) && (
         <CapitalsSwitch
           isOn={capitals}
-          width={LOOKS[choice.by].toggle}
           onChange={(isOn) => {
             onChange({ ...choice, capitals: isOn });
           }}
@@ -48,7 +41,6 @@ function GroupRow({ choice, offered, onChange }: KindAndGroupProps) {
     <div className={ROW}>
       <OptionRow
         label="Group"
-        look={LOOKS[choice.by].options}
         options={offered.map(({ id }) => [id, groupLabel(choice.what, id)])}
         chosen={choice.group}
         onChoose={(id) => {
@@ -57,7 +49,6 @@ function GroupRow({ choice, offered, onChange }: KindAndGroupProps) {
       />
       <OptionRow
         label="How to pick"
-        look={LOOKS[choice.by].options}
         options={WAYS}
         chosen={choice.by}
         onChoose={(by) => {
@@ -71,7 +62,7 @@ function GroupRow({ choice, offered, onChange }: KindAndGroupProps) {
 /** The kind of practice, its group, and who picks from it. */
 export function KindAndGroup({ choice, offered, onChange }: KindAndGroupProps) {
   return (
-    <div className={`flex flex-col ${LOOKS[choice.by].gap}`}>
+    <div className="flex flex-col gap-4">
       <KindRow choice={choice} onChange={onChange} />
       {offered.length > 0 && <GroupRow choice={choice} offered={offered} onChange={onChange} />}
     </div>

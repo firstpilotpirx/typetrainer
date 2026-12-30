@@ -28,7 +28,7 @@ export function PracticeScreen({ choice, groups, mistakes, onChange, onStart }: 
   const offered = ofKind(groups, what);
   const isChosen = ({ id }: { readonly id: string }) => id === choice.group;
   return (
-    <div className={`mx-auto flex flex-col gap-4 py-8 ${by === "random" ? "max-w-215" : "max-w-199"}`}>
+    <div className="mx-auto flex max-w-199 flex-col gap-4 py-8">
       <KindAndGroup choice={choice} offered={offered} onChange={onChange} />
       {by === "random" ? (
         <RandomPractice choice={choice} group={offered.find(isChosen)} onChange={onChange} onStart={onStart} />

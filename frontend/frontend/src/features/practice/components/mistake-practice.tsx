@@ -15,7 +15,6 @@ export function MistakePractice({ mistakes, onStart }: MistakePracticeProps) {
     <>
       {mistakes !== undefined && <MistakeList mistakes={mistakes} />}
       <StartPractice
-        look="main"
         canStart={canStart}
         hint={canStart ? "Practises these mistakes, the worst first" : ""}
         onStart={onStart}

@@ -1,7 +1,6 @@
 import { Button } from "../../../shared/ui/button";
 
 interface StartPracticeProps {
-  readonly look: "main" | "small";
   readonly canStart: boolean;
   /** What the text is made of, or why there is none. */
   readonly hint: string;
@@ -9,10 +8,10 @@ interface StartPracticeProps {
 }
 
 /** The start of the practice, and what its text is made of. */
-export function StartPractice({ look, canStart, hint, onStart }: StartPracticeProps) {
+export function StartPractice({ canStart, hint, onStart }: StartPracticeProps) {
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <Button look={look} disabled={!canStart} onClick={onStart}>
+      <Button look="main" disabled={!canStart} onClick={onStart}>
         Start
       </Button>
       <p role="status" className="text-text-muted">

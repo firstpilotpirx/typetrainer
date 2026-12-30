@@ -7,8 +7,8 @@ it("names the group, marks the chosen option and tells a new choice", async () =
   const onChange = vi.fn();
   render(
     <ChoiceGroup label="Size">
-      <ChoiceOption group="size" look="flat" label="Small" checked onChange={vi.fn()} />
-      <ChoiceOption group="size" look="flat" label="Large" checked={false} onChange={onChange} />
+      <ChoiceOption group="size" look="tall" label="Small" checked onChange={vi.fn()} />
+      <ChoiceOption group="size" look="tall" label="Large" checked={false} onChange={onChange} />
     </ChoiceGroup>,
   );
 

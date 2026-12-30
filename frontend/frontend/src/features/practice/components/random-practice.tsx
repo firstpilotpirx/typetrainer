@@ -32,7 +32,6 @@ export function RandomPractice({ choice, group, onChange, onStart }: RandomPract
         />
       )}
       <StartPractice
-        look="small"
         canStart={group?.available === true}
         hint={group === undefined ? "" : hintOf(group, chosen.length > 0)}
         onStart={onStart}

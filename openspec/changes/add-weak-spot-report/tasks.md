@@ -41,7 +41,7 @@ Needs: 3
 - [x] 4.4 Green: Random / My mistakes on the Practice page as the agreed mock shows
 - [x] 4.5 Red: Playwright for "Report after a test", "One spot of the report" and "All listed spots"
 - [x] 4.6 Green: start practice from the report
-- [ ] 4.7 Add design tests, light and dark, for both screens against the agreed pictures
+- [x] 4.7 Add design tests, light and dark, for both screens against the agreed pictures
 - [x] 4.8 Commit the group
 
 ## 5. Version and documents

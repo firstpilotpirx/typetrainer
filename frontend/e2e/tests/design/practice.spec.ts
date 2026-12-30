@@ -5,15 +5,15 @@ import { answerAsInTheDesign } from "../support/mock-answers";
 import { realScreen } from "../support/real-screen";
 
 const PAGE = { width: 1280, height: 720 };
-/** The space of a picture above the choice, in CSS pixels. */
-const ABOVE = 24;
-const DENSITY = 3;
-/** The height of a picture, in its own pixels. */
-const HEIGHT = 679;
+const DENSITY = 2;
 
 test.use(realScreen(PAGE, DENSITY));
 
-for (const theme of ["light", "dark"] as const) {
+/** The heights of the pictures, in their own pixels. */
+for (const [theme, height] of [
+  ["light", 634],
+  ["dark", 643],
+] as const) {
   test.describe(`Choice of practice, ${theme}`, () => {
     test.use({ colorScheme: theme });
 
@@ -28,11 +28,8 @@ for (const theme of ["light", "dark"] as const) {
         if (kind === "Letters") await page.getByText("Capitals", { exact: true }).click();
         await practice.choose(kind);
         await practice.choose(group);
-        const box = await practice.kinds.boundingBox();
-        if (box === null) throw new Error("the choice is not on the page");
-        const rows = { top: Math.round((box.y - ABOVE) * DENSITY), height: HEIGHT };
         await page.mouse.move(0, 0);
-        await expectDesignRows(page, info, `practice-screen/${picture}-${theme}.design.png`, rows);
+        await expectDesignRows(page, info, `practice-screen/${picture}-${theme}.design.png`, { top: 0, height });
       });
     }
   });

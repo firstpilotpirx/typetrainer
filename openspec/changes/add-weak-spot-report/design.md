@@ -93,7 +93,11 @@ Only new calls, an optional request field and an optional answer field; nothing 
 
 ## Interface mock
 
-Agreed with the user: the report [dark](mock/weak-report-dark.png), [light](mock/weak-report-light.png); My mistakes [dark](mock/weak-practice-dark.png), [light](mock/weak-practice-light.png). Texts of the empty states:
+Agreed with the user: the report [dark](mock/weak-report-dark.png), [light](mock/weak-report-light.png); My mistakes [dark](mock/weak-practice-dark.png), [light](mock/weak-practice-light.png).
+
+Random takes the layout of My mistakes, so nothing moves when the way changes; agreed with the user, these pictures replace those of `add-practice`: letters [dark](mock/random-letters-dark.png), [light](mock/random-letters-light.png), symbols [dark](mock/random-symbols-dark.png), [light](mock/random-symbols-light.png).
+
+Texts of the empty states:
 
 | Where | Too few samples | No weak spot |
 | --- | --- | --- |
