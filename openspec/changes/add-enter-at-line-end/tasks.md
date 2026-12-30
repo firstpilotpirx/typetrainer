@@ -33,7 +33,7 @@ Needs: 2
 Files: `app/app/Cargo.toml`, `app/app/Cargo.lock`, `app/e2e/Cargo.lock`, `api/openapi.yaml`, `frontend/frontend/src/shared/api/schemas.ts`, `README.md`, `docs/product/requirements.md`, `openspec/changes/add-progress-and-agent-access/proposal.md`
 Needs: 3
 
-- [ ] 4.1 Set the version 0.5.0 and generate the API description again; describe the switch in `README.md` and `docs/product/requirements.md`; move the target version of `add-progress-and-agent-access` to 0.6.0
-- [ ] 4.2 Commit the group
+- [x] 4.1 Set the version 0.5.0 and generate the API description again; describe the switch in `README.md` and `docs/product/requirements.md`; move the target version of `add-progress-and-agent-access` to 0.6.0
+- [x] 4.2 Commit the group
 
 Manual checks by the user: none.
