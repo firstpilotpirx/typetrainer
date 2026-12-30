@@ -59,9 +59,9 @@ with its share of right ones and its time, then the letters you mix up. All test
 lists what was mistyped in the last one.
 
 Over all tests a spot is weak when less than 95 % of its samples are right, over all of them or over the last 3 days you
-typed it, or when it takes at least one and a half times the average time of its kind. It is judged from 10 samples for a letter, 5 for a combination, digit or symbol, and
-2 for a word. A corrected mistake still counts. A mistyped spot leaves the list once 98 % of it is right over the last
-3 days you typed it.
+typed it, or when it takes at least one and a half times the average time of its kind. It is judged from 10 samples for
+a letter, 5 for a combination, digit or symbol, and 2 for a word. A corrected mistake still counts. A mistyped spot
+leaves the list once 98 % of it is right over the last 3 days you typed it.
 
 A click on a spot starts practice of that one alone; Practise weak spots trains the listed combinations, or the letters,
 words, symbols or numbers when there is none.
