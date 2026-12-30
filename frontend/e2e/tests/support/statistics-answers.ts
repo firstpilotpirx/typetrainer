@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { answerWithKeyboard } from "./keyboard-answer";
 
 const LETTERS =
   "b:86:31 r:88:35 p:89:36 y:90:33 q:90:24 u:91:39 z:91:25 x:92:28 v:93:37 c:93:40 m:94:42 w:94:41 g:95:43 k:95:45 f:96:46 j:96:38 l:96:48 h:97:50 d:97:51 i:97:52 n:98:53 o:98:54 s:98:52 a:98:55 t:99:57 e:99:59";
@@ -17,6 +18,9 @@ function table(text: string) {
   });
   return { count: rows.length, rows };
 }
+
+/** The letters of the pictures with their numbers. */
+export const LETTER_ROWS = table(LETTERS).rows;
 
 type Figures = Readonly<Record<"speed" | "accuracy" | "consistency", number>>;
 
@@ -52,6 +56,7 @@ export async function answerWithStatistics(page: Page): Promise<void> {
     words: table(WORDS),
   };
   const ofSpot = progress({ speed: 34, accuracy: 84, consistency: 72 });
+  await answerWithKeyboard(page);
   await page.route("**/api/statistics?*", (route) => route.fulfill({ json: statistics }));
   await page.route("**/api/statistics/spot?*", (route) => route.fulfill({ json: ofSpot }));
 }

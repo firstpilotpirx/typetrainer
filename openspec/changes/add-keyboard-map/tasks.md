@@ -15,15 +15,15 @@ Needs: none
 Files: `frontend/`
 Needs: 1
 
-- [ ] 2.1 Red: Vitest for the shared part: "Dactyl with Colemak", "Colemak-DH", "Weakest letter by accuracy", "Switched to speed", "Letter with too few samples", "Nothing to show yet"
-- [ ] 2.2 Green: the shapes, the layouts, the colour of a key and the picture with its choices
-- [ ] 2.3 Red: Vitest for both pages: "Keyboard of a period", "Letter picked on the keyboard", "Keyboard of this test", "Practice from the keyboard", "Same keyboard on both pages" a choice that cannot be kept, a choice sent again when a silent trainer answers, and a change that sends only itself
-- [ ] 2.4 Green: the keyboard on both pages and the shared, kept choices
-- [ ] 2.5 Red: Playwright for "Keyboard of a period", "Same keyboard on both pages", "Keyboard kept after a restart" and "Practice from the keyboard"; the check of the page's width takes in both pages with every keyboard
-- [ ] 2.6 Green: what the browser tests still miss
-- [ ] 2.7 Replace the agreed pictures of Statistics and of the report by those of the mock; add design tests of the other keyboards, light and dark
-- [ ] 2.8 Lower the limits in `frontend/frontend/.size-limit.json` as the size check names them (R-168); never raise one
-- [ ] 2.9 Commit the group
+- [x] 2.1 Red: Vitest for the shared part: "Dactyl with Colemak", "Colemak-DH", "Weakest letter by accuracy", "Switched to speed", "Letter with too few samples", "Nothing to show yet"
+- [x] 2.2 Green: the shapes, the layouts, the colour of a key and the picture with its choices
+- [x] 2.3 Red: Vitest for both pages: "Keyboard of a period", "Letter picked on the keyboard", "Keyboard of this test", "Practice from the keyboard", "Same keyboard on both pages" a choice that cannot be kept, a choice sent again when a silent trainer answers, and a change that sends only itself
+- [x] 2.4 Green: the keyboard on both pages and the shared, kept choices
+- [x] 2.5 Red: Playwright for "Keyboard of a period", "Same keyboard on both pages", "Keyboard kept after a restart" and "Practice from the keyboard"; the check of the page's width takes in both pages with every keyboard
+- [x] 2.6 Green: what the browser tests still miss
+- [x] 2.7 Replace the agreed pictures of Statistics and of the report by those of the mock; add design tests of the other keyboards, light and dark
+- [x] 2.8 Lower the limits in `frontend/frontend/.size-limit.json` as the size check names them (R-168); never raise one
+- [x] 2.9 Commit the group
 
 ## 3. Version and documents
 

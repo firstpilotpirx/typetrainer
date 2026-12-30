@@ -1,4 +1,5 @@
 import type { ResultsResponse } from "../../../shared/api";
+import type { KeyboardChoice } from "../../../shared/keyboard";
 import { Button } from "../../../shared/ui/button";
 import { Kbd } from "../../../shared/ui/kbd";
 import { worstPractice } from "../model";
@@ -12,13 +13,14 @@ interface ResultsScreenProps {
   /** The id of the test. */
   readonly test: string;
   readonly results: ResultsResponse;
+  readonly keyboard: KeyboardChoice;
   readonly onNewTest: () => void;
   /** Starts practice of weak spots. */
   readonly onPractise: OnPractise;
 }
 
 /** The results of a test and the weak spots under them. */
-export function ResultsScreen({ test, results, onNewTest, onPractise }: ResultsScreenProps) {
+export function ResultsScreen({ test, results, keyboard, onNewTest, onPractise }: ResultsScreenProps) {
   const { setScope, ...shown } = useWeakSpots(test);
   const practice = shown.report === undefined ? undefined : worstPractice(shown.report);
   return (
@@ -46,7 +48,7 @@ export function ResultsScreen({ test, results, onNewTest, onPractise }: ResultsS
         </div>
       </div>
       <SpeedOverTime points={results.speed_by_time} />
-      <WeakSpots {...shown} onScopeChange={setScope} onPractise={onPractise} />
+      <WeakSpots {...shown} keyboard={keyboard} onScopeChange={setScope} onPractise={onPractise} />
     </div>
   );
 }

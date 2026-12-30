@@ -4,11 +4,11 @@ import { expectDesignRows } from "../support/expect-design";
 import { realScreen } from "../support/real-screen";
 import { answerWithStatistics } from "../support/statistics-answers";
 
-/** High enough for the first rows of the tables. */
-const PAGE = { width: 1280, height: 1200 };
+/** High enough for the keyboard and the first rows of the tables. */
+const PAGE = { width: 1280, height: 1560 };
 const DENSITY = 2;
 /** The whole picture, in its own pixels. */
-const ROWS = { top: 0, height: 2185 };
+const ROWS = { top: 0, height: 3048 };
 
 test.use(realScreen(PAGE, DENSITY));
 

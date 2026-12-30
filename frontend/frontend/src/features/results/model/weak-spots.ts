@@ -10,7 +10,9 @@ const ALL_RIGHT = 100_000;
 const PERCENT = 100;
 
 /** Practice of these spots, which are of one kind; nothing without a spot. */
-export function practiceOf(spots: readonly WeakSpotResponse[]): PracticeRequest | undefined {
+export function practiceOf(
+  spots: readonly Pick<WeakSpotResponse, "what" | "group" | "name">[],
+): PracticeRequest | undefined {
   const [first] = spots;
   if (first === undefined) return undefined;
   const { what, group } = first;

@@ -1,8 +1,14 @@
-import type { PracticeRequest, ResultsResponse, StartTimedTestResponse } from "../../../shared/api";
+import type {
+  ChangePageSettingsRequest,
+  PageSettingsResponse,
+  PracticeRequest,
+  ResultsResponse,
+  StartTimedTestResponse,
+} from "../../../shared/api";
 import type { Clock } from "../../../shared/clock";
 import type { CallOutcome } from "../../../shared/call-outcome";
 import { isLetterName, isShortcut, type KeyPress } from "./key-name";
-import { LineEndChoice } from "./line-end-choice";
+import { PageChoices } from "./page-choices";
 import { TestDelivery } from "./test-delivery";
 import { USUAL_LENGTH } from "./test-length";
 import type { TrainerCalls } from "./trainer-calls";
@@ -13,7 +19,7 @@ const SEND_KEYS_MS = 1000;
 const CHECK_TRAINER_MS = 2000;
 
 /** What the screen shows. */
-export interface TypingView {
+export interface TypingView extends Pick<PageSettingsResponse, "keyboard" | "layout"> {
   readonly test: ShownTest | undefined;
   /** The results of the last test, until the next one comes. */
   readonly results: ResultsResponse | undefined;
@@ -41,6 +47,8 @@ export class TypingSession {
     finished: undefined,
     seconds: USUAL_LENGTH,
     enterAtLineEnd: false,
+    keyboard: "standard",
+    layout: "qwerty",
     practice: undefined,
     resting: false,
     silent: false,
@@ -56,17 +64,15 @@ export class TypingSession {
   /** The last wish has no test yet. */
   private wanted = false;
   private loading = false;
-  private readonly lineEnd: LineEndChoice;
+  private readonly choices: PageChoices;
 
   constructor(
     private readonly calls: TrainerCalls,
     private readonly clock: Clock,
   ) {
-    this.lineEnd = new LineEndChoice(calls, {
-      onChoice: (enterAtLineEnd) => {
-        this.change({ enterAtLineEnd });
-        this.test?.endLinesWith(enterAtLineEnd);
-        this.showTest();
+    this.choices = new PageChoices(calls, {
+      onChoice: (change) => {
+        this.takeChoices(change);
       },
       onOutcome: (outcome) => {
         this.note(outcome);
@@ -97,7 +103,7 @@ export class TypingSession {
       }, CHECK_TRAINER_MS),
     ];
     this.newTest();
-    this.lineEnd.bringUpToDate();
+    this.choices.bringUpToDate();
     return () => {
       timers.forEach(clearInterval);
     };
@@ -135,7 +141,12 @@ export class TypingSession {
 
   /** The text needs Enter at the end of a line, or a space there as between other words. */
   chooseEnterAtLineEnd(enterAtLineEnd: boolean): void {
-    this.lineEnd.choose(enterAtLineEnd);
+    this.choices.choose({ enter_at_line_end: enterAtLineEnd });
+  }
+
+  /** The letters are shown on another keyboard or in another layout. */
+  chooseKeyboard(change: Pick<ChangePageSettingsRequest, "keyboard" | "layout">): void {
+    this.choices.choose(change);
   }
 
   /** Takes a key; whether the browser must leave it alone. */
@@ -194,6 +205,16 @@ export class TypingSession {
     this.change({ practice, test: typed.show(), results: undefined });
   }
 
+  private takeChoices(change: ChangePageSettingsRequest): void {
+    const { keyboard = this.view.keyboard, layout = this.view.layout } = change;
+    const { enter_at_line_end: enterAtLineEnd = this.view.enterAtLineEnd } = change;
+    const isNewLineEnd = enterAtLineEnd !== this.view.enterAtLineEnd;
+    this.change({ keyboard, layout, enterAtLineEnd });
+    if (!isNewLineEnd) return;
+    this.test?.endLinesWith(enterAtLineEnd);
+    this.showTest();
+  }
+
   private deliver(): void {
     for (const delivery of this.deliveries) void delivery.deliver();
   }
@@ -202,7 +223,7 @@ export class TypingSession {
     const { kind } = await this.calls.checkTrainer();
     this.change({ silent: kind === "silent" });
     if (kind === "silent") return;
-    this.lineEnd.bringUpToDate();
+    this.choices.bringUpToDate();
     if (this.wanted && !this.loading) void this.load();
   }
 

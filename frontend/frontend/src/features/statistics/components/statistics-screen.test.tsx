@@ -2,6 +2,7 @@ import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { SpotStatisticsResponse, StatisticsResponse } from "../../../shared/api";
+import type { KeyboardChoice } from "../../../shared/keyboard";
 import { StatisticsScreen, useStatistics } from ".";
 
 const NO_ROWS = { count: 0, rows: [] };
@@ -46,8 +47,10 @@ afterEach(() => {
   fetching.mockReset();
 });
 
+const KEYBOARD: KeyboardChoice = { keyboard: "standard", layout: "qwerty", onChoose: vi.fn() };
+
 function Opened() {
-  return <StatisticsScreen {...useStatistics(true)} />;
+  return <StatisticsScreen {...useStatistics(true)} keyboard={KEYBOARD} />;
 }
 
 const show = () => render(<Opened />);
@@ -76,8 +79,9 @@ it("shows the numbers, the progress and the tables of the last month", async () 
   expect(screen.getByRole("radio", { name: "Tests" })).toBeChecked();
   expect(chart()).toHaveAccessibleName("Speed, Jun 1: 39 wpm, Jun 3: 42 wpm");
   expect(rowsOf("Letters")).toEqual(["b86 %31 wpm", "r90 %35 wpm", "y91 %–"]);
-  expect(screen.getByText("86 %")).toHaveClass("text-danger");
-  expect(screen.getAllByText("90 %")[0]).not.toHaveClass("text-danger");
+  const letters = within(screen.getByRole("table", { name: "Letters" }));
+  expect(letters.getByText("86 %")).toHaveClass("text-danger");
+  expect(letters.getByText("90 %")).not.toHaveClass("text-danger");
 });
 
 it("Better than before: the difference is that of the numbers on the screen", async () => {
@@ -256,4 +260,29 @@ it("drops an answer that comes after a newer question", async () => {
 
   expect(screen.getByText("No tests in this period.")).toBeVisible();
   expect(screen.queryByText("168 tests")).toBeNull();
+});
+
+it("Keyboard of a period", async () => {
+  answers.set(allTests("month"), { ...MONTH, letters: table(["r", 88, 35], ["b", 86]) });
+  answers.set(allTests("month", "practice"), { ...MONTH, letters: table(["r", 70, 20]) });
+  show();
+
+  expect(await screen.findByRole("button", { name: "r: 88 %, 35 wpm" })).toHaveTextContent("r88 %");
+  expect(rowsOf("Letters")).toContain("r88 %35 wpm");
+  expect(screen.getByRole("button", { name: "b: 86 %" })).toBeVisible();
+  await choose("Practice");
+  expect(await screen.findByRole("button", { name: "r: 70 %, 20 wpm" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "b: 86 %" })).toBeNull();
+});
+
+it("Letter picked on the keyboard", async () => {
+  answers.set(spotOf("month", "letters", "r"), TH);
+  show();
+  await press(/^r: /u);
+
+  expect(await screen.findByRole("heading", { name: /^Speed ?r$/u })).toBeVisible();
+  expect(await figure("Speed")).toHaveTextContent(/^Speed34wpm$/u);
+  expect(screen.getByRole("button", { name: /^r: /u })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: "r" })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: /^b: /u })).toHaveAttribute("aria-pressed", "false");
 });

@@ -14,7 +14,8 @@ const results = {
 };
 
 function show(onNewTest = vi.fn()) {
-  render(<ResultsScreen test="t1" results={results} onNewTest={onNewTest} onPractise={vi.fn()} />);
+  const keyboard = { keyboard: "standard", layout: "qwerty", onChoose: vi.fn() } as const;
+  render(<ResultsScreen test="t1" results={results} keyboard={keyboard} onNewTest={onNewTest} onPractise={vi.fn()} />);
 }
 
 beforeEach(() => {

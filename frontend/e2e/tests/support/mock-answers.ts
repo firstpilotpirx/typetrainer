@@ -1,4 +1,6 @@
 import type { Page } from "@playwright/test";
+import { answerWithKeyboard } from "./keyboard-answer";
+import { LETTER_ROWS } from "./statistics-answers";
 
 const TEXT =
   "their house would never change after three other people learned the story because every small letter still " +
@@ -34,13 +36,18 @@ const spots = (what: string, id: string, ...found: readonly Spot[]) => ({
   })),
 });
 const mixedUp = (expected: string, typed: string, times: number) => ({ expected, typed, times });
+/** The letters of the cards keep their numbers. */
+const CARD_LETTERS = [
+  { name: "r", right: 86, speed: 35 },
+  { name: "b", right: 88, speed: 31 },
+];
 const WEAK_SPOTS = {
   letters: spots("letters", "all", ["r", 86, 340], ["b", 88, 390], ["u", 91, 310]),
   combinations: spots("combinations", "2", ["th", 84, 420], ["ou", 87, 380], ["ing", 89, 460]),
   words: spots("words", "all", ["through", 71, 510], ["another", 78, 450], ["would", 80, 430]),
   symbols: spots("symbols", "all", ["{", 74, 620], ["7", 82, 540], ["@", 85, 580]),
   mixed_up: [mixedUp("e", "i", 6), mixedUp("r", "s", 4), mixedUp("b", "v", 3), mixedUp("{", "[", 2)],
-  keyboard_letters: [],
+  keyboard_letters: LETTER_ROWS.map((row) => CARD_LETTERS.find(({ name }) => name === row.name) ?? row),
 };
 
 /** The combination of the picture; alone it looks like a misspelt word to the spelling check. */
@@ -84,6 +91,7 @@ export async function answerWithEnter(page: Page): Promise<readonly string[]> {
 /** Makes the trainer answer with the text and the invented numbers of the design pictures; most show no weak spots. */
 export async function answerAsInTheDesign(page: Page, hasWeakSpots = false): Promise<void> {
   const weakSpots = hasWeakSpots ? WEAK_SPOTS : NO_WEAK_SPOTS;
+  await answerWithKeyboard(page);
   await page.route("**/api/timed-tests", (route) =>
     route.fulfill({ json: { id: "0".repeat(32), seconds: 60, words: TEXT.split(" ") } }),
   );

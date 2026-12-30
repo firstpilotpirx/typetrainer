@@ -191,3 +191,17 @@ it("asks again for the choice when the trainer was silent", async () => {
 
   expect(session.getView().enterAtLineEnd).toBe(true);
 });
+
+it("the keyboard is shown at once and kept, and the text stays", async () => {
+  const { calls, session } = await openWithEnter();
+  type(session, "a");
+
+  session.chooseKeyboard({ keyboard: "dactyl_3x5" });
+  session.chooseKeyboard({ layout: "colemak" });
+  await settle();
+
+  expect(session.getView()).toMatchObject({ keyboard: "dactyl_3x5", layout: "colemak", enterAtLineEnd: true });
+  expect(session.getView().test).toMatchObject({ cursor: 1, lines: withEnter });
+  const sent = calls.keepPageSettings.mock.calls.map(([change]) => change);
+  expect(sent).toEqual([{ enter_at_line_end: true }, { keyboard: "dactyl_3x5" }, { layout: "colemak" }]);
+});

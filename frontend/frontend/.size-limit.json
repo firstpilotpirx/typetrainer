@@ -1,5 +1,5 @@
 [
-  { "name": "script", "path": "dist/assets/*.js", "limit": "94 kB" },
+  { "name": "script", "path": "dist/assets/*.js", "limit": "88 kB" },
   { "name": "style", "path": "dist/assets/*.css", "limit": "4 kB" },
   { "name": "font", "path": "dist/assets/*.woff2", "limit": "44 kB" }
 ]

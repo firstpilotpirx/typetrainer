@@ -2,6 +2,7 @@ import { test as base } from "@playwright/test";
 import { Trainer } from "./trainer";
 
 export { expect } from "@playwright/test";
+export { KeyboardMap } from "./keyboard-map";
 export { PracticePage } from "./practice-page";
 export { StatisticsPage } from "./statistics-page";
 export type { JournalLine, Trainer } from "./trainer";
