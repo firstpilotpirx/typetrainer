@@ -1,4 +1,4 @@
-import type { ZodType } from "zod";
+import type { ZodMiniType } from "zod/mini";
 import { ErrorResponse } from "..";
 import { AnswerRefusedError } from "./answer-refused-error";
 import { TrainerSilentError } from "./trainer-silent-error";
@@ -10,7 +10,7 @@ export interface ApiCall<Answer> {
   readonly path: string;
   readonly body?: unknown;
   /** What the answer must look like. */
-  readonly answer: ZodType<Answer>;
+  readonly answer: ZodMiniType<Answer>;
   /** The call goes on after the page is closed. */
   readonly keepalive?: boolean;
 }

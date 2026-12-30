@@ -9,6 +9,7 @@ use std::sync::{Mutex, PoisonError};
 use super::page_settings_record::PageSettingsRecord;
 use crate::core::application::page_settings_error::PageSettingsError;
 use crate::core::application::page_settings_repository::PageSettingsRepository;
+use crate::core::domain::page_settings_change_value_object::PageSettingsChangeValueObject;
 use crate::core::domain::page_settings_value_object::PageSettingsValueObject;
 
 const FILE_NAME: &str = "page-settings.yaml";
@@ -22,7 +23,7 @@ const FILE_RIGHTS: u32 = 0o600;
 pub(crate) struct FilesystemPageSettingsRepository {
     file: PathBuf,
     new_file: PathBuf,
-    /// Lets one choice at a time write the new file.
+    /// Lets one change at a time read the file and write the new one.
     writing: Mutex<()>,
 }
 
@@ -40,8 +41,8 @@ impl FilesystemPageSettingsRepository {
         serde_norway::from_slice(&text).map_err(io::Error::other)
     }
 
-    fn write(&self, record: PageSettingsRecord) -> io::Result<()> {
-        let text = serde_norway::to_string(&record).map_err(io::Error::other)?;
+    fn write(&self, record: &PageSettingsRecord) -> io::Result<()> {
+        let text = serde_norway::to_string(record).map_err(io::Error::other)?;
         let mut file = OpenOptions::new()
             .write(true)
             .create(true)
@@ -80,9 +81,10 @@ impl PageSettingsRepository for FilesystemPageSettingsRepository {
         }
     }
 
-    fn save(&self, settings: PageSettingsValueObject) -> Result<(), PageSettingsError> {
+    fn change(&self, change: PageSettingsChangeValueObject) -> Result<(), PageSettingsError> {
         let _one_at_a_time = self.writing.lock().unwrap_or_else(PoisonError::into_inner);
-        self.write(settings.into()).map_err(|error| {
+        let settings = change.apply_to(self.load());
+        self.write(&settings.into()).map_err(|error| {
             self.clean_up();
             PageSettingsError {
                 file: self.file.display().to_string(),

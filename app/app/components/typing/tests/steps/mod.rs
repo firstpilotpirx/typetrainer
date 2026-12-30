@@ -1,6 +1,7 @@
 //! The steps of the scenarios, one module per capability.
 
 mod key_journal;
+mod keyboard_map;
 mod period_typing;
 mod practice;
 mod practice_by_mistakes;

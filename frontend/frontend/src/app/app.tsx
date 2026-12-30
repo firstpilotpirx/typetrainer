@@ -4,6 +4,7 @@ import { ResultsScreen } from "../features/results";
 import { StatisticsScreen, useStatistics } from "../features/statistics";
 import { TypingScreen, useTyping } from "../features/typing-test";
 import { systemClock } from "../shared/clock";
+import type { KeyboardChoice } from "../shared/keyboard";
 import { AppBar } from "./app-bar";
 import { Banner } from "./banner";
 
@@ -17,7 +18,7 @@ type Place = (typeof PLACES)[number]["id"];
 type Typing = ReturnType<typeof useTyping>;
 
 /** The present test, or the results of the last one. */
-function TestOrResults({ view, session }: Typing) {
+function TestOrResults({ view, session, keyboard }: Typing & { readonly keyboard: KeyboardChoice }) {
   const { test, results, finished, seconds, practice } = view;
   return (
     <>
@@ -25,6 +26,7 @@ function TestOrResults({ view, session }: Typing) {
         <ResultsScreen
           test={finished}
           results={results}
+          keyboard={keyboard}
           onNewTest={() => {
             session.newTest();
           }}
@@ -89,6 +91,13 @@ export function App() {
   const statistics = useStatistics(place === "statistics");
   const silent = view.silent || practice.silent;
   const trouble = view.trouble ?? practice.trouble;
+  const keyboard: KeyboardChoice = {
+    keyboard: view.keyboard,
+    layout: view.layout,
+    onChoose: (change) => {
+      session.chooseKeyboard(change);
+    },
+  };
   const open = (next: string) => {
     setIsStatistics(next === "statistics");
     if (next !== "test") session.rest();
@@ -104,9 +113,9 @@ export function App() {
       )}
       {!silent && trouble !== undefined && <Banner title="The trainer could not do its part.">{trouble}</Banner>}
       <main className="px-8">
-        {place === "statistics" && <StatisticsScreen {...statistics} />}
+        {place === "statistics" && <StatisticsScreen {...statistics} keyboard={keyboard} />}
         {resting && place === "practice" && <Practice session={session} practice={practice} />}
-        <TestOrResults view={view} session={session} />
+        <TestOrResults view={view} session={session} keyboard={keyboard} />
       </main>
     </>
   );

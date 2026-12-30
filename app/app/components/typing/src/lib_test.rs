@@ -17,6 +17,7 @@ use crate::core::application::typing_ports::TypingPorts;
 use crate::core::application::typing_use_cases::TypingUseCases;
 use crate::core::application::word_list_error::WordListError;
 use crate::core::application::word_list_repository::WordListRepository;
+use crate::core::domain::page_settings_change_value_object::PageSettingsChangeValueObject;
 use crate::core::domain::page_settings_value_object::PageSettingsValueObject;
 use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
 use crate::core::domain::statistics::period_enum::PeriodEnum;
@@ -255,19 +256,27 @@ impl TodayService for Outside {
     }
 }
 
+/// The choice of Enter at the end of a line alone.
+pub(crate) const ENTER: PageSettingsChangeValueObject = PageSettingsChangeValueObject {
+    enter_at_line_end: Some(true),
+    keyboard: None,
+    layout: None,
+};
+
 impl PageSettingsRepository for Outside {
     fn load(&self) -> PageSettingsValueObject {
         *self.page_settings.lock().unwrap()
     }
 
-    fn save(&self, settings: PageSettingsValueObject) -> Result<(), PageSettingsError> {
+    fn change(&self, change: PageSettingsChangeValueObject) -> Result<(), PageSettingsError> {
         if self.full.load(Ordering::Relaxed) {
             return Err(PageSettingsError {
                 file: "choices".to_owned(),
                 reason: "full".to_owned(),
             });
         }
-        *self.page_settings.lock().unwrap() = settings;
+        let mut kept = self.page_settings.lock().unwrap();
+        *kept = change.apply_to(*kept);
         Ok(())
     }
 }

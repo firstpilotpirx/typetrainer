@@ -16,7 +16,7 @@ use crate::core::application::typing_use_cases::TypingUseCases;
     operation_id = "showPageSettings",
     tag = "page-settings",
     summary = "Show the choices made on the page",
-    description = "Gives the choices the trainer keeps for the page; without any choice each of them is off.",
+    description = "Gives the choices the trainer keeps for the page; without any choice a line ends with a space and the keyboard is a standard one with QWERTY.",
     responses(
         (status = 200, description = "The choices", body = PageSettingsResponse),
         (status = 403, description = "The call came from another site", body = ErrorResponse),

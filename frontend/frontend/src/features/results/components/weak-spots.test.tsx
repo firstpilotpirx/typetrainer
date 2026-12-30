@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { PracticeRequest, SpotListResponse, WeakSpotReportResponse } from "../../../shared/api";
+import type { KeyboardChoice } from "../../../shared/keyboard";
 import { ResultsScreen } from "./results-screen";
 
 const results = { speed: 41.6, accuracy: 94.2, consistency: 71.4, speed_by_time: [] };
@@ -24,6 +25,10 @@ const overAll: WeakSpotReportResponse = {
       { name: "{", what: "symbols", group: "all", right: 85_000 },
     ],
   },
+  keyboard_letters: [
+    { name: "b", right: 97 },
+    { name: "r", right: 86.2, speed: 35 },
+  ],
   mixed_up: [
     { expected: "e", typed: "i", times: 6 },
     { expected: " ", typed: "s", times: 1 },
@@ -35,8 +40,10 @@ const ofThisTest: WeakSpotReportResponse = {
   words: none,
   symbols: none,
   mixed_up: [],
+  keyboard_letters: [{ name: "z", right: 50 }],
 };
 
+const keyboard: KeyboardChoice = { keyboard: "standard", layout: "qwerty", onChoose: vi.fn() };
 const fetching = vi.fn<(url: string) => Promise<Response>>();
 
 beforeEach(() => {
@@ -57,7 +64,7 @@ function answerWith(report: WeakSpotReportResponse) {
 
 function show() {
   const onPractise = vi.fn<(practice: PracticeRequest) => void>();
-  render(<ResultsScreen test="t1" results={results} onNewTest={vi.fn()} onPractise={onPractise} />);
+  render(<ResultsScreen test="t1" results={results} keyboard={keyboard} onNewTest={vi.fn()} onPractise={onPractise} />);
   return onPractise;
 }
 
@@ -121,7 +128,14 @@ it("drops a report that comes after the user switched", async () => {
 });
 
 it("Too few samples in the report", async () => {
-  answerWith({ letters: none, combinations: tooFew, words: tooFew, symbols: tooFew, mixed_up: [] });
+  answerWith({
+    letters: none,
+    combinations: tooFew,
+    words: tooFew,
+    symbols: tooFew,
+    mixed_up: [],
+    keyboard_letters: [],
+  });
   show();
 
   expect(await screen.findByText("No weak spots.")).toBeVisible();
@@ -176,5 +190,33 @@ it("a click on one spot asks for that one alone", async () => {
   await userEvent.click(await spotButton("ing"));
 
   const practice = { what: "combinations", group: "3", chosen: ["ing"], capitals: false, by: "mistakes" };
+  expect(onPractise.mock.calls).toEqual([[practice]]);
+});
+
+it("Keyboard of this test", async () => {
+  show();
+  expect(await screen.findByRole("button", { name: "r: 86 %, 35 wpm" })).toBeVisible();
+
+  await userEvent.click(screen.getByRole("radio", { name: "This test" }));
+
+  expect(await screen.findByRole("button", { name: "z: 50 %" })).toHaveTextContent("z50 %");
+  expect(screen.queryByRole("button", { name: "r: 86 %, 35 wpm" })).toBeNull();
+});
+
+it("the keyboard still shows the speed after another choice of tests", async () => {
+  show();
+  await screen.findByRole("button", { name: "r: 86 %, 35 wpm" });
+  await userEvent.click(screen.getByRole("radio", { name: "Speed" }));
+
+  await userEvent.click(screen.getByRole("radio", { name: "This test" }));
+
+  expect(await screen.findByRole("button", { name: "z: 50 %" })).toHaveTextContent("z–");
+});
+
+it("Practice from the keyboard", async () => {
+  const onPractise = show();
+  await userEvent.click(await screen.findByRole("button", { name: "b: 97 %" }));
+
+  const practice = { what: "letters", group: "all", chosen: ["b"], capitals: false, by: "mistakes" };
   expect(onPractise.mock.calls).toEqual([[practice]]);
 });

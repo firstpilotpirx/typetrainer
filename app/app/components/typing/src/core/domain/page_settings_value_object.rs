@@ -1,10 +1,17 @@
 //! What the user chose on the page for all later tests.
 
-/// The choices that outlast a start of the trainer; without any choice each of them is off.
+use super::keyboard_enum::KeyboardEnum;
+use super::layout_enum::LayoutEnum;
+
+/// The choices that outlast a start of the trainer; without any choice each has its normal value.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct PageSettingsValueObject {
     /// Whether a line of the text ends with Enter instead of a space.
     pub enter_at_line_end: bool,
+    /// The keyboard the letters are shown on.
+    pub keyboard: KeyboardEnum,
+    /// The places of the letters on it.
+    pub layout: LayoutEnum,
 }
 
 #[cfg(test)]

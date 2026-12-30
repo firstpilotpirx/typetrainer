@@ -3,20 +3,32 @@
  * Do not edit manually.
  * typetrainer
  * The calls between the page and the program of the touch-typing trainer.
- * OpenAPI spec version: 0.6.0
+ * OpenAPI spec version: 0.7.0
  */
-import * as zod from 'zod';
+import * as zod from 'zod/mini';
 
-export const ChangePageSettingsRequest = zod.strictObject({
-  "enter_at_line_end": zod.boolean().describe('Whether a line of the text ends with Enter instead of a space.')
-}).describe('The choices to keep.');
+export const KeyboardRequest = /*#__PURE__*/ zod.enum(['standard', 'dactyl_3x5', 'dactyl_3x6', 'dactyl_4x6']).check(/*#__PURE__*/ zod.describe('The shape of the keyboard; a Dactyl is split and named by its rows and columns.'));
+
+export type KeyboardRequest = zod.input<typeof KeyboardRequest>;
+export type KeyboardRequestOutput = zod.output<typeof KeyboardRequest>;
+
+export const LayoutRequest = /*#__PURE__*/ zod.enum(['qwerty', 'colemak', 'colemak_dh']).check(/*#__PURE__*/ zod.describe('The places of the letters.'));
+
+export type LayoutRequest = zod.input<typeof LayoutRequest>;
+export type LayoutRequestOutput = zod.output<typeof LayoutRequest>;
+
+export const ChangePageSettingsRequest = /*#__PURE__*/ zod.strictObject({
+  "enter_at_line_end": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.boolean()).check(/*#__PURE__*/ zod.describe('Whether a line of the text ends with Enter instead of a space.')),
+  "keyboard": /*#__PURE__*/ zod.optional(KeyboardRequest),
+  "layout": /*#__PURE__*/ zod.optional(LayoutRequest)
+}).check(/*#__PURE__*/ zod.describe('The choices to keep; one that is left out stays as it is.'));
 
 export type ChangePageSettingsRequest = zod.input<typeof ChangePageSettingsRequest>;
 export type ChangePageSettingsRequestOutput = zod.output<typeof ChangePageSettingsRequest>;
 
-export const ErrorResponse = zod.strictObject({
-  "message": zod.string().describe('The reason, for the user.')
-}).describe('Tells the caller what went wrong.');
+export const ErrorResponse = /*#__PURE__*/ zod.strictObject({
+  "message": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The reason, for the user.'))
+}).check(/*#__PURE__*/ zod.describe('Tells the caller what went wrong.'));
 
 export type ErrorResponse = zod.input<typeof ErrorResponse>;
 export type ErrorResponseOutput = zod.output<typeof ErrorResponse>;
@@ -31,16 +43,16 @@ export const figuresResponseSpeedMin = 0;
 
 
 
-export const FiguresResponse = zod.strictObject({
-  "accuracy": zod.number().min(figuresResponseAccuracyMin).max(figuresResponseAccuracyMax).describe('Percent of the right ones.'),
-  "consistency": zod.number().min(figuresResponseConsistencyMin).max(figuresResponseConsistencyMax).optional().describe('Percent, 100 for an even speed; left out for a spot with fewer than 2 measured times.'),
-  "speed": zod.number().min(figuresResponseSpeedMin).optional().describe('Words per minute; left out for a spot without a measured time.')
-}).describe('How something was typed, as in the results of a test.');
+export const FiguresResponse = /*#__PURE__*/ zod.strictObject({
+  "accuracy": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(figuresResponseAccuracyMin)).check(/*#__PURE__*/ zod.lte(figuresResponseAccuracyMax)).check(/*#__PURE__*/ zod.describe('Percent of the right ones.')),
+  "consistency": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(figuresResponseConsistencyMin)).check(/*#__PURE__*/ zod.lte(figuresResponseConsistencyMax))).check(/*#__PURE__*/ zod.describe('Percent, 100 for an even speed; left out for a spot with fewer than 2 measured times.')),
+  "speed": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(figuresResponseSpeedMin))).check(/*#__PURE__*/ zod.describe('Words per minute; left out for a spot without a measured time.'))
+}).check(/*#__PURE__*/ zod.describe('How something was typed, as in the results of a test.'));
 
 export type FiguresResponse = zod.input<typeof FiguresResponse>;
 export type FiguresResponseOutput = zod.output<typeof FiguresResponse>;
 
-export const TestEndRequest = zod.enum(['time', 'stopped']).describe('The time was over, or the user stopped the test.');
+export const TestEndRequest = /*#__PURE__*/ zod.enum(['time', 'stopped']).check(/*#__PURE__*/ zod.describe('The time was over, or the user stopped the test.'));
 
 export type TestEndRequest = zod.input<typeof TestEndRequest>;
 export type TestEndRequestOutput = zod.output<typeof TestEndRequest>;
@@ -49,15 +61,15 @@ export const finishTestRequestElapsedMsMin = 0;
 
 
 
-export const FinishTestRequest = zod.strictObject({
-  "elapsed_ms": zod.int().min(finishTestRequestElapsedMsMin).max(2147483647).describe('Milliseconds since the first letter.'),
+export const FinishTestRequest = /*#__PURE__*/ zod.strictObject({
+  "elapsed_ms": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(finishTestRequestElapsedMsMin)).check(/*#__PURE__*/ zod.lte(2147483647)).check(/*#__PURE__*/ zod.describe('Milliseconds since the first letter.')),
   "ended": TestEndRequest
-}).describe('The end of a test.');
+}).check(/*#__PURE__*/ zod.describe('The end of a test.'));
 
 export type FinishTestRequest = zod.input<typeof FinishTestRequest>;
 export type FinishTestRequestOutput = zod.output<typeof FinishTestRequest>;
 
-export const PracticeKindResponse = zod.enum(['letters', 'combinations', 'words', 'numbers', 'symbols']).describe('The kind of practice that trains the spot.');
+export const PracticeKindResponse = /*#__PURE__*/ zod.enum(['letters', 'combinations', 'words', 'numbers', 'symbols']).check(/*#__PURE__*/ zod.describe('The kind of practice that trains the spot.'));
 
 export type PracticeKindResponse = zod.input<typeof PracticeKindResponse>;
 export type PracticeKindResponseOutput = zod.output<typeof PracticeKindResponse>;
@@ -71,18 +83,18 @@ export const weakSpotResponseRightMax = 100000;
 
 
 
-export const WeakSpotResponse = zod.strictObject({
-  "delay_ms": zod.int().min(weakSpotResponseDelayMsMin).max(2147483647).optional().describe('The time of a letter in milliseconds; left out when none was measured.'),
-  "group": zod.string().describe('The id of the group of practice it belongs to.'),
-  "name": zod.string().min(weakSpotResponseNameMin).describe('The letter, combination, word, digit or symbol itself.'),
-  "right": zod.int().min(weakSpotResponseRightMin).max(weakSpotResponseRightMax).describe('The share of right ones in thousandths of a percent.'),
+export const WeakSpotResponse = /*#__PURE__*/ zod.strictObject({
+  "delay_ms": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(weakSpotResponseDelayMsMin)).check(/*#__PURE__*/ zod.lte(2147483647))).check(/*#__PURE__*/ zod.describe('The time of a letter in milliseconds; left out when none was measured.')),
+  "group": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The id of the group of practice it belongs to.')),
+  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(weakSpotResponseNameMin)).check(/*#__PURE__*/ zod.describe('The letter, combination, word, digit or symbol itself.')),
+  "right": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(weakSpotResponseRightMin)).check(/*#__PURE__*/ zod.lte(weakSpotResponseRightMax)).check(/*#__PURE__*/ zod.describe('The share of right ones in thousandths of a percent.')),
   "what": PracticeKindResponse
-}).describe('A letter, combination, word, digit or symbol the user often mistypes or types slowly.');
+}).check(/*#__PURE__*/ zod.describe('A letter, combination, word, digit or symbol the user often mistypes or types slowly.'));
 
 export type WeakSpotResponse = zod.input<typeof WeakSpotResponse>;
 export type WeakSpotResponseOutput = zod.output<typeof WeakSpotResponse>;
 
-export const SpotListStateResponse = zod.enum(['found', 'none', 'too_few']).describe('Whether there are weak spots: `none` with enough samples, `too_few` without them.');
+export const SpotListStateResponse = /*#__PURE__*/ zod.enum(['found', 'none', 'too_few']).check(/*#__PURE__*/ zod.describe('Whether there are weak spots: `none` with enough samples, `too_few` without them.'));
 
 export type SpotListStateResponse = zod.input<typeof SpotListStateResponse>;
 export type SpotListStateResponseOutput = zod.output<typeof SpotListStateResponse>;
@@ -91,23 +103,23 @@ export const spotListResponseSpotsMax = 3;
 
 
 
-export const SpotListResponse = zod.strictObject({
-  "spots": zod.array(WeakSpotResponse).max(spotListResponseSpotsMax).describe('The weakest first; only a list in the state `found` has any.'),
+export const SpotListResponse = /*#__PURE__*/ zod.strictObject({
+  "spots": /*#__PURE__*/ zod.array(WeakSpotResponse).check(/*#__PURE__*/ zod.maxLength(spotListResponseSpotsMax)).check(/*#__PURE__*/ zod.describe('The weakest first; only a list in the state `found` has any.')),
   "state": SpotListStateResponse
-}).describe('Up to 3 weak spots.');
+}).check(/*#__PURE__*/ zod.describe('Up to 3 weak spots.'));
 
 export type SpotListResponse = zod.input<typeof SpotListResponse>;
 export type SpotListResponseOutput = zod.output<typeof SpotListResponse>;
 
-export const GroupMistakesResponse = zod.strictObject({
-  "id": zod.string().describe('The name of the group in the calls.'),
+export const GroupMistakesResponse = /*#__PURE__*/ zod.strictObject({
+  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The name of the group in the calls.')),
   "mistakes": SpotListResponse
-}).describe('A group of practice with the worst mistakes of the user in it.');
+}).check(/*#__PURE__*/ zod.describe('A group of practice with the worst mistakes of the user in it.'));
 
 export type GroupMistakesResponse = zod.input<typeof GroupMistakesResponse>;
 export type GroupMistakesResponseOutput = zod.output<typeof GroupMistakesResponse>;
 
-export const KeyKindRequest = zod.enum(['press', 'release']).describe('A key goes down or up.');
+export const KeyKindRequest = /*#__PURE__*/ zod.enum(['press', 'release']).check(/*#__PURE__*/ zod.describe('A key goes down or up.'));
 
 export type KeyKindRequest = zod.input<typeof KeyKindRequest>;
 export type KeyKindRequestOutput = zod.output<typeof KeyKindRequest>;
@@ -126,27 +138,37 @@ export const keyEventRequestWordMin = 0;
 
 
 
-export const KeyEventRequest = zod.strictObject({
-  "at_ms": zod.int().min(keyEventRequestAtMsMin).max(2147483647).describe('Milliseconds since the first letter.'),
-  "correction": zod.boolean().describe('The press types again a place that held a mistake.'),
-  "expected": zod.string().min(keyEventRequestExpectedMin).max(keyEventRequestExpectedMax).describe('The letter of the text at this place.'),
+export const KeyEventRequest = /*#__PURE__*/ zod.strictObject({
+  "at_ms": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(keyEventRequestAtMsMin)).check(/*#__PURE__*/ zod.lte(2147483647)).check(/*#__PURE__*/ zod.describe('Milliseconds since the first letter.')),
+  "correction": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('The press types again a place that held a mistake.')),
+  "expected": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(keyEventRequestExpectedMin)).check(/*#__PURE__*/ zod.maxLength(keyEventRequestExpectedMax)).check(/*#__PURE__*/ zod.describe('The letter of the text at this place.')),
   "kind": KeyKindRequest,
-  "position": zod.int().min(keyEventRequestPositionMin).max(2147483647).describe('The place in the word; the space after it is the last one.'),
-  "seq": zod.int().min(keyEventRequestSeqMin).max(2147483647).describe('The number of the event in its test.'),
-  "typed": zod.string().regex(keyEventRequestTypedRegExp).describe('One letter, or the name of a key.'),
-  "word": zod.int().min(keyEventRequestWordMin).max(2147483647).describe('The index of the word in the test.')
-}).describe('A press or a release inside a test.');
+  "position": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(keyEventRequestPositionMin)).check(/*#__PURE__*/ zod.lte(2147483647)).check(/*#__PURE__*/ zod.describe('The place in the word; the space after it is the last one.')),
+  "seq": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(keyEventRequestSeqMin)).check(/*#__PURE__*/ zod.lte(2147483647)).check(/*#__PURE__*/ zod.describe('The number of the event in its test.')),
+  "typed": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.regex(keyEventRequestTypedRegExp)).check(/*#__PURE__*/ zod.describe('One letter, or the name of a key.')),
+  "word": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(keyEventRequestWordMin)).check(/*#__PURE__*/ zod.lte(2147483647)).check(/*#__PURE__*/ zod.describe('The index of the word in the test.'))
+}).check(/*#__PURE__*/ zod.describe('A press or a release inside a test.'));
 
 export type KeyEventRequest = zod.input<typeof KeyEventRequest>;
 export type KeyEventRequestOutput = zod.output<typeof KeyEventRequest>;
 
-export const MistakesResponse = zod.strictObject({
-  "combinations": zod.array(GroupMistakesResponse),
-  "letters": zod.array(GroupMistakesResponse),
-  "numbers": zod.array(GroupMistakesResponse),
-  "symbols": zod.array(GroupMistakesResponse),
-  "words": zod.array(GroupMistakesResponse)
-}).describe('The mistakes in the groups of every kind, in the order to show.');
+export const KeyboardResponse = /*#__PURE__*/ zod.enum(['standard', 'dactyl_3x5', 'dactyl_3x6', 'dactyl_4x6']).check(/*#__PURE__*/ zod.describe('The shape of the keyboard; a Dactyl is split and named by its rows and columns.'));
+
+export type KeyboardResponse = zod.input<typeof KeyboardResponse>;
+export type KeyboardResponseOutput = zod.output<typeof KeyboardResponse>;
+
+export const LayoutResponse = /*#__PURE__*/ zod.enum(['qwerty', 'colemak', 'colemak_dh']).check(/*#__PURE__*/ zod.describe('The places of the letters.'));
+
+export type LayoutResponse = zod.input<typeof LayoutResponse>;
+export type LayoutResponseOutput = zod.output<typeof LayoutResponse>;
+
+export const MistakesResponse = /*#__PURE__*/ zod.strictObject({
+  "combinations": /*#__PURE__*/ zod.array(GroupMistakesResponse),
+  "letters": /*#__PURE__*/ zod.array(GroupMistakesResponse),
+  "numbers": /*#__PURE__*/ zod.array(GroupMistakesResponse),
+  "symbols": /*#__PURE__*/ zod.array(GroupMistakesResponse),
+  "words": /*#__PURE__*/ zod.array(GroupMistakesResponse)
+}).check(/*#__PURE__*/ zod.describe('The mistakes in the groups of every kind, in the order to show.'));
 
 export type MistakesResponse = zod.input<typeof MistakesResponse>;
 export type MistakesResponseOutput = zod.output<typeof MistakesResponse>;
@@ -159,69 +181,71 @@ export const mixedUpPairResponseTypedMin = 1;
 
 
 
-export const MixedUpPairResponse = zod.strictObject({
-  "expected": zod.string().min(mixedUpPairResponseExpectedMin).describe('The letter of the text; it can be a space.'),
-  "times": zod.int().min(mixedUpPairResponseTimesMin).max(2147483647).describe('How often this happened.'),
-  "typed": zod.string().min(mixedUpPairResponseTypedMin).describe('The letter that was typed; it can be a space.')
-}).describe('A letter of the text and what the user typed for it.');
+export const MixedUpPairResponse = /*#__PURE__*/ zod.strictObject({
+  "expected": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(mixedUpPairResponseExpectedMin)).check(/*#__PURE__*/ zod.describe('The letter of the text; it can be a space.')),
+  "times": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(mixedUpPairResponseTimesMin)).check(/*#__PURE__*/ zod.lte(2147483647)).check(/*#__PURE__*/ zod.describe('How often this happened.')),
+  "typed": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(mixedUpPairResponseTypedMin)).check(/*#__PURE__*/ zod.describe('The letter that was typed; it can be a space.'))
+}).check(/*#__PURE__*/ zod.describe('A letter of the text and what the user typed for it.'));
 
 export type MixedUpPairResponse = zod.input<typeof MixedUpPairResponse>;
 export type MixedUpPairResponseOutput = zod.output<typeof MixedUpPairResponse>;
 
-export const PageSettingsResponse = zod.strictObject({
-  "enter_at_line_end": zod.boolean().describe('Whether a line of the text ends with Enter instead of a space.')
-}).describe('The choices made on the page that outlast a start.');
+export const PageSettingsResponse = /*#__PURE__*/ zod.strictObject({
+  "enter_at_line_end": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Whether a line of the text ends with Enter instead of a space.')),
+  "keyboard": KeyboardResponse,
+  "layout": LayoutResponse
+}).check(/*#__PURE__*/ zod.describe('The choices made on the page that outlast a start.'));
 
 export type PageSettingsResponse = zod.input<typeof PageSettingsResponse>;
 export type PageSettingsResponseOutput = zod.output<typeof PageSettingsResponse>;
 
-export const PeriodRequest = zod.enum(['day', 'week', 'month', 'year', 'all']).describe('Today, the last 7 days, the last 30 days, this month and the 11 before it, or everything.');
+export const PeriodRequest = /*#__PURE__*/ zod.enum(['day', 'week', 'month', 'year', 'all']).check(/*#__PURE__*/ zod.describe('Today, the last 7 days, the last 30 days, this month and the 11 before it, or everything.'));
 
 export type PeriodRequest = zod.input<typeof PeriodRequest>;
 export type PeriodRequestOutput = zod.output<typeof PeriodRequest>;
 
-export const PracticeGroupResponse = zod.strictObject({
-  "available": zod.boolean().describe('Whether the word list has a word for it.'),
-  "id": zod.string().describe('The name of the group in the calls.'),
-  "items": zod.array(zod.string()).describe('Its letters, combinations, digits or symbols; a group of words has none.')
-}).describe('A group of things to train together.');
+export const PracticeGroupResponse = /*#__PURE__*/ zod.strictObject({
+  "available": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Whether the word list has a word for it.')),
+  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The name of the group in the calls.')),
+  "items": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Its letters, combinations, digits or symbols; a group of words has none.'))
+}).check(/*#__PURE__*/ zod.describe('A group of things to train together.'));
 
 export type PracticeGroupResponse = zod.input<typeof PracticeGroupResponse>;
 export type PracticeGroupResponseOutput = zod.output<typeof PracticeGroupResponse>;
 
-export const PracticeKindRequest = zod.enum(['letters', 'combinations', 'words', 'numbers', 'symbols']).describe('What can be trained.');
+export const PracticeKindRequest = /*#__PURE__*/ zod.enum(['letters', 'combinations', 'words', 'numbers', 'symbols']).check(/*#__PURE__*/ zod.describe('What can be trained.'));
 
 export type PracticeKindRequest = zod.input<typeof PracticeKindRequest>;
 export type PracticeKindRequestOutput = zod.output<typeof PracticeKindRequest>;
 
-export const PracticeWayRequest = zod.enum(['random', 'mistakes']).describe('Who picks what is trained: the user or the user\'s mistakes.');
+export const PracticeWayRequest = /*#__PURE__*/ zod.enum(['random', 'mistakes']).check(/*#__PURE__*/ zod.describe('Who picks what is trained: the user or the user\'s mistakes.'));
 
 export type PracticeWayRequest = zod.input<typeof PracticeWayRequest>;
 export type PracticeWayRequestOutput = zod.output<typeof PracticeWayRequest>;
 
-export const PracticeRequest = zod.strictObject({
-  "by": PracticeWayRequest.optional().describe('Practice by mistakes trains the chosen items, or the worst mistakes of the group.'),
-  "capitals": zod.boolean().describe('Words begin with a capital letter now and then; not for numbers and symbols.'),
-  "chosen": zod.array(zod.string()).describe('Single items of the group; none for the whole group.'),
-  "group": zod.string().describe('The id of a group.'),
+export const PracticeRequest = /*#__PURE__*/ zod.strictObject({
+  "by": /*#__PURE__*/ zod.optional(PracticeWayRequest).check(/*#__PURE__*/ zod.describe('Practice by mistakes trains the chosen items, or the worst mistakes of the group.')),
+  "capitals": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Words begin with a capital letter now and then; not for numbers and symbols.')),
+  "chosen": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Single items of the group; none for the whole group.')),
+  "group": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The id of a group.')),
   "what": PracticeKindRequest
-}).describe('The choice of the user.');
+}).check(/*#__PURE__*/ zod.describe('The choice of the user.'));
 
 export type PracticeRequest = zod.input<typeof PracticeRequest>;
 export type PracticeRequestOutput = zod.output<typeof PracticeRequest>;
 
-export const PracticeResponse = zod.strictObject({
-  "combinations": zod.array(PracticeGroupResponse).describe('The most frequent combinations by their number of letters.'),
-  "letters": zod.array(PracticeGroupResponse).describe('All letters, rows and hands.'),
-  "numbers": zod.array(PracticeGroupResponse).describe('All digits and hands.'),
-  "symbols": zod.array(PracticeGroupResponse).describe('All symbols, punctuation, brackets and signs.'),
-  "words": zod.array(PracticeGroupResponse).describe('Words by their length.')
-}).describe('The groups of every kind, in the order to show.');
+export const PracticeResponse = /*#__PURE__*/ zod.strictObject({
+  "combinations": /*#__PURE__*/ zod.array(PracticeGroupResponse).check(/*#__PURE__*/ zod.describe('The most frequent combinations by their number of letters.')),
+  "letters": /*#__PURE__*/ zod.array(PracticeGroupResponse).check(/*#__PURE__*/ zod.describe('All letters, rows and hands.')),
+  "numbers": /*#__PURE__*/ zod.array(PracticeGroupResponse).check(/*#__PURE__*/ zod.describe('All digits and hands.')),
+  "symbols": /*#__PURE__*/ zod.array(PracticeGroupResponse).check(/*#__PURE__*/ zod.describe('All symbols, punctuation, brackets and signs.')),
+  "words": /*#__PURE__*/ zod.array(PracticeGroupResponse).check(/*#__PURE__*/ zod.describe('Words by their length.'))
+}).check(/*#__PURE__*/ zod.describe('The groups of every kind, in the order to show.'));
 
 export type PracticeResponse = zod.input<typeof PracticeResponse>;
 export type PracticeResponseOutput = zod.output<typeof PracticeResponse>;
 
-export const SlotResponse = zod.enum(['test', 'day', 'two_days', 'week', 'month', 'quarter', 'year']).describe('One test, or the days that begin with the date of the point.');
+export const SlotResponse = /*#__PURE__*/ zod.enum(['test', 'day', 'two_days', 'week', 'month', 'quarter', 'year']).check(/*#__PURE__*/ zod.describe('One test, or the days that begin with the date of the point.'));
 
 export type SlotResponse = zod.input<typeof SlotResponse>;
 export type SlotResponseOutput = zod.output<typeof SlotResponse>;
@@ -236,13 +260,13 @@ export const progressPointResponseSpeedMin = 0;
 
 
 
-export const ProgressPointResponse = zod.strictObject({
-  "accuracy": zod.number().min(progressPointResponseAccuracyMin).max(progressPointResponseAccuracyMax).describe('Percent of the right ones.'),
-  "consistency": zod.number().min(progressPointResponseConsistencyMin).max(progressPointResponseConsistencyMax).optional().describe('Percent, 100 for an even speed; left out for a spot with fewer than 2 measured times.'),
-  "from": zod.string().describe('The start time of the test, or the first date of the days.'),
+export const ProgressPointResponse = /*#__PURE__*/ zod.strictObject({
+  "accuracy": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(progressPointResponseAccuracyMin)).check(/*#__PURE__*/ zod.lte(progressPointResponseAccuracyMax)).check(/*#__PURE__*/ zod.describe('Percent of the right ones.')),
+  "consistency": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(progressPointResponseConsistencyMin)).check(/*#__PURE__*/ zod.lte(progressPointResponseConsistencyMax))).check(/*#__PURE__*/ zod.describe('Percent, 100 for an even speed; left out for a spot with fewer than 2 measured times.')),
+  "from": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The start time of the test, or the first date of the days.')),
   "slot": SlotResponse,
-  "speed": zod.number().min(progressPointResponseSpeedMin).optional().describe('Words per minute; left out for a spot without a measured time.')
-}).describe('The numbers of a test or of some days in which something was typed.');
+  "speed": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(progressPointResponseSpeedMin))).check(/*#__PURE__*/ zod.describe('Words per minute; left out for a spot without a measured time.'))
+}).check(/*#__PURE__*/ zod.describe('The numbers of a test or of some days in which something was typed.'));
 
 export type ProgressPointResponse = zod.input<typeof ProgressPointResponse>;
 export type ProgressPointResponseOutput = zod.output<typeof ProgressPointResponse>;
@@ -254,20 +278,20 @@ export const startedTestRequestWordsMin = 1;
 
 
 
-export const StartedTestRequest = zod.strictObject({
-  "practice": zod.union([PracticeRequest.describe('What is trained; left out for a normal test.'),zod.null()]).optional(),
-  "seconds": zod.int().min(startedTestRequestSecondsMin).max(startedTestRequestSecondsMax).describe('How long the test lasts: 10 to 300.'),
-  "started_at": zod.iso.datetime({"offset":true}).describe('The date and time of the first letter with the offset of the time zone.'),
-  "words": zod.array(zod.string()).min(startedTestRequestWordsMin).describe('The text, word by word.')
-}).describe('What the trainer needs to know of a test it may have forgotten.');
+export const StartedTestRequest = /*#__PURE__*/ zod.strictObject({
+  "practice": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.union([PracticeRequest.check(/*#__PURE__*/ zod.describe('What is trained; left out for a normal test.')),/*#__PURE__*/ zod.null()])),
+  "seconds": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(startedTestRequestSecondsMin)).check(/*#__PURE__*/ zod.lte(startedTestRequestSecondsMax)).check(/*#__PURE__*/ zod.describe('How long the test lasts: 10 to 300.')),
+  "started_at": /*#__PURE__*/ zod.iso.datetime({"offset":true}).check(/*#__PURE__*/ zod.describe('The date and time of the first letter with the offset of the time zone.')),
+  "words": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.minLength(startedTestRequestWordsMin)).check(/*#__PURE__*/ zod.describe('The text, word by word.'))
+}).check(/*#__PURE__*/ zod.describe('What the trainer needs to know of a test it may have forgotten.'));
 
 export type StartedTestRequest = zod.input<typeof StartedTestRequest>;
 export type StartedTestRequestOutput = zod.output<typeof StartedTestRequest>;
 
-export const RecordKeysRequest = zod.strictObject({
-  "keys": zod.array(KeyEventRequest).describe('The keys in the order typed.'),
-  "start": zod.union([StartedTestRequest.describe('Needed until the first keys of the test are accepted.'),zod.null()]).optional()
-}).describe('The keys the trainer has not confirmed yet.');
+export const RecordKeysRequest = /*#__PURE__*/ zod.strictObject({
+  "keys": /*#__PURE__*/ zod.array(KeyEventRequest).check(/*#__PURE__*/ zod.describe('The keys in the order typed.')),
+  "start": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.union([StartedTestRequest.check(/*#__PURE__*/ zod.describe('Needed until the first keys of the test are accepted.')),/*#__PURE__*/ zod.null()]))
+}).check(/*#__PURE__*/ zod.describe('The keys the trainer has not confirmed yet.'));
 
 export type RecordKeysRequest = zod.input<typeof RecordKeysRequest>;
 export type RecordKeysRequestOutput = zod.output<typeof RecordKeysRequest>;
@@ -278,10 +302,10 @@ export const speedPointResponseSpeedMin = 0;
 
 
 
-export const SpeedPointResponse = zod.strictObject({
-  "second": zod.int().min(speedPointResponseSecondMin).max(2147483647).describe('Whole seconds since the first letter.'),
-  "speed": zod.number().min(speedPointResponseSpeedMin).describe('Words per minute.')
-}).describe('The speed of the 5 seconds before a moment of the test.');
+export const SpeedPointResponse = /*#__PURE__*/ zod.strictObject({
+  "second": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(speedPointResponseSecondMin)).check(/*#__PURE__*/ zod.lte(2147483647)).check(/*#__PURE__*/ zod.describe('Whole seconds since the first letter.')),
+  "speed": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(speedPointResponseSpeedMin)).check(/*#__PURE__*/ zod.describe('Words per minute.'))
+}).check(/*#__PURE__*/ zod.describe('The speed of the 5 seconds before a moment of the test.'));
 
 export type SpeedPointResponse = zod.input<typeof SpeedPointResponse>;
 export type SpeedPointResponseOutput = zod.output<typeof SpeedPointResponse>;
@@ -296,17 +320,17 @@ export const resultsResponseSpeedMin = 0;
 
 
 
-export const ResultsResponse = zod.strictObject({
-  "accuracy": zod.number().min(resultsResponseAccuracyMin).max(resultsResponseAccuracyMax).describe('Percent of the letter presses that were right.'),
-  "consistency": zod.number().min(resultsResponseConsistencyMin).max(resultsResponseConsistencyMax).describe('Percent; 100 for an even speed.'),
-  "speed": zod.number().min(resultsResponseSpeedMin).describe('Words per minute.'),
-  "speed_by_time": zod.array(SpeedPointResponse).describe('The speed during the test, a point per 5 seconds.')
-}).describe('How the user typed one test.');
+export const ResultsResponse = /*#__PURE__*/ zod.strictObject({
+  "accuracy": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(resultsResponseAccuracyMin)).check(/*#__PURE__*/ zod.lte(resultsResponseAccuracyMax)).check(/*#__PURE__*/ zod.describe('Percent of the letter presses that were right.')),
+  "consistency": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(resultsResponseConsistencyMin)).check(/*#__PURE__*/ zod.lte(resultsResponseConsistencyMax)).check(/*#__PURE__*/ zod.describe('Percent; 100 for an even speed.')),
+  "speed": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(resultsResponseSpeedMin)).check(/*#__PURE__*/ zod.describe('Words per minute.')),
+  "speed_by_time": /*#__PURE__*/ zod.array(SpeedPointResponse).check(/*#__PURE__*/ zod.describe('The speed during the test, a point per 5 seconds.'))
+}).check(/*#__PURE__*/ zod.describe('How the user typed one test.'));
 
 export type ResultsResponse = zod.input<typeof ResultsResponse>;
 export type ResultsResponseOutput = zod.output<typeof ResultsResponse>;
 
-export const SpotKindRequest = zod.enum(['letters', 'combinations', 'words']).describe('The table a spot stands in.');
+export const SpotKindRequest = /*#__PURE__*/ zod.enum(['letters', 'combinations', 'words']).check(/*#__PURE__*/ zod.describe('The table a spot stands in.'));
 
 export type SpotKindRequest = zod.input<typeof SpotKindRequest>;
 export type SpotKindRequestOutput = zod.output<typeof SpotKindRequest>;
@@ -320,20 +344,20 @@ export const spotRowResponseSpeedMin = 0;
 
 
 
-export const SpotRowResponse = zod.strictObject({
-  "name": zod.string().min(spotRowResponseNameMin).describe('The letter, combination or word itself.'),
-  "right": zod.number().min(spotRowResponseRightMin).max(spotRowResponseRightMax).describe('Percent of the right ones.'),
-  "speed": zod.number().min(spotRowResponseSpeedMin).optional().describe('Words per minute; left out when no time was measured.')
-}).describe('One letter, combination or word.');
+export const SpotRowResponse = /*#__PURE__*/ zod.strictObject({
+  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(spotRowResponseNameMin)).check(/*#__PURE__*/ zod.describe('The letter, combination or word itself.')),
+  "right": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(spotRowResponseRightMin)).check(/*#__PURE__*/ zod.lte(spotRowResponseRightMax)).check(/*#__PURE__*/ zod.describe('Percent of the right ones.')),
+  "speed": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(spotRowResponseSpeedMin))).check(/*#__PURE__*/ zod.describe('Words per minute; left out when no time was measured.'))
+}).check(/*#__PURE__*/ zod.describe('One letter, combination or word.'));
 
 export type SpotRowResponse = zod.input<typeof SpotRowResponse>;
 export type SpotRowResponseOutput = zod.output<typeof SpotRowResponse>;
 
-export const SpotStatisticsResponse = zod.strictObject({
-  "before": FiguresResponse.optional().describe('The numbers of the period of the same length before; left out when it was not typed then.'),
-  "now": FiguresResponse.optional().describe('The numbers of the period; left out when it was not typed.'),
-  "points": zod.array(ProgressPointResponse).describe('The progress, the oldest first; without a point where it was not typed.')
-}).describe('How it went over a period.');
+export const SpotStatisticsResponse = /*#__PURE__*/ zod.strictObject({
+  "before": /*#__PURE__*/ zod.optional(FiguresResponse).check(/*#__PURE__*/ zod.describe('The numbers of the period of the same length before; left out when it was not typed then.')),
+  "now": /*#__PURE__*/ zod.optional(FiguresResponse).check(/*#__PURE__*/ zod.describe('The numbers of the period; left out when it was not typed.')),
+  "points": /*#__PURE__*/ zod.array(ProgressPointResponse).check(/*#__PURE__*/ zod.describe('The progress, the oldest first; without a point where it was not typed.'))
+}).check(/*#__PURE__*/ zod.describe('How it went over a period.'));
 
 export type SpotStatisticsResponse = zod.input<typeof SpotStatisticsResponse>;
 export type SpotStatisticsResponseOutput = zod.output<typeof SpotStatisticsResponse>;
@@ -342,10 +366,10 @@ export const spotTableResponseCountMin = 0;
 
 
 
-export const SpotTableResponse = zod.strictObject({
-  "count": zod.int().min(spotTableResponseCountMin).describe('How many there are.'),
-  "rows": zod.array(SpotRowResponse).describe('The smallest share of right ones first.')
-}).describe('Those with enough samples in the period.');
+export const SpotTableResponse = /*#__PURE__*/ zod.strictObject({
+  "count": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(spotTableResponseCountMin)).check(/*#__PURE__*/ zod.describe('How many there are.')),
+  "rows": /*#__PURE__*/ zod.array(SpotRowResponse).check(/*#__PURE__*/ zod.describe('The smallest share of right ones first.'))
+}).check(/*#__PURE__*/ zod.describe('Those with enough samples in the period.'));
 
 export type SpotTableResponse = zod.input<typeof SpotTableResponse>;
 export type SpotTableResponseOutput = zod.output<typeof SpotTableResponse>;
@@ -356,9 +380,9 @@ export const startTestRequestSecondsMultipleOf = 60;
 
 
 
-export const StartTestRequest = zod.strictObject({
-  "seconds": zod.int().min(startTestRequestSecondsMin).max(startTestRequestSecondsMax).multipleOf(startTestRequestSecondsMultipleOf).describe('How long the test lasts: 60 or 120.')
-}).describe('The wish for a new test.');
+export const StartTestRequest = /*#__PURE__*/ zod.strictObject({
+  "seconds": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(startTestRequestSecondsMin)).check(/*#__PURE__*/ zod.lte(startTestRequestSecondsMax)).check(/*#__PURE__*/ zod.multipleOf(startTestRequestSecondsMultipleOf)).check(/*#__PURE__*/ zod.describe('How long the test lasts: 60 or 120.'))
+}).check(/*#__PURE__*/ zod.describe('The wish for a new test.'));
 
 export type StartTestRequest = zod.input<typeof StartTestRequest>;
 export type StartTestRequestOutput = zod.output<typeof StartTestRequest>;
@@ -372,11 +396,11 @@ export const startTestResponseWordsMin = 1;
 
 
 
-export const StartTestResponse = zod.strictObject({
-  "id": zod.string().regex(startTestResponseIdRegExp).describe('32 hexadecimal digits.'),
-  "seconds": zod.int().min(startTestResponseSecondsMin).max(startTestResponseSecondsMax).multipleOf(startTestResponseSecondsMultipleOf).describe('How long the test lasts: 60 or 120.'),
-  "words": zod.array(zod.string()).min(startTestResponseWordsMin).describe('The text, word by word.')
-}).describe('A new test.');
+export const StartTestResponse = /*#__PURE__*/ zod.strictObject({
+  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.regex(startTestResponseIdRegExp)).check(/*#__PURE__*/ zod.describe('32 hexadecimal digits.')),
+  "seconds": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(startTestResponseSecondsMin)).check(/*#__PURE__*/ zod.lte(startTestResponseSecondsMax)).check(/*#__PURE__*/ zod.multipleOf(startTestResponseSecondsMultipleOf)).check(/*#__PURE__*/ zod.describe('How long the test lasts: 60 or 120.')),
+  "words": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.minLength(startTestResponseWordsMin)).check(/*#__PURE__*/ zod.describe('The text, word by word.'))
+}).check(/*#__PURE__*/ zod.describe('A new test.'));
 
 export type StartTestResponse = zod.input<typeof StartTestResponse>;
 export type StartTestResponseOutput = zod.output<typeof StartTestResponse>;
@@ -386,10 +410,10 @@ export const startTimedTestRequestSecondsMax = 300;
 
 
 
-export const StartTimedTestRequest = zod.strictObject({
-  "practice": zod.union([PracticeRequest.describe('What to train; left out for a normal test.'),zod.null()]).optional(),
-  "seconds": zod.int().min(startTimedTestRequestSecondsMin).max(startTimedTestRequestSecondsMax).describe('How long the test lasts: 10 to 300.')
-}).describe('The wish for a new test.');
+export const StartTimedTestRequest = /*#__PURE__*/ zod.strictObject({
+  "practice": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.union([PracticeRequest.check(/*#__PURE__*/ zod.describe('What to train; left out for a normal test.')),/*#__PURE__*/ zod.null()])),
+  "seconds": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(startTimedTestRequestSecondsMin)).check(/*#__PURE__*/ zod.lte(startTimedTestRequestSecondsMax)).check(/*#__PURE__*/ zod.describe('How long the test lasts: 10 to 300.'))
+}).check(/*#__PURE__*/ zod.describe('The wish for a new test.'));
 
 export type StartTimedTestRequest = zod.input<typeof StartTimedTestRequest>;
 export type StartTimedTestRequestOutput = zod.output<typeof StartTimedTestRequest>;
@@ -402,17 +426,17 @@ export const startTimedTestResponseWordsMin = 1;
 
 
 
-export const StartTimedTestResponse = zod.strictObject({
-  "id": zod.string().regex(startTimedTestResponseIdRegExp).describe('32 hexadecimal digits.'),
-  "seconds": zod.int().min(startTimedTestResponseSecondsMin).max(startTimedTestResponseSecondsMax).describe('How long the test lasts: 10 to 300.'),
-  "trained": zod.array(zod.string()).optional().describe('The mistakes a practice by mistakes trains, the worst first; no other test has them.'),
-  "words": zod.array(zod.string()).min(startTimedTestResponseWordsMin).describe('The text, word by word.')
-}).describe('A new test.');
+export const StartTimedTestResponse = /*#__PURE__*/ zod.strictObject({
+  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.regex(startTimedTestResponseIdRegExp)).check(/*#__PURE__*/ zod.describe('32 hexadecimal digits.')),
+  "seconds": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(startTimedTestResponseSecondsMin)).check(/*#__PURE__*/ zod.lte(startTimedTestResponseSecondsMax)).check(/*#__PURE__*/ zod.describe('How long the test lasts: 10 to 300.')),
+  "trained": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string())).check(/*#__PURE__*/ zod.describe('The mistakes a practice by mistakes trains, the worst first; no other test has them.')),
+  "words": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.minLength(startTimedTestResponseWordsMin)).check(/*#__PURE__*/ zod.describe('The text, word by word.'))
+}).check(/*#__PURE__*/ zod.describe('A new test.'));
 
 export type StartTimedTestResponse = zod.input<typeof StartTimedTestResponse>;
 export type StartTimedTestResponseOutput = zod.output<typeof StartTimedTestResponse>;
 
-export const StatisticsKindRequest = zod.enum(['tests', 'practice']).describe('Normal tests or practice.');
+export const StatisticsKindRequest = /*#__PURE__*/ zod.enum(['tests', 'practice']).check(/*#__PURE__*/ zod.describe('Normal tests or practice.'));
 
 export type StatisticsKindRequest = zod.input<typeof StatisticsKindRequest>;
 export type StatisticsKindRequestOutput = zod.output<typeof StatisticsKindRequest>;
@@ -421,23 +445,23 @@ export const statisticsResponseTestsMin = 0;
 
 
 
-export const StatisticsResponse = zod.strictObject({
-  "before": FiguresResponse.optional().describe('The averages of the period of the same length before; left out without a test in it.'),
+export const StatisticsResponse = /*#__PURE__*/ zod.strictObject({
+  "before": /*#__PURE__*/ zod.optional(FiguresResponse).check(/*#__PURE__*/ zod.describe('The averages of the period of the same length before; left out without a test in it.')),
   "combinations": SpotTableResponse,
   "letters": SpotTableResponse,
-  "now": FiguresResponse.optional().describe('The averages of the tests of the period; left out without a test.'),
-  "points": zod.array(ProgressPointResponse).describe('The progress, the oldest first; without a point where nothing was typed.'),
-  "tests": zod.int().min(statisticsResponseTestsMin).describe('How many tests were counted.'),
+  "now": /*#__PURE__*/ zod.optional(FiguresResponse).check(/*#__PURE__*/ zod.describe('The averages of the tests of the period; left out without a test.')),
+  "points": /*#__PURE__*/ zod.array(ProgressPointResponse).check(/*#__PURE__*/ zod.describe('The progress, the oldest first; without a point where nothing was typed.')),
+  "tests": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(statisticsResponseTestsMin)).check(/*#__PURE__*/ zod.describe('How many tests were counted.')),
   "words": SpotTableResponse
-}).describe('How the user typed in a period and what in it is weak.');
+}).check(/*#__PURE__*/ zod.describe('How the user typed in a period and what in it is weak.'));
 
 export type StatisticsResponse = zod.input<typeof StatisticsResponse>;
 export type StatisticsResponseOutput = zod.output<typeof StatisticsResponse>;
 
-export const StatusResponse = zod.strictObject({
-  "name": zod.string().describe('Always `typetrainer`.'),
-  "version": zod.string().describe('The version of the program.')
-}).describe('The program that answers.');
+export const StatusResponse = /*#__PURE__*/ zod.strictObject({
+  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Always `typetrainer`.')),
+  "version": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The version of the program.'))
+}).check(/*#__PURE__*/ zod.describe('The program that answers.'));
 
 export type StatusResponse = zod.input<typeof StatusResponse>;
 export type StatusResponseOutput = zod.output<typeof StatusResponse>;
@@ -446,18 +470,19 @@ export const weakSpotReportResponseMixedUpMax = 4;
 
 
 
-export const WeakSpotReportResponse = zod.strictObject({
+export const WeakSpotReportResponse = /*#__PURE__*/ zod.strictObject({
   "combinations": SpotListResponse,
+  "keyboard_letters": /*#__PURE__*/ zod.array(SpotRowResponse).check(/*#__PURE__*/ zod.describe('The letters with numbers on the picture of the keyboard, by the alphabet: over all tests\nthose with enough samples, in one test every letter typed in it.')),
   "letters": SpotListResponse,
-  "mixed_up": zod.array(MixedUpPairResponse).max(weakSpotReportResponseMixedUpMax).describe('The most frequent pairs of mixed up letters.'),
-  "symbols": SpotListResponse.describe('Digits and symbols together.'),
+  "mixed_up": /*#__PURE__*/ zod.array(MixedUpPairResponse).check(/*#__PURE__*/ zod.maxLength(weakSpotReportResponseMixedUpMax)).check(/*#__PURE__*/ zod.describe('The most frequent pairs of mixed up letters.')),
+  "symbols": SpotListResponse.check(/*#__PURE__*/ zod.describe('Digits and symbols together.')),
   "words": SpotListResponse
-}).describe('What the user often mistypes, over all tests or in one.');
+}).check(/*#__PURE__*/ zod.describe('What the user often mistypes, over all tests or in one.'));
 
 export type WeakSpotReportResponse = zod.input<typeof WeakSpotReportResponse>;
 export type WeakSpotReportResponseOutput = zod.output<typeof WeakSpotReportResponse>;
 /**
- * Gives the choices the trainer keeps for the page; without any choice each of them is off.
+ * Gives the choices the trainer keeps for the page; without any choice a line ends with a space and the keyboard is a standard one with QWERTY.
  * @summary Show the choices made on the page
  */
 export const ShowPageSettingsResponse = PageSettingsResponse
@@ -467,7 +492,7 @@ export type ShowPageSettingsResponseOutput = zod.output<typeof ShowPageSettingsR
 
 
 /**
- * Replaces the kept choices, also for the next starts of the trainer.
+ * Changes the kept choices, also for the next starts of the trainer; one that is left out stays as it is.
  * @summary Keep the choices made on the page
  */
 export const ChangePageSettingsBody = ChangePageSettingsRequest
@@ -475,7 +500,7 @@ export const ChangePageSettingsBody = ChangePageSettingsRequest
 export type ChangePageSettingsBody = zod.input<typeof ChangePageSettingsBody>;
 export type ChangePageSettingsBodyOutput = zod.output<typeof ChangePageSettingsBody>;
 
-export const ChangePageSettingsResponse = zod.void()
+export const ChangePageSettingsResponse = /*#__PURE__*/ zod.void()
 
 export type ChangePageSettingsResponse = zod.input<typeof ChangePageSettingsResponse>;
 export type ChangePageSettingsResponseOutput = zod.output<typeof ChangePageSettingsResponse>;
@@ -505,9 +530,9 @@ export type ShowMistakesResponseOutput = zod.output<typeof ShowMistakesResponse>
  * Counts the finished tests of a period that ends today: their averages, the progress, and the letters, combinations and words with enough samples.
  * @summary Show the statistics of a period
  */
-export const ShowStatisticsQueryParams = zod.strictObject({
-  "period": PeriodRequest.describe('The time that is counted; it ends today.'),
-  "of": StatisticsKindRequest.describe('What is counted.')
+export const ShowStatisticsQueryParams = /*#__PURE__*/ zod.strictObject({
+  "period": PeriodRequest.check(/*#__PURE__*/ zod.describe('The time that is counted; it ends today.')),
+  "of": StatisticsKindRequest.check(/*#__PURE__*/ zod.describe('What is counted.'))
 })
 
 export type ShowStatisticsQueryParams = zod.input<typeof ShowStatisticsQueryParams>;
@@ -523,11 +548,11 @@ export type ShowStatisticsResponseOutput = zod.output<typeof ShowStatisticsRespo
  * Counts one letter, combination or word of the word list in the finished tests of a period that ends today; one that was not typed has no numbers.
  * @summary Show the progress of one letter, combination or word
  */
-export const ShowSpotStatisticsQueryParams = zod.strictObject({
-  "period": PeriodRequest.describe('The time that is counted; it ends today.'),
-  "of": StatisticsKindRequest.describe('What is counted.'),
-  "what": SpotKindRequest.describe('The table it stands in.'),
-  "name": zod.string().describe('The letter, combination or word itself.')
+export const ShowSpotStatisticsQueryParams = /*#__PURE__*/ zod.strictObject({
+  "period": PeriodRequest.check(/*#__PURE__*/ zod.describe('The time that is counted; it ends today.')),
+  "of": StatisticsKindRequest.check(/*#__PURE__*/ zod.describe('What is counted.')),
+  "what": SpotKindRequest.check(/*#__PURE__*/ zod.describe('The table it stands in.')),
+  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The letter, combination or word itself.'))
 })
 
 export type ShowSpotStatisticsQueryParams = zod.input<typeof ShowSpotStatisticsQueryParams>;
@@ -571,8 +596,8 @@ export type StartTestResponseSchemaOutput = zod.output<typeof StartTestResponseS
 export const finishTestPathIdRegExp = new RegExp('^[0-9a-f]{32}$');
 
 
-export const FinishTestParams = zod.strictObject({
-  "id": zod.string().regex(finishTestPathIdRegExp).describe('The id of the test')
+export const FinishTestParams = /*#__PURE__*/ zod.strictObject({
+  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.regex(finishTestPathIdRegExp)).check(/*#__PURE__*/ zod.describe('The id of the test'))
 })
 
 export type FinishTestParams = zod.input<typeof FinishTestParams>;
@@ -596,8 +621,8 @@ export type FinishTestResponseOutput = zod.output<typeof FinishTestResponse>;
 export const recordKeysPathIdRegExp = new RegExp('^[0-9a-f]{32}$');
 
 
-export const RecordKeysParams = zod.strictObject({
-  "id": zod.string().regex(recordKeysPathIdRegExp).describe('The id of the test')
+export const RecordKeysParams = /*#__PURE__*/ zod.strictObject({
+  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.regex(recordKeysPathIdRegExp)).check(/*#__PURE__*/ zod.describe('The id of the test'))
 })
 
 export type RecordKeysParams = zod.input<typeof RecordKeysParams>;
@@ -608,7 +633,7 @@ export const RecordKeysBody = RecordKeysRequest
 export type RecordKeysBody = zod.input<typeof RecordKeysBody>;
 export type RecordKeysBodyOutput = zod.output<typeof RecordKeysBody>;
 
-export const RecordKeysResponse = zod.void()
+export const RecordKeysResponse = /*#__PURE__*/ zod.void()
 
 export type RecordKeysResponse = zod.input<typeof RecordKeysResponse>;
 export type RecordKeysResponseOutput = zod.output<typeof RecordKeysResponse>;
@@ -621,8 +646,8 @@ export type RecordKeysResponseOutput = zod.output<typeof RecordKeysResponse>;
 export const showResultsPathIdRegExp = new RegExp('^[0-9a-f]{32}$');
 
 
-export const ShowResultsParams = zod.strictObject({
-  "id": zod.string().regex(showResultsPathIdRegExp).describe('The id of the test')
+export const ShowResultsParams = /*#__PURE__*/ zod.strictObject({
+  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.regex(showResultsPathIdRegExp)).check(/*#__PURE__*/ zod.describe('The id of the test'))
 })
 
 export type ShowResultsParams = zod.input<typeof ShowResultsParams>;
@@ -641,8 +666,8 @@ export type ShowResultsResponseOutput = zod.output<typeof ShowResultsResponse>;
 export const showTestWeakSpotsPathIdRegExp = new RegExp('^[0-9a-f]{32}$');
 
 
-export const ShowTestWeakSpotsParams = zod.strictObject({
-  "id": zod.string().regex(showTestWeakSpotsPathIdRegExp).describe('The id of the test')
+export const ShowTestWeakSpotsParams = /*#__PURE__*/ zod.strictObject({
+  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.regex(showTestWeakSpotsPathIdRegExp)).check(/*#__PURE__*/ zod.describe('The id of the test'))
 })
 
 export type ShowTestWeakSpotsParams = zod.input<typeof ShowTestWeakSpotsParams>;

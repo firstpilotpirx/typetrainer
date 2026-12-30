@@ -13,3 +13,11 @@ Feature: Trainer settings
       Given the file of page choices cannot be written
       When the user turns Enter at the end of a line on
       Then the page learns that the choice is not kept for the next start
+
+  Rule: Kept keyboard
+
+    Scenario: One choice leaves the others
+      Given Enter at the end of a line is kept on
+      When the user picks Dactyl 3×5
+      Then the keyboard is Dactyl 3×5 with QWERTY
+      And Enter at the end of a line is still on

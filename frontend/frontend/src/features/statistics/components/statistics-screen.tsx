@@ -1,3 +1,4 @@
+import { type KeyboardChoice, KeyboardMap } from "../../../shared/keyboard";
 import { OptionRow } from "../../../shared/ui/choice-group";
 import { countText, KINDS, PERIODS } from "../model";
 import { Progress } from "./progress";
@@ -32,7 +33,12 @@ function Choices({ question, setQuestion, counted, hasFailed }: Statistics) {
   );
 }
 
-function Counts({ question, setQuestion, measure, setMeasure, counted, hasFailed }: Statistics) {
+interface StatisticsScreenProps extends Statistics {
+  readonly keyboard: KeyboardChoice;
+}
+
+function Counts(props: StatisticsScreenProps) {
+  const { question, setQuestion, measure, setMeasure, counted, hasFailed, keyboard } = props;
   if (hasFailed) return <p role="status">The statistics could not be loaded.</p>;
   if (counted === undefined) return null;
   if (counted.statistics.tests === 0) return <p role="status">No {counted.question.of} in this period.</p>;
@@ -49,13 +55,22 @@ function Counts({ question, setQuestion, measure, setMeasure, counted, hasFailed
           pick(undefined);
         }}
       />
+      <KeyboardMap
+        letters={counted.statistics.letters.rows}
+        choice={keyboard}
+        hint="Click a letter to see its progress."
+        picked={question.spot?.what === "letters" ? question.spot.name : ""}
+        onPick={(name) => {
+          pick({ what: "letters", name });
+        }}
+      />
       <SpotTables statistics={counted.statistics} picked={question.spot} onPick={pick} />
     </>
   );
 }
 
-/** How the user types over a period: three numbers, the progress of one, and every letter, combination and word. */
-export function StatisticsScreen(statistics: Statistics) {
+/** How the user types over a period: three numbers, the progress of one, the keyboard, and every letter, combination and word. */
+export function StatisticsScreen(statistics: StatisticsScreenProps) {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8 py-8">
       <Choices {...statistics} />

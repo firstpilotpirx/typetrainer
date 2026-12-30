@@ -2,6 +2,7 @@
 
 use std::collections::HashMap;
 
+use super::keyboard_letters_domain_service::KeyboardLettersDomainService;
 use super::mixed_up_pair_value_object::MixedUpPairValueObject;
 use super::spot_history_value_object::SpotHistoryValueObject;
 use super::spot_key_value_object::SpotKeyValueObject;
@@ -52,6 +53,7 @@ impl WeakSpotTotalsValueObject {
         WeakSpotReportValueObject::new(
             |kinds| WeakSpotPolicy::weak(&self.of(|key| kinds.contains(&key.kind))),
             MixedUpPairValueObject::most_frequent(&self.mixed_up, FEWEST_TIMES),
+            KeyboardLettersDomainService::of_all_tests(&self.spots.iter().collect::<Vec<_>>()),
         )
     }
 
@@ -69,6 +71,7 @@ impl WeakSpotTotalsValueObject {
                 WeakSpotPolicy::of_one_test(of_kinds.map(|(key, &sum)| (key, sum)).collect())
             },
             MixedUpPairValueObject::most_frequent(&test.mixed_up, 1),
+            KeyboardLettersDomainService::of_one_test(&test.spots),
         )
     }
 

@@ -1,4 +1,21 @@
-import { expect, PracticePage, StatisticsPage, test, typedEarlier, TypingPage } from "./support";
+import type { Page } from "@playwright/test";
+import { expect, KeyboardMap, PracticePage, StatisticsPage, test, typedEarlier, TypingPage } from "./support";
+
+/** Twelve times "their ": enough samples of its letters. */
+const TWELVE_WORDS = 72;
+const KEYBOARDS = ["Dactyl 3×5", "Dactyl 3×6", "Dactyl 4×6", "Standard"];
+
+/** The widest the page gets with each keyboard. */
+async function widestWithKeyboards(page: Page): Promise<number> {
+  const keyboard = new KeyboardMap(page);
+  const widths: number[] = [];
+  for (const name of KEYBOARDS) {
+    await keyboard.chooseShape(name);
+    await expect(keyboard.key("e")).toBeVisible();
+    widths.push(await page.evaluate(() => document.documentElement.scrollWidth));
+  }
+  return Math.max(...widths);
+}
 
 for (const width of [375, 768]) {
   test(`Nothing leaves a page ${String(width)} pixels wide`, async ({ page }) => {
@@ -57,5 +74,20 @@ for (const width of [375, 768]) {
 
     await expect(statistics.showEverything).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    expect(await widestWithKeyboards(page)).toBeLessThanOrEqual(width);
+  });
+
+  test.describe("The report", () => {
+    test.use({ words: ["their"] });
+
+    test(`Nothing leaves the report ${String(width)} pixels wide`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 720 });
+      await new TypingPage(page).begin(TWELVE_WORDS);
+
+      await page.keyboard.press("Escape");
+
+      await expect(new KeyboardMap(page).picture).toBeVisible();
+      expect(await widestWithKeyboards(page)).toBeLessThanOrEqual(width);
+    });
   });
 }

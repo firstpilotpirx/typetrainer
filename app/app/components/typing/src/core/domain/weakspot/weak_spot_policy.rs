@@ -21,13 +21,13 @@ pub(crate) struct WeakSpotPolicy;
 impl WeakSpotPolicy {
     /// Over all tests: the spots weak by mistakes.
     pub(crate) fn mistyped(spots: &[Known<'_>]) -> SpotListValueObject {
-        let judged = judged(spots);
+        let judged = Self::judged(spots);
         SpotListValueObject::from_ranked(!judged.is_empty(), by_mistakes(&judged))
     }
 
     /// Over all tests: the spots weak by mistakes, then those weak by slowness.
     pub(crate) fn weak(spots: &[Known<'_>]) -> SpotListValueObject {
-        let judged = judged(spots);
+        let judged = Self::judged(spots);
         let ranked = by_mistakes(&judged).chain(by_slowness(&judged));
         SpotListValueObject::from_ranked(!judged.is_empty(), ranked)
     }
@@ -46,12 +46,12 @@ impl WeakSpotPolicy {
             .map(|(key, samples)| WeakSpotValueObject::new(key.clone(), samples, samples));
         SpotListValueObject::from_ranked(true, ranked)
     }
-}
 
-/// The spots with enough samples.
-fn judged<'a>(spots: &[Known<'a>]) -> Vec<Known<'a>> {
-    let enough = |(key, history): &Known<'_>| history.all().all() >= key.fewest_samples();
-    spots.iter().copied().filter(enough).collect()
+    /// The spots with enough samples.
+    pub(super) fn judged<'a>(spots: &[Known<'a>]) -> Vec<Known<'a>> {
+        let enough = |(key, history): &Known<'_>| history.all().all() >= key.fewest_samples();
+        spots.iter().copied().filter(enough).collect()
+    }
 }
 
 fn is_mistyped((key, history): &Known<'_>) -> bool {

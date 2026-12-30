@@ -23,7 +23,10 @@ export function fakeCalls(words: readonly string[] = ["their", "a"], enterAtLine
     finishTest: vi.fn(() => Promise.resolve<CallOutcome<ResultsResponse>>({ kind: "done", value: results })),
     checkTrainer: vi.fn(() => Promise.resolve<CallOutcome<undefined>>(done)),
     loadPageSettings: vi.fn<TrainerCalls["loadPageSettings"]>(() =>
-      Promise.resolve({ kind: "done", value: { enter_at_line_end: enterAtLineEnd } }),
+      Promise.resolve({
+        kind: "done",
+        value: { enter_at_line_end: enterAtLineEnd, keyboard: "standard", layout: "qwerty" },
+      }),
     ),
     keepPageSettings: vi.fn<TrainerCalls["keepPageSettings"]>(() => Promise.resolve(done)),
   };

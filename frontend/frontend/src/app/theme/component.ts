@@ -8,6 +8,9 @@ export const component = {
   "text-body--line-height": "1.5",
   "text-large": "0.9375rem",
   "text-large--line-height": "1.5",
+  // The number and the plain sign on a key of the keyboard.
+  "text-key": "0.6875rem",
+  "text-mark": "1rem",
   "text-tile": "1.125rem",
   "text-tile--line-height": "1.5",
   "text-spot": "1.375rem",
@@ -33,6 +36,7 @@ export const component = {
   "font-weight-semibold": "600",
   "radius-letter": "0.25rem",
   "radius-control": "0.375rem",
+  "radius-key": "0.5rem",
   "radius-tile": "0.625rem",
   "radius-card": "0.75rem",
   "radius-table": "0.875rem",

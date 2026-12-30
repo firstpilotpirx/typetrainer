@@ -49,6 +49,18 @@ export async function expectDesignRows(page: Page, info: TestInfo, picture: stri
   await expectShot(shot, info, picture);
 }
 
+/** As `expectDesignRows`, for some rows of a picture that shows more. */
+export async function expectDesignRowsPart(
+  page: Page,
+  info: TestInfo,
+  { picture, part }: { readonly picture: string; readonly part: Rows },
+  rows: Rows,
+): Promise<void> {
+  const design = info.outputPath("design.png");
+  await savePart(page, path.join(DESIGNS, picture), { y: part.top, height: part.height }, design);
+  await expectDesignRows(page, info, design, rows);
+}
+
 /** As `expectDesign`, for a part of a picture of the whole page; `part` is in pixels of the picture. */
 export async function expectDesignPart(
   page: Page,

@@ -6,11 +6,11 @@ import { openAsInTheDesign } from "../support/open-as-in-the-design";
 import { realScreen } from "../support/real-screen";
 
 /** High enough for the whole report. */
-const PAGE = { width: 1280, height: 900 };
+const PAGE = { width: 1280, height: 1300 };
 const DENSITY = 2;
 /** The heights of the pictures, in their own pixels. */
 const RESULTS_HEIGHT = 720;
-const REPORT_HEIGHT = 1655;
+const REPORT_HEIGHT = 2518;
 
 test.use(realScreen(PAGE, DENSITY));
 

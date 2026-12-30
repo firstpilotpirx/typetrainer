@@ -16,6 +16,7 @@ const nothing: WeakSpotReportResponse = {
   words: found(),
   symbols: found(),
   mixed_up: [],
+  keyboard_letters: [],
 };
 
 it.each([

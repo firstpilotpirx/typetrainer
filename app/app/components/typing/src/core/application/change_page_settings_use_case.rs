@@ -4,9 +4,9 @@ use std::sync::Arc;
 
 use super::page_settings_error::PageSettingsError;
 use super::page_settings_repository::PageSettingsRepository;
-use crate::core::domain::page_settings_value_object::PageSettingsValueObject;
+use crate::core::domain::page_settings_change_value_object::PageSettingsChangeValueObject;
 
-/// Replaces the kept choices.
+/// Changes the kept choices.
 #[derive(Debug)]
 pub(crate) struct ChangePageSettingsUseCase {
     settings: Arc<dyn PageSettingsRepository>,
@@ -20,9 +20,9 @@ impl ChangePageSettingsUseCase {
     /// Keeps the choices for the next tests and starts.
     pub(crate) fn execute(
         &self,
-        settings: PageSettingsValueObject,
+        change: PageSettingsChangeValueObject,
     ) -> Result<(), PageSettingsError> {
-        self.settings.save(settings)
+        self.settings.change(change)
     }
 }
 

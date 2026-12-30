@@ -10,7 +10,7 @@ use super::word_list::start_trainer;
 use crate::TypingWorld;
 
 const LETTERS: &str = "acdefghijklmnopqstuvwxyz";
-const LAST_DAYS: [&str; 3] = ["2026-02-02", "2026-02-03", "2026-02-04"];
+pub(super) const LAST_DAYS: [&str; 3] = ["2026-02-02", "2026-02-03", "2026-02-04"];
 
 #[given("the user typed \"r\" 10 times, once wrong at first and then corrected")]
 async fn corrected(world: &mut TypingWorld) {
@@ -109,6 +109,7 @@ async fn time_of_b(world: &mut TypingWorld) {
 }
 
 #[given("the user has typed one short test")]
+#[given("no letter has enough samples")]
 async fn short_test(world: &mut TypingWorld) {
     open_trainer(world).await;
     finish_text(world, 1, &[("the", "txe", 1)]).await;

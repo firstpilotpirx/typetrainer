@@ -1,12 +1,9 @@
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use super::{ChangePageSettingsUseCase, PageSettingsRepository as _, PageSettingsValueObject};
-use crate::lib_test::Outside;
-
-const ENTER: PageSettingsValueObject = PageSettingsValueObject {
-    enter_at_line_end: true,
-};
+use super::{ChangePageSettingsUseCase, PageSettingsRepository as _};
+use crate::core::domain::page_settings_value_object::PageSettingsValueObject;
+use crate::lib_test::{ENTER, Outside};
 
 #[test]
 fn a_choice_is_kept() {
@@ -15,7 +12,7 @@ fn a_choice_is_kept() {
     let kept = ChangePageSettingsUseCase::new(outside.clone()).execute(ENTER);
 
     assert_eq!(kept, Ok(()));
-    assert_eq!(outside.load(), ENTER);
+    assert!(outside.load().enter_at_line_end);
 }
 
 #[test]

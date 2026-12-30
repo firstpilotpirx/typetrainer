@@ -18,7 +18,8 @@ const YEAR = "/api/statistics?period=year&of=practice";
 function trainer(url: string): Response {
   if (url.startsWith("/api/statistics")) return Response.json(statistics);
   if (url === TESTS) return Response.json({ id: "0".repeat(32), seconds: 60, words: ["their", "house"] });
-  if (url === "/api/page-settings") return Response.json({ enter_at_line_end: false });
+  if (url === "/api/page-settings")
+    return Response.json({ enter_at_line_end: false, keyboard: "standard", layout: "qwerty" });
   return new Response(null, { status: 204 });
 }
 

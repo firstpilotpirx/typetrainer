@@ -1,16 +1,60 @@
-use super::{PageSettingsRecord, PageSettingsValueObject};
+use super::{KeyboardEnum, LayoutEnum, PageSettingsRecord, PageSettingsValueObject};
+
+fn read(text: &str) -> PageSettingsValueObject {
+    serde_norway::from_str::<PageSettingsRecord>(text)
+        .unwrap()
+        .into()
+}
 
 #[test]
 fn every_choice_comes_back_from_its_text() {
-    for enter_at_line_end in [true, false] {
-        let settings = PageSettingsValueObject { enter_at_line_end };
+    for (keyboard, layout, written) in [
+        (
+            KeyboardEnum::Standard,
+            LayoutEnum::Qwerty,
+            "keyboard: standard\nlayout: qwerty\n",
+        ),
+        (
+            KeyboardEnum::Dactyl3x5,
+            LayoutEnum::Colemak,
+            "keyboard: dactyl_3x5\nlayout: colemak\n",
+        ),
+        (
+            KeyboardEnum::Dactyl3x6,
+            LayoutEnum::ColemakDh,
+            "keyboard: dactyl_3x6\nlayout: colemak_dh\n",
+        ),
+        (
+            KeyboardEnum::Dactyl4x6,
+            LayoutEnum::Qwerty,
+            "keyboard: dactyl_4x6\nlayout: qwerty\n",
+        ),
+    ] {
+        let settings = PageSettingsValueObject {
+            enter_at_line_end: true,
+            keyboard,
+            layout,
+        };
 
         let text = serde_norway::to_string(&PageSettingsRecord::from(settings)).unwrap();
 
-        assert_eq!(text, format!("enter_at_line_end: {enter_at_line_end}\n"));
-        let record: PageSettingsRecord = serde_norway::from_str(&text).unwrap();
-        assert_eq!(PageSettingsValueObject::from(record), settings);
+        assert_eq!(text, format!("enter_at_line_end: true\n{written}"));
+        assert_eq!(read(&text), settings);
     }
+}
+
+#[test]
+fn a_missing_or_unknown_value_is_not_chosen_and_the_others_stay() {
+    let enter = PageSettingsValueObject {
+        enter_at_line_end: true,
+        ..<_>::default()
+    };
+
+    assert_eq!(read("enter_at_line_end: true"), enter);
+    assert_eq!(
+        read("enter_at_line_end: true\nkeyboard: ball\nlayout: [1]"),
+        enter
+    );
 }
 
 #[test]
