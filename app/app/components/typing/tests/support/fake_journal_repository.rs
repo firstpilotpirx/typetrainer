@@ -31,6 +31,10 @@ impl JournalRepository for FakeJournalRepository {
         Ok(())
     }
 
+    fn read(&self, show: &mut dyn FnMut(JournalRecordEnum)) -> Result<(), JournalError> {
+        self.replay(show)
+    }
+
     fn append(&self, records: &[JournalRecordEnum]) -> Result<(), JournalError> {
         self.check_open()?;
         self.records.lock().unwrap().extend_from_slice(records);

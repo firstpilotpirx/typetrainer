@@ -56,16 +56,21 @@ pub(super) async fn begin(world: &mut TypingWorld, path: &str, wish: &Value) {
 
 /// Sends the keys typed so far.
 pub(super) async fn send_keys(world: &mut TypingWorld) {
-    send_keys_of(world, SECONDS, DAY).await;
+    send_keys_of(world, SECONDS, &morning(DAY)).await;
 }
 
-/// Sends the keys typed so far in a test of that length and day.
-async fn send_keys_of(world: &mut TypingWorld, seconds: u32, day: &str) {
+/// The time a test begins when only its day matters.
+pub(super) fn morning(day: &str) -> String {
+    format!("{day}T09:30:00+01:00")
+}
+
+/// Sends the keys typed so far in a test of that length and start.
+async fn send_keys_of(world: &mut TypingWorld, seconds: u32, started_at: &str) {
     let mut body = json!({
         "start": {
             "seconds": seconds,
             "words": world.test,
-            "started_at": format!("{day}T09:30:00+01:00"),
+            "started_at": started_at,
         },
         "keys": world.typist.keys(),
     });
@@ -83,7 +88,12 @@ pub(super) async fn end_test(world: &mut TypingWorld) {
 }
 
 pub(super) async fn end_test_of(world: &mut TypingWorld, seconds: u32, day: &str) {
-    send_keys_of(world, seconds, day).await;
+    end_test_at(world, seconds, &morning(day)).await;
+}
+
+/// The same for a test that began at that time.
+pub(super) async fn end_test_at(world: &mut TypingWorld, seconds: u32, started_at: &str) {
+    send_keys_of(world, seconds, started_at).await;
     let end = json!({ "ended": "time", "elapsed_ms": seconds * SECOND_MS });
     let path = format!("/api/tests/{}/finish", world.id);
     let (status, results) = call(world, Method::POST, &path, &end).await;

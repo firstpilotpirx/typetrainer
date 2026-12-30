@@ -13,6 +13,7 @@ pub use core::application::page_settings_repository::PageSettingsRepository;
 pub use core::application::random_error::RandomError;
 pub use core::application::random_service::RandomService;
 pub use core::application::start_typing_error::StartTypingError;
+pub use core::application::today_service::TodayService;
 pub use core::application::typing_ports::TypingPorts;
 pub use core::application::word_list_error::WordListError;
 pub use core::application::word_list_repository::WordListRepository;

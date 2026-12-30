@@ -8,6 +8,8 @@ mod fake_journal_repository;
 mod fake_page_settings_repository;
 #[path = "fake_random_service.rs"]
 mod fake_random_service;
+#[path = "fake_today_service.rs"]
+mod fake_today_service;
 #[path = "fake_word_list_repository.rs"]
 mod fake_word_list_repository;
 
@@ -22,6 +24,7 @@ use call_json::call_json;
 pub(crate) use fake_journal_repository::FakeJournalRepository;
 use fake_page_settings_repository::FakePageSettingsRepository;
 use fake_random_service::FakeRandomService;
+use fake_today_service::FakeTodayService;
 use fake_word_list_repository::FakeWordListRepository;
 
 const TEST: &str = "/api/tests/000000000000000000000000000000aa";
@@ -32,6 +35,7 @@ pub(crate) async fn trainer(journal: &Arc<FakeJournalRepository>) -> Router {
         journal: journal.clone(),
         random: Arc::new(FakeRandomService::default()),
         page_settings: Arc::new(FakePageSettingsRepository::default()),
+        today: Arc::new(FakeTodayService::default()),
     };
     TypingConfig::connect(ports).await.unwrap()
 }

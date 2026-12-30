@@ -15,13 +15,21 @@ use utoipa::OpenApi;
         crate::adapters::primary::weakspot::http::show_mistakes_handler::show_mistakes,
         crate::adapters::primary::weakspot::http::show_weak_spots_handler::show_weak_spots,
         crate::adapters::primary::weakspot::http::show_test_weak_spots_handler::show_test_weak_spots,
+        crate::adapters::primary::statistics::http::show_statistics_handler::show_statistics,
+        crate::adapters::primary::statistics::http::show_spot_statistics_handler::show_spot_statistics,
         crate::adapters::primary::pagesettings::http::show_page_settings_handler::show_page_settings,
         crate::adapters::primary::pagesettings::http::change_page_settings_handler::change_page_settings,
     ),
+    components(schemas(
+        crate::adapters::primary::statistics::http::statistics_request::PeriodRequest,
+        crate::adapters::primary::statistics::http::statistics_request::StatisticsKindRequest,
+        crate::adapters::primary::statistics::http::spot_statistics_request::SpotKindRequest,
+    )),
     tags(
         (name = "tests", description = "Typing tests, their keys and their results"),
         (name = "practice", description = "What can be trained"),
         (name = "weak-spots", description = "What the user often mistypes"),
+        (name = "statistics", description = "How the typing went over time"),
         (name = "page-settings", description = "The choices made on the page"),
     )
 )]

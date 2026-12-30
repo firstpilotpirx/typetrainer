@@ -12,6 +12,7 @@ use crate::core::application::page_settings_error::PageSettingsError;
 use crate::core::application::page_settings_repository::PageSettingsRepository;
 use crate::core::application::random_error::RandomError;
 use crate::core::application::random_service::RandomService;
+use crate::core::application::today_service::TodayService;
 use crate::core::application::typing_ports::TypingPorts;
 use crate::core::application::typing_use_cases::TypingUseCases;
 use crate::core::application::word_list_error::WordListError;
@@ -191,6 +192,25 @@ pub(crate) fn weak_combination(name: &str, samples: SamplesValueObject) -> WeakS
     WeakSpotValueObject::new(key, samples, samples)
 }
 
+/// A journal that holds these facts and takes no more.
+#[derive(Debug)]
+pub(crate) struct Recorded(pub(crate) Vec<JournalRecordEnum>);
+
+impl JournalRepository for Recorded {
+    fn replay(&self, show: &mut dyn FnMut(JournalRecordEnum)) -> Result<(), JournalError> {
+        self.read(show)
+    }
+
+    fn read(&self, show: &mut dyn FnMut(JournalRecordEnum)) -> Result<(), JournalError> {
+        self.0.iter().cloned().for_each(show);
+        Ok(())
+    }
+
+    fn append(&self, _records: &[JournalRecordEnum]) -> Result<(), JournalError> {
+        Ok(())
+    }
+}
+
 /// Counts the calls and the facts of the journal, holds the last choices of the page, takes
 /// nothing while it is full, and always draws the same number.
 #[derive(Debug, Default)]
@@ -203,6 +223,10 @@ pub(crate) struct Outside {
 
 impl JournalRepository for Outside {
     fn replay(&self, _show: &mut dyn FnMut(JournalRecordEnum)) -> Result<(), JournalError> {
+        Ok(())
+    }
+
+    fn read(&self, _show: &mut dyn FnMut(JournalRecordEnum)) -> Result<(), JournalError> {
         Ok(())
     }
 
@@ -222,6 +246,12 @@ impl JournalRepository for Outside {
 impl RandomService for Outside {
     fn number(&self) -> Result<u64, RandomError> {
         Ok(1)
+    }
+}
+
+impl TodayService for Outside {
+    fn today(&self) -> Date {
+        TODAY
     }
 }
 
@@ -258,6 +288,7 @@ pub(crate) fn ports_to(outside: &Arc<Outside>) -> TypingPorts {
         journal: outside.clone(),
         random: outside.clone(),
         page_settings: outside.clone(),
+        today: outside.clone(),
     }
 }
 

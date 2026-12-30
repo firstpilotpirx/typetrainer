@@ -113,11 +113,13 @@ async fn new_test(world: &mut TypingWorld) {
 
 /// A trainer without a disk, with the words of the scenario and those typed before.
 pub(super) async fn start_in_memory(world: &mut TypingWorld) {
+    world.storage.journal = journal(&world.recent);
     let ports = TypingPorts {
         words: Arc::new(FakeWordListRepository(world.list.clone())),
-        journal: journal(&world.recent),
+        journal: world.storage.journal.clone(),
         random: Arc::new(FakeRandomService::default()),
         page_settings: world.storage.page_settings.clone(),
+        today: world.storage.today.clone(),
     };
     world.started = Some(TypingConfig::connect(ports).await);
 }

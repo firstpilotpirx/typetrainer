@@ -8,6 +8,7 @@ use utoipa::{OpenApi as _, openapi::OpenApi};
 
 use crate::adapters::primary::typingtest::http::axum_config;
 use crate::adapters::primary::typingtest::http::openapi_config::OpenapiConfig;
+use crate::adapters::secondary::calendar::os::os_today_service::OsTodayService;
 use crate::adapters::secondary::journal::filesystem::filesystem_journal_repository::FilesystemJournalRepository;
 use crate::adapters::secondary::pagesettings::filesystem::filesystem_page_settings_repository::FilesystemPageSettingsRepository;
 use crate::adapters::secondary::randomness::os::os_random_service::OsRandomService;
@@ -44,6 +45,7 @@ impl TypingConfig {
             page_settings: Arc::new(FilesystemPageSettingsRepository::new(&self.journal_folder)),
             journal: Arc::new(FilesystemJournalRepository::new(self.journal_folder)),
             random: Arc::new(OsRandomService),
+            today: Arc::new(OsTodayService),
         })
         .await
     }

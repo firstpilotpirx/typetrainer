@@ -13,6 +13,8 @@ use super::start_test_handler::start_test;
 use super::start_timed_test_handler::start_timed_test;
 use crate::adapters::primary::pagesettings::http::change_page_settings_handler::change_page_settings;
 use crate::adapters::primary::pagesettings::http::show_page_settings_handler::show_page_settings;
+use crate::adapters::primary::statistics::http::show_spot_statistics_handler::show_spot_statistics;
+use crate::adapters::primary::statistics::http::show_statistics_handler::show_statistics;
 use crate::adapters::primary::weakspot::http::show_mistakes_handler::show_mistakes;
 use crate::adapters::primary::weakspot::http::show_test_weak_spots_handler::show_test_weak_spots;
 use crate::adapters::primary::weakspot::http::show_weak_spots_handler::show_weak_spots;
@@ -27,6 +29,8 @@ pub(crate) fn routes(cases: Arc<TypingUseCases>) -> Router {
         )
         .route("/api/practice", get(show_practice))
         .route("/api/practice/mistakes", get(show_mistakes))
+        .route("/api/statistics", get(show_statistics))
+        .route("/api/statistics/spot", get(show_spot_statistics))
         .route("/api/tests", post(start_test))
         .route("/api/timed-tests", post(start_timed_test))
         .route("/api/tests/{id}/keys", post(record_keys))

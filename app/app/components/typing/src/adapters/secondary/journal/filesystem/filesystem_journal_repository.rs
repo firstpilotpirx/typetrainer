@@ -64,6 +64,32 @@ impl FilesystemJournalRepository {
         file.write_all(&text)
     }
 
+    /// The file as it is; nothing when there is none.
+    fn find(&self) -> io::Result<Option<File>> {
+        match File::open(self.folder.join(FILE_NAME)) {
+            Ok(file) => Ok(Some(file)),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+            Err(error) => Err(error),
+        }
+    }
+
+    /// Shows the facts of the file when there is one and counts the lines that cannot be read.
+    fn show_found(&self, show: &mut dyn FnMut(JournalRecordEnum)) -> io::Result<usize> {
+        match self.find()? {
+            Some(file) => show_lines(file, show),
+            None => Ok(0),
+        }
+    }
+
+    /// Tells what a reading that skipped so many lines came to.
+    fn end_reading(&self, skipped: io::Result<usize>) -> Result<(), JournalError> {
+        let skipped = skipped.map_err(|error| self.error(&error))?;
+        if skipped > 0 {
+            log::warn!("{skipped} lines of the journal cannot be read and are skipped");
+        }
+        Ok(())
+    }
+
     fn error(&self, error: &io::Error) -> JournalError {
         JournalError {
             folder: self.folder.display().to_string(),
@@ -98,12 +124,11 @@ fn show_lines(file: File, show: &mut dyn FnMut(JournalRecordEnum)) -> io::Result
 
 impl JournalRepository for FilesystemJournalRepository {
     fn replay(&self, show: &mut dyn FnMut(JournalRecordEnum)) -> Result<(), JournalError> {
-        let shown = self.prepare().and_then(|file| show_lines(file, show));
-        let skipped = shown.map_err(|error| self.error(&error))?;
-        if skipped > 0 {
-            log::warn!("{skipped} lines of the journal cannot be read and are skipped");
-        }
-        Ok(())
+        self.end_reading(self.prepare().and_then(|file| show_lines(file, show)))
+    }
+
+    fn read(&self, show: &mut dyn FnMut(JournalRecordEnum)) -> Result<(), JournalError> {
+        self.end_reading(self.show_found(show))
     }
 
     fn append(&self, records: &[JournalRecordEnum]) -> Result<(), JournalError> {

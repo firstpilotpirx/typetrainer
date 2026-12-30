@@ -14,11 +14,11 @@ Needs: none
 Files: `app/app/components/typing/`, `app/app/Cargo.toml`, `app/app/Cargo.lock`, `api/`, `frontend/frontend/src/shared/api/`
 Needs: 1
 
-- [ ] 2.1 Red: integration tests on a real folder: a missing journal is an empty history and makes no folder or file, a journal that is there keeps its content and rights; slice scenarios of `progress-statistics` that `design.md` names
-- [ ] 2.2 Green: the port for today, the reading without a trace and the two calls
-- [ ] 2.3 Generate `api/openapi.yaml` and the schemas again
-- [ ] 2.4 Measure a question for all time on an invented journal of 2000 tests in a release build; over 2 seconds skip the lines of key releases before parsing; write the number into `design.md`
-- [ ] 2.5 Commit the group
+- [x] 2.1 Red: integration tests on a real folder: a missing journal is an empty history and makes no folder or file, a journal that is there keeps its content and rights; slice scenarios of `progress-statistics` that `design.md` names
+- [x] 2.2 Green: the port for today, the reading without a trace and the two calls
+- [x] 2.3 Generate `api/openapi.yaml` and the schemas again
+- [x] 2.4 Measure a question for all time on an invented journal of 2000 tests in a release build; over 2 seconds skip the lines of key releases before parsing; write the number into `design.md`
+- [x] 2.5 Commit the group
 
 ## 3. Command and skill
 
