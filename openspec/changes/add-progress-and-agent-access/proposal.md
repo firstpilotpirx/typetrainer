@@ -16,8 +16,8 @@ The user wants to see whether practice helps over days and months, and wants an 
 Current stage: PoC. Target stage: MVP.
 Scope: statistics over time, the statistics command, the agent skill.
 Acceptance bar: for a made-up journal of several months the page and the command show the same expected numbers; an agent opens the trainer and answers a question about progress from the command.
-Out of scope: sending data anywhere, comparing users, changing the journal from the command.
-Interface: web (the progress screen), CLI/TUI (the statistics command).
+Out of scope: digits and symbols in the tables (the report after a test shows them), sending data anywhere, comparing users, changing the journal from the command.
+Interface: web (the Statistics page), CLI/TUI (the statistics command, JSON only); the mock agreed with the user: the page [dark](mock/statistics-dark.png), [light](mock/statistics-light.png); one combination picked [dark](mock/picked-dark.png), [light](mock/picked-light.png).
 
 ## Capabilities
 
@@ -28,7 +28,7 @@ Interface: web (the progress screen), CLI/TUI (the statistics command).
 
 ## Impact
 
-- Statistics in the trainer component's core, a command of the program, the progress screen, `skills/typetrainer/SKILL.md`.
+- Statistics in the typing component's core, two new calls, a command of the program, the Statistics page, `skills/typetrainer/SKILL.md`.
 
 ## Kept apart
 
@@ -37,10 +37,7 @@ Interface: web (the progress screen), CLI/TUI (the statistics command).
 
 ## Open points
 
-- Look of the Statistics page: a mock is agreed with the user before design.
-- Speed of one letter, combination or word: proposed as words per minute counted from the time between the key before it and its last letter.
-- Speed on a journal of several years: proposed to count from the journal each time and add a rebuildable summary file only if a measurement shows it is slow.
-- When a day starts: proposed local midnight.
+None.
 
 ## Release
 
