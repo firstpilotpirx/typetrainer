@@ -9,7 +9,7 @@ use crate::TypingWorld;
 use crate::support::{
     call_json::call_json, fake_journal_repository::FakeJournalRepository,
     fake_random_service::FakeRandomService, fake_word_list_repository::FakeWordListRepository,
-    typist::Typist,
+    typist::WORDS_IN_LINE,
 };
 
 /// The day of a test when it does not matter.
@@ -17,6 +17,8 @@ pub(super) const DAY: &str = "2026-01-31";
 const SECONDS: u32 = 60;
 const SECOND_MS: u32 = 1_000;
 const STEP_MS: u32 = 250;
+const LINES: usize = 2;
+const LETTERS_OF_A_WORD: f64 = 5.0;
 
 pub(super) async fn call(
     world: &TypingWorld,
@@ -57,7 +59,7 @@ pub(super) async fn begin(world: &mut TypingWorld, path: &str, wish: &Value) {
     assert_eq!(status, StatusCode::OK, "{test}");
     world.id = test["id"].as_str().unwrap().to_owned();
     world.test = serde_json::from_value(test["words"].clone()).unwrap();
-    world.typist = Typist::new(&world.test);
+    world.typist.face(&world.test);
     world.practice.trained = serde_json::from_value(test["trained"].clone()).unwrap_or_default();
 }
 
@@ -139,6 +141,34 @@ async fn corrects(world: &mut TypingWorld, presses: u32) {
 #[when("the test ends")]
 async fn ends(world: &mut TypingWorld) {
     end_test(world).await;
+}
+
+#[given("Enter at the end of a line is on")]
+fn enter_is_on(world: &mut TypingWorld) {
+    world.typist.enter_at_line_end = true;
+}
+
+#[when("the user types two lines without a mistake and the test ends")]
+async fn types_two_lines(world: &mut TypingWorld) {
+    new_test(world, SECONDS).await;
+    world.typist.lines(LINES, STEP_MS);
+    end_test(world).await;
+}
+
+#[then("the speed counts Enter like a space")]
+fn enter_counts_like_a_space(world: &mut TypingWorld) {
+    let words = &world.test[..LINES * WORDS_IN_LINE];
+    let letters: usize = words.iter().map(|word| word.len() + 1).sum();
+    let letters = u32::try_from(letters).unwrap();
+    assert_near(
+        figure(world, "speed"),
+        f64::from(letters) / LETTERS_OF_A_WORD,
+    );
+}
+
+#[then(expr = "the accuracy is {int} percent")]
+fn accuracy_in_percent(world: &mut TypingWorld, percent: u32) {
+    assert_near(figure(world, "accuracy"), f64::from(percent));
 }
 
 fn figure(world: &TypingWorld, name: &str) -> f64 {

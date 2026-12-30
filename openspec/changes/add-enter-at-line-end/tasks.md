@@ -3,9 +3,9 @@
 Files: `app/app/components/typing/`
 Needs: none
 
-- [ ] 1.1 Tests that hold what the program already does: unit test and component scenario "Enter is no weak spot", slice scenario "Results with Enter", component scenario "Recorded Enter"
-- [ ] 1.2 Fix the core where one of them fails
-- [ ] 1.3 Commit the group
+- [x] 1.1 Tests that hold what the program already does: unit test and component scenario "Enter is no weak spot", slice scenario "Results with Enter", component scenario "Recorded Enter"
+- [x] 1.2 Fix the core where one of them fails
+- [x] 1.3 Commit the group
 
 ## 2. Keeping the choice
 

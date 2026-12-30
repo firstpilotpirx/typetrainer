@@ -120,6 +120,21 @@ fn a_letter_after_a_mistake_has_no_time() {
 }
 
 #[test]
+fn enter_is_mixed_up_but_no_spot() {
+    let mut keys = presses("one two", "one two", GAP_MS);
+    keys[3].expected = '↵';
+
+    let spots = count_keys("one two", &keys);
+
+    assert_eq!(spots.mixed_up.get(&('↵', ' ')), Some(&1));
+    assert!(spots.spots.keys().all(|key| !key.name.contains('↵')));
+    assert_eq!(
+        spot(&spots, PracticeKindEnum::Words, "one").map(|(_, share, _)| share),
+        Some(100_000)
+    );
+}
+
+#[test]
 fn presses_after_the_end_and_words_not_reached_do_not_count() {
     let mut keys = presses("one two", "one", GAP_MS);
     keys[2].at_ms = 60_000;

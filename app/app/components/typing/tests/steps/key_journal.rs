@@ -10,8 +10,10 @@ use typing::StartTypingError;
 
 use super::practice::begin_practice;
 use super::practice_by_mistakes::mistype_r_and_b;
+use super::typed_text::{finish_text, names};
 use super::typing_test::{begin_test, call, end_test, send_keys};
 use super::word_list::start_trainer;
+use crate::support::typist::{ENTER, WORDS_IN_LINE};
 use crate::{TypingWorld, journal_folder};
 
 const CUT_LINE: &str = r#"{"type":"key","v":1,"te"#;
@@ -21,6 +23,8 @@ const OLD_TEST: &str = "000000000000000000000000000000aa";
 const OLD_PRESSES: u32 = 60;
 const OLD_WRONG: u32 = 2;
 const OLD_STEP_MS: u32 = 1_000;
+/// Enough lines to judge a symbol.
+const MANY_WORDS: usize = 40;
 
 fn journal_file(world: &mut TypingWorld) -> PathBuf {
     journal_folder(world).join("journal.jsonl")
@@ -224,6 +228,45 @@ async fn restart_in_a_test(world: &mut TypingWorld, state: String) {
     start_trainer(world).await;
     type_right(world, 4..8);
     end_test(world).await;
+}
+
+#[when("the user types a line and presses Enter")]
+async fn types_a_line(world: &mut TypingWorld) {
+    start_trainer(world).await;
+    begin_test(world).await;
+    world.typist.lines(1, STEP_MS);
+    send_keys(world).await;
+}
+
+#[then("the journal holds Enter as expected and as typed at the end of that line")]
+fn recorded_enter(world: &mut TypingWorld) {
+    let mut presses = recorded_keys(world);
+    presses.retain(|key| key["kind"] == "press");
+    let place = |key: &Value| json!([key["expected"], key["typed"], key["word"], key["position"]]);
+    let last_word = WORDS_IN_LINE - 1;
+    let after_it = world.test[last_word].chars().count();
+
+    let enter = json!([ENTER, ENTER, last_word, after_it]);
+    assert_eq!(presses.last().map(place), Some(enter));
+}
+
+#[given("the user often pressed the space bar where Enter was needed")]
+async fn space_for_enter(world: &mut TypingWorld) {
+    world.typist.enter_at_line_end = true;
+    start_trainer(world).await;
+    finish_text(world, 1, &[("the", "the", MANY_WORDS)]).await;
+}
+
+#[then("Enter typed as a space is among the mixed up letters")]
+fn enter_is_mixed_up(world: &mut TypingWorld) {
+    let ends_typed = MANY_WORDS / WORDS_IN_LINE - 1;
+    let pair = json!([{ "expected": ENTER, "typed": " ", "times": ends_typed }]);
+    assert_eq!(world.results["mixed_up"], pair);
+}
+
+#[then("Enter is not among the numbers and symbols")]
+fn enter_is_no_symbol(world: &mut TypingWorld) {
+    assert_eq!(names(&world.results["symbols"]), Vec::<&str>::new());
 }
 
 #[then("the journal holds each press and release in the order typed")]
