@@ -9,7 +9,6 @@ mod file_rights;
 
 use std::path::Path;
 
-use axum::Router;
 use axum::http::{Method, StatusCode};
 use built_in_trainer::{built_in_trainer as trainer, call_json};
 use file_rights::{rights, set_rights};
@@ -26,10 +25,16 @@ async fn keep(folder: &Path, on: bool) -> StatusCode {
 }
 
 #[cfg(test)]
-async fn change(router: &Router, change: &Value) -> StatusCode {
+async fn change(router: &axum::Router, change: &Value) -> StatusCode {
     call_json(router, Method::PUT, ADDRESS, change.to_string())
         .await
         .0
+}
+
+/// As `change`, for a call that runs beside others.
+#[cfg(test)]
+async fn change_apart(router: axum::Router, choice: Value) -> StatusCode {
+    change(&router, &choice).await
 }
 
 /// What a trainer that was started again knows.
@@ -40,6 +45,14 @@ async fn all_kept(folder: &Path) -> Value {
     let (status, answer) = call_json(&router, Method::GET, ADDRESS, body).await;
     assert_eq!(status, StatusCode::OK, "{answer}");
     answer
+}
+
+/// A folder whose file of choices holds this text.
+#[cfg(test)]
+fn folder_with(text: &[u8]) -> tempfile::TempDir {
+    let folder = tempfile::tempdir().unwrap();
+    std::fs::write(folder.path().join(FILE), text).unwrap();
+    folder
 }
 
 /// Whether a trainer that was started again asks for Enter.
@@ -93,13 +106,22 @@ async fn a_damaged_file_means_off_until_the_next_choice() {
         b"enter_at_line_end: later",
         b"enter_at_line_end: true\ncolour: red\n",
     ] {
-        let folder = tempfile::tempdir().unwrap();
-        std::fs::write(folder.path().join(FILE), text).unwrap();
+        let folder = folder_with(text);
 
         assert_eq!(kept(folder.path()).await, json!(false), "{text:?}");
         assert_eq!(keep(folder.path(), true).await, StatusCode::NO_CONTENT);
         assert_eq!(kept(folder.path()).await, json!(true), "{text:?}");
     }
+}
+
+#[tokio::test]
+async fn a_choice_of_a_wrong_type_leaves_the_others() {
+    let text = "enter_at_line_end: later\nkeyboard: [1]\nlayout: colemak_dh\n";
+    let folder = folder_with(text.as_bytes());
+
+    let expected =
+        json!({ "enter_at_line_end": false, "keyboard": "standard", "layout": "colemak_dh" });
+    assert_eq!(all_kept(folder.path()).await, expected);
 }
 
 /// A folder stands where the file should be: it can be neither read nor replaced.
@@ -115,19 +137,6 @@ async fn a_choice_that_cannot_be_written_leaves_no_trace() {
     assert_eq!(names(folder.path()), ["journal.jsonl", FILE]);
 }
 
-#[tokio::test]
-async fn a_choice_of_a_wrong_type_leaves_the_others() {
-    let folder = tempfile::tempdir().unwrap();
-    let text = "enter_at_line_end: later\nkeyboard: [1]\nlayout: colemak_dh\n";
-    std::fs::write(folder.path().join(FILE), text).unwrap();
-
-    let kept = all_kept(folder.path()).await;
-
-    let expected =
-        json!({ "enter_at_line_end": false, "keyboard": "standard", "layout": "colemak_dh" });
-    assert_eq!(kept, expected);
-}
-
 /// Many rounds, since a lost choice shows only when the two calls meet.
 #[tokio::test(flavor = "multi_thread")]
 async fn two_changes_close_together_lose_nothing() {
@@ -139,10 +148,7 @@ async fn two_changes_close_together_lose_nothing() {
             json!({ "keyboard": "dactyl_4x6" }),
             json!({ "layout": "colemak" }),
         ]
-        .map(|choice| {
-            let router = router.clone();
-            tokio::spawn(async move { change(&router, &choice).await })
-        });
+        .map(|choice| tokio::spawn(change_apart(router.clone(), choice)));
 
         for call in calls {
             assert_eq!(call.await.unwrap(), StatusCode::NO_CONTENT);

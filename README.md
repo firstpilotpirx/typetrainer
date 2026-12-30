@@ -6,10 +6,10 @@ real English words.
 It runs on your own computer: one program serves the page in the browser and keeps every result in plain files on
 your disk. No account, no cloud.
 
-**Status:** version 0.6 gives the normal test, practice of what you choose or of your mistakes, Enter at the end of a
-line if you want it, the results with your weak spots, the statistics over time, on the page and for an agent, and the
-full record of keys. The requirements are in [docs/product/requirements.md](docs/product/requirements.md), the planned
-work in `openspec/changes/`.
+**Status:** version 0.7 gives the normal test, practice of what you choose or of your mistakes, Enter at the end of a
+line if you want it, the results with your weak spots, the statistics over time, on the page and for an agent, your
+letters on a picture of your keyboard, and the full record of keys. The requirements are in
+[docs/product/requirements.md](docs/product/requirements.md), the planned work in `openspec/changes/`.
 
 ## Install
 
@@ -82,6 +82,18 @@ ones and their speed, the worst first; a click on the head of a column sorts by 
 spot. A click on a letter, combination or word shows its own numbers and progress; Show everything goes back.
 
 Normal tests and practice are never mixed: practice is harder. The switch on the right shows one or the other.
+
+### Keyboard
+
+Statistics and the report after a test show your letters on a picture of your keyboard: the redder a key, the weaker the
+letter. By accuracy a key is plain from 98 % of right ones on and fully red from 86 % down; Speed measures each letter
+against the average of the shown ones, fully red from half of it down. A letter with too few samples has no number.
+
+Choose a standard keyboard or a Dactyl 3×5, 3×6 or 4×6, and QWERTY, Colemak or Colemak-DH. Both stay for the next start.
+They change only the picture: the trainer knows the letters you type, not the keys.
+
+A click on a letter shows its progress in Statistics and starts its practice after a test. After a test the picture
+covers the same tests as the weak spots; for This test it shows every letter typed in it.
 
 ### Statistics for an agent
 

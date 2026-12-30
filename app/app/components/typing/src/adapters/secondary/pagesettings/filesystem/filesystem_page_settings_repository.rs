@@ -41,8 +41,8 @@ impl FilesystemPageSettingsRepository {
         serde_norway::from_slice(&text).map_err(io::Error::other)
     }
 
-    fn write(&self, record: PageSettingsRecord) -> io::Result<()> {
-        let text = serde_norway::to_string(&record).map_err(io::Error::other)?;
+    fn write(&self, record: &PageSettingsRecord) -> io::Result<()> {
+        let text = serde_norway::to_string(record).map_err(io::Error::other)?;
         let mut file = OpenOptions::new()
             .write(true)
             .create(true)
@@ -84,7 +84,7 @@ impl PageSettingsRepository for FilesystemPageSettingsRepository {
     fn change(&self, change: PageSettingsChangeValueObject) -> Result<(), PageSettingsError> {
         let _one_at_a_time = self.writing.lock().unwrap_or_else(PoisonError::into_inner);
         let settings = change.apply_to(self.load());
-        self.write(settings.into()).map_err(|error| {
+        self.write(&settings.into()).map_err(|error| {
             self.clean_up();
             PageSettingsError {
                 file: self.file.display().to_string(),

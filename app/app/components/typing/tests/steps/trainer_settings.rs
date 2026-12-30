@@ -142,14 +142,11 @@ fn assert_enter(world: &TypingWorld, on: bool) {
 
 #[then(regex = "^the keyboard is (standard|Dactyl 3×5) with (QWERTY|Colemak)$")]
 fn keyboard_is(world: &mut TypingWorld, keyboard: String, layout: String) {
-    let id = if keyboard == "standard" {
-        "standard"
-    } else {
-        "dactyl_3x5"
-    };
+    let id = |name: String| name.to_lowercase().replace(' ', "_").replace('×', "x");
+    let [keyboard, layout] = [keyboard, layout].map(id);
     let answer = &world.results[1];
-    assert_eq!(answer["keyboard"], json!(id));
-    assert_eq!(answer["layout"], json!(layout.to_lowercase()));
+    assert_eq!(answer["keyboard"], json!(keyboard));
+    assert_eq!(answer["layout"], json!(layout));
 }
 
 #[then("Enter at the end of a line is off")]

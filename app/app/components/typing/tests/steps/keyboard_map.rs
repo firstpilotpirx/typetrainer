@@ -6,9 +6,9 @@ use super::weak_spots::LAST_DAYS;
 use crate::TypingWorld;
 
 /// The share of right ones the key of a letter shows.
-fn share_of(report: &Value, letter: &str) -> Option<Value> {
+fn share_of(report: &Value, letter: &Value) -> Option<Value> {
     let letters = report["keyboard_letters"].as_array().unwrap();
-    let key = letters.iter().find(|key| key["name"] == letter)?;
+    let key = letters.iter().find(|key| key["name"] == *letter)?;
     Some(key["right"].clone())
 }
 
@@ -50,6 +50,6 @@ async fn half_of_z(world: &mut TypingWorld) {
 
 #[then(expr = "the key {string} shows {int} percent")]
 fn key_shows(world: &mut TypingWorld, letter: String, percent: u32) {
-    let share = share_of(&world.results, &letter);
+    let share = share_of(&world.results, &Value::from(letter));
     assert_eq!(share, Some(json!(f64::from(percent))));
 }

@@ -53,7 +53,7 @@ impl WeakSpotTotalsValueObject {
         WeakSpotReportValueObject::new(
             |kinds| WeakSpotPolicy::weak(&self.of(|key| kinds.contains(&key.kind))),
             MixedUpPairValueObject::most_frequent(&self.mixed_up, FEWEST_TIMES),
-            KeyboardLettersDomainService::of_all_tests(&self.of(|_| true)),
+            KeyboardLettersDomainService::of_all_tests(&self.spots.iter().collect::<Vec<_>>()),
         )
     }
 
@@ -71,9 +71,7 @@ impl WeakSpotTotalsValueObject {
                 WeakSpotPolicy::of_one_test(of_kinds.map(|(key, &sum)| (key, sum)).collect())
             },
             MixedUpPairValueObject::most_frequent(&test.mixed_up, 1),
-            KeyboardLettersDomainService::of_one_test(
-                test.spots.iter().map(|(key, &sum)| (key, sum)),
-            ),
+            KeyboardLettersDomainService::of_one_test(&test.spots),
         )
     }
 

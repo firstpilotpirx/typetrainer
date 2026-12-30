@@ -35,7 +35,11 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 3. **Over time:** a page of its own for a day, a week, a month, a year or all time: speed, accuracy and consistency with
    their difference to the period before, and the progress of one of them; overall, per letter, per combination and per
    word. Three tables list the letters, combinations and words with their accuracy and speed, the worst first.
-4. **For an agent:** a command prints the same statistics as JSON, and a skill tells an agent how to open the trainer
+4. **On the keyboard:** the page of statistics and the report show the letters on a picture of the user's keyboard, the
+   weaker the redder, by accuracy or speed. The user chooses a standard keyboard or a Dactyl 3×5, 3×6 or 4×6, and QWERTY,
+   Colemak or Colemak-DH; both choices are kept. A click on a letter shows its progress or, after a test, starts its
+   practice.
+5. **For an agent:** a command prints the same statistics as JSON, and a skill tells an agent how to open the trainer
    and how to answer a question about progress.
 
 ## Counting rules
@@ -54,8 +58,9 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 
 ## Screen
 
-1. Only the text and its letters; no on-screen keyboard.
-2. The page works with the final letters it receives, so the keyboard layout does not matter.
+1. Only the text and its letters; no keyboard on the screen while typing.
+2. The page works with the final letters it receives, so the keyboard layout does not matter; the
+   layout chosen in the statistics only places the letters on the picture.
 
 ## Platform
 
@@ -73,7 +78,7 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 
 ## Out of scope for version 1
 
-Languages other than English, code, on-screen keyboard, games, rankings.
+Languages other than English, code, a keyboard on the typing screen, games, rankings.
 
 ## Version 1 is done when
 

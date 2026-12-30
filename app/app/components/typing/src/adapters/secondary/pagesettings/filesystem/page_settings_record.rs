@@ -8,80 +8,16 @@ use crate::core::domain::keyboard_enum::KeyboardEnum;
 use crate::core::domain::layout_enum::LayoutEnum;
 use crate::core::domain::page_settings_value_object::PageSettingsValueObject;
 
-/// The shape of the keyboard; a Dactyl is split and named by its rows and columns.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub(super) enum KeyboardRecord {
-    Standard,
-    #[serde(rename = "dactyl_3x5")]
-    Dactyl3x5,
-    #[serde(rename = "dactyl_3x6")]
-    Dactyl3x6,
-    #[serde(rename = "dactyl_4x6")]
-    Dactyl4x6,
-}
-
-impl From<KeyboardRecord> for KeyboardEnum {
-    fn from(keyboard: KeyboardRecord) -> Self {
-        match keyboard {
-            KeyboardRecord::Standard => Self::Standard,
-            KeyboardRecord::Dactyl3x5 => Self::Dactyl3x5,
-            KeyboardRecord::Dactyl3x6 => Self::Dactyl3x6,
-            KeyboardRecord::Dactyl4x6 => Self::Dactyl4x6,
-        }
-    }
-}
-
-impl From<KeyboardEnum> for KeyboardRecord {
-    fn from(keyboard: KeyboardEnum) -> Self {
-        match keyboard {
-            KeyboardEnum::Standard => Self::Standard,
-            KeyboardEnum::Dactyl3x5 => Self::Dactyl3x5,
-            KeyboardEnum::Dactyl3x6 => Self::Dactyl3x6,
-            KeyboardEnum::Dactyl4x6 => Self::Dactyl4x6,
-        }
-    }
-}
-
-/// The places of the letters.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub(super) enum LayoutRecord {
-    Qwerty,
-    Colemak,
-    ColemakDh,
-}
-
-impl From<LayoutRecord> for LayoutEnum {
-    fn from(layout: LayoutRecord) -> Self {
-        match layout {
-            LayoutRecord::Qwerty => Self::Qwerty,
-            LayoutRecord::Colemak => Self::Colemak,
-            LayoutRecord::ColemakDh => Self::ColemakDh,
-        }
-    }
-}
-
-impl From<LayoutEnum> for LayoutRecord {
-    fn from(layout: LayoutEnum) -> Self {
-        match layout {
-            LayoutEnum::Qwerty => Self::Qwerty,
-            LayoutEnum::Colemak => Self::Colemak,
-            LayoutEnum::ColemakDh => Self::ColemakDh,
-        }
-    }
-}
-
 /// Every choice of the file; one that is missing or not known counts as not chosen.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct PageSettingsRecord {
     #[serde(default, deserialize_with = "known")]
     enter_at_line_end: Option<bool>,
     #[serde(default, deserialize_with = "known")]
-    keyboard: Option<KeyboardRecord>,
+    keyboard: Option<String>,
     #[serde(default, deserialize_with = "known")]
-    layout: Option<LayoutRecord>,
+    layout: Option<String>,
 }
 
 /// The value of a choice, or nothing when the trainer does not know it.
@@ -93,12 +29,28 @@ fn known<'de, D: Deserializer<'de>, T: DeserializeOwned>(choice: D) -> Result<Op
     }))
 }
 
+/// The choice of that name; the normal one when none is kept or the name is not known.
+fn chosen<T: Copy + Default, const N: usize>(
+    kept: Option<&str>,
+    all: [T; N],
+    name: fn(T) -> &'static str,
+) -> T {
+    let Some(kept) = kept else {
+        return T::default();
+    };
+    let found = all.into_iter().find(|&one| name(one) == kept);
+    found.unwrap_or_else(|| {
+        log::warn!("the kept choice {kept:?} of the page is not known and is skipped");
+        T::default()
+    })
+}
+
 impl From<PageSettingsValueObject> for PageSettingsRecord {
     fn from(settings: PageSettingsValueObject) -> Self {
         Self {
             enter_at_line_end: Some(settings.enter_at_line_end),
-            keyboard: Some(settings.keyboard.into()),
-            layout: Some(settings.layout.into()),
+            keyboard: Some(settings.keyboard.name().to_owned()),
+            layout: Some(settings.layout.name().to_owned()),
         }
     }
 }
@@ -107,8 +59,12 @@ impl From<PageSettingsRecord> for PageSettingsValueObject {
     fn from(record: PageSettingsRecord) -> Self {
         Self {
             enter_at_line_end: record.enter_at_line_end.unwrap_or_default(),
-            keyboard: record.keyboard.map(KeyboardEnum::from).unwrap_or_default(),
-            layout: record.layout.map(LayoutEnum::from).unwrap_or_default(),
+            keyboard: chosen(
+                record.keyboard.as_deref(),
+                KeyboardEnum::ALL,
+                KeyboardEnum::name,
+            ),
+            layout: chosen(record.layout.as_deref(), LayoutEnum::ALL, LayoutEnum::name),
         }
     }
 }

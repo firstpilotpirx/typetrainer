@@ -22,12 +22,12 @@ impl KeyboardLettersDomainService {
 
     /// In one test: every letter typed in it.
     pub(crate) fn of_one_test<'a>(
-        spots: impl IntoIterator<Item = (&'a SpotKeyValueObject, SamplesValueObject)>,
+        spots: impl IntoIterator<Item = (&'a SpotKeyValueObject, &'a SamplesValueObject)>,
     ) -> Vec<SpotRowValueObject> {
         rows(
             spots
                 .into_iter()
-                .map(|(key, samples)| (key, samples, samples)),
+                .map(|(key, &samples)| (key, samples, samples)),
         )
     }
 }

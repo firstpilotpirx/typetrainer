@@ -5,8 +5,9 @@ use super::{
     SpotKeyValueObject, SpotRowValueObject,
 };
 
-/// The time of a letter at 40 words per minute.
+/// The time of a letter and its speed: 40 words per minute.
 const TIME_MS: u32 = 300;
+const SPEED: u32 = 40_000;
 
 fn key(kind: PracticeKindEnum, name: &str) -> SpotKeyValueObject {
     SpotKeyValueObject::new(kind, name.to_owned())
@@ -34,7 +35,7 @@ fn row(name: &str, right: u32) -> SpotRowValueObject {
     SpotRowValueObject {
         name: name.to_owned(),
         right,
-        speed: Some(40_000),
+        speed: Some(SPEED),
     }
 }
 
@@ -63,9 +64,9 @@ fn in_one_test_every_typed_letter_counts() {
     let [z, a] = &keys;
 
     let rows = KeyboardLettersDomainService::of_one_test([
-        (z, samples(1, 1)),
-        (a, samples(1, 0)),
-        (&word, samples(1, 0)),
+        (z, &samples(1, 1)),
+        (a, &samples(1, 0)),
+        (&word, &samples(1, 0)),
     ]);
 
     assert_eq!(rows, [row("a", 100_000), row("z", 50_000)]);
