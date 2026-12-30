@@ -148,7 +148,7 @@ fn folder_as_journal(world: &mut E2eWorld) {
 fn prints_reason(world: &mut E2eWorld) {
     let ended = &world.commands[0];
     assert_eq!(ended.printed, "");
-    assert!(!ended.errors.trim().is_empty());
+    assert_ne!(ended.errors.trim(), "");
 }
 
 #[then("it ends with an error of the trainer")]
