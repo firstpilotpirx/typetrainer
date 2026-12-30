@@ -33,6 +33,8 @@ No call that exists changes. The program already takes `↵` in its calls and in
 ### Page
 
 - The switch of capital letters becomes a shared part and is used here too.
+- A kept choice that arrives after the first letter holds from the next text; a choice a silent trainer missed is sent again when it answers.
+- The hint and the gap above the text keep the size of the older agreed pictures, which differ slightly from this mock.
 - The size limits of the built page stay; the switch and the sign reuse the classes in use.
 - The screen is centred by height, so the switch stands under the hint without taking height and nothing moves: the agreed pictures of the typing screen without it stay valid for their area.
 
