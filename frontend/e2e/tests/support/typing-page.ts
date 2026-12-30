@@ -2,6 +2,9 @@ import { expect, type Locator, type Page } from "@playwright/test";
 
 /** Every line but the last holds at least this many letters. */
 const FIRST_LINE = 30;
+const ENTER_SWITCH = "Enter at the end of a line";
+/** How the text shows Enter. */
+export const ENTER = "↵";
 
 /** What the user sees and does on the page. */
 export class TypingPage {
@@ -9,8 +12,18 @@ export class TypingPage {
   readonly timeLeft: Locator;
   readonly lengths: Locator;
   readonly silent: Locator;
+  /** Whether a line ends with Enter. */
+  readonly enterSwitch: Locator;
+
+  /** The switch as the user sees it, with its name. */
+  readonly enterLabel: Locator;
+  /** Which keys do what, under the text. */
+  readonly hint: Locator;
 
   constructor(private readonly page: Page) {
+    this.enterSwitch = page.getByRole("switch", { name: ENTER_SWITCH });
+    this.enterLabel = page.locator("label").filter({ hasText: ENTER_SWITCH });
+    this.hint = page.getByRole("paragraph").filter({ hasText: "new text" });
     this.text = page.getByRole("group", { name: "Text to type" });
     this.timeLeft = page.getByRole("timer", { name: "Time left" });
     this.lengths = page.getByRole("radiogroup", { name: "Length of the test" });
@@ -64,6 +77,22 @@ export class TypingPage {
     const typed = (await this.letters()).slice(cursor, cursor + count);
     await this.page.keyboard.type(typed);
     return typed;
+  }
+
+  /** Turns Enter at the end of a line on and waits until the trainer kept it. */
+  async turnEnterOn(): Promise<void> {
+    const kept = this.page.waitForResponse((answer) => answer.request().method() === "PUT");
+    await this.page.getByText(ENTER_SWITCH, { exact: true }).click();
+    await expect(this.enterSwitch).toBeChecked();
+    expect((await kept).ok()).toBe(true);
+  }
+
+  /** Types the first line of a text with Enter, and Enter; returns the letters before it. */
+  async typeFirstLine(): Promise<string> {
+    const [line = ""] = (await this.letters()).split(ENTER);
+    await this.type(line);
+    await this.page.keyboard.press("Enter");
+    return line;
   }
 
   async type(letters: string): Promise<void> {

@@ -21,12 +21,12 @@ Needs: 1
 Files: `frontend/`
 Needs: 2
 
-- [ ] 3.1 Red: Vitest for "Enter moves to the next line", "Space instead of Enter", "Enter inside a line", "Switch is off", "Switching before typing", "Hidden while typing", "Kept after a restart", "Choice cannot be kept" and "Enter" as a name in a mixed up pair
-- [ ] 3.2 Green: the text with Enter, the switch, its loading and sending
-- [ ] 3.3 Red: Playwright for "Enter moves to the next line", "Recorded Enter" and "Kept after a restart"
-- [ ] 3.4 Green: what the browser tests still miss
-- [ ] 3.5 Add design tests, light and dark, against the agreed pictures
-- [ ] 3.6 Commit the group
+- [x] 3.1 Red: Vitest for "Enter moves to the next line", "Space instead of Enter", "Enter inside a line", "Switch is off", "Switching before typing", "Hidden while typing", "Kept after a restart", "Choice cannot be kept" and "Enter" as a name in a mixed up pair
+- [x] 3.2 Green: the text with Enter, the switch, its loading and sending
+- [x] 3.3 Red: Playwright for "Enter moves to the next line", "Recorded Enter" and "Kept after a restart"
+- [x] 3.4 Green: what the browser tests still miss
+- [x] 3.5 Add design tests, light and dark, against the agreed pictures
+- [x] 3.6 Commit the group
 
 ## 4. Version and documents
 

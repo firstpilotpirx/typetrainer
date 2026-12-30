@@ -4,6 +4,7 @@ import { isLetterName, type KeyPress, keyName } from "./key-name";
 import { KeyRecorder } from "./key-recorder";
 import type { LetterLookEnum } from "./letter-look-enum";
 import type { TestDelivery } from "./test-delivery";
+import { type TextLine, textLines } from "./text-lines";
 import type { LetterPlace } from "./text-places";
 import { beginTyping, letterLook, removeLetter, typeLetter, type TypingState } from "./typing-state";
 
@@ -11,7 +12,7 @@ const MS_PER_SECOND = 1000;
 
 /** The test on the screen. */
 export interface ShownTest {
-  readonly text: string;
+  readonly lines: readonly TextLine[];
   readonly cursor: number;
   readonly lookOf: (place: number) => LetterLookEnum;
   readonly secondsLeft: number;
@@ -20,6 +21,7 @@ export interface ShownTest {
 
 /** One test while the user types it: it lasts from the first letter to its end. */
 export class TypedTest {
+  private lines: readonly TextLine[];
   private state: TypingState;
   private startedAt: number | undefined;
   private ended = false;
@@ -30,16 +32,18 @@ export class TypedTest {
     private readonly test: StartTimedTestResponse,
     private readonly delivery: TestDelivery,
     private readonly clock: Clock,
+    private enterAtLineEnd: boolean,
     private readonly practice?: PracticeRequest,
   ) {
-    this.state = beginTyping(test.words);
+    this.lines = textLines(test.words, enterAtLineEnd);
+    this.state = beginTyping(this.lines);
     this.secondsLeft = test.seconds;
   }
 
   show(): ShownTest {
     const { state } = this;
     return {
-      text: this.test.words.join(" "),
+      lines: this.lines,
       cursor: state.typed.length,
       lookOf: (place) => letterLook(state, place),
       secondsLeft: this.secondsLeft,
@@ -47,9 +51,17 @@ export class TypedTest {
     };
   }
 
+  /** Ends the lines another way; a text under way stays as it is. */
+  endLinesWith(enterAtLineEnd: boolean): void {
+    if (this.startedAt !== undefined) return;
+    this.enterAtLineEnd = enterAtLineEnd;
+    this.lines = textLines(this.test.words, enterAtLineEnd);
+    this.state = beginTyping(this.lines);
+  }
+
   /** What the journal holds for a key pressed now. */
   nameOf(key: KeyPress): string {
-    return keyName(key, this.place().letter);
+    return keyName(key, this.place().letter, this.enterAtLineEnd);
   }
 
   press(key: KeyPress): void {

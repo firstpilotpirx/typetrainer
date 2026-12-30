@@ -36,7 +36,12 @@ const startBodies = () =>
   fetching.mock.calls.filter(([url]) => url === "/api/timed-tests").map(([, request]) => request?.body);
 const openPlace = (name: string) => userEvent.click(screen.getByRole("button", { name }));
 
-function trainer(url: string): Response {
+function trainer(url: string, request?: RequestInit): Response {
+  if (url === "/api/page-settings") {
+    return request?.method === "PUT"
+      ? new Response(null, { status: 204 })
+      : Response.json({ enter_at_line_end: false });
+  }
   if (url === "/api/timed-tests") return Response.json({ id: "0".repeat(32), seconds: 60, words: ["their", "house"] });
   if (url === "/api/practice") return Response.json(practice);
   if (url === "/api/practice/mistakes") return Response.json(mistakes);
@@ -46,8 +51,8 @@ function trainer(url: string): Response {
   return Response.json({ name: "typetrainer", version: "0.1.0" });
 }
 
-const fetching = vi.fn<(url: string, request?: RequestInit) => Promise<Response>>((url) =>
-  Promise.resolve(trainer(url)),
+const fetching = vi.fn<(url: string, request?: RequestInit) => Promise<Response>>((url, request) =>
+  Promise.resolve(trainer(url, request)),
 );
 
 beforeEach(() => {
@@ -88,6 +93,21 @@ it("gives the keyboard back to the test after a length is chosen", async () => {
   await userEvent.click(await screen.findByRole("radio", { name: "2 min" }));
 
   expect(document.body).toHaveFocus();
+});
+
+it("Enter at the end of a line: the switch changes the text, is kept and gives the keyboard back", async () => {
+  render(<App />);
+  const text = await screen.findByRole("group", { name: "Text to type" });
+
+  await userEvent.click(screen.getByRole("switch", { name: "Enter at the end of a line" }));
+
+  expect(text).toHaveTextContent("their house↵");
+  const kept = fetching.mock.calls.filter(([, request]) => request?.method === "PUT");
+  expect(kept).toEqual([["/api/page-settings", expect.objectContaining({ body: '{"enter_at_line_end":true}' })]]);
+  await userEvent.keyboard("their house{Enter}");
+  expect(screen.getByText("↵")).toHaveAttribute("data-look", "right");
+  expect(screen.queryByRole("switch")).toBeNull();
+  expect(startBodies()).toHaveLength(1);
 });
 
 it("keeps the keys of the length field out of the test", async () => {

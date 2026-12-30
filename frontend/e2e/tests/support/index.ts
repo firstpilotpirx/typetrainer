@@ -4,7 +4,7 @@ import { Trainer } from "./trainer";
 export { expect } from "@playwright/test";
 export { PracticePage } from "./practice-page";
 export type { JournalLine, Trainer } from "./trainer";
-export { TypingPage } from "./typing-page";
+export { ENTER, TypingPage } from "./typing-page";
 export { WeakSpotReport } from "./weak-spot-report";
 
 /** A test with a running trainer; `page.goto("/")` opens its page. */

@@ -1,6 +1,12 @@
 import type { MixedUpPairResponse } from "../../../shared/api";
+import { ENTER_SIGN } from "../../../shared/enter-sign";
 
-const shown = (letter: string) => (letter === " " ? "space" : letter);
+/** The letters that are easier to read by a name. */
+const NAMES: ReadonlyMap<string, string> = new Map([
+  [" ", "space"],
+  [ENTER_SIGN, "Enter"],
+]);
+const shown = (letter: string) => NAMES.get(letter) ?? letter;
 
 interface MixedUpProps {
   readonly pairs: readonly MixedUpPairResponse[];

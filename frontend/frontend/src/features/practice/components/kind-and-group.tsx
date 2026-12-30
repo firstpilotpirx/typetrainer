@@ -1,6 +1,6 @@
 import type { PracticeGroupResponse } from "../../../shared/api";
+import { Switch } from "../../../shared/ui/switch";
 import { chooseGroup, chooseKind, groupLabel, hasCapitals, KINDS, type PracticeChoice, WAYS } from "../model";
-import { CapitalsSwitch } from "./capitals-switch";
 import { OptionRow } from "./option-row";
 
 interface KindAndGroupProps {
@@ -25,10 +25,11 @@ function KindRow({ choice, onChange }: Omit<KindAndGroupProps, "offered">) {
         }}
       />
       {hasCapitals(what) && (
-        <CapitalsSwitch
+        <Switch
+          label="Capitals"
           isOn={capitals}
-          onChange={(isOn) => {
-            onChange({ ...choice, capitals: isOn });
+          onChange={({ currentTarget }) => {
+            onChange({ ...choice, capitals: currentTarget.checked });
           }}
         />
       )}

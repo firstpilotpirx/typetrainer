@@ -47,6 +47,21 @@ it("finishes a test", async () => {
   expect(outcome).toEqual({ kind: "done", value: results });
 });
 
+it("loads the choices made on the page", async () => {
+  const fetching = answerWith(() => Promise.resolve(Response.json({ enter_at_line_end: true })));
+
+  await expect(trainerCalls.loadPageSettings()).resolves.toEqual({ kind: "done", value: { enter_at_line_end: true } });
+  expect(fetching).toHaveBeenCalledWith("/api/page-settings", expect.objectContaining({ method: "GET" }));
+});
+
+it("keeps the choices made on the page", async () => {
+  const fetching = answerWith(() => Promise.resolve(new Response(null, { status: 204 })));
+
+  await expect(trainerCalls.keepPageSettings({ enter_at_line_end: true })).resolves.toMatchObject({ kind: "done" });
+  const request = { method: "PUT", body: '{"enter_at_line_end":true}' };
+  expect(fetching).toHaveBeenCalledWith("/api/page-settings", expect.objectContaining(request));
+});
+
 it("tells a silent trainer", async () => {
   answerWith(() => Promise.reject(new TypeError("failed")));
 

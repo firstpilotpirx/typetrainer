@@ -1,4 +1,5 @@
 import type { LetterLookEnum } from "./letter-look-enum";
+import type { TextLine } from "./text-lines";
 import { type LetterPlace, textPlaces } from "./text-places";
 
 /** How far a text is typed. */
@@ -10,8 +11,8 @@ export interface TypingState {
   readonly mistakes: ReadonlySet<number>;
 }
 
-export function beginTyping(words: readonly string[]): TypingState {
-  return { places: textPlaces(words), typed: [], mistakes: new Set() };
+export function beginTyping(lines: readonly TextLine[]): TypingState {
+  return { places: textPlaces(lines), typed: [], mistakes: new Set() };
 }
 
 /** Puts a letter, right or wrong, into the place of the cursor and moves the cursor on. */

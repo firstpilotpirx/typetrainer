@@ -1,7 +1,9 @@
 import { expect, it } from "vitest";
+import { textLines } from "./text-lines";
 import { beginTyping, letterLook, removeLetter, typeLetter, type TypingState } from "./typing-state";
 
-const begin = () => beginTyping(["their", "house"]);
+const begin = (...words: readonly string[]) =>
+  beginTyping(textLines(words.length > 0 ? words : ["their", "house"], false));
 const type = (state: TypingState, letters: string) => Array.from(letters).reduce(typeLetter, state);
 const looks = (state: TypingState, count: number) => Array.from({ length: count }, (_, at) => letterLook(state, at));
 
@@ -32,7 +34,7 @@ it("goes back into the earlier word and stops at the start", () => {
 });
 
 it("takes no letter after the last place", () => {
-  const full = type(beginTyping(["a"]), "a ");
+  const full = type(begin("a"), "a ");
 
   expect(typeLetter(full, "b")).toEqual(full);
 });

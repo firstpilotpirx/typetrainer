@@ -19,6 +19,9 @@ export const component = {
   // Smaller on a narrow page: a line of 45 letters, each 0.6 of the size wide, fits between the margins.
   "text-typing": "min(2rem, calc((100vw - 4rem) / 27.5))",
   "text-typing--line-height": "1.875",
+  // The sign of Enter among the letters: smaller, on a line as high as theirs.
+  "text-sign": "0.75em",
+  "text-sign--line-height": "2.5",
   "text-timer": "2.25rem",
   "text-timer--line-height": "1.5",
   "text-figure": "3.5rem",

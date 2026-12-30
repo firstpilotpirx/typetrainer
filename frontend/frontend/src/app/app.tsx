@@ -35,6 +35,10 @@ function TestOrResults({ view, session }: ReturnType<typeof useTyping>) {
           onSecondsChange={(chosen) => {
             session.chooseLength(chosen);
           }}
+          enterAtLineEnd={view.enterAtLineEnd}
+          onEnterAtLineEndChange={(chosen) => {
+            session.chooseEnterAtLineEnd(chosen);
+          }}
         />
       )}
     </>

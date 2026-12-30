@@ -1,4 +1,24 @@
-import { expect, test, TypingPage } from "./support";
+import { ENTER, expect, test, TypingPage } from "./support";
+
+test("Recorded Enter", async ({ page, trainer }) => {
+  const typing = new TypingPage(page);
+  await typing.open();
+  await typing.turnEnterOn();
+
+  const line = await typing.typeFirstLine();
+
+  await page.keyboard.press("Escape");
+  await expect(typing.figure("Speed")).toBeVisible();
+  const presses = (await trainer.journal()).filter(({ kind }) => kind === "press");
+  const words = line.split(" ");
+  expect(presses).toHaveLength(line.length + 1);
+  expect(presses.at(-1)).toMatchObject({
+    expected: ENTER,
+    typed: ENTER,
+    word: words.length - 1,
+    position: words.at(-1)?.length,
+  });
+});
 
 test("Keys outside a test", async ({ page, trainer }) => {
   await page.clock.install();

@@ -5,6 +5,8 @@ import { expect, type Page, type TestInfo } from "@playwright/test";
 
 const run = promisify(execFile);
 const DESIGNS = path.join(import.meta.dirname, "../design");
+/** Where a page of its own shows a picture that is cut; nothing is asked from the network. */
+const PICTURE_URL = "http://picture.localhost/";
 
 /** What `kit design-diff` found; it is no part of this repository and must be on the PATH. */
 async function differences(design: string, shot: string, report: string): Promise<string> {
@@ -41,32 +43,55 @@ export type Rows = Readonly<Record<"top" | "height", number>>;
  */
 export async function expectDesignRows(page: Page, info: TestInfo, picture: string, rows: Rows): Promise<void> {
   const shot = info.outputPath("program.png");
-  const whole = await page.screenshot({ animations: "disabled" });
-  // The program lets its own page show no picture from outside.
-  const blank = await page.context().newPage();
-  const saving = blank.waitForEvent("download");
-  await blank.evaluate(cutRows, { url: `data:image/png;base64,${whole.toString("base64")}`, ...rows });
-  await (await saving).saveAs(shot);
-  await blank.close();
+  const whole = info.outputPath("whole.png");
+  await page.screenshot({ path: whole, animations: "disabled" });
+  await savePart(page, whole, { y: rows.top, height: rows.height }, shot);
   await expectShot(shot, info, picture);
 }
 
-/** Runs in the browser: saves the rows of a picture as a picture of their own. */
-async function cutRows({ url, top, height }: Rows & { readonly url: string }): Promise<void> {
+/** As `expectDesign`, for a part of a picture of the whole page; `part` is in pixels of the picture. */
+export async function expectDesignPart(
+  page: Page,
+  info: TestInfo,
+  { picture, part }: { readonly picture: string; readonly part: Area },
+  clip: Area,
+): Promise<void> {
+  const design = info.outputPath("design.png");
+  await savePart(page, path.join(DESIGNS, picture), part, design);
+  await expectDesign(page, info, design, clip);
+}
+
+/** A part of a picture; without `x` and `width` it has whole rows. */
+type Part = Pick<Area, "y" | "height"> & Partial<Area>;
+
+/** Saves a part of a picture as a picture of its own. */
+async function savePart(page: Page, whole: string, part: Part, file: string): Promise<void> {
+  // The program lets its own page show no picture from outside.
+  const blank = await page.context().newPage();
+  await blank.route(PICTURE_URL, (route) => route.fulfill({ path: whole }));
+  await blank.goto(PICTURE_URL);
+  const saving = blank.waitForEvent("download");
+  await blank.evaluate(cutPart, { url: PICTURE_URL, ...part });
+  await (await saving).saveAs(file);
+  await blank.close();
+}
+
+/** Runs in the browser: saves a part of a picture as a picture of its own. */
+async function cutPart({ url, x = 0, y, width, height }: Part & { readonly url: string }): Promise<void> {
   const image = new Image();
   image.src = url;
   await image.decode();
   const canvas = document.createElement("canvas");
-  canvas.width = image.width;
+  canvas.width = width ?? image.width;
   canvas.height = height;
-  canvas.getContext("2d")?.drawImage(image, 0, -top);
+  canvas.getContext("2d")?.drawImage(image, -x, -y);
   const link = document.createElement("a");
   link.href = canvas.toDataURL("image/png");
-  link.download = "rows.png";
+  link.download = "part.png";
   link.click();
 }
 
 async function expectShot(shot: string, info: TestInfo, picture: string): Promise<void> {
   const report = info.outputPath("report");
-  expect(await differences(path.join(DESIGNS, picture), shot, report)).toBe("");
+  expect(await differences(path.resolve(DESIGNS, picture), shot, report)).toBe("");
 }
