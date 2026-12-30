@@ -27,7 +27,7 @@ None.
 
 ## Impact
 
-- The typing screen and its model on the page; what the counting of weak spots leaves out in the trainer's core.
+- The typing screen and its model on the page; the trainer's core only gets tests, since it already counts Enter as promised.
 
 ## Kept apart
 

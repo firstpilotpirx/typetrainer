@@ -17,16 +17,17 @@ The page cuts the text into lines of at most 44 letters itself; every word is fo
 | Enter with the switch off | stays `Other`, as before | nothing changes for who does not use it | a wrong letter |
 | Enter inside a line with the switch on | a wrong letter | like a space inside a word | ignored |
 | Weak spots | `↵` is left out like the space; it stays in the mixed up pairs, shown as "Enter" | it stands on no list of symbols to practise | a symbol of its own |
-| Where the choice is kept | the storage of the browser for this page | it belongs to the page; the settings file is the user's own and the trainer never writes it. The rule against browser storage is about the journal | the settings file |
+| Where the choice is kept | the storage of the browser for this page | it belongs to the page; the settings file is the user's own and the trainer never writes it. The rule against browser storage is about the journal. This narrows the Storage row of `docs/product/requirements.md`: "settings in YAML" are those of the program, which the user writes; a choice made on the page is kept by the browser. The user agreed that the choice is kept for the next start, not where | the settings file: the program would have to write a file that is the user's own |
 | When the storage cannot be used | the switch works and is off at the next opening | typing must not depend on it | an error message |
-| Changing the switch | the same words, the clock waits; the switch gives up the focus, so the next key is typed | as the choice of length does | a new text |
+| Changing the switch | the same words, the clock waits; the switch gives up the focus, so the next key is typed | a new text is not needed, the words do not change | a new text, as after a new length |
 
-No call of the API changes.
+No call of the API changes. The program already takes `↵` in its calls and in the journal, counts it like any letter and finds no weak spot in it; tests now hold that.
 
 ### Page
 
-- The switch of capital letters becomes a shared part and is used here too.
-- The switch stands under the hint without moving the rest of the screen: the agreed pictures of the typing screen without it stay valid for their area.
+- The switch of capital letters becomes a shared part and is used here too; the storage is used only in the `data` folder of the typing feature, where the lint allows it.
+- The size limits of the built page stay; the switch and the sign reuse the classes in use.
+- The screen is centred by height, so the switch stands under the hint without taking height and nothing moves: the agreed pictures of the typing screen without it stay valid for their area.
 
 ### Test levels
 
