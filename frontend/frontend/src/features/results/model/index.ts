@@ -1,1 +1,1 @@
-export { barWidth, practiceOf, spotText, worstPractice } from "./weak-spots";
+export { barWidth, spotText, worstSpots } from "./weak-spots";

@@ -10,6 +10,9 @@ const MINUTE = 60;
 /** The usual length of a test, in seconds. */
 export const USUAL_LENGTH = MINUTE;
 
+/** The first length of practice by steps: about four lines for each of six mistakes. */
+export const STEPS_LENGTH = LONGEST;
+
 /** The lengths one click away, in seconds: half a minute, then every whole minute. */
 export const READY_LENGTHS: readonly number[] = [
   HALF_MINUTE,

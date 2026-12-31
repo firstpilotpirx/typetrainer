@@ -5,6 +5,7 @@ export { expect } from "@playwright/test";
 export { KeyboardMap } from "./keyboard-map";
 export { PracticePage } from "./practice-page";
 export { StatisticsPage } from "./statistics-page";
+export { StepsPage } from "./steps-page";
 export type { JournalLine, Trainer } from "./trainer";
 export { typedEarlier } from "./typed-earlier";
 export { ENTER, TypingPage } from "./typing-page";

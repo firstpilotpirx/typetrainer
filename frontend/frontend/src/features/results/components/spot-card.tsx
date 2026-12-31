@@ -1,8 +1,8 @@
-import type { PracticeRequest, SpotListResponse, WeakSpotResponse } from "../../../shared/api";
-import { barWidth, practiceOf, spotText } from "../model";
+import type { LadderSpotRequest, SpotListResponse, WeakSpotResponse } from "../../../shared/api";
+import { barWidth, spotText } from "../model";
 import type { TestScope } from "./use-weak-spots";
 
-export type OnPractise = (practice: PracticeRequest) => void;
+export type OnPractise = (spots: readonly LadderSpotRequest[]) => void;
 
 interface SpotButtonProps {
   readonly spot: WeakSpotResponse;
@@ -17,8 +17,7 @@ function SpotButton({ spot, onPractise }: SpotButtonProps) {
       aria-label={`Practise ${spot.name}`}
       className="flex w-full cursor-pointer flex-col gap-1.5 rounded-tile px-3 py-2 hover:bg-surface-hover"
       onClick={() => {
-        const practice = practiceOf([spot]);
-        if (practice !== undefined) onPractise(practice);
+        onPractise([{ what: spot.what, name: spot.name }]);
       }}
     >
       <span className="flex flex-wrap items-baseline justify-between gap-x-3">

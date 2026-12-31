@@ -18,6 +18,7 @@ export const semantic = {
   "accent-soft": { light: "blue50", dark: "blue950" },
   danger: { light: "red500", dark: "red400" },
   "danger-soft": { light: "red100", dark: "red950" },
+  success: { light: "green500", dark: "green400" },
   warning: { light: "orange500", dark: "orange400" },
   "warning-soft": { light: "orange50", dark: "orange950" },
   "shade-near": { light: "shade6", dark: "shade40" },

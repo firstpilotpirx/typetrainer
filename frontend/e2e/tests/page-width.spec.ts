@@ -1,5 +1,14 @@
 import type { Page } from "@playwright/test";
-import { expect, KeyboardMap, PracticePage, StatisticsPage, test, typedEarlier, TypingPage } from "./support";
+import {
+  expect,
+  KeyboardMap,
+  PracticePage,
+  StatisticsPage,
+  StepsPage,
+  test,
+  typedEarlier,
+  TypingPage,
+} from "./support";
 
 /** Twelve times "their ": enough samples of its letters. */
 const TWELVE_WORDS = 72;
@@ -75,6 +84,28 @@ for (const width of [375, 768]) {
     await expect(statistics.showEverything).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     expect(await widestWithKeyboards(page)).toBeLessThanOrEqual(width);
+  });
+
+  test(`Nothing leaves practice of mistakes ${String(width)} pixels wide`, async ({ page, trainer }) => {
+    await page.setViewportSize({ width, height: 720 });
+    await trainer.stop();
+    await trainer.remember(typedEarlier(1, 3));
+    await trainer.start();
+    const steps = new StepsPage(page);
+    const contentWidth = () => page.evaluate(() => document.documentElement.scrollWidth);
+    await steps.open();
+    expect(await contentWidth()).toBeLessThanOrEqual(width);
+
+    await steps.start("All");
+    expect(await contentWidth()).toBeLessThanOrEqual(width);
+    await steps.typeLine();
+    await expect(steps.lastLine).toBeVisible();
+    for (const step of await steps.steps.all()) await expect(step).toBeInViewport({ ratio: 1 });
+    expect(await contentWidth()).toBeLessThanOrEqual(width);
+
+    await page.keyboard.press("Escape");
+    await expect(steps.trained).toHaveCount(1);
+    expect(await contentWidth()).toBeLessThanOrEqual(width);
   });
 
   test.describe("The report", () => {

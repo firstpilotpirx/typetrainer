@@ -51,9 +51,9 @@ fn both_told(world: &mut TypingWorld) {
     let passed_with = of("b", "mixed")[0];
     let trained = json!([
         { "what": "letters", "name": "b", "first_right": ladder.shares[0],
-          "last_right": passed_with, "step": "mixed", "passed": true },
+            "last_right": passed_with, "step": "mixed", "passed": true },
         { "what": "combinations", "name": "ght", "first_right": ladder.shares[1],
-          "last_right": of("ght", "words").last(), "step": "words", "passed": false },
+            "last_right": of("ght", "words").last(), "step": "words", "passed": false },
     ]);
     assert_eq!(world.results["trained"], trained);
 }

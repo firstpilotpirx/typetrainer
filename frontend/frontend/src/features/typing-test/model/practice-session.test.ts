@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { PracticeRequest } from "../../../shared/api";
-import { open, press, settle } from "./fake-trainer";
+import { open, press, settle, spots, stepLine } from "./fake-trainer";
 
 const homeRow: PracticeRequest = { what: "letters", group: "home-row", chosen: [], capitals: false };
 const withOption = { altKey: true };
@@ -71,22 +71,15 @@ it("keeps the practice for new texts and lengths and records it with the first k
 });
 
 it("Trainer started again before practice is typed", async () => {
-  const mistakes: PracticeRequest = { ...homeRow, by: "mistakes" };
   const { calls, session } = await open();
-  const trained = ["r", "b"];
-  const answer = { id: "t2", seconds: 60, words: ["their"], trained };
-  calls.startTest.mockResolvedValueOnce({ kind: "done", value: answer });
-  session.start(mistakes);
+  session.practise({ of: "all" });
   await settle();
-  session.press(press("t"));
+  session.press(press("b"));
   await vi.advanceTimersByTimeAsync(1000);
 
-  const practice = { ...mistakes, chosen: trained };
-  expect(session.getView().practice).toEqual(practice);
-  const start: unknown = expect.objectContaining({ practice });
+  const steps = { spots: [...spots], lines: [stepLine(0), stepLine(1), stepLine(2)] };
+  const start: unknown = expect.objectContaining({ steps });
   expect(calls.recordKeys).toHaveBeenCalledWith("t2", expect.objectContaining({ start }), false);
-  session.press(press("Tab"));
-  expect(calls.startTest).toHaveBeenLastCalledWith(60, mistakes);
 });
 
 it("a normal test after practice is no practice", async () => {

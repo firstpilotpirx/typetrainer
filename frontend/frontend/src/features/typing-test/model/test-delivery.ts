@@ -1,13 +1,21 @@
-import type { FinishTestRequest, KeyEventRequest, ResultsResponse, StartedTestRequest } from "../../../shared/api";
+import type {
+  AddLineResponse,
+  FinishTestRequest,
+  KeyEventRequest,
+  ResultsResponse,
+  StartedTestRequest,
+} from "../../../shared/api";
 import type { CallOutcome } from "../../../shared/call-outcome";
 import type { TrainerCalls } from "./trainer-calls";
 
-interface DeliveryListener {
+export interface DeliveryListener {
   readonly onOutcome: (outcome: CallOutcome<unknown>) => void;
   readonly onResults: (results: ResultsResponse) => void;
+  /** The next line of a text that grows. */
+  readonly onLine: (line: AddLineResponse) => void;
 }
 
-/** Brings the keys and the end of one test to the trainer; what is not confirmed is kept and sent again. */
+/** Brings the keys and the end of one test to the trainer and gets the lines it needs; what is not confirmed is kept and sent again. */
 export class TestDelivery {
   private waiting: readonly KeyEventRequest[] = [];
   private start: StartedTestRequest | undefined;
@@ -15,12 +23,17 @@ export class TestDelivery {
   private left = false;
   private over = false;
   private busy = false;
+  /** The number of lines the text needs; the page holds `lines` of them. */
+  private needed: number;
 
   constructor(
     private readonly test: string,
-    private readonly calls: Pick<TrainerCalls, "recordKeys" | "finishTest">,
+    private readonly calls: Pick<TrainerCalls, "recordKeys" | "finishTest" | "addLine">,
     private readonly listener: DeliveryListener,
-  ) {}
+    private lines = 0,
+  ) {
+    this.needed = lines;
+  }
 
   /** Nothing is left to bring, now and later. */
   get settled(): boolean {
@@ -34,6 +47,13 @@ export class TestDelivery {
 
   add(key: KeyEventRequest): void {
     this.waiting = [...this.waiting, key];
+  }
+
+  /** The text needs so many lines; the trainer makes them from the keys, which go first. */
+  needLines(needed: number): void {
+    if (needed <= this.needed) return;
+    this.needed = needed;
+    void this.deliver();
   }
 
   end(ending: FinishTestRequest): Promise<void> {
@@ -64,9 +84,31 @@ export class TestDelivery {
   /** Whether there is more to send at once. */
   private async sendNext(): Promise<boolean> {
     if (this.over) return false;
-    if (this.waiting.length > 0) return (await this.sendKeys(false)) && (this.ending !== undefined || this.left);
-    if (this.ending !== undefined) await this.finish(this.ending);
+    if (this.waiting.length > 0) return (await this.sendKeys(false)) && this.isWaiting();
+    if (this.ending === undefined) return this.needsLine() && this.getLine();
+    await this.finish(this.ending);
     return false;
+  }
+
+  private isWaiting(): boolean {
+    return this.ending !== undefined || this.left || this.needsLine();
+  }
+
+  private needsLine(): boolean {
+    return !this.left && this.lines < this.needed;
+  }
+
+  /** Whether the line came. */
+  private async getLine(): Promise<boolean> {
+    const outcome = await this.calls.addLine(this.test, this.lines);
+    if (this.left) return this.waiting.length > 0;
+    this.listener.onOutcome(outcome);
+    // The keys still count when the trainer has no line for them.
+    if (outcome.kind === "refused" && !outcome.again) this.needed = this.lines;
+    if (outcome.kind !== "done") return false;
+    this.lines += 1;
+    this.listener.onLine(outcome.value);
+    return true;
   }
 
   private async sendKeys(closing: boolean): Promise<boolean> {

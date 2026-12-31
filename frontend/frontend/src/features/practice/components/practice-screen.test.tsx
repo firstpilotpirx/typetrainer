@@ -2,7 +2,12 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { expect, it, vi } from "vitest";
-import type { GroupMistakesResponse, MistakesResponse, PracticeResponse } from "../../../shared/api";
+import type {
+  MistakeListResponse,
+  MistakePracticeResponse,
+  MistakeResponse,
+  PracticeResponse,
+} from "../../../shared/api";
 import { FIRST_CHOICE, type PracticeChoice } from "../model";
 import { PracticeScreen } from "./practice-screen";
 
@@ -15,18 +20,25 @@ const groups: PracticeResponse = {
   symbols: [group("all", ["(", ")"]), group("brackets", ["(", ")"])],
 };
 
-const mistake = (name: string, right: number) => ({ name, what: "combinations", group: "3", right }) as const;
-const none = (id: string): GroupMistakesResponse => ({ id, mistakes: { state: "none", spots: [] } });
-const tooFew = (id: string): GroupMistakesResponse => ({ id, mistakes: { state: "too_few", spots: [] } });
-const mistakes: MistakesResponse = {
-  letters: [tooFew("all"), none("home-row")],
-  combinations: [
-    none("2"),
-    { id: "3", mistakes: { state: "found", spots: [mistake("ent", 83_600), mistake("ing", 90_000)] } },
-  ],
-  words: [none("all"), none("short"), none("long")],
-  numbers: [none("all")],
-  symbols: [tooFew("all"), tooFew("brackets")],
+type Named = readonly [name: string, right: number];
+const listed = (what: MistakeResponse["what"], ...found: readonly Named[]): MistakeResponse[] =>
+  found.map(([name, right]) => ({ what, name, right }));
+const found = (...mistakes: readonly MistakeResponse[]): MistakeListResponse => ({
+  state: "found",
+  mistakes: [...mistakes],
+});
+const letters = listed("letters", ["b", 87_000], ["r", 89_000]);
+const mistakes: MistakePracticeResponse = {
+  all: found(
+    ...letters,
+    ...listed("combinations", ["ob", 77_600], ["ght", 84_000]),
+    ...listed("words", ["probably", 71_000], ["through", 80_000]),
+  ),
+  letters: found(...letters, ...listed("letters", ["u", 91_000])),
+  combinations: found(...listed("combinations", ["ob", 77_600])),
+  words: { state: "none", mistakes: [] },
+  numbers: found(...listed("numbers", ["7", 88_000])),
+  symbols: { state: "too_few", mistakes: [] },
 };
 
 function show(given: PracticeResponse | undefined = groups) {
@@ -135,36 +147,71 @@ it.each(["Numbers", "Symbols"])("No capitals for numbers and symbols: %s", async
   expect(screen.getByRole("switch", { name: "Capitals" })).toBeChecked();
 });
 
-it("Mistakes of a group", async () => {
-  const { onStart, seen } = show();
-  expect(screen.getByRole("radio", { name: "Random" })).toBeChecked();
-  await choose("My mistakes");
-  await choose("Combinations");
-  await choose("3 letters");
+/** Every shown list with its cards. */
+const cards = () =>
+  screen.getAllByRole("list").map((list) => [
+    list.getAttribute("aria-label"),
+    within(list)
+      .getAllByRole("listitem")
+      .map(({ textContent }) => textContent),
+  ]);
 
-  const listed = within(screen.getByRole("list", { name: "Mistakes" })).getAllByRole("listitem");
-  expect(listed.map(({ textContent }) => textContent)).toEqual(["ent84 %", "ing90 %"]);
+it("Two modes", async () => {
+  show();
+  expect(screen.getByRole("radio", { name: "Full practice" })).toBeChecked();
+  await choose("Letters");
+  await choose("Home row");
+  await userEvent.click(screen.getByRole("button", { name: "a" }));
+
+  await choose("My mistakes");
+  expect(screen.queryByRole("radiogroup", { name: "Group" })).toBeNull();
   expect(screen.queryByRole("group", { name: "Single ones" })).toBeNull();
-  expect(screen.getByText("Practises these mistakes, the worst first")).toBeVisible();
-  expect(screen.getByRole("switch", { name: "Capitals" })).toBeVisible();
+  expect(screen.queryByRole("switch", { name: "Capitals" })).toBeNull();
+  await choose("Full practice");
+
+  expect(screen.getByRole("radio", { name: "Home row" })).toBeChecked();
+  expect(screen.getByRole("button", { name: "a" })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.queryByRole("radiogroup", { name: "Which mistakes" })).toBeNull();
+});
+
+it("All kinds", async () => {
+  const { onStart, seen } = show();
+  await choose("My mistakes");
+
+  expect(screen.getByRole("radio", { name: "All" })).toBeChecked();
+  expect(cards()).toEqual([
+    ["Letters", ["b87 %", "r89 %"]],
+    ["Combinations", ["ob78 %", "ght84 %"]],
+    ["Words", ["probably71 %", "through80 %"]],
+  ]);
+  expect(
+    screen.getByText("Each mistake goes from keys to words. A line with few mistakes opens the next step."),
+  ).toBeVisible();
   await userEvent.click(start());
   expect(onStart).toHaveBeenCalledOnce();
-  expect(seen).toHaveBeenLastCalledWith(expect.objectContaining({ by: "mistakes", group: "3" }));
+  expect(seen).toHaveBeenLastCalledWith(expect.objectContaining({ mode: "mistakes", of: "all" }));
+});
+
+it("One kind", async () => {
+  const { seen } = show();
+  await choose("My mistakes");
+  await choose("Letters");
+
+  expect(cards()).toEqual([["Letters", ["b87 %", "r89 %", "u91 %"]]]);
+  expect(seen).toHaveBeenLastCalledWith(expect.objectContaining({ of: "letters" }));
 });
 
 it.each([
   {
-    scenario: "Too few samples",
+    scenario: "No samples yet",
     kind: "Symbols",
-    group: "All",
-    says: "Too few samples here yet. Practise at random first, then your mistakes appear.",
+    says: "Too few samples yet. Start with full practice or a test, then your mistakes appear.",
   },
-  { scenario: "No mistakes in a group", kind: "Letters", group: "Home row", says: "No weak spots here now." },
-])("$scenario", async ({ kind, group: name, says }) => {
+  { scenario: "No mistakes now", kind: "Words", says: "No weak spots now." },
+])("$scenario", async ({ kind, says }) => {
   const { onStart } = show();
-  await choose(kind);
-  await choose(name);
   await choose("My mistakes");
+  await choose(kind);
 
   expect(screen.getByText(says)).toBeVisible();
   expect(screen.queryByRole("list")).toBeNull();

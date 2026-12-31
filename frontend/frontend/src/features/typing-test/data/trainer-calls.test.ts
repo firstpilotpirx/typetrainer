@@ -31,6 +31,27 @@ it("gets practice", async () => {
   expect(fetching).toHaveBeenCalledWith("/api/timed-tests", expect.objectContaining({ body }));
 });
 
+it.each([{ of: "all" }, { spots: [{ what: "letters", name: "b" }] }] as const)(
+  "gets practice by steps of %o",
+  async (wish) => {
+    const line = { what: "letters", name: "b", step: "keys", words: ["bbnn"] };
+    const practice = { id, seconds: 300, spots: [{ what: "letters", name: "b" }], lines: [line] };
+    const fetching = answerWith(() => Promise.resolve(Response.json(practice)));
+
+    await expect(trainerCalls.startSteps(300, wish)).resolves.toEqual({ kind: "done", value: practice });
+    const body = JSON.stringify({ seconds: 300, ...wish });
+    expect(fetching).toHaveBeenCalledWith("/api/mistake-practice", expect.objectContaining({ method: "POST", body }));
+  },
+);
+
+it("gets the next line", async () => {
+  const answer = { last_right: 97_000, line: { what: "letters", name: "b", step: "words", words: ["best"] } };
+  const fetching = answerWith(() => Promise.resolve(Response.json(answer)));
+
+  await expect(trainerCalls.addLine(id, 3)).resolves.toEqual({ kind: "done", value: answer });
+  expect(fetching).toHaveBeenCalledWith(`/api/tests/${id}/lines`, expect.objectContaining({ body: '{"have":3}' }));
+});
+
 it("sends keys, also while the page closes", async () => {
   const fetching = answerWith(() => Promise.resolve(new Response(null, { status: 204 })));
 

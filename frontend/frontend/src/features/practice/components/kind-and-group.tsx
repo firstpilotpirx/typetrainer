@@ -1,7 +1,7 @@
 import type { PracticeGroupResponse } from "../../../shared/api";
 import { OptionRow } from "../../../shared/ui/choice-group";
 import { Switch } from "../../../shared/ui/switch";
-import { chooseGroup, chooseKind, groupLabel, hasCapitals, KINDS, type PracticeChoice, WAYS } from "../model";
+import { chooseGroup, chooseKind, groupLabel, hasCapitals, KINDS, type PracticeChoice } from "../model";
 
 interface KindAndGroupProps {
   readonly choice: PracticeChoice;
@@ -10,12 +10,10 @@ interface KindAndGroupProps {
   readonly onChange: (choice: PracticeChoice) => void;
 }
 
-const ROW = "flex flex-wrap items-center justify-between gap-3";
-
 function KindRow({ choice, onChange }: Omit<KindAndGroupProps, "offered">) {
   const { what, capitals } = choice;
   return (
-    <div className={ROW}>
+    <div className="flex flex-wrap items-center justify-between gap-3">
       <OptionRow
         label="What to train"
         options={KINDS}
@@ -39,7 +37,7 @@ function KindRow({ choice, onChange }: Omit<KindAndGroupProps, "offered">) {
 
 function GroupRow({ choice, offered, onChange }: KindAndGroupProps) {
   return (
-    <div className={ROW}>
+    <div>
       <OptionRow
         label="Group"
         options={offered.map(({ id }) => [id, groupLabel(choice.what, id)])}
@@ -48,19 +46,11 @@ function GroupRow({ choice, offered, onChange }: KindAndGroupProps) {
           onChange(chooseGroup(choice, id));
         }}
       />
-      <OptionRow
-        label="How to pick"
-        options={WAYS}
-        chosen={choice.by}
-        onChoose={(by) => {
-          onChange({ ...choice, by });
-        }}
-      />
     </div>
   );
 }
 
-/** The kind of practice, its group, and who picks from it. */
+/** The kind of practice and its group. */
 export function KindAndGroup({ choice, offered, onChange }: KindAndGroupProps) {
   return (
     <div className="flex flex-col gap-4">

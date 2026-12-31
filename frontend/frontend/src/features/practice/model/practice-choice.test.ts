@@ -5,19 +5,8 @@ it("starts with all letters and no capitals", () => {
   expect(practiceRequest(FIRST_CHOICE)).toEqual({ what: "letters", group: "all", chosen: [], capitals: false });
 });
 
-it("asks for the mistakes of a group without single items, which random practice gets back", () => {
-  const picked = toggleItem(FIRST_CHOICE, "r");
-  const byMistakes = { ...picked, by: "mistakes" } as const;
-
-  expect(practiceRequest(byMistakes)).toEqual({
-    what: "letters",
-    group: "all",
-    chosen: [],
-    capitals: false,
-    by: "mistakes",
-  });
-  expect(practiceRequest({ ...byMistakes, by: "random" }).chosen).toEqual(["r"]);
-  expect(chooseGroup(chooseKind(byMistakes, "words"), "long")).toMatchObject({ by: "mistakes", group: "long" });
+it("starts with full practice, and with all kinds of mistakes", () => {
+  expect(FIRST_CHOICE).toMatchObject({ mode: "full", of: "all" });
 });
 
 it("another kind begins with its first group and nothing chosen", () => {

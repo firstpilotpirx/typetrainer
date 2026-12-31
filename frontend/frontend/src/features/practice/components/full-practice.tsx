@@ -1,12 +1,13 @@
-import type { PracticeGroupResponse } from "../../../shared/api";
+import type { PracticeGroupResponse, PracticeResponse } from "../../../shared/api";
 import { type PracticeChoice, toggleItem } from "../model";
 import { ItemChoice } from "./item-choice";
+import { KindAndGroup } from "./kind-and-group";
 import { StartPractice } from "./start-practice";
 
-interface RandomPracticeProps {
+interface FullPracticeProps {
   readonly choice: PracticeChoice;
-  /** The chosen group; nothing until the groups are known. */
-  readonly group: PracticeGroupResponse | undefined;
+  /** The groups of every kind; nothing until they are known. */
+  readonly groups: PracticeResponse | undefined;
   readonly onChange: (choice: PracticeChoice) => void;
   readonly onStart: () => void;
 }
@@ -17,11 +18,14 @@ function hintOf({ items, available }: PracticeGroupResponse, hasChosen: boolean)
   return items.length > 0 ? "Random from this group; click to choose only some" : "Random from this group";
 }
 
-/** Practice of a whole group, or of single items of it. */
-export function RandomPractice({ choice, group, onChange, onStart }: RandomPracticeProps) {
+/** Practice of anything the user picks: a kind, one of its groups, or single items of the group. */
+export function FullPractice({ choice, groups, onChange, onStart }: FullPracticeProps) {
   const { chosen } = choice;
+  const offered = groups?.[choice.what] ?? [];
+  const group = offered.find(({ id }) => id === choice.group);
   return (
     <>
+      <KindAndGroup choice={choice} offered={offered} onChange={onChange} />
       {group !== undefined && group.items.length > 0 && (
         <ItemChoice
           items={group.items}

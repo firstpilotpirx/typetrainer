@@ -29,7 +29,11 @@ function deliver() {
   );
   const onOutcome = vi.fn();
   const onResults = vi.fn();
-  const delivery = new TestDelivery("t1", { recordKeys, finishTest }, { onOutcome, onResults });
+  const delivery = new TestDelivery(
+    "t1",
+    { recordKeys, finishTest, addLine: vi.fn() },
+    { onOutcome, onResults, onLine: vi.fn() },
+  );
   delivery.begin(start);
   return { delivery, recordKeys, finishTest, onOutcome, onResults };
 }

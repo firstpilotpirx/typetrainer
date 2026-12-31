@@ -65,5 +65,5 @@ test("Practice from the keyboard", async ({ page }) => {
   await new KeyboardMap(page).key("h").click();
 
   await expect(page.getByText("Practice: h", { exact: true })).toBeVisible();
-  await expect(typing.timeLeft).toHaveText("1:00");
+  await expect(typing.timeLeft).toHaveText("5:00");
 });

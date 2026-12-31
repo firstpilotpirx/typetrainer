@@ -15,6 +15,8 @@ export const component = {
   "text-tile--line-height": "1.5",
   "text-spot": "1.375rem",
   "text-spot--line-height": "1.5",
+  // The trained mistake beside its steps.
+  "text-step": "1.75rem",
   "text-pair": "1.5rem",
   "text-pair--line-height": "1.5",
   "text-unit": "1.25rem",

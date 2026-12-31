@@ -17,9 +17,15 @@ const PLACES = [
 type Place = (typeof PLACES)[number]["id"];
 type Typing = ReturnType<typeof useTyping>;
 
+/** What is trained; nothing in a normal test. */
+function titleOf({ test, practice }: Typing["view"]): string | undefined {
+  if (test?.steps !== undefined) return `Practice: ${test.steps.spots.map(({ name }) => name).join(" ")}`;
+  return practice && `Practice: ${practiceName(practice)}`;
+}
+
 /** The present test, or the results of the last one. */
 function TestOrResults({ view, session, keyboard }: Typing & { readonly keyboard: KeyboardChoice }) {
-  const { test, results, finished, seconds, practice } = view;
+  const { test, results, finished, seconds } = view;
   return (
     <>
       {results !== undefined && finished !== undefined && (
@@ -30,15 +36,15 @@ function TestOrResults({ view, session, keyboard }: Typing & { readonly keyboard
           onNewTest={() => {
             session.newTest();
           }}
-          onPractise={(chosen) => {
-            session.start(chosen);
+          onPractise={(spots) => {
+            session.practise({ spots });
           }}
         />
       )}
       {test !== undefined && (
         <TypingScreen
           {...test}
-          title={practice === undefined ? undefined : `Practice: ${practiceName(practice)}`}
+          title={titleOf(view)}
           seconds={seconds}
           onSecondsChange={(chosen) => {
             session.chooseLength(chosen);
@@ -69,16 +75,17 @@ function Practice({
       mistakes={mistakes}
       onChange={setChoice}
       onStart={() => {
-        session.start(practiceRequest(choice));
+        if (choice.mode === "full") session.start(practiceRequest(choice));
+        else session.practise({ of: choice.of });
       }}
     />
   );
 }
 
 /** The open place of the menu. */
-function placeOf({ resting, practice }: Typing["view"], isStatistics: boolean): Place {
+function placeOf({ resting, practice, steps }: Typing["view"], isStatistics: boolean): Place {
   if (resting) return isStatistics ? "statistics" : "practice";
-  return practice === undefined ? "test" : "practice";
+  return practice === undefined && steps === undefined ? "test" : "practice";
 }
 
 /** The whole page: the menu and the screen it opens. */

@@ -50,16 +50,6 @@ const WEAK_SPOTS = {
   keyboard_letters: LETTER_ROWS.map((row) => CARD_LETTERS.find(({ name }) => name === row.name) ?? row),
 };
 
-/** The combination of the picture; alone it looks like a misspelt word to the spelling check. */
-const PART_OF_SECTION = "section".slice(1, 4);
-const MISTAKES = {
-  letters: [],
-  combinations: [{ id: "3", mistakes: spots("combinations", "3", [PART_OF_SECTION, 84], ["ion", 88], ["ing", 89]) }],
-  words: [],
-  numbers: [],
-  symbols: [],
-};
-
 const NONE = { state: "none", spots: [] };
 const NO_WEAK_SPOTS = {
   letters: NONE,
@@ -96,7 +86,6 @@ export async function answerAsInTheDesign(page: Page, hasWeakSpots = false): Pro
     route.fulfill({ json: { id: "0".repeat(32), seconds: 60, words: TEXT.split(" ") } }),
   );
   await page.route("**/api/practice", (route) => route.fulfill({ json: PRACTICE }));
-  await page.route("**/api/practice/mistakes", (route) => route.fulfill({ json: MISTAKES }));
   await page.route("**/api/weak-spots", (route) => route.fulfill({ json: weakSpots }));
   await page.route("**/api/tests/*/keys", (route) => route.fulfill({ status: 204 }));
   await page.route("**/api/tests/*/finish", (route) =>

@@ -29,14 +29,14 @@ Needs: 1
 Files: `frontend/`
 Needs: 2
 
-- [ ] 3.1 Red: Vitest for the typing session: "Lines ahead", "Trainer stops during practice", a line that ends with Enter, "Length of practice", "Practise again"
-- [ ] 3.2 Green: a text that grows, its calls and its own length
-- [ ] 3.3 Red: Vitest for the screens: "Two modes", "All kinds", "One kind", "No samples yet", "No mistakes now", "The next text follows new mistakes", "One spot of the report", "All listed spots", "Step on the screen", "Last line", "Passed and stopped", results without weak spots and keyboard
-- [ ] 3.4 Green: the choice, the steps on the typing screen, the results
-- [ ] 3.5 Red: Playwright for "Line typed well", "Step on the screen", "Last line" and "Two modes" on the built program; the check of the page's width takes in the new screens
-- [ ] 3.6 Green: what the browser tests still miss
-- [ ] 3.7 Replace the agreed pictures of the Practice page as the user agreed; add design tests of the typing screen and the results of the mock, light and dark
-- [ ] 3.8 Commit the group
+- [x] 3.1 Red: Vitest for the typing session: "Lines ahead", "Trainer stops during practice", a line that ends with Enter, "Length of practice", "Practise again"
+- [x] 3.2 Green: a text that grows, its calls and its own length
+- [x] 3.3 Red: Vitest for the screens: "Two modes", "All kinds", "One kind", "No samples yet", "No mistakes now", "The next text follows new mistakes", "One spot of the report", "All listed spots", "Step on the screen", "Last line", "Passed and stopped", results without weak spots and keyboard
+- [x] 3.4 Green: the choice, the steps on the typing screen, the results
+- [x] 3.5 Red: Playwright for "Line typed well", "Step on the screen", "Last line" and "Two modes" on the built program; the check of the page's width takes in the new screens
+- [x] 3.6 Green: what the browser tests still miss
+- [x] 3.7 Replace the agreed pictures of the Practice page as the user agreed; add design tests of the typing screen and the results of the mock, light and dark
+- [x] 3.8 Commit the group
 
 ## 4. Version and documents
 

@@ -1,7 +1,6 @@
 import type { WeakSpotReportResponse } from "../../../shared/api";
 import { type KeyboardChoice, KeyboardMap } from "../../../shared/keyboard";
 import { OptionRow } from "../../../shared/ui/choice-group";
-import { practiceOf } from "../model";
 import { MixedUp } from "./mixed-up";
 import { type OnPractise, SpotCard } from "./spot-card";
 import type { ShownReport, TestScope } from "./use-weak-spots";
@@ -56,8 +55,7 @@ export function WeakSpots({ scope, report, hasFailed, keyboard, onScopeChange, o
         choice={keyboard}
         hint="Click a letter to practise it."
         onPick={(name) => {
-          const practice = practiceOf([{ what: "letters", group: "all", name }]);
-          if (practice !== undefined) onPractise(practice);
+          onPractise([{ what: "letters", name }]);
         }}
       />
       {report !== undefined && report.mixed_up.length > 0 && <MixedUp pairs={report.mixed_up} />}

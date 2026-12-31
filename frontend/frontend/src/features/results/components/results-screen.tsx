@@ -2,10 +2,11 @@ import type { ResultsResponse } from "../../../shared/api";
 import type { KeyboardChoice } from "../../../shared/keyboard";
 import { Button } from "../../../shared/ui/button";
 import { Kbd } from "../../../shared/ui/kbd";
-import { worstPractice } from "../model";
-import { Figure } from "./figure";
+import { worstSpots } from "../model";
+import { Figures } from "./figures";
 import { SpeedOverTime } from "./speed-over-time";
 import type { OnPractise } from "./spot-card";
+import { TrainedMistakes } from "./trained-mistakes";
 import { useWeakSpots } from "./use-weak-spots";
 import { WeakSpots } from "./weak-spots";
 
@@ -14,41 +15,58 @@ interface ResultsScreenProps {
   readonly test: string;
   readonly results: ResultsResponse;
   readonly keyboard: KeyboardChoice;
+  /** Starts another test like this one. */
   readonly onNewTest: () => void;
   /** Starts practice of weak spots. */
   readonly onPractise: OnPractise;
 }
 
-/** The results of a test and the weak spots under them. */
-export function ResultsScreen({ test, results, keyboard, onNewTest, onPractise }: ResultsScreenProps) {
+/** The numbers of a test and the weak spots under them. */
+function TestResults({ test, results, keyboard, onNewTest, onPractise }: ResultsScreenProps) {
   const { setScope, ...shown } = useWeakSpots(test);
-  const practice = shown.report === undefined ? undefined : worstPractice(shown.report);
+  const spots = shown.report === undefined ? [] : worstSpots(shown.report);
+  return (
+    <>
+      <Figures results={results}>
+        <Button look="plain" onClick={onNewTest}>
+          New test <Kbd>Tab</Kbd>
+        </Button>
+        {spots.length > 0 && (
+          <Button
+            look="main"
+            onClick={() => {
+              onPractise(spots);
+            }}
+          >
+            Practise weak spots
+          </Button>
+        )}
+      </Figures>
+      <SpeedOverTime title="Speed during the test" points={results.speed_by_time} />
+      <WeakSpots {...shown} keyboard={keyboard} onScopeChange={setScope} onPractise={onPractise} />
+    </>
+  );
+}
+
+/** The results of a test, or of practice by steps with what each mistake reached. */
+export function ResultsScreen(props: ResultsScreenProps) {
+  const { results, onNewTest } = props;
+  const { trained } = results;
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8 py-8">
-      <div className="flex flex-wrap items-end justify-between gap-y-6">
-        <div className="flex flex-wrap gap-x-8 gap-y-4">
-          <Figure label="Speed" value={results.speed} unit="wpm" />
-          <Figure label="Accuracy" value={results.accuracy} unit="%" />
-          <Figure label="Consistency" value={results.consistency} unit="%" />
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button look="plain" onClick={onNewTest}>
-            New test <Kbd>Tab</Kbd>
-          </Button>
-          {practice !== undefined && (
-            <Button
-              look="main"
-              onClick={() => {
-                onPractise(practice);
-              }}
-            >
-              Practise weak spots
+      {trained === undefined ? (
+        <TestResults {...props} />
+      ) : (
+        <>
+          <Figures results={results}>
+            <Button look="main" onClick={onNewTest}>
+              Practise again <Kbd>Tab</Kbd>
             </Button>
-          )}
-        </div>
-      </div>
-      <SpeedOverTime points={results.speed_by_time} />
-      <WeakSpots {...shown} keyboard={keyboard} onScopeChange={setScope} onPractise={onPractise} />
+          </Figures>
+          <TrainedMistakes trained={trained} />
+          <SpeedOverTime title="Speed during the practice" points={results.speed_by_time} />
+        </>
+      )}
     </div>
   );
 }
