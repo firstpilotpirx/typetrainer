@@ -7,8 +7,8 @@ It runs on your own computer: one program serves the page in the browser and kee
 your disk. No account, no cloud.
 
 **Status:** version 0.8 gives the normal test, practice of what you choose or of your mistakes, step by step from keys
-to words, Enter at the end of a line if you want it, the results with your weak spots, the statistics over time, on the page and for an agent, your
-letters on a picture of your keyboard, and the full record of keys. The requirements are in
+to words, Enter at the end of a line if you want it, the results with your weak spots, the statistics over time, on the
+page and for an agent, your letters on a picture of your keyboard, and the full record of keys. The requirements are in
 [docs/product/requirements.md](docs/product/requirements.md), the planned work in `openspec/changes/`.
 
 ## Install
@@ -62,8 +62,8 @@ the one kind you name. The mistakes take turns, line by line, and each goes thro
 | Words | words with it | words with it | beside words that share a piece with it | longer numbers | on any word |
 | Mixed | every other word | every other word | every third word | every other number | every other word |
 
-A line with at least 96 % of its places right at the first try opens the next step of its mistake, one under 90 % leads a
-step back. Practice of mistakes lasts 5 minutes until you choose another length. While you type, the screen shows the
+A line with at least 96 % of its places right at the first try opens the next step of its mistake, one under 90 % leads
+a step back. Practice of mistakes lasts 5 minutes until you choose another length. While you type, the screen shows the
 mistake, its step and the share of the last line; the results show how far every mistake came. It has small letters only.
 Without enough samples or without weak spots it says so.
 
