@@ -3,14 +3,15 @@ import type {
   PageSettingsResponse,
   PracticeRequest,
   ResultsResponse,
-  StartTimedTestResponse,
 } from "../../../shared/api";
 import type { Clock } from "../../../shared/clock";
 import type { CallOutcome } from "../../../shared/call-outcome";
+import { askForTest } from "./ask-for-test";
 import { isLetterName, isShortcut, type KeyPress } from "./key-name";
+import type { NewTest, StepsWish, Wish } from "./new-test";
 import { PageChoices } from "./page-choices";
-import { TestDelivery } from "./test-delivery";
-import { USUAL_LENGTH } from "./test-length";
+import { type DeliveryListener, TestDelivery } from "./test-delivery";
+import { STEPS_LENGTH, USUAL_LENGTH } from "./test-length";
 import type { TrainerCalls } from "./trainer-calls";
 import { type ShownTest, TypedTest } from "./typed-test";
 
@@ -19,18 +20,16 @@ const SEND_KEYS_MS = 1000;
 const CHECK_TRAINER_MS = 2000;
 
 /** What the screen shows. */
-export interface TypingView extends Pick<PageSettingsResponse, "keyboard" | "layout"> {
+export interface TypingView extends Pick<PageSettingsResponse, "keyboard" | "layout">, Wish {
   readonly test: ShownTest | undefined;
   /** The results of the last test, until the next one comes. */
   readonly results: ResultsResponse | undefined;
   /** The id of the last test with results. */
   readonly finished: string | undefined;
-  /** The chosen length of the tests, in seconds. */
+  /** The chosen length of such tests, in seconds; practice by steps has its own. */
   readonly seconds: number;
   /** The next texts need Enter at the end of a line. */
   readonly enterAtLineEnd: boolean;
-  /** What is trained; nothing in a normal test. */
-  readonly practice: PracticeRequest | undefined;
   /** There is no test until one is started: the user chooses a practice. */
   readonly resting: boolean;
   /** The trainer does not answer. */
@@ -50,6 +49,7 @@ export class TypingSession {
     keyboard: "standard",
     layout: "qwerty",
     practice: undefined,
+    steps: undefined,
     resting: false,
     silent: false,
     trouble: undefined,
@@ -57,8 +57,7 @@ export class TypingSession {
   private readonly listeners = new Set<() => void>();
   private test: TypedTest | undefined;
   private deliveries: readonly TestDelivery[] = [];
-  /** What every new text is asked with; the shown practice also names what the trainer picked. */
-  private asked: PracticeRequest | undefined;
+  private readonly lengths = { test: USUAL_LENGTH, steps: STEPS_LENGTH };
   /** Counts the wishes for a test, so an answer to an earlier wish is dropped. */
   private wish = 0;
   /** The last wish has no test yet. */
@@ -111,8 +110,13 @@ export class TypingSession {
 
   /** Begins with tests of this practice, or with normal ones. */
   start(practice?: PracticeRequest): void {
-    this.asked = practice;
-    this.change({ practice, resting: false });
+    this.change({ practice, steps: undefined, seconds: this.lengths.test, resting: false });
+    this.newTest();
+  }
+
+  /** Begins with practice of mistakes by steps. */
+  practise(steps: StepsWish): void {
+    this.change({ practice: undefined, steps, seconds: this.lengths.steps, resting: false });
     this.newTest();
   }
 
@@ -135,6 +139,7 @@ export class TypingSession {
   }
 
   chooseLength(seconds: number): void {
+    this.lengths[this.view.steps === undefined ? "test" : "steps"] = seconds;
     this.change({ seconds });
     this.newTest();
   }
@@ -176,7 +181,7 @@ export class TypingSession {
   private async load(): Promise<void> {
     const { wish } = this;
     this.loading = true;
-    const outcome = await this.calls.startTest(this.view.seconds, this.asked);
+    const outcome = await askForTest(this.calls, this.view, this.view.seconds);
     if (wish !== this.wish) return;
     this.loading = false;
     if (outcome.kind === "done") {
@@ -186,8 +191,8 @@ export class TypingSession {
     this.note(outcome);
   }
 
-  private begin(test: StartTimedTestResponse): void {
-    const delivery: TestDelivery = new TestDelivery(test.id, this.calls, {
+  private begin(test: NewTest): void {
+    const listener: DeliveryListener = {
       onOutcome: (outcome) => {
         this.note(outcome);
       },
@@ -196,13 +201,16 @@ export class TypingSession {
         this.test = undefined;
         this.change({ results, finished: test.id, test: undefined });
       },
-    });
-    const { trained } = test;
-    const practice = this.asked && trained ? { ...this.asked, chosen: trained } : this.asked;
-    const typed = new TypedTest(test, delivery, this.clock, this.view.enterAtLineEnd, practice);
+      onLine: (line) => {
+        typed.addLine(line);
+        if (typed === this.test) this.showTest();
+      },
+    };
+    const delivery = new TestDelivery(test.id, this.calls, listener, test.steps?.lines.length);
+    const typed: TypedTest = new TypedTest(test, delivery, this.clock, this.view.enterAtLineEnd, this.view.practice);
     this.test = typed;
     this.deliveries = [...this.deliveries.filter(({ settled }) => !settled), delivery];
-    this.change({ practice, test: typed.show(), results: undefined });
+    this.change({ test: typed.show(), results: undefined });
   }
 
   private takeChoices(change: ChangePageSettingsRequest): void {

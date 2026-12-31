@@ -1,5 +1,6 @@
 //! What calls the component.
 
+pub(crate) mod ladder;
 pub(crate) mod pagesettings;
 pub(crate) mod statistics;
 pub(crate) mod typingtest;

@@ -1,9 +1,11 @@
 import {
+  AddLineResponse,
   ChangePageSettingsResponse,
   RecordKeysResponse,
   ShowPageSettingsResponse,
   ShowStatusResponse,
   FinishTestResponse,
+  StartMistakePracticeResponse,
   StartTimedTestResponse,
 } from "../../../shared/api";
 import { outcomeOf } from "../../../shared/api/client";
@@ -17,6 +19,15 @@ export const trainerCalls: TrainerCalls = {
     const body = practice === undefined ? { seconds } : { seconds, practice };
     return outcomeOf({ method: "POST", path: "/api/timed-tests", body, answer: StartTimedTestResponse });
   },
+  startSteps: (seconds, wish) =>
+    outcomeOf({
+      method: "POST",
+      path: "/api/mistake-practice",
+      body: { seconds, ...wish },
+      answer: StartMistakePracticeResponse,
+    }),
+  addLine: (test, have) =>
+    outcomeOf({ method: "POST", path: `/api/tests/${test}/lines`, body: { have }, answer: AddLineResponse }),
   recordKeys: async (test, body, closing) => {
     const path = `/api/tests/${test}/keys`;
     const outcome = await outcomeOf({ method: "POST", path, body, answer: RecordKeysResponse, keepalive: closing });

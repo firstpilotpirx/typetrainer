@@ -219,3 +219,17 @@ fn mistakes_of_a_group() {
         SpotListStateEnum::NoSpot
     );
 }
+
+#[test]
+fn mixed_up_letters_count_both_ways_the_most_frequent_first() {
+    let mut totals = totals();
+    Typed::default()
+        .and("b", 1, "n", 2)
+        .and("n", 1, "b", 1)
+        .and("b", 1, "v", 1)
+        .and("e", 1, "b", 1)
+        .on(&mut totals, DAY, 1);
+
+    assert_eq!(totals.mixed_up_with('b'), ['n', 'e', 'v']);
+    assert_eq!(totals.mixed_up_with('q'), []);
+}

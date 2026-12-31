@@ -22,6 +22,9 @@ pub use core::domain::key_event_value_object::KeyEventValueObject;
 pub use core::domain::key_kind_enum::KeyKindEnum;
 pub use core::domain::key_place_value_object::KeyPlaceValueObject;
 pub use core::domain::keyboard_enum::KeyboardEnum;
+pub use core::domain::ladder::ladder_line_value_object::LadderLineValueObject;
+pub use core::domain::ladder::ladder_start_value_object::LadderStartValueObject;
+pub use core::domain::ladder::ladder_step_enum::LadderStepEnum;
 pub use core::domain::layout_enum::LayoutEnum;
 pub use core::domain::page_settings_change_value_object::PageSettingsChangeValueObject;
 pub use core::domain::page_settings_value_object::PageSettingsValueObject;
@@ -37,6 +40,7 @@ pub use core::domain::test_length_value_object::TestLengthValueObject;
 pub use core::domain::test_start_value_object::TestStartValueObject;
 pub use core::domain::test_words_value_object::TestWordsValueObject;
 pub use core::domain::typed_key_value_object::TypedKeyValueObject;
+pub use core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
 pub use core::domain::word_list_value_object::WordListValueObject;
 pub use typing_config::{StatsRequest, TypingConfig};
 

@@ -1,0 +1,178 @@
+## MODIFIED Requirements
+
+### Requirement: Practice by mistakes
+
+Practice SHALL be full practice or practice of the user's mistakes, full practice first. Full practice SHALL offer the
+kinds and their groups at random. Practice of mistakes SHALL offer all kinds together or one of them and SHALL go by
+the steps of `mistake-practice`. Each new text SHALL pick the mistakes again. The last choice SHALL be kept while the
+page is open. The up to 3 worst mistakes of a single group SHALL stay to be asked for, for a combination among every
+one of that size.
+
+#### Scenario: Mistakes of a group
+
+- **GIVEN** the user often mistypes "ent" and "ing" and rarely other combinations of 3 letters
+- **WHEN** the mistakes of the combinations of 3 letters are asked for
+- **THEN** "ent" and "ing" are given with their share of right ones, the worse one first
+
+#### Scenario: Two modes
+
+- **GIVEN** the user opens practice
+- **WHEN** the user changes from full practice to My mistakes and back
+- **THEN** full practice shows its kinds, groups and items with the last choice kept
+
+#### Scenario: The next text follows new mistakes
+
+- **GIVEN** the user is in practice of letters by mistakes, and another letter has just become one of the 3 worst
+- **WHEN** the user asks for a new text after the results
+- **THEN** the new text trains that letter too
+
+### Requirement: Text by mistakes
+
+A text by mistakes that is asked for with a kind and a group, as earlier versions of the page did, SHALL begin with a
+warm-up; half of the rest SHALL hold one of the trained mistakes, the worst most often. The rest SHALL be ordinary words
+without them, while the list has such words, or in practice of numbers ordinary numbers without them.
+
+#### Scenario: Words with the mistakes
+
+- **GIVEN** the user's worst letters are "r" and "b"
+- **WHEN** practice of letters by mistakes starts
+- **THEN** the text begins with groups of only "r" and "b"
+- **AND** half of the later words hold "r" or "b" and the others are ordinary words without them
+
+#### Scenario: Numbers with the mistakes
+
+- **GIVEN** the user's worst digit is "7"
+- **WHEN** practice of numbers by mistakes starts
+- **THEN** half of the numbers hold "7" beside other digits and the rest are numbers without it
+
+### Requirement: Group without mistakes
+
+A group with too few samples and a group without weak spots by mistakes SHALL each be told apart, and a text by mistakes
+SHALL NOT be made for them.
+
+#### Scenario: Too few samples
+
+- **GIVEN** the user has typed no symbol yet
+- **WHEN** a text of symbols by mistakes is asked for
+- **THEN** the trainer says that there are too few samples and advises random practice first
+- **AND** no text is made
+
+#### Scenario: No mistakes in a group
+
+- **GIVEN** the user typed the letters of the home row often and nearly always right
+- **WHEN** a text of the home row by mistakes is asked for
+- **THEN** the trainer says that this group has no weak spot now
+- **AND** no text is made
+
+### Requirement: Practice from the report
+
+A chosen weak spot of the report SHALL start practice for that spot alone. One button SHALL start practice for the
+listed weak combinations; without any, for the letters, then the words, then the symbols, then the numbers. Such
+practice SHALL go by the steps of `mistake-practice`, and a new text SHALL train the same spots.
+
+#### Scenario: One spot of the report
+
+- **GIVEN** the report lists the combination "th"
+- **WHEN** the user chooses it
+- **THEN** practice of "th" is shown and its clock waits
+
+#### Scenario: All listed spots
+
+- **GIVEN** the report lists the combinations "th" and "ou"
+- **WHEN** the user asks to practise the weak spots
+- **THEN** practice of "th" and "ou" is shown and its clock waits
+
+#### Scenario: Steps from the report
+
+- **GIVEN** the user started practice of the letter "b" from the report
+- **WHEN** the user types its first line well
+- **THEN** a later line is of the step "Combinations" of "b"
+
+### Requirement: Practice runs like a test
+
+Practice SHALL have the lengths, the typing screen, the keys and the results of a normal test, and SHALL say on the
+typing screen what is trained. A new text SHALL keep the choice. Practised words SHALL NOT count as words of recent
+tests. Practice by the steps of `mistake-practice` SHALL have its own typing screen, length and results where that
+capability says so.
+
+#### Scenario: New practice text
+
+- **GIVEN** the user is in practice of the home row
+- **WHEN** the user asks for a new text
+- **THEN** another text of the home row is shown and its clock waits
+
+#### Scenario: Back to the choice
+
+- **GIVEN** the results of a practice are shown
+- **WHEN** the user opens practice again
+- **THEN** the choice of practice is shown with the last choice kept
+
+#### Scenario: Practice leaves tests alone
+
+- **GIVEN** the user practised some words
+- **WHEN** a normal test starts
+- **THEN** these words may be in it
+
+### Requirement: Warm-up
+
+A practice of letters, combinations or symbols SHALL begin with a warm-up of only the trained ones, a fifth of the text
+but at most 20 groups, and go on with real words. A practice of words SHALL have no warm-up. Practice by the steps of
+`mistake-practice` SHALL have no such warm-up: its first step takes its place.
+
+#### Scenario: Combinations of a group
+
+- **GIVEN** the user chose combinations of 3 letters at random and no single one
+- **WHEN** practice starts
+- **THEN** the text begins with combinations of that group
+- **AND** every later word holds one of them
+
+### Requirement: Numbers
+
+Numbers SHALL come as all, left hand (1 to 5) and right hand (6 to 0). The text of random practice SHALL hold only
+numbers of 1 to 4 trained digits; no practice of numbers SHALL have a warm-up. The groups of the first step of
+`mistake-practice` are no warm-up.
+
+#### Scenario: Numbers of the left hand
+
+- **GIVEN** the user chose numbers of the left hand
+- **WHEN** practice starts
+- **THEN** the text holds only numbers of the digits 1 to 5
+
+### Requirement: Symbols
+
+Symbols SHALL come as all, punctuation, brackets and signs; together every symbol of a US keyboard. After a warm-up of
+only the trained symbols, real words SHALL carry them, in random practice every word, where writing uses them: a mark
+after a word, a pair of brackets or quotes around it, a sign between or beside words and numbers. Practice by the steps
+of `mistake-practice` SHALL carry the symbols as its steps say.
+
+#### Scenario: Brackets
+
+- **GIVEN** the user chose brackets
+- **WHEN** practice starts
+- **THEN** the text begins with groups of only brackets
+- **AND** every later word stands inside a pair of brackets
+
+### Requirement: Capital letters
+
+Full practice of letters, combinations and words SHALL have a switch for capital letters, off by default. When it is
+on, about every third word or group of the text, at random places, SHALL begin with a capital letter. A small letter
+typed for a capital one, or the other way round, SHALL be a mistake. Practice by the steps of `mistake-practice` SHALL
+hold small letters only and SHALL have no such switch.
+
+#### Scenario: Capitals on
+
+- **GIVEN** the user turned capital letters on
+- **WHEN** practice of words starts
+- **THEN** about a third of the words begin with a capital letter and the others hold none
+
+#### Scenario: Small letter for a capital one
+
+- **GIVEN** the next letter of the text is a capital "T"
+- **WHEN** the user types "t"
+- **THEN** the letter is shown as wrong
+
+#### Scenario: No capitals for numbers and symbols
+
+- **GIVEN** the user turned capital letters on
+- **WHEN** the user chooses numbers or symbols
+- **THEN** no switch for capital letters is shown and the words of the text hold no capital letter

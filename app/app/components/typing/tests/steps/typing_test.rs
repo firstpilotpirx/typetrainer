@@ -65,7 +65,7 @@ pub(super) fn morning(day: &str) -> String {
 }
 
 /// Sends the keys typed so far in a test of that length and start.
-async fn send_keys_of(world: &mut TypingWorld, seconds: u32, started_at: &str) {
+pub(super) async fn send_keys_of(world: &mut TypingWorld, seconds: u32, started_at: &str) {
     let mut body = json!({
         "start": {
             "seconds": seconds,
@@ -76,6 +76,9 @@ async fn send_keys_of(world: &mut TypingWorld, seconds: u32, started_at: &str) {
     });
     if !world.practice.choice.is_null() {
         body["start"]["practice"] = world.practice.shown();
+    }
+    if let Some(steps) = world.practice.ladder.steps() {
+        body["start"]["steps"] = steps;
     }
     let path = format!("/api/tests/{}/keys", world.id);
     let (status, answer) = call(world, Method::POST, &path, &body).await;

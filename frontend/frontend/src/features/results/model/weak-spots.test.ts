@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { WeakSpotReportResponse, WeakSpotResponse } from "../../../shared/api";
-import { barWidth, practiceOf, spotText, worstPractice } from "./weak-spots";
+import { barWidth, spotText, worstSpots } from "./weak-spots";
 
 const spot = (name: string, what: WeakSpotResponse["what"]): WeakSpotResponse => ({
   name,
@@ -25,13 +25,12 @@ it.each([
   ["words", ["their"], { words: found(spot("their", "words")), symbols }],
   ["symbols", ["{"], { symbols }],
   ["numbers", ["7"], { symbols: found(spot("7", "numbers")) }],
-])("All listed spots: practises the %s first", (what, chosen, report) => {
-  expect(worstPractice({ ...nothing, ...report })).toMatchObject({ what, chosen });
+])("All listed spots: practises the %s first", (what, names, report) => {
+  expect(worstSpots({ ...nothing, ...report })).toEqual(names.map((name) => ({ what, name })));
 });
 
-it("has no practice without a spot", () => {
-  expect(worstPractice(nothing)).toBeUndefined();
-  expect(practiceOf([])).toBeUndefined();
+it("has nothing to practise without a spot", () => {
+  expect(worstSpots(nothing)).toEqual([]);
 });
 
 it("tells the share of right ones and the time in whole numbers", () => {

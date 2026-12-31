@@ -1,11 +1,11 @@
 use super::{
     JournalLineRecord, JournalLineToDomainMapper, JournalRecordEnum, KeyEventValueObject,
-    KeyKindEnum, KeyKindRecord, KeyPlaceValueObject, StartTimeValueObject, TestEndEnum,
-    TestEndingValueObject, TestIdValueObject, TestStartValueObject, VersionRecord,
+    KeyKindEnum, KeyKindRecord, KeyPlaceValueObject, StartTimeValueObject, TestEndingValueObject,
+    TestIdValueObject, TestStartValueObject, VersionRecord,
 };
-use crate::PracticeKindEnum;
 use crate::adapters::secondary::journal::filesystem::journal_line_record::ModeRecord;
-use crate::lib_test::{length, practice, start, typed};
+use crate::lib_test::{length, practice, start, start_by_steps, typed};
+use crate::{PracticeKindEnum, TestEndEnum};
 
 const SEQ: u32 = 7;
 const AT_MS: u32 = 1_234;
@@ -56,6 +56,16 @@ fn every_fact_comes_back_from_its_line() {
         }
     }));
 
+    let by_steps = start_by_steps(&["bnbn nbnb", "bbnn"]);
+    let line = by_steps.steps.as_ref().unwrap().lines[1].clone();
+    facts.extend([
+        JournalRecordEnum::TestStarted {
+            test: test(),
+            start: by_steps,
+        },
+        JournalRecordEnum::LineAdded { test: test(), line },
+    ]);
+
     for fact in facts {
         let line = JournalLineToDomainMapper::to_line(&fact);
 
@@ -71,6 +81,7 @@ fn a_line_is_a_fact_only_with_a_length_a_test_can_have() {
             test: "0".repeat(32),
             mode: ModeRecord::Normal,
             practice: None,
+            steps: None,
             seconds,
             started_at: "2026-01-31T09:30:00+01:00".to_owned(),
             words: vec!["their".to_owned()],
@@ -92,11 +103,15 @@ fn a_line_whose_mode_does_not_fit_its_practice_is_no_fact() {
         JournalLineToDomainMapper::to_domain(serde_json::from_str(&line).unwrap()).is_some()
     };
     let practice = r#""practice":{"what":"words","group":"all","chosen":[],"capitals":false}"#;
+    let steps = r#""steps":{"spots":[{"what":"letters","name":"b"}],"lines":[]}"#;
 
     assert!(read(r#""mode":"normal""#));
     assert!(read(&format!(r#""mode":"practice",{practice}"#)));
     assert!(!read(r#""mode":"practice""#));
     assert!(!read(&format!(r#""mode":"normal",{practice}"#)));
+    assert!(read(&format!(r#""mode":"practice",{steps}"#)));
+    assert!(!read(&format!(r#""mode":"normal",{steps}"#)));
+    assert!(!read(&format!(r#""mode":"practice",{practice},{steps}"#)));
 }
 
 #[test]

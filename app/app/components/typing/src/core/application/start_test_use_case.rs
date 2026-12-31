@@ -2,7 +2,6 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use super::random_error::RandomError;
 use super::random_service::RandomService;
 use super::start_test_error::StartTestError;
 use crate::core::domain::practice::mistake_text_domain_service::MistakeTextDomainService;
@@ -13,7 +12,6 @@ use crate::core::domain::practice::practice_text_domain_service::PracticeTextDom
 use crate::core::domain::practice::practice_way_enum::PracticeWayEnum;
 use crate::core::domain::random_order_domain_service::RandomOrderDomainService;
 use crate::core::domain::test_history_aggregate_root::TestHistoryAggregateRoot;
-use crate::core::domain::test_id_value_object::TestIdValueObject;
 use crate::core::domain::test_length_value_object::TestLengthValueObject;
 use crate::core::domain::test_words_value_object::TestWordsValueObject;
 use crate::core::domain::typing_test_entity::TypingTestEntity;
@@ -49,8 +47,7 @@ impl StartTestUseCase {
         length: TestLengthValueObject,
         practice: Option<PracticeChoiceValueObject>,
     ) -> Result<TypingTestEntity, StartTestError> {
-        let id = self.new_id()?;
-        let mut order = RandomOrderDomainService::new(self.random.number()?);
+        let (id, mut order) = self.random.new_test()?;
         let mut history = self.history.lock().unwrap_or_else(PoisonError::into_inner);
         let (practice, words) = self.write(practice, length, &history, &mut order)?;
         let test = TypingTestEntity::new(id, length, words, practice);
@@ -101,11 +98,6 @@ impl StartTestUseCase {
             });
         }
         Ok(choice.of_items(picked))
-    }
-
-    fn new_id(&self) -> Result<TestIdValueObject, RandomError> {
-        let (high, low) = (self.random.number()?, self.random.number()?);
-        Ok(TestIdValueObject::from_numbers(high, low))
     }
 }
 

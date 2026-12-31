@@ -52,18 +52,15 @@ impl ShowTestWeakSpotsUseCase {
         wanted: &TestIdValueObject,
     ) -> Result<Option<UnfinishedTestEntity>, JournalError> {
         let mut typed: Option<UnfinishedTestEntity> = None;
-        self.journal.replay(&mut |record| match record {
-            JournalRecordEnum::TestStarted { test, start } if test == *wanted => {
+        self.journal.replay(&mut |record| {
+            if record.test() != wanted {
+                return;
+            }
+            if let JournalRecordEnum::TestStarted { start, .. } = record {
                 typed.get_or_insert_with(|| UnfinishedTestEntity::new(start));
+            } else if let Some(typed) = &mut typed {
+                typed.take(record);
             }
-            JournalRecordEnum::Key { test, key } if test == *wanted => {
-                if let Some(typed) = &mut typed {
-                    typed.add(key);
-                }
-            }
-            JournalRecordEnum::TestStarted { .. }
-            | JournalRecordEnum::Key { .. }
-            | JournalRecordEnum::TestFinished { .. } => {}
         })?;
         Ok(typed)
     }

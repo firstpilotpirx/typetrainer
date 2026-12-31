@@ -11,6 +11,9 @@ use super::show_practice_handler::show_practice;
 use super::show_results_handler::show_results;
 use super::start_test_handler::start_test;
 use super::start_timed_test_handler::start_timed_test;
+use crate::adapters::primary::ladder::http::add_line_handler::add_line;
+use crate::adapters::primary::ladder::http::show_mistake_practice_handler::show_mistake_practice;
+use crate::adapters::primary::ladder::http::start_mistake_practice_handler::start_mistake_practice;
 use crate::adapters::primary::pagesettings::http::change_page_settings_handler::change_page_settings;
 use crate::adapters::primary::pagesettings::http::show_page_settings_handler::show_page_settings;
 use crate::adapters::primary::statistics::http::show_spot_statistics_handler::show_spot_statistics;
@@ -27,6 +30,10 @@ pub(crate) fn routes(cases: Arc<TypingUseCases>) -> Router {
             "/api/page-settings",
             get(show_page_settings).put(change_page_settings),
         )
+        .route(
+            "/api/mistake-practice",
+            get(show_mistake_practice).post(start_mistake_practice),
+        )
         .route("/api/practice", get(show_practice))
         .route("/api/practice/mistakes", get(show_mistakes))
         .route("/api/statistics", get(show_statistics))
@@ -34,6 +41,7 @@ pub(crate) fn routes(cases: Arc<TypingUseCases>) -> Router {
         .route("/api/tests", post(start_test))
         .route("/api/timed-tests", post(start_timed_test))
         .route("/api/tests/{id}/keys", post(record_keys))
+        .route("/api/tests/{id}/lines", post(add_line))
         .route("/api/tests/{id}/finish", post(finish_test))
         .route("/api/tests/{id}/results", get(show_results))
         .route("/api/tests/{id}/weak-spots", get(show_test_weak_spots))

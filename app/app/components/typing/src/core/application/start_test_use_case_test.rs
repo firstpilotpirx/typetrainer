@@ -2,11 +2,13 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 use super::{
-    PracticeCatalogueValueObject, PracticeError, RandomError, RandomService, StartTestError,
-    StartTestUseCase, TestHistoryAggregateRoot, TestIdValueObject, WordListValueObject,
+    PracticeCatalogueValueObject, PracticeError, RandomService, StartTestError, StartTestUseCase,
+    TestHistoryAggregateRoot, WordListValueObject,
 };
+use crate::core::application::random_error::RandomError;
 use crate::core::domain::journal_record_enum::JournalRecordEnum;
 use crate::core::domain::practice::practice_kind_enum::PracticeKindEnum;
+use crate::core::domain::test_id_value_object::TestIdValueObject;
 use crate::lib_test::{self, WHOLE, length, practice, presses, start_of_text};
 
 #[derive(Debug, Default)]

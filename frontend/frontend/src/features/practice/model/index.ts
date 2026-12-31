@@ -7,4 +7,4 @@ export {
   practiceRequest,
   toggleItem,
 } from "./practice-choice";
-export { groupLabel, KINDS, practiceName, WAYS } from "./practice-name";
+export { groupLabel, KINDS, MISTAKE_KINDS, MODES, practiceName } from "./practice-name";

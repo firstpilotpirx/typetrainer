@@ -10,6 +10,7 @@ async fn every_call_takes_only_its_methods() {
     let router = routes(use_cases());
 
     for path in [
+        "mistake-practice",
         "page-settings",
         "practice",
         "practice/mistakes",
@@ -19,6 +20,7 @@ async fn every_call_takes_only_its_methods() {
         "timed-tests",
         "tests/1/keys",
         "tests/1/finish",
+        "tests/1/lines",
         "tests/1/results",
         "tests/1/weak-spots",
         "weak-spots",

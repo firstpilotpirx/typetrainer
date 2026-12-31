@@ -23,13 +23,20 @@ export class PracticePage {
     await expect(this.startButton).toBeEnabled();
   }
 
-  /** Chooses a kind or a group by its name. */
+  /** Chooses a mode, a kind or a group by its name. */
   async choose(name: string): Promise<void> {
-    await this.page.getByRole("main").getByText(name, { exact: true }).click();
+    await this.page.getByRole("main").locator("label").getByText(name, { exact: true }).click();
   }
 
   item(name: string): Locator {
     return this.page.getByRole("button", { name, exact: true });
+  }
+
+  /** The kind, its group and one single item are still chosen. */
+  async expectChosen(kind: string, group: string, item: string): Promise<void> {
+    await expect(this.page.getByRole("radio", { name: kind })).toBeChecked();
+    await expect(this.page.getByRole("radio", { name: group })).toBeChecked();
+    await expect(this.item(item)).toHaveAttribute("aria-pressed", "true");
   }
 
   /** Starts the practice and waits for its text. */

@@ -1,4 +1,5 @@
-import type { PracticeKindRequest, PracticeRequest, PracticeWayRequest } from "../../../shared/api";
+import type { MistakeWishRequest, PracticeKindRequest, PracticeRequest } from "../../../shared/api";
+import type { PracticeMode } from "./practice-choice";
 
 /** Every kind of practice with the name of its button. */
 export const KINDS: readonly (readonly [PracticeKindRequest, string])[] = [
@@ -9,11 +10,14 @@ export const KINDS: readonly (readonly [PracticeKindRequest, string])[] = [
   ["symbols", "Symbols"],
 ];
 
-/** Who picks what is trained, with the name of its button. */
-export const WAYS: readonly (readonly [PracticeWayRequest, string])[] = [
-  ["random", "Random"],
+/** The two ways to practise with their names. */
+export const MODES: readonly (readonly [PracticeMode, string])[] = [
+  ["full", "Full practice"],
   ["mistakes", "My mistakes"],
 ];
+
+/** Whose mistakes can be trained, with the name of its button. */
+export const MISTAKE_KINDS: readonly (readonly [MistakeWishRequest, string])[] = [["all", "All"], ...KINDS];
 
 const wordsOf = (group: string) => group.replaceAll("-", " ");
 

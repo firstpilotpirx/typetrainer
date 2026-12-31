@@ -15,6 +15,11 @@ export function beginTyping(lines: readonly TextLine[]): TypingState {
   return { places: textPlaces(lines), typed: [], mistakes: new Set() };
 }
 
+/** The text got more lines; what is typed stays. */
+export function growText(state: TypingState, lines: readonly TextLine[]): TypingState {
+  return { ...state, places: textPlaces(lines) };
+}
+
 /** Puts a letter, right or wrong, into the place of the cursor and moves the cursor on. */
 export function typeLetter(state: TypingState, letter: string): TypingState {
   const { places, typed, mistakes } = state;

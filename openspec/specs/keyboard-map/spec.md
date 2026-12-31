@@ -9,10 +9,10 @@ sees at a glance which fingers and rows are weak.
 
 ### Requirement: Letters on the keyboard
 
-The Statistics page and the report after a test SHALL show a picture of a keyboard with every letter at its place. A
-letter with enough samples SHALL show its share of right ones; one without SHALL stay plain, except in the report of one
-test, where every typed letter is shown. While no letter that has a key can be shown, no keyboard SHALL be drawn.
-Digits, symbols and the keys of the thumbs SHALL be drawn without numbers.
+The Statistics page and the report after a test, but not after practice by the steps of `mistake-practice`, SHALL show
+a keyboard with every letter at its place. A letter with enough samples SHALL show its share of right ones; one without
+SHALL stay plain, except in the report of one test, where every typed letter is shown. While no letter with a key can
+be shown, no keyboard SHALL be drawn. Digits, symbols and the keys of the thumbs SHALL be drawn without numbers.
 
 #### Scenario: Keyboard of a period
 
@@ -96,6 +96,7 @@ letter SHALL show the progress of that letter, and its key SHALL be marked.
 
 After a test the keyboard SHALL stand under the weak spots and cover the same tests: all of them, with the share the
 weak spots show, or only this test, then with every letter typed in it. A click on a letter SHALL start its practice.
+Practice by the steps of `mistake-practice` SHALL be excepted.
 
 #### Scenario: Same share as the weak spot
 

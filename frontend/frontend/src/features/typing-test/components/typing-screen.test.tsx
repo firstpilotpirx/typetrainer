@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import type { LetterLookEnum } from "../model";
@@ -90,4 +90,41 @@ it("says what is trained until the clock runs", () => {
   cleanup();
   show({ title: "Practice: home row", started: true });
   expect(screen.getByText("Practice: home row").closest(".invisible")).not.toBeNull();
+});
+
+const inWords = { spots: [], name: "b", step: "words", lastRight: 97_300 } as const;
+const stepList = () => screen.getByRole("list", { name: "Steps" });
+
+it("Step on the screen", () => {
+  show({ steps: inWords, started: true });
+
+  expect(screen.getByText("b")).toBeVisible();
+  const steps = within(stepList()).getAllByRole("listitem");
+  expect(steps.map(({ textContent }) => textContent)).toEqual([
+    "Keys, done",
+    "Combinations, done",
+    "3Words, current",
+    "4Mixed, waiting",
+  ]);
+  expect(steps.map((step) => step.getAttribute("aria-current"))).toEqual([null, null, "step", null]);
+  expect(screen.queryByRole("radiogroup", { name: "Length of the test" })).toBeNull();
+});
+
+it("the lengths stand in the place of the steps until the clock runs", () => {
+  show({ steps: inWords });
+
+  expect(screen.queryByRole("list")).toBeNull();
+  expect(screen.getByRole("radiogroup", { name: "Length of the test" })).toBeVisible();
+  expect(screen.getByText(/Start typing/u)).toHaveTextContent("Tab new text");
+});
+
+it("Last line", () => {
+  show({ steps: inWords, started: true });
+  expect(screen.getByText(/Last line/u)).toHaveTextContent(/^Last line 97 % · Esc finish$/u);
+  cleanup();
+
+  show({ steps: { ...inWords, lastRight: undefined }, started: true });
+
+  expect(screen.queryByText(/Last line/u)).toBeNull();
+  expect(screen.getByText(/finish/u)).toHaveTextContent(/^Esc finish$/u);
 });

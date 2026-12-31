@@ -94,6 +94,28 @@ async fn practice_is_named_on_the_first_line() {
 }
 
 #[tokio::test]
+async fn practice_of_mistakes_names_its_steps_and_every_added_line() {
+    let folder = tempfile::tempdir().unwrap();
+    let router = trainer(folder.path()).await;
+    let steps = r#""steps":{"spots":[{"what":"letters","name":"t"}],"lines":[{"what":"letters","name":"t","step":"keys","words":["their"]}]}"#;
+    let body = FIRST_KEYS.replace("\"seconds\":60", &format!("\"seconds\":60,{steps}"));
+
+    call_json(&router, Method::POST, &format!("{TEST}/keys"), body).await;
+    let have = r#"{"have":1}"#.to_owned();
+    let (status, added) = call_json(&router, Method::POST, &format!("{TEST}/lines"), have).await;
+
+    assert_eq!(status, StatusCode::OK, "{added}");
+    let text = std::fs::read_to_string(folder.path().join("journal.jsonl")).unwrap();
+    let named = format!("\"mode\":\"practice\",{steps}");
+    let started = STARTED_LINE.replace("\"mode\":\"normal\"", &named);
+    let words = &added["line"]["words"];
+    let line = format!(
+        r#"{{"type":"line_added","v":1,"test":"000000000000000000000000000000aa","what":"letters","name":"t","step":"keys","words":{words}}}"#
+    );
+    assert_eq!(text, format!("{started}\n{KEY_LINE}\n{line}\n"));
+}
+
+#[tokio::test]
 async fn lines_that_cannot_be_read_are_skipped() {
     let folder = tempfile::tempdir().unwrap();
     let mut text = format!("{STARTED_LINE}\n{KEY_LINE}\n").into_bytes();

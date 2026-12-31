@@ -7,6 +7,7 @@ fn a_test_weighs_its_counted_time() {
         accuracy: 90_000,
         consistency: 70_000,
         speed_by_time: Vec::new(),
+        trained: None,
     };
 
     let weighted = WeightedResultValueObject::new(&result, 60_000);

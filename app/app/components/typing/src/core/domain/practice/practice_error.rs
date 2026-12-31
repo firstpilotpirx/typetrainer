@@ -13,6 +13,12 @@ pub enum PracticeError {
     NoWord,
     #[error("the group \"{group}\" has no weak spot by mistakes")]
     NoMistakes { group: String },
+    #[error("there is no weak spot to practise now")]
+    NoWeakSpot,
+    #[error("spots names at least one mistake")]
+    NoSpot,
+    #[error("spots names \"{item}\" twice")]
+    SpotTwice { item: String },
     #[error("the word list has no \"{item}\" to practise")]
     NotInWords { item: String },
 }

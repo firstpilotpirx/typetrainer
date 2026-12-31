@@ -1,4 +1,4 @@
-//! `POST /api/timed-tests` with wrong bodies and a computer without random numbers.
+//! `POST /api/timed-tests` and `POST /api/mistake-practice` with wrong bodies and a computer without random numbers.
 
 #[cfg(test)]
 #[path = "support/call_json.rs"]
@@ -38,7 +38,7 @@ impl RandomService for NoRandom {
 }
 
 #[cfg(test)]
-async fn send(body: &str) -> (StatusCode, String) {
+async fn send(path: &str, body: &str) -> (StatusCode, String) {
     let ports = TypingPorts {
         words: Arc::new(FakeWordListRepository(vec!["their".to_owned()])),
         journal: Arc::new(FakeJournalRepository::default()),
@@ -47,25 +47,48 @@ async fn send(body: &str) -> (StatusCode, String) {
         today: Arc::new(FakeTodayService::default()),
     };
     let router = TypingConfig::connect(ports).await.unwrap();
-    let (status, answer) =
-        call_json(&router, Method::POST, "/api/timed-tests", body.to_owned()).await;
+    let (status, answer) = call_json(&router, Method::POST, path, body.to_owned()).await;
     (status, answer["message"].as_str().unwrap().to_owned())
+}
+
+#[cfg(test)]
+async fn is_refused(path: &str, body: &str) -> bool {
+    let (status, message) = send(path, body).await;
+    status == StatusCode::BAD_REQUEST && !message.is_empty()
 }
 
 #[tokio::test]
 async fn a_wrong_body_is_refused_with_a_message() {
     for body in [r#"{"seconds":301}"#, r#"{"seconds":"60"}"#, "{}", "no json"] {
-        let (status, message) = send(body).await;
+        assert!(is_refused("/api/timed-tests", body).await, "{body}");
+    }
+}
 
-        assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
-        assert!(!message.is_empty(), "{body}");
+#[tokio::test]
+async fn a_wrong_wish_for_practice_of_mistakes_is_refused_with_a_message() {
+    let bodies = [
+        r#"{"seconds":301,"of":"all"}"#,
+        r#"{"seconds":300}"#,
+        r#"{"seconds":300,"of":"games"}"#,
+        r#"{"seconds":300,"of":"all","spots":[{"what":"letters","name":"h"}]}"#,
+        r#"{"seconds":300,"of":"all","group":"all"}"#,
+        "no json",
+    ];
+    for body in bodies {
+        assert!(is_refused("/api/mistake-practice", body).await, "{body}");
     }
 }
 
 #[tokio::test]
 async fn a_failure_of_the_trainer_is_told() {
-    let (status, message) = send(r#"{"seconds":60}"#).await;
+    let calls = [
+        ("/api/timed-tests", r#"{"seconds":60}"#),
+        ("/api/mistake-practice", r#"{"seconds":60,"of":"all"}"#),
+    ];
+    for (path, body) in calls {
+        let (status, message) = send(path, body).await;
 
-    assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
-    assert!(message.contains("not ready"), "{message}");
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{path}");
+        assert!(message.contains("not ready"), "{message}");
+    }
 }

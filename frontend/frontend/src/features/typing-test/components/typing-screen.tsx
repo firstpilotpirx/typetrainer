@@ -1,7 +1,9 @@
+import { percentText } from "../../../shared/percent";
 import { Kbd } from "../../../shared/ui/kbd";
 import { Switch } from "../../../shared/ui/switch";
-import { type LetterLookEnum, type TextLine, timeText } from "../model";
+import { type LetterLookEnum, type ShownSteps, type TextLine, timeText } from "../model";
 import { LengthChoice } from "./length-choice";
+import { Steps } from "./steps";
 import { TextToType } from "./text-to-type";
 
 export interface TypingScreenProps {
@@ -13,6 +15,8 @@ export interface TypingScreenProps {
   readonly secondsLeft: number;
   /** The clock runs: the first letter was typed. */
   readonly started: boolean;
+  /** What the present line trains in practice by steps. */
+  readonly steps?: ShownSteps | undefined;
   readonly seconds: number;
   readonly onSecondsChange: (seconds: number) => void;
   readonly enterAtLineEnd: boolean;
@@ -43,9 +47,46 @@ function LineEndSwitch({ isOn, onChange }: LineEndSwitchProps) {
   );
 }
 
+/** What is trained and the length of the test; both keep their place while the clock runs. */
+function LengthAndTitle({ title, started, seconds, onSecondsChange }: TypingScreenProps) {
+  return (
+    <div className={`flex flex-wrap items-start justify-end gap-x-3 ${started ? "invisible" : ""}`}>
+      {title !== undefined && (
+        <p className="flex h-10 items-center text-small text-text-muted">
+          <span title={title} className="max-w-60 truncate">
+            {title}
+          </span>
+        </p>
+      )}
+      <LengthChoice seconds={seconds} onChoose={onSecondsChange} />
+    </div>
+  );
+}
+
+/** Which keys do what. */
+function Hint({ started, steps }: Pick<TypingScreenProps, "started" | "steps">) {
+  if (started && steps !== undefined) {
+    return (
+      <p className="mt-6 text-center text-text-muted">
+        {steps.lastRight !== undefined && `Last line ${percentText(steps.lastRight)} · `}
+        <Kbd>Esc</Kbd> finish
+      </p>
+    );
+  }
+  return (
+    // As large in practice by steps as its hint while typing: nothing moves at the start.
+    <p
+      className={`mt-6 text-center text-text-muted ${steps === undefined ? "text-small" : ""} ${started ? "opacity-40" : ""}`}
+    >
+      {started ? "" : "Start typing · "}
+      <Kbd>Tab</Kbd> new text · <Kbd>Esc</Kbd> finish
+    </p>
+  );
+}
+
 /** The typing screen: nothing but the time left and the text. */
 export function TypingScreen(props: TypingScreenProps) {
-  const { title, lines, cursor, lookOf, secondsLeft, started, seconds, onSecondsChange } = props;
+  const { lines, cursor, lookOf, secondsLeft, started, steps } = props;
   return (
     <div className="flex min-h-155 flex-col justify-center">
       <div className="mx-auto flex w-fit flex-col">
@@ -57,22 +98,18 @@ export function TypingScreen(props: TypingScreenProps) {
           >
             {timeText(secondsLeft)}
           </span>
-          <div className={`flex flex-wrap items-start justify-end gap-x-3 ${started ? "invisible" : ""}`}>
-            {title !== undefined && (
-              <p className="flex h-10 items-center text-small text-text-muted">
-                <span title={title} className="max-w-60 truncate">
-                  {title}
-                </span>
-              </p>
-            )}
-            <LengthChoice seconds={seconds} onChoose={onSecondsChange} />
-          </div>
+          {started && steps !== undefined ? (
+            // As high as the lengths, whose place it takes: the text does not move.
+            <div className="flex flex-col items-end gap-3.25">
+              <Steps {...steps} />
+              <div className="h-7" />
+            </div>
+          ) : (
+            <LengthAndTitle {...props} />
+          )}
         </div>
         <TextToType lines={lines} cursor={cursor} lookOf={lookOf} />
-        <p className={`mt-6 text-center text-small text-text-muted ${started ? "opacity-40" : ""}`}>
-          {started ? "" : "Start typing · "}
-          <Kbd>Tab</Kbd> new text · <Kbd>Esc</Kbd> finish
-        </p>
+        <Hint started={started} steps={steps} />
         {!started && <LineEndSwitch isOn={props.enterAtLineEnd} onChange={props.onEnterAtLineEndChange} />}
       </div>
     </div>

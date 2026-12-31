@@ -29,3 +29,24 @@ fn even_with_one_digit_a_number_is_not_followed_by_itself() {
     assert!(numbers.windows(2).all(|pair| pair[0] != pair[1]));
     assert!(numbers.iter().all(|number| (1..=4).contains(&number.len())));
 }
+
+#[test]
+fn a_number_with_a_digit_has_one_of_the_lengths() {
+    let order = &mut RandomOrderDomainService::new(1);
+
+    let numbers: Vec<String> = (0..COUNT)
+        .map(|_| PracticeNumberDomainService::number_of("7", &[3, 4], order))
+        .collect();
+
+    assert!(
+        numbers
+            .iter()
+            .all(|number| number.matches('7').count() == 1)
+    );
+    assert!(
+        [3, 4]
+            .iter()
+            .all(|&length| numbers.iter().any(|number| number.len() == length))
+    );
+    assert!(numbers.iter().all(|number| (3..=4).contains(&number.len())));
+}

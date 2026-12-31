@@ -58,6 +58,11 @@ impl TestHistoryAggregateRoot {
         self.finished.get(test)
     }
 
+    /// A test that was begun and has not ended.
+    pub(crate) fn unfinished(&self, test: &TestIdValueObject) -> Option<&UnfinishedTestEntity> {
+        self.unfinished.get(test)
+    }
+
     /// The facts to record for new keys of a test, without the keys it already has; `None` for
     /// the first keys of a test without its start.
     pub(crate) fn typed(
@@ -96,6 +101,7 @@ impl TestHistoryAggregateRoot {
                 length: given.length(),
                 words: given.words().clone(),
                 practice: given.practice().cloned(),
+                steps: given.steps().cloned(),
                 ..start
             },
             None => start,
@@ -120,9 +126,9 @@ impl TestHistoryAggregateRoot {
     pub(crate) fn apply(&mut self, record: JournalRecordEnum) {
         match record {
             JournalRecordEnum::TestStarted { test, start } => self.begin(test, start),
-            JournalRecordEnum::Key { test, key } => {
-                if let Some(unfinished) = self.unfinished.get_mut(&test) {
-                    unfinished.add(key);
+            record @ (JournalRecordEnum::Key { .. } | JournalRecordEnum::LineAdded { .. }) => {
+                if let Some(unfinished) = self.unfinished.get_mut(record.test()) {
+                    unfinished.take(record);
                 }
             }
             JournalRecordEnum::TestFinished { test, ending } => {
@@ -146,7 +152,7 @@ impl TestHistoryAggregateRoot {
 
     /// Practice repeats words on purpose, so only the words of a normal test become recent.
     fn remember_words(&mut self, start: &TestStartValueObject) {
-        if start.practice.is_none() {
+        if !start.is_practice() {
             self.recent.add(start.words.clone());
         }
     }

@@ -106,7 +106,8 @@ and at least 98 % of them are right. New mistakes SHALL bring it back.
 ### Requirement: Report after a test
 
 After a test or practice, under its results, the trainer SHALL show up to 3 weak letters, combinations, words, and
-numbers and symbols, each with its share of right ones and its time, when it has one.
+numbers and symbols, each with its share of right ones and its time, when it has one. Practice by the steps of
+`mistake-practice` SHALL show its trained mistakes instead.
 
 #### Scenario: Report after a test
 

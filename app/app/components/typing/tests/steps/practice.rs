@@ -49,7 +49,7 @@ pub(super) async fn begin_practice(world: &mut TypingWorld) {
 }
 
 /// Opens the trainer and reads what it offers.
-async fn open(world: &mut TypingWorld) {
+pub(super) async fn open(world: &mut TypingWorld) {
     open_trainer(world).await;
     world.practice.groups = read(world, "/api/practice").await;
     if world.practice.is_by_mistakes() {

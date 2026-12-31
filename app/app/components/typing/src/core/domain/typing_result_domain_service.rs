@@ -38,6 +38,7 @@ impl TypingResultDomainService {
             accuracy: accuracy(&presses),
             consistency: consistency(&presses, time_ms),
             speed_by_time: speed_by_time(&presses, time_ms),
+            trained: None,
         }
     }
 }

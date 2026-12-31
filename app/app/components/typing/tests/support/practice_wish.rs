@@ -4,6 +4,8 @@ use std::str::FromStr;
 
 use serde_json::{Value, json};
 
+use super::ladder_run::LadderRun;
+
 /// How the name of practice by the user's mistakes ends.
 const BY_MISTAKES: &str = " by mistakes";
 const MISTAKES: &str = "mistakes";
@@ -47,6 +49,16 @@ impl FromStr for NamedChoice {
     }
 }
 
+impl NamedChoice {
+    /// The same by the user's mistakes.
+    pub(crate) fn by_mistakes(self) -> Self {
+        Self {
+            by_mistakes: true,
+            ..self
+        }
+    }
+}
+
 /// What the user chose and what the trainer offers.
 #[derive(Debug, Default)]
 pub(crate) struct PracticeWish {
@@ -60,6 +72,8 @@ pub(crate) struct PracticeWish {
     pub(crate) mistakes: Value,
     /// What the trainer picked for the practice that is shown.
     pub(crate) trained: Vec<String>,
+    /// The practice of mistakes by steps.
+    pub(crate) ladder: LadderRun,
 }
 
 impl PracticeWish {

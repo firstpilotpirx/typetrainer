@@ -1,12 +1,14 @@
-import type { FinishTestRequest, PracticeRequest, StartTimedTestResponse } from "../../../shared/api";
+import type { AddLineResponse, FinishTestRequest, PracticeRequest } from "../../../shared/api";
 import type { Clock } from "../../../shared/clock";
 import { isLetterName, type KeyPress, keyName } from "./key-name";
 import { KeyRecorder } from "./key-recorder";
 import type { LetterLookEnum } from "./letter-look-enum";
+import type { NewTest } from "./new-test";
+import { type ShownSteps, StepsText } from "./steps-text";
 import type { TestDelivery } from "./test-delivery";
 import { type TextLine, textLines } from "./text-lines";
 import type { LetterPlace } from "./text-places";
-import { beginTyping, letterLook, removeLetter, typeLetter, type TypingState } from "./typing-state";
+import { beginTyping, growText, letterLook, removeLetter, typeLetter, type TypingState } from "./typing-state";
 
 const MS_PER_SECOND = 1000;
 
@@ -17,6 +19,8 @@ export interface ShownTest {
   readonly lookOf: (place: number) => LetterLookEnum;
   readonly secondsLeft: number;
   readonly started: boolean;
+  /** What the line under the cursor trains in practice by steps. */
+  readonly steps: ShownSteps | undefined;
 }
 
 /** One test while the user types it: it lasts from the first letter to its end. */
@@ -27,15 +31,17 @@ export class TypedTest {
   private ended = false;
   private secondsLeft: number;
   private readonly recorder = new KeyRecorder();
+  private readonly growing: StepsText | undefined;
 
   constructor(
-    private readonly test: StartTimedTestResponse,
+    private readonly test: NewTest,
     private readonly delivery: TestDelivery,
     private readonly clock: Clock,
     private enterAtLineEnd: boolean,
     private readonly practice?: PracticeRequest,
   ) {
-    this.lines = textLines(test.words, enterAtLineEnd);
+    this.growing = test.steps && new StepsText(test.steps);
+    this.lines = this.layOut();
     this.state = beginTyping(this.lines);
     this.secondsLeft = test.seconds;
   }
@@ -48,6 +54,7 @@ export class TypedTest {
       lookOf: (place) => letterLook(state, place),
       secondsLeft: this.secondsLeft,
       started: this.startedAt !== undefined,
+      steps: this.growing?.show(this.endedLines()),
     };
   }
 
@@ -55,8 +62,15 @@ export class TypedTest {
   endLinesWith(enterAtLineEnd: boolean): void {
     if (this.startedAt !== undefined) return;
     this.enterAtLineEnd = enterAtLineEnd;
-    this.lines = textLines(this.test.words, enterAtLineEnd);
+    this.lines = this.layOut();
     this.state = beginTyping(this.lines);
+  }
+
+  /** Puts another line under the text. */
+  addLine(line: AddLineResponse): void {
+    this.growing?.add(line);
+    this.lines = this.layOut();
+    this.state = growText(this.state, this.lines);
   }
 
   /** What the journal holds for a key pressed now. */
@@ -76,6 +90,7 @@ export class TypedTest {
     const place = this.place();
     if (isLetterName(typed)) this.state = typeLetter(this.state, typed);
     this.delivery.add(this.recorder.press({ code: key.code, typed, place, atMs: this.elapsed(), correction }));
+    if (this.growing !== undefined) this.delivery.needLines(this.growing.neededAt(this.endedLines()));
   }
 
   release(key: KeyPress): void {
@@ -107,11 +122,26 @@ export class TypedTest {
     void this.delivery.leave();
   }
 
+  private layOut(): readonly TextLine[] {
+    return this.growing?.shownLines(this.enterAtLineEnd) ?? textLines(this.test.words, this.enterAtLineEnd);
+  }
+
+  /** How many lines are before the cursor. */
+  private endedLines(): number {
+    return this.lines.filter(({ start, letters }) => start + letters.length <= this.state.typed.length).length;
+  }
+
   private begin(): void {
     this.startedAt = this.clock.elapsed();
-    const { seconds, words } = this.test;
-    const practice = this.practice === undefined ? {} : { practice: this.practice };
-    this.delivery.begin({ seconds, words, started_at: this.clock.dateTime(), ...practice });
+    const { seconds, words, steps } = this.test;
+    const { practice } = this;
+    this.delivery.begin({
+      seconds,
+      words: [...words],
+      started_at: this.clock.dateTime(),
+      ...(practice && { practice }),
+      ...(steps && { steps }),
+    });
   }
 
   private end(ending: FinishTestRequest): void {

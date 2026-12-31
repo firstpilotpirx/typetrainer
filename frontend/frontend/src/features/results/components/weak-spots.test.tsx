@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { PracticeRequest, SpotListResponse, WeakSpotReportResponse } from "../../../shared/api";
+import type { LadderSpotRequest, SpotListResponse, WeakSpotReportResponse } from "../../../shared/api";
 import type { KeyboardChoice } from "../../../shared/keyboard";
 import { ResultsScreen } from "./results-screen";
 
@@ -63,7 +63,7 @@ function answerWith(report: WeakSpotReportResponse) {
 }
 
 function show() {
-  const onPractise = vi.fn<(practice: PracticeRequest) => void>();
+  const onPractise = vi.fn<(spots: readonly LadderSpotRequest[]) => void>();
   render(<ResultsScreen test="t1" results={results} keyboard={keyboard} onNewTest={vi.fn()} onPractise={onPractise} />);
   return onPractise;
 }
@@ -181,16 +181,15 @@ it("All listed spots", async () => {
   const onPractise = show();
   await userEvent.click(await screen.findByRole("button", { name: "Practise weak spots" }));
 
-  const practice = { what: "combinations", group: "2", chosen: ["th", "ing"], capitals: false, by: "mistakes" };
-  expect(onPractise.mock.calls).toEqual([[practice]]);
+  const spots = ["th", "ing"].map((name) => ({ what: "combinations", name }));
+  expect(onPractise.mock.calls).toEqual([[spots]]);
 });
 
-it("a click on one spot asks for that one alone", async () => {
+it("One spot of the report", async () => {
   const onPractise = show();
   await userEvent.click(await spotButton("ing"));
 
-  const practice = { what: "combinations", group: "3", chosen: ["ing"], capitals: false, by: "mistakes" };
-  expect(onPractise.mock.calls).toEqual([[practice]]);
+  expect(onPractise.mock.calls).toEqual([[[{ what: "combinations", name: "ing" }]]]);
 });
 
 it("Keyboard of this test", async () => {
@@ -217,6 +216,5 @@ it("Practice from the keyboard", async () => {
   const onPractise = show();
   await userEvent.click(await screen.findByRole("button", { name: "b: 97 %" }));
 
-  const practice = { what: "letters", group: "all", chosen: ["b"], capitals: false, by: "mistakes" };
-  expect(onPractise.mock.calls).toEqual([[practice]]);
+  expect(onPractise.mock.calls).toEqual([[[{ what: "letters", name: "b" }]]]);
 });

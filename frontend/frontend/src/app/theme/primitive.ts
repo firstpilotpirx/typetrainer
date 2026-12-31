@@ -19,6 +19,8 @@ const colors = {
   red400: "#ff4d58",
   red500: "#ff1f2d",
   red950: "#3d0a0f",
+  green400: "#30d158",
+  green500: "#00b341",
   orange50: "#fff4e5",
   orange400: "#ffa31a",
   orange500: "#ff9500",

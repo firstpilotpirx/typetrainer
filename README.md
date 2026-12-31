@@ -6,9 +6,9 @@ real English words.
 It runs on your own computer: one program serves the page in the browser and keeps every result in plain files on
 your disk. No account, no cloud.
 
-**Status:** version 0.7 gives the normal test, practice of what you choose or of your mistakes, Enter at the end of a
-line if you want it, the results with your weak spots, the statistics over time, on the page and for an agent, your
-letters on a picture of your keyboard, and the full record of keys. The requirements are in
+**Status:** version 0.8 gives the normal test, practice of what you choose or of your mistakes, step by step from keys
+to words, Enter at the end of a line if you want it, the results with your weak spots, the statistics over time, on the
+page and for an agent, your letters on a picture of your keyboard, and the full record of keys. The requirements are in
 [docs/product/requirements.md](docs/product/requirements.md), the planned work in `openspec/changes/`.
 
 ## Install
@@ -38,7 +38,7 @@ a mistake. It works in tests and in practice and stays as you set it for the nex
 
 ### Practice
 
-Practice in the menu trains one thing at a time:
+Practice in the menu has two modes. Full practice trains what you choose:
 
 | What | Groups |
 | --- | --- |
@@ -52,13 +52,24 @@ A click on single letters, combinations, digits or symbols trains only those. Le
 with a short warm-up, then come real words that hold them. Capitals makes about every third word begin with a capital
 letter. Rows and hands are those of a US keyboard. The words of practice do not count as recent words of normal tests.
 
-My mistakes, beside Random, trains the up to 3 worst mistakes of the chosen group: half of the text after the warm-up
-holds them, the rest is ordinary words, or ordinary numbers in practice of numbers. A group with too few samples or
-without weak spots says so.
+My mistakes trains your worst mistakes, which the trainer picks itself: 2 letters, 2 combinations and 2 words, or 3 of
+the one kind you name. The mistakes take turns, line by line, and each goes through four steps:
+
+| Step | A letter | A combination | A word | A digit | A symbol |
+| --- | --- | --- | --- | --- | --- |
+| Keys | groups with the letter you mix it up with | with its letters turned round | pieces of 3 letters | groups with another digit | groups with another symbol, brackets and quotes as pairs |
+| Combinations | combinations of 2 letters | with one more letter | longer pieces | numbers of 2 digits | on short words |
+| Words | words with it | words with it | beside words that share a piece with it | longer numbers | on any word |
+| Mixed | every other word | every other word | every third word | every other number | every other word |
+
+A line with at least 96 % of its places right at the first try opens the next step of its mistake, one under 90 % leads
+a step back. Practice of mistakes lasts 5 minutes until you choose another length. While you type, the screen shows the
+mistake, its step and the share of the last line; the results show how far every mistake came. It has small letters only.
+Without enough samples or without weak spots it says so.
 
 ### Weak spots
 
-Under the results of a test or practice stand up to 3 weak letters, combinations, words, and numbers and symbols, each
+Under the results of a test or full practice stand up to 3 weak letters, combinations, words, and numbers and symbols, each
 with its share of right ones and its time, then the letters you mix up. All tests counts the whole journal; This test
 lists what was mistyped in the last one.
 
@@ -67,8 +78,8 @@ typed it, or when it takes at least one and a half times the average time of its
 a letter, 5 for a combination, digit or symbol, and 2 for a word. A corrected mistake still counts. A mistyped spot
 leaves the list once 98 % of it is right over the last 3 days you typed it.
 
-A click on a spot starts practice of that one alone; Practise weak spots trains the listed combinations, or the letters,
-words, symbols or numbers when there is none.
+A click on a spot starts practice of that one alone, by the same steps as My mistakes; Practise weak spots trains the
+listed combinations so, or the letters, words, symbols or numbers when there is none.
 
 ### Statistics
 
@@ -136,6 +147,8 @@ that file itself and never changes your `config.yaml`; without it the page begin
 Every key press and release inside a test is added to `~/.local/share/typetrainer/journal.jsonl`, one JSON object per
 line; a practice is marked there with what was trained. The file only grows, only you can read it, and nothing leaves
 your computer.
+
+A version before 0.8 skips the practice of My mistakes in the journal, says how many lines it skipped and loses nothing.
 
 ## Run (dev)
 

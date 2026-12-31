@@ -22,3 +22,28 @@ fn the_state_tells_no_weak_spot_from_too_few_samples() {
     assert_eq!(list(true, &[]).state(), SpotListStateEnum::NoSpot);
     assert_eq!(list(false, &[]).state(), SpotListStateEnum::TooFew);
 }
+
+#[test]
+fn joined_lists_keep_their_order_and_are_judged_when_one_is() {
+    let lists = [
+        list(false, &[]),
+        list(true, &["th", "ou", "ing"]),
+        list(true, &["er"]),
+    ];
+
+    let joined = SpotListValueObject::joined(lists, 2);
+
+    let names: Vec<&str> = joined
+        .spots()
+        .iter()
+        .map(WeakSpotValueObject::name)
+        .collect();
+    assert_eq!(names, ["th", "ou", "er"]);
+    let states = [[false, true], [false, false]]
+        .map(|judged| SpotListValueObject::joined(judged.map(|judged| list(judged, &[])), 2))
+        .map(|joined| joined.state());
+    assert_eq!(
+        states,
+        [SpotListStateEnum::NoSpot, SpotListStateEnum::TooFew]
+    );
+}

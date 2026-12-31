@@ -34,6 +34,14 @@ impl SymbolPlaceDomainService {
         whole
     }
 
+    /// The symbol, a bracket or quote with its other half.
+    pub(crate) fn whole(symbol: &str) -> String {
+        pair_of(symbol).map_or_else(
+            || symbol.to_owned(),
+            |(open, close)| format!("{open}{close}"),
+        )
+    }
+
     /// The symbol after, around or between the next words, or beside a number.
     pub(crate) fn place(
         symbol: &str,

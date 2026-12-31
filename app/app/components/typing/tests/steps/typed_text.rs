@@ -32,6 +32,7 @@ pub(super) fn show_text(world: &mut TypingWorld, number: u32, parts: &[Part<'_>]
         pieces.concat().trim_end().to_owned()
     };
     let text = row(|&(text, _, times)| format!("{text} ").repeat(times));
+    world.practice.ladder.leave();
     world.id = format!("ff{number:030x}");
     world.test = text.split(' ').map(str::to_owned).collect();
     world.typist.face(&world.test);

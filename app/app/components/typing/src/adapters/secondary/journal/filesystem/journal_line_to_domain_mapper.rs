@@ -1,16 +1,16 @@
 //! Turns facts into lines and back.
 
-use super::journal_line_record::{
-    JournalLineRecord, KeyKindRecord, ModeRecord, TestEndRecord, VersionRecord,
-};
+use super::journal_line_record::{JournalLineRecord, KeyKindRecord, ModeRecord, VersionRecord};
+use super::ladder_record::{LadderLineRecord, LadderStartRecord};
 use super::practice_record::PracticeRecord;
 use crate::core::domain::journal_record_enum::JournalRecordEnum;
 use crate::core::domain::key_event_value_object::KeyEventValueObject;
 use crate::core::domain::key_kind_enum::KeyKindEnum;
 use crate::core::domain::key_place_value_object::KeyPlaceValueObject;
+use crate::core::domain::ladder::ladder_line_value_object::LadderLineValueObject;
+use crate::core::domain::ladder::ladder_start_value_object::LadderStartValueObject;
 use crate::core::domain::practice::practice_choice_value_object::PracticeChoiceValueObject;
 use crate::core::domain::start_time_value_object::StartTimeValueObject;
-use crate::core::domain::test_end_enum::TestEndEnum;
 use crate::core::domain::test_ending_value_object::TestEndingValueObject;
 use crate::core::domain::test_id_value_object::TestIdValueObject;
 use crate::core::domain::test_length_value_object::TestLengthValueObject;
@@ -28,13 +28,11 @@ impl JournalLineToDomainMapper {
         match record {
             JournalRecordEnum::TestStarted { test, start } => start_line(test, start),
             JournalRecordEnum::Key { test, key } => key_line(test, key),
+            JournalRecordEnum::LineAdded { test, line } => added_line(test, line),
             JournalRecordEnum::TestFinished { test, ending } => JournalLineRecord::TestFinished {
                 v: VersionRecord,
                 test: test.as_str().to_owned(),
-                ended: match ending.ended {
-                    TestEndEnum::Time => TestEndRecord::Time,
-                    TestEndEnum::Stopped => TestEndRecord::Stopped,
-                },
+                ended: ending.ended.into(),
                 elapsed_ms: ending.elapsed_ms,
             },
         }
@@ -45,6 +43,7 @@ impl JournalLineToDomainMapper {
         match line {
             line @ JournalLineRecord::TestStarted { .. } => start_fact(line),
             line @ JournalLineRecord::Key { .. } => key_fact(line),
+            line @ JournalLineRecord::LineAdded { .. } => added_fact(line),
             JournalLineRecord::TestFinished {
                 test,
                 ended,
@@ -53,10 +52,7 @@ impl JournalLineToDomainMapper {
             } => Some(JournalRecordEnum::TestFinished {
                 test: TestIdValueObject::from_text(&test)?,
                 ending: TestEndingValueObject {
-                    ended: match ended {
-                        TestEndRecord::Time => TestEndEnum::Time,
-                        TestEndRecord::Stopped => TestEndEnum::Stopped,
-                    },
+                    ended: ended.into(),
                     elapsed_ms,
                 },
             }),
@@ -69,6 +65,7 @@ fn start_fact(line: JournalLineRecord) -> Option<JournalRecordEnum> {
         test,
         mode,
         practice,
+        steps,
         seconds,
         started_at,
         words,
@@ -77,7 +74,10 @@ fn start_fact(line: JournalLineRecord) -> Option<JournalRecordEnum> {
     else {
         return None;
     };
-    if !fits(mode, practice.as_ref()) {
+    if !fits(
+        mode,
+        usize::from(practice.is_some()) + usize::from(steps.is_some()),
+    ) {
         return None;
     }
     let practice = practice.map(PracticeChoiceValueObject::try_from);
@@ -88,22 +88,24 @@ fn start_fact(line: JournalLineRecord) -> Option<JournalRecordEnum> {
             started_at: StartTimeValueObject::from_text(&started_at)?,
             words: TestWordsValueObject::new(words),
             practice: practice.transpose().ok()?,
+            steps: steps.map(LadderStartValueObject::from),
         },
     })
 }
 
-/// Whether only practice names what is trained.
-fn fits(mode: ModeRecord, practice: Option<&PracticeRecord>) -> bool {
+/// Whether only practice names what is trained, and in one way.
+fn fits(mode: ModeRecord, ways: usize) -> bool {
     match mode {
-        ModeRecord::Normal => practice.is_none(),
-        ModeRecord::Practice => practice.is_some(),
+        ModeRecord::Normal => ways == 0,
+        ModeRecord::Practice => ways == 1,
     }
 }
 
 fn mode_of(start: &TestStartValueObject) -> ModeRecord {
-    match start.practice {
-        Some(_) => ModeRecord::Practice,
-        None => ModeRecord::Normal,
+    if start.is_practice() {
+        ModeRecord::Practice
+    } else {
+        ModeRecord::Normal
     }
 }
 
@@ -113,10 +115,52 @@ fn start_line(test: &TestIdValueObject, start: &TestStartValueObject) -> Journal
         test: test.as_str().to_owned(),
         mode: mode_of(start),
         practice: start.practice.as_ref().map(PracticeRecord::from),
+        steps: start.steps.as_ref().map(LadderStartRecord::from),
         seconds: start.length.seconds(),
         started_at: start.started_at.as_str().to_owned(),
         words: start.words.words().to_vec(),
     }
+}
+
+fn added_line(test: &TestIdValueObject, line: &LadderLineValueObject) -> JournalLineRecord {
+    let LadderLineRecord {
+        what,
+        name,
+        step,
+        words,
+    } = line.into();
+    JournalLineRecord::LineAdded {
+        v: VersionRecord,
+        test: test.as_str().to_owned(),
+        what,
+        name,
+        step,
+        words,
+    }
+}
+
+fn added_fact(line: JournalLineRecord) -> Option<JournalRecordEnum> {
+    let JournalLineRecord::LineAdded {
+        test,
+        what,
+        name,
+        step,
+        words,
+        ..
+    } = line
+    else {
+        return None;
+    };
+    let line = LadderLineRecord {
+        what,
+        name,
+        step,
+        words,
+    };
+    Some(JournalRecordEnum::LineAdded {
+        test: TestIdValueObject::from_text(&test)?,
+        line: line.into(),
+    })
 }
 
 fn key_line(test: &TestIdValueObject, key: &KeyEventValueObject) -> JournalLineRecord {

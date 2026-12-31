@@ -29,6 +29,16 @@ impl From<PracticeKindRecord> for PracticeKindEnum {
     }
 }
 
+pub(crate) fn recorded_kind(kind: PracticeKindEnum) -> PracticeKindRecord {
+    match kind {
+        PracticeKindEnum::Letters => PracticeKindRecord::Letters,
+        PracticeKindEnum::Combinations => PracticeKindRecord::Combinations,
+        PracticeKindEnum::Words => PracticeKindRecord::Words,
+        PracticeKindEnum::Numbers => PracticeKindRecord::Numbers,
+        PracticeKindEnum::Symbols => PracticeKindRecord::Symbols,
+    }
+}
+
 /// Who picked what was trained, unless it was the user.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -61,13 +71,7 @@ pub(crate) struct PracticeRecord {
 impl From<&PracticeChoiceValueObject> for PracticeRecord {
     fn from(choice: &PracticeChoiceValueObject) -> Self {
         Self {
-            what: match choice.kind() {
-                PracticeKindEnum::Letters => PracticeKindRecord::Letters,
-                PracticeKindEnum::Combinations => PracticeKindRecord::Combinations,
-                PracticeKindEnum::Words => PracticeKindRecord::Words,
-                PracticeKindEnum::Numbers => PracticeKindRecord::Numbers,
-                PracticeKindEnum::Symbols => PracticeKindRecord::Symbols,
-            },
+            what: recorded_kind(choice.kind()),
             group: choice.group().to_owned(),
             chosen: choice.chosen().to_vec(),
             capitals: choice.capitals(),

@@ -5,6 +5,9 @@ use utoipa::ToSchema;
 
 use super::practice_request::{PracticeRequest, choice};
 use super::start_timed_test_request::REFUSED_LENGTH;
+use crate::adapters::primary::ladder::http::ladder_start_request::{LadderStartRequest, steps};
+use crate::core::domain::ladder::ladder_start_value_object::LadderStartValueObject;
+use crate::core::domain::practice::practice_choice_value_object::PracticeChoiceValueObject;
 use crate::core::domain::start_time_value_object::StartTimeValueObject;
 use crate::core::domain::test_length_value_object::TestLengthValueObject;
 use crate::core::domain::test_start_value_object::TestStartValueObject;
@@ -25,6 +28,9 @@ pub(crate) struct StartedTestRequest {
     pub(crate) started_at: String,
     /// What is trained; left out for a normal test.
     pub(crate) practice: Option<PracticeRequest>,
+    /// The mistakes and lines of practice of mistakes, instead of `practice`; `words` are the words
+    /// of these lines.
+    pub(crate) steps: Option<LadderStartRequest>,
 }
 
 impl TryFrom<StartedTestRequest> for TestStartValueObject {
@@ -34,14 +40,34 @@ impl TryFrom<StartedTestRequest> for TestStartValueObject {
         if request.words.is_empty() {
             return Err("words holds the words of the test".to_owned());
         }
+        let (practice, steps) = trained(request.practice, request.steps, &request.words)?;
         let (length, started_at) = length_and_time(request.seconds, &request.started_at)?;
         Ok(Self {
             length,
             started_at,
             words: TestWordsValueObject::new(request.words),
-            practice: choice(request.practice)?,
+            practice,
+            steps,
         })
     }
+}
+
+/// What practice trains: a choice or mistakes by steps, never both; a normal test has neither.
+fn trained(
+    practice: Option<PracticeRequest>,
+    by_steps: Option<LadderStartRequest>,
+    words: &[String],
+) -> Result<
+    (
+        Option<PracticeChoiceValueObject>,
+        Option<LadderStartValueObject>,
+    ),
+    String,
+> {
+    if practice.is_some() && by_steps.is_some() {
+        return Err("a test has either practice or steps".to_owned());
+    }
+    Ok((choice(practice)?, steps(by_steps, words)?))
 }
 
 fn length_and_time(

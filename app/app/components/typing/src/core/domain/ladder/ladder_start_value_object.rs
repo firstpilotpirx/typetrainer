@@ -1,0 +1,24 @@
+//! What practice by steps trains.
+
+use super::ladder_line_value_object::LadderLineValueObject;
+use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
+
+/// Every picked mistake in the order of the turns, and the lines made so far.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LadderStartValueObject {
+    pub spots: Vec<SpotKeyValueObject>,
+    pub lines: Vec<LadderLineValueObject>,
+}
+
+impl LadderStartValueObject {
+    /// The text: the words of every line.
+    #[must_use]
+    pub fn words(&self) -> Vec<String> {
+        let lines = self.lines.iter();
+        lines.flat_map(|line| line.words.clone()).collect()
+    }
+}
+
+#[cfg(test)]
+#[path = "ladder_start_value_object_test.rs"]
+mod ladder_start_value_object_test;

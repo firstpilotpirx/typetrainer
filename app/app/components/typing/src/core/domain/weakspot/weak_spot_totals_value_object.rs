@@ -1,6 +1,7 @@
 //! The weak spots over all tests.
 
-use std::collections::HashMap;
+use std::cmp::Reverse;
+use std::collections::{BTreeMap, HashMap};
 
 use super::keyboard_letters_domain_service::KeyboardLettersDomainService;
 use super::mixed_up_pair_value_object::MixedUpPairValueObject;
@@ -80,11 +81,37 @@ impl WeakSpotTotalsValueObject {
         WeakSpotPolicy::mistyped(&self.of(|key| self.trains(group, key)))
     }
 
+    /// The worst mistakes of a kind, whatever their group.
+    pub(crate) fn mistakes_of(&self, kind: PracticeKindEnum) -> SpotListValueObject {
+        WeakSpotPolicy::mistyped(&self.of(|key| key.kind == kind && self.has_word(key)))
+    }
+
+    /// The letters, digits or symbols that were typed for this one or the other way round, the
+    /// most frequent first.
+    pub(crate) fn mixed_up_with(&self, letter: char) -> Vec<char> {
+        let mut others: BTreeMap<char, u32> = BTreeMap::new();
+        for (&(expected, typed), times) in &self.mixed_up {
+            let pair = [expected, typed].map(|held| held.to_lowercase().next().unwrap_or(held));
+            match pair {
+                [one, other] | [other, one] if one == letter && other != letter => {
+                    *others.entry(other).or_default() += times;
+                }
+                _ => {}
+            }
+        }
+        let mut ranked: Vec<(char, u32)> = others.into_iter().collect();
+        ranked.sort_by_key(|&(_, times)| Reverse(times));
+        ranked.into_iter().map(|(other, _)| other).collect()
+    }
+
     /// Whether practice of the group can train the spot.
     fn trains(&self, group: &PracticeGroupValueObject, key: &SpotKeyValueObject) -> bool {
-        let has_word =
-            key.kind != PracticeKindEnum::Letters || self.vocabulary.has_letter(&key.name);
-        has_word && key.kind == group.kind() && group.takes(&key.name)
+        key.kind == group.kind() && group.takes(&key.name) && self.has_word(key)
+    }
+
+    /// Whether a letter is in a word; every other spot is.
+    fn has_word(&self, key: &SpotKeyValueObject) -> bool {
+        key.kind != PracticeKindEnum::Letters || self.vocabulary.has_letter(&key.name)
     }
 
     fn of(

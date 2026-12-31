@@ -94,7 +94,7 @@ fn ordinary(
 }
 
 /// The items that do not match, or all when every one does.
-fn without(items: &[String], matches: impl Fn(&String) -> bool) -> Vec<String> {
+pub(crate) fn without(items: &[String], matches: impl Fn(&String) -> bool) -> Vec<String> {
     let rest: Vec<String> = items
         .iter()
         .filter(|item| !matches(item))
@@ -107,7 +107,12 @@ fn without(items: &[String], matches: impl Fn(&String) -> bool) -> Vec<String> {
     }
 }
 
-fn rounds(words: &[String], count: usize, order: &mut RandomOrderDomainService) -> Vec<String> {
+/// So many of the words, in random rounds.
+pub(crate) fn rounds(
+    words: &[String],
+    count: usize,
+    order: &mut RandomOrderDomainService,
+) -> Vec<String> {
     let mut text = Vec::with_capacity(count);
     fill(&mut text, words, count, order);
     text

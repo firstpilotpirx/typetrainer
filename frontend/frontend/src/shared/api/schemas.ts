@@ -3,9 +3,59 @@
  * Do not edit manually.
  * typetrainer
  * The calls between the page and the program of the touch-typing trainer.
- * OpenAPI spec version: 0.7.0
+ * OpenAPI spec version: 0.8.0
  */
 import * as zod from 'zod/mini';
+
+export const addLineRequestHaveMin = 0;
+
+
+
+export const AddLineRequest = /*#__PURE__*/ zod.strictObject({
+  "have": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(addLineRequestHaveMin)).check(/*#__PURE__*/ zod.describe('How many lines the page holds. The same number gives the same line.'))
+}).check(/*#__PURE__*/ zod.describe('The question for the line after those the page holds.'));
+
+export type AddLineRequest = zod.input<typeof AddLineRequest>;
+export type AddLineRequestOutput = zod.output<typeof AddLineRequest>;
+
+export const LadderStepResponse = /*#__PURE__*/ zod.enum(['keys', 'combinations', 'words', 'mixed']).check(/*#__PURE__*/ zod.describe('The step of a line, from single keys to words mixed with others.'));
+
+export type LadderStepResponse = zod.input<typeof LadderStepResponse>;
+export type LadderStepResponseOutput = zod.output<typeof LadderStepResponse>;
+
+export const PracticeKindResponse = /*#__PURE__*/ zod.enum(['letters', 'combinations', 'words', 'numbers', 'symbols']).check(/*#__PURE__*/ zod.describe('The kind of practice that trains the spot.'));
+
+export type PracticeKindResponse = zod.input<typeof PracticeKindResponse>;
+export type PracticeKindResponseOutput = zod.output<typeof PracticeKindResponse>;
+
+export const ladderLineResponseNameMin = 1;
+
+export const ladderLineResponseWordsMin = 1;
+
+
+
+export const LadderLineResponse = /*#__PURE__*/ zod.strictObject({
+  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(ladderLineResponseNameMin)).check(/*#__PURE__*/ zod.describe('The mistake it trains.')),
+  "step": LadderStepResponse,
+  "what": PracticeKindResponse,
+  "words": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.minLength(ladderLineResponseWordsMin)).check(/*#__PURE__*/ zod.describe('The text, word by word.'))
+}).check(/*#__PURE__*/ zod.describe('A line of the text and what it trains.'));
+
+export type LadderLineResponse = zod.input<typeof LadderLineResponse>;
+export type LadderLineResponseOutput = zod.output<typeof LadderLineResponse>;
+
+export const addLineResponseLastRightMin = 0;
+export const addLineResponseLastRightMax = 100000;
+
+
+
+export const AddLineResponse = /*#__PURE__*/ zod.strictObject({
+  "last_right": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(addLineResponseLastRightMin)).check(/*#__PURE__*/ zod.lte(addLineResponseLastRightMax))).check(/*#__PURE__*/ zod.describe('The share of right letters in the last finished line, in thousandths of a percent; left out\nwhile no line is finished.')),
+  "line": LadderLineResponse
+}).check(/*#__PURE__*/ zod.describe('The next line of a practice.'));
+
+export type AddLineResponse = zod.input<typeof AddLineResponse>;
+export type AddLineResponseOutput = zod.output<typeof AddLineResponse>;
 
 export const KeyboardRequest = /*#__PURE__*/ zod.enum(['standard', 'dactyl_3x5', 'dactyl_3x6', 'dactyl_4x6']).check(/*#__PURE__*/ zod.describe('The shape of the keyboard; a Dactyl is split and named by its rows and columns.'));
 
@@ -68,11 +118,6 @@ export const FinishTestRequest = /*#__PURE__*/ zod.strictObject({
 
 export type FinishTestRequest = zod.input<typeof FinishTestRequest>;
 export type FinishTestRequestOutput = zod.output<typeof FinishTestRequest>;
-
-export const PracticeKindResponse = /*#__PURE__*/ zod.enum(['letters', 'combinations', 'words', 'numbers', 'symbols']).check(/*#__PURE__*/ zod.describe('The kind of practice that trains the spot.'));
-
-export type PracticeKindResponse = zod.input<typeof PracticeKindResponse>;
-export type PracticeKindResponseOutput = zod.output<typeof PracticeKindResponse>;
 
 export const weakSpotResponseDelayMsMin = 0;
 
@@ -157,10 +202,115 @@ export const KeyboardResponse = /*#__PURE__*/ zod.enum(['standard', 'dactyl_3x5'
 export type KeyboardResponse = zod.input<typeof KeyboardResponse>;
 export type KeyboardResponseOutput = zod.output<typeof KeyboardResponse>;
 
+export const LadderStepRequest = /*#__PURE__*/ zod.enum(['keys', 'combinations', 'words', 'mixed']).check(/*#__PURE__*/ zod.describe('The step of a line the trainer gave.'));
+
+export type LadderStepRequest = zod.input<typeof LadderStepRequest>;
+export type LadderStepRequestOutput = zod.output<typeof LadderStepRequest>;
+
+export const PracticeKindRequest = /*#__PURE__*/ zod.enum(['letters', 'combinations', 'words', 'numbers', 'symbols']).check(/*#__PURE__*/ zod.describe('What can be trained.'));
+
+export type PracticeKindRequest = zod.input<typeof PracticeKindRequest>;
+export type PracticeKindRequestOutput = zod.output<typeof PracticeKindRequest>;
+
+export const ladderLineRequestNameMin = 1;
+
+export const ladderLineRequestWordsMin = 1;
+
+
+
+export const LadderLineRequest = /*#__PURE__*/ zod.strictObject({
+  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(ladderLineRequestNameMin)).check(/*#__PURE__*/ zod.describe('The mistake it trains.')),
+  "step": LadderStepRequest,
+  "what": PracticeKindRequest,
+  "words": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.minLength(ladderLineRequestWordsMin)).check(/*#__PURE__*/ zod.describe('The text, word by word.'))
+}).check(/*#__PURE__*/ zod.describe('A line the trainer gave.'));
+
+export type LadderLineRequest = zod.input<typeof LadderLineRequest>;
+export type LadderLineRequestOutput = zod.output<typeof LadderLineRequest>;
+
+export const ladderSpotRequestNameMin = 1;
+
+
+
+export const LadderSpotRequest = /*#__PURE__*/ zod.strictObject({
+  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(ladderSpotRequestNameMin)).check(/*#__PURE__*/ zod.describe('The letter, combination, word, digit or symbol itself.')),
+  "what": PracticeKindRequest
+}).check(/*#__PURE__*/ zod.describe('A mistake to train.'));
+
+export type LadderSpotRequest = zod.input<typeof LadderSpotRequest>;
+export type LadderSpotRequestOutput = zod.output<typeof LadderSpotRequest>;
+
+export const ladderSpotResponseNameMin = 1;
+
+
+
+export const LadderSpotResponse = /*#__PURE__*/ zod.strictObject({
+  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(ladderSpotResponseNameMin)).check(/*#__PURE__*/ zod.describe('The letter, combination, word, digit or symbol itself.')),
+  "what": PracticeKindResponse
+}).check(/*#__PURE__*/ zod.describe('A mistake that is trained.'));
+
+export type LadderSpotResponse = zod.input<typeof LadderSpotResponse>;
+export type LadderSpotResponseOutput = zod.output<typeof LadderSpotResponse>;
+
+export const ladderStartRequestLinesMin = 1;
+
+export const ladderStartRequestSpotsMin = 1;
+
+
+
+export const LadderStartRequest = /*#__PURE__*/ zod.strictObject({
+  "lines": /*#__PURE__*/ zod.array(LadderLineRequest).check(/*#__PURE__*/ zod.minLength(ladderStartRequestLinesMin)),
+  "spots": /*#__PURE__*/ zod.array(LadderSpotRequest).check(/*#__PURE__*/ zod.minLength(ladderStartRequestSpotsMin)).check(/*#__PURE__*/ zod.describe('Every trained mistake in the order of the turns.'))
+}).check(/*#__PURE__*/ zod.describe('The mistakes and the lines the trainer gave.'));
+
+export type LadderStartRequest = zod.input<typeof LadderStartRequest>;
+export type LadderStartRequestOutput = zod.output<typeof LadderStartRequest>;
+
 export const LayoutResponse = /*#__PURE__*/ zod.enum(['qwerty', 'colemak', 'colemak_dh']).check(/*#__PURE__*/ zod.describe('The places of the letters.'));
 
 export type LayoutResponse = zod.input<typeof LayoutResponse>;
 export type LayoutResponseOutput = zod.output<typeof LayoutResponse>;
+
+export const mistakeResponseNameMin = 1;
+
+export const mistakeResponseRightMin = 0;
+export const mistakeResponseRightMax = 100000;
+
+
+
+export const MistakeResponse = /*#__PURE__*/ zod.strictObject({
+  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(mistakeResponseNameMin)).check(/*#__PURE__*/ zod.describe('The letter, combination, word, digit or symbol itself.')),
+  "right": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(mistakeResponseRightMin)).check(/*#__PURE__*/ zod.lte(mistakeResponseRightMax)).check(/*#__PURE__*/ zod.describe('The share of right ones in thousandths of a percent.')),
+  "what": PracticeKindResponse
+}).check(/*#__PURE__*/ zod.describe('A mistake practice would train.'));
+
+export type MistakeResponse = zod.input<typeof MistakeResponse>;
+export type MistakeResponseOutput = zod.output<typeof MistakeResponse>;
+
+export const MistakeListResponse = /*#__PURE__*/ zod.strictObject({
+  "mistakes": /*#__PURE__*/ zod.array(MistakeResponse).check(/*#__PURE__*/ zod.describe('By kind, the worst first; only a list in the state `found` has any.')),
+  "state": SpotListStateResponse
+}).check(/*#__PURE__*/ zod.describe('The mistakes in the order to show.'));
+
+export type MistakeListResponse = zod.input<typeof MistakeListResponse>;
+export type MistakeListResponseOutput = zod.output<typeof MistakeListResponse>;
+
+export const MistakePracticeResponse = /*#__PURE__*/ zod.strictObject({
+  "all": MistakeListResponse.check(/*#__PURE__*/ zod.describe('Letters, combinations and words together.')),
+  "combinations": MistakeListResponse,
+  "letters": MistakeListResponse,
+  "numbers": MistakeListResponse,
+  "symbols": MistakeListResponse,
+  "words": MistakeListResponse
+}).check(/*#__PURE__*/ zod.describe('The mistakes of every choice.'));
+
+export type MistakePracticeResponse = zod.input<typeof MistakePracticeResponse>;
+export type MistakePracticeResponseOutput = zod.output<typeof MistakePracticeResponse>;
+
+export const MistakeWishRequest = /*#__PURE__*/ zod.enum(['all', 'letters', 'combinations', 'words', 'numbers', 'symbols']).check(/*#__PURE__*/ zod.describe('Whose worst mistakes are trained: of letters, combinations and words together, or of one kind.'));
+
+export type MistakeWishRequest = zod.input<typeof MistakeWishRequest>;
+export type MistakeWishRequestOutput = zod.output<typeof MistakeWishRequest>;
 
 export const MistakesResponse = /*#__PURE__*/ zod.strictObject({
   "combinations": /*#__PURE__*/ zod.array(GroupMistakesResponse),
@@ -212,11 +362,6 @@ export const PracticeGroupResponse = /*#__PURE__*/ zod.strictObject({
 
 export type PracticeGroupResponse = zod.input<typeof PracticeGroupResponse>;
 export type PracticeGroupResponseOutput = zod.output<typeof PracticeGroupResponse>;
-
-export const PracticeKindRequest = /*#__PURE__*/ zod.enum(['letters', 'combinations', 'words', 'numbers', 'symbols']).check(/*#__PURE__*/ zod.describe('What can be trained.'));
-
-export type PracticeKindRequest = zod.input<typeof PracticeKindRequest>;
-export type PracticeKindRequestOutput = zod.output<typeof PracticeKindRequest>;
 
 export const PracticeWayRequest = /*#__PURE__*/ zod.enum(['random', 'mistakes']).check(/*#__PURE__*/ zod.describe('Who picks what is trained: the user or the user\'s mistakes.'));
 
@@ -282,6 +427,7 @@ export const StartedTestRequest = /*#__PURE__*/ zod.strictObject({
   "practice": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.union([PracticeRequest.check(/*#__PURE__*/ zod.describe('What is trained; left out for a normal test.')),/*#__PURE__*/ zod.null()])),
   "seconds": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(startedTestRequestSecondsMin)).check(/*#__PURE__*/ zod.lte(startedTestRequestSecondsMax)).check(/*#__PURE__*/ zod.describe('How long the test lasts: 10 to 300.')),
   "started_at": /*#__PURE__*/ zod.iso.datetime({"offset":true}).check(/*#__PURE__*/ zod.describe('The date and time of the first letter with the offset of the time zone.')),
+  "steps": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.union([LadderStartRequest.check(/*#__PURE__*/ zod.describe('The mistakes and lines of practice of mistakes, instead of `practice`; `words` are the words\nof these lines.')),/*#__PURE__*/ zod.null()])),
   "words": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.minLength(startedTestRequestWordsMin)).check(/*#__PURE__*/ zod.describe('The text, word by word.'))
 }).check(/*#__PURE__*/ zod.describe('What the trainer needs to know of a test it may have forgotten.'));
 
@@ -310,6 +456,28 @@ export const SpeedPointResponse = /*#__PURE__*/ zod.strictObject({
 export type SpeedPointResponse = zod.input<typeof SpeedPointResponse>;
 export type SpeedPointResponseOutput = zod.output<typeof SpeedPointResponse>;
 
+export const trainedMistakeResponseFirstRightMin = 0;
+export const trainedMistakeResponseFirstRightMax = 100000;
+
+export const trainedMistakeResponseLastRightMin = 0;
+export const trainedMistakeResponseLastRightMax = 100000;
+
+export const trainedMistakeResponseNameMin = 1;
+
+
+
+export const TrainedMistakeResponse = /*#__PURE__*/ zod.strictObject({
+  "first_right": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(trainedMistakeResponseFirstRightMin)).check(/*#__PURE__*/ zod.lte(trainedMistakeResponseFirstRightMax)).check(/*#__PURE__*/ zod.describe('The share of right letters in its first line, in thousandths of a percent.')),
+  "last_right": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(trainedMistakeResponseLastRightMin)).check(/*#__PURE__*/ zod.lte(trainedMistakeResponseLastRightMax)).check(/*#__PURE__*/ zod.describe('The same for its last line, or for the line it passed with.')),
+  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(trainedMistakeResponseNameMin)).check(/*#__PURE__*/ zod.describe('The letter, combination, word, digit or symbol itself.')),
+  "passed": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Whether it passed all steps.')),
+  "step": LadderStepResponse.check(/*#__PURE__*/ zod.describe('The step it is at.')),
+  "what": PracticeKindResponse
+}).check(/*#__PURE__*/ zod.describe('A trained mistake with at least one finished line.'));
+
+export type TrainedMistakeResponse = zod.input<typeof TrainedMistakeResponse>;
+export type TrainedMistakeResponseOutput = zod.output<typeof TrainedMistakeResponse>;
+
 export const resultsResponseAccuracyMin = 0;
 export const resultsResponseAccuracyMax = 100;
 
@@ -324,7 +492,8 @@ export const ResultsResponse = /*#__PURE__*/ zod.strictObject({
   "accuracy": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(resultsResponseAccuracyMin)).check(/*#__PURE__*/ zod.lte(resultsResponseAccuracyMax)).check(/*#__PURE__*/ zod.describe('Percent of the letter presses that were right.')),
   "consistency": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(resultsResponseConsistencyMin)).check(/*#__PURE__*/ zod.lte(resultsResponseConsistencyMax)).check(/*#__PURE__*/ zod.describe('Percent; 100 for an even speed.')),
   "speed": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(resultsResponseSpeedMin)).check(/*#__PURE__*/ zod.describe('Words per minute.')),
-  "speed_by_time": /*#__PURE__*/ zod.array(SpeedPointResponse).check(/*#__PURE__*/ zod.describe('The speed during the test, a point per 5 seconds.'))
+  "speed_by_time": /*#__PURE__*/ zod.array(SpeedPointResponse).check(/*#__PURE__*/ zod.describe('The speed during the test, a point per 5 seconds.')),
+  "trained": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.array(TrainedMistakeResponse)).check(/*#__PURE__*/ zod.describe('How far every mistake came in practice of mistakes; no other test has them.'))
 }).check(/*#__PURE__*/ zod.describe('How the user typed one test.'));
 
 export type ResultsResponse = zod.input<typeof ResultsResponse>;
@@ -373,6 +542,42 @@ export const SpotTableResponse = /*#__PURE__*/ zod.strictObject({
 
 export type SpotTableResponse = zod.input<typeof SpotTableResponse>;
 export type SpotTableResponseOutput = zod.output<typeof SpotTableResponse>;
+
+export const startMistakePracticeRequestSecondsMin = 10;
+export const startMistakePracticeRequestSecondsMax = 300;
+
+export const startMistakePracticeRequestSpotsMin = 1;
+
+
+
+export const StartMistakePracticeRequest = /*#__PURE__*/ zod.strictObject({
+  "of": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.union([MistakeWishRequest.check(/*#__PURE__*/ zod.describe('The trainer picks the worst mistakes of this choice.')),/*#__PURE__*/ zod.null()])),
+  "seconds": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(startMistakePracticeRequestSecondsMin)).check(/*#__PURE__*/ zod.lte(startMistakePracticeRequestSecondsMax)).check(/*#__PURE__*/ zod.describe('How long the practice lasts: 10 to 300.')),
+  "spots": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.array(LadderSpotRequest).check(/*#__PURE__*/ zod.minLength(startMistakePracticeRequestSpotsMin))).check(/*#__PURE__*/ zod.describe('The mistakes to train, each once.'))
+}).check(/*#__PURE__*/ zod.describe('The wish for practice of mistakes: exactly one of `of` and `spots`.'));
+
+export type StartMistakePracticeRequest = zod.input<typeof StartMistakePracticeRequest>;
+export type StartMistakePracticeRequestOutput = zod.output<typeof StartMistakePracticeRequest>;
+
+export const startMistakePracticeResponseIdRegExp = new RegExp('^[0-9a-f]{32}$');
+export const startMistakePracticeResponseLinesMin = 1;
+
+export const startMistakePracticeResponseSecondsMin = 10;
+export const startMistakePracticeResponseSecondsMax = 300;
+
+export const startMistakePracticeResponseSpotsMin = 1;
+
+
+
+export const StartMistakePracticeResponse = /*#__PURE__*/ zod.strictObject({
+  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.regex(startMistakePracticeResponseIdRegExp)).check(/*#__PURE__*/ zod.describe('32 hexadecimal digits.')),
+  "lines": /*#__PURE__*/ zod.array(LadderLineResponse).check(/*#__PURE__*/ zod.minLength(startMistakePracticeResponseLinesMin)).check(/*#__PURE__*/ zod.describe('The first 3 lines.')),
+  "seconds": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(startMistakePracticeResponseSecondsMin)).check(/*#__PURE__*/ zod.lte(startMistakePracticeResponseSecondsMax)).check(/*#__PURE__*/ zod.describe('How long the practice lasts: 10 to 300.')),
+  "spots": /*#__PURE__*/ zod.array(LadderSpotResponse).check(/*#__PURE__*/ zod.minLength(startMistakePracticeResponseSpotsMin)).check(/*#__PURE__*/ zod.describe('Every trained mistake in the order of the turns.'))
+}).check(/*#__PURE__*/ zod.describe('A new practice of mistakes.'));
+
+export type StartMistakePracticeResponse = zod.input<typeof StartMistakePracticeResponse>;
+export type StartMistakePracticeResponseOutput = zod.output<typeof StartMistakePracticeResponse>;
 
 export const startTestRequestSecondsMin = 60;
 export const startTestRequestSecondsMax = 120;
@@ -481,6 +686,31 @@ export const WeakSpotReportResponse = /*#__PURE__*/ zod.strictObject({
 
 export type WeakSpotReportResponse = zod.input<typeof WeakSpotReportResponse>;
 export type WeakSpotReportResponseOutput = zod.output<typeof WeakSpotReportResponse>;
+/**
+ * Gives the mistakes practice by steps would train now, for all kinds together and for each kind.
+ * @summary Show what practice of mistakes trains
+ */
+export const ShowMistakePracticeResponse = MistakePracticeResponse
+
+export type ShowMistakePracticeResponse = zod.input<typeof ShowMistakePracticeResponse>;
+export type ShowMistakePracticeResponseOutput = zod.output<typeof ShowMistakePracticeResponse>;
+
+
+/**
+ * Gives practice by steps of the worst mistakes or of the named ones; it leaves no trace until it is typed.
+ * @summary Start practice of mistakes
+ */
+export const StartMistakePracticeBody = StartMistakePracticeRequest
+
+export type StartMistakePracticeBody = zod.input<typeof StartMistakePracticeBody>;
+export type StartMistakePracticeBodyOutput = zod.output<typeof StartMistakePracticeBody>;
+
+export const StartMistakePracticeResponseSchema = StartMistakePracticeResponse
+
+export type StartMistakePracticeResponseSchema = zod.input<typeof StartMistakePracticeResponseSchema>;
+export type StartMistakePracticeResponseSchemaOutput = zod.output<typeof StartMistakePracticeResponseSchema>;
+
+
 /**
  * Gives the choices the trainer keeps for the page; without any choice a line ends with a space and the keyboard is a standard one with QWERTY.
  * @summary Show the choices made on the page
@@ -637,6 +867,31 @@ export const RecordKeysResponse = /*#__PURE__*/ zod.void()
 
 export type RecordKeysResponse = zod.input<typeof RecordKeysResponse>;
 export type RecordKeysResponseOutput = zod.output<typeof RecordKeysResponse>;
+
+
+/**
+ * Gives the next line of practice of mistakes by how the last one was typed. The same question gives the same line.
+ * @summary Get the next line
+ */
+export const addLinePathIdRegExp = new RegExp('^[0-9a-f]{32}$');
+
+
+export const AddLineParams = /*#__PURE__*/ zod.strictObject({
+  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.regex(addLinePathIdRegExp)).check(/*#__PURE__*/ zod.describe('The id of the test'))
+})
+
+export type AddLineParams = zod.input<typeof AddLineParams>;
+export type AddLineParamsOutput = zod.output<typeof AddLineParams>;
+
+export const AddLineBody = AddLineRequest
+
+export type AddLineBody = zod.input<typeof AddLineBody>;
+export type AddLineBodyOutput = zod.output<typeof AddLineBody>;
+
+export const AddLineResponseSchema = AddLineResponse
+
+export type AddLineResponseSchema = zod.input<typeof AddLineResponseSchema>;
+export type AddLineResponseSchemaOutput = zod.output<typeof AddLineResponseSchema>;
 
 
 /**

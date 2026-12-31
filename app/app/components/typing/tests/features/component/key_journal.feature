@@ -73,3 +73,15 @@ Feature: Key journal
       When the report is shown
       Then Enter typed as a space is among the mixed up letters
       And Enter is not among the numbers and symbols
+
+  Rule: Lines of a growing text
+
+    Scenario: Recorded lines
+      Given the user typed four lines of practice of mistakes with a journal in a folder
+      When the practice ends
+      Then the journal names the mistake and the step of each line and holds the keys of all four
+
+    Scenario: Counted after a restart
+      Given a journal with a finished practice of mistakes
+      When the trainer is started again
+      Then its results, its trained mistakes and its samples are the same as before

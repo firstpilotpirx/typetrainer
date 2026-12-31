@@ -35,7 +35,7 @@ fn journal_bytes(world: &mut TypingWorld) -> Vec<u8> {
 }
 
 /// Every line that can be read, the oldest first.
-fn lines(world: &mut TypingWorld) -> Vec<Value> {
+pub(super) fn lines(world: &mut TypingWorld) -> Vec<Value> {
     let bytes = journal_bytes(world);
     let lines = bytes.split(|byte| *byte == b'\n');
     lines
@@ -44,7 +44,7 @@ fn lines(world: &mut TypingWorld) -> Vec<Value> {
 }
 
 /// The recorded keys of the present test, as the page sent them.
-fn recorded_keys(world: &mut TypingWorld) -> Vec<Value> {
+pub(super) fn recorded_keys(world: &mut TypingWorld) -> Vec<Value> {
     let mut keys = lines(world);
     keys.retain(|line| line["type"] == "key" && line["test"] == world.id.as_str());
     for key in &mut keys {

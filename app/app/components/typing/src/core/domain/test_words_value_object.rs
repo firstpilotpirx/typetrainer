@@ -10,6 +10,11 @@ impl TestWordsValueObject {
         Self(words)
     }
 
+    /// Puts more words at the end.
+    pub(crate) fn extend(&mut self, words: &[String]) {
+        self.0.extend_from_slice(words);
+    }
+
     #[must_use]
     pub fn words(&self) -> &[String] {
         &self.0

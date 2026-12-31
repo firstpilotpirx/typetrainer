@@ -2,7 +2,9 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::practice_record::PracticeRecord;
+use super::ladder_record::{LadderStartRecord, LadderStepRecord};
+use super::practice_record::{PracticeKindRecord, PracticeRecord};
+use crate::core::domain::test_end_enum::TestEndEnum;
 
 /// The version of the line format.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
@@ -48,6 +50,24 @@ pub(crate) enum TestEndRecord {
     Stopped,
 }
 
+impl From<TestEndEnum> for TestEndRecord {
+    fn from(ended: TestEndEnum) -> Self {
+        match ended {
+            TestEndEnum::Time => Self::Time,
+            TestEndEnum::Stopped => Self::Stopped,
+        }
+    }
+}
+
+impl From<TestEndRecord> for TestEndEnum {
+    fn from(ended: TestEndRecord) -> Self {
+        match ended {
+            TestEndRecord::Time => Self::Time,
+            TestEndRecord::Stopped => Self::Stopped,
+        }
+    }
+}
+
 /// A fact as it is written.
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
@@ -56,9 +76,12 @@ pub(crate) enum JournalLineRecord {
         v: VersionRecord,
         test: String,
         mode: ModeRecord,
-        /// Only for practice.
+        /// Only for practice of a choice.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         practice: Option<PracticeRecord>,
+        /// Only for practice by steps.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        steps: Option<LadderStartRecord>,
         seconds: u16,
         started_at: String,
         words: Vec<String>,
@@ -74,6 +97,14 @@ pub(crate) enum JournalLineRecord {
         word: u32,
         position: u32,
         correction: bool,
+    },
+    LineAdded {
+        v: VersionRecord,
+        test: String,
+        what: PracticeKindRecord,
+        name: String,
+        step: LadderStepRecord,
+        words: Vec<String>,
     },
     TestFinished {
         v: VersionRecord,

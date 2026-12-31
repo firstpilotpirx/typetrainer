@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, PracticePage, test, TypingPage, WeakSpotReport } from "./support";
+import { expect, PracticePage, StepsPage, test, TypingPage, WeakSpotReport } from "./support";
 
 /** Twelve times "their ": enough samples of its letters and combinations. */
 const TWELVE_WORDS = 72;
@@ -47,12 +47,12 @@ test("One spot of the report", async ({ page, trainer }) => {
 
   await expect(page.getByText("Practice: th", { exact: true })).toBeVisible();
   const typing = new TypingPage(page);
-  await expect(typing.timeLeft).toHaveText("1:00");
-  expect((await typing.letters()).slice(0, 6)).toBe("th th ");
+  await expect(typing.timeLeft).toHaveText("5:00");
+  expect(await new StepsPage(page).line()).toMatch(/^[th ]+$/);
   await typing.typeRight(3);
   await expect
     .poll(async () => (await trainer.journal()).findLast(({ type }) => type === "test_started"))
-    .toMatchObject({ mode: "practice", practice: { what: "combinations", chosen: ["th"], by: "mistakes" } });
+    .toMatchObject({ mode: "practice", steps: { spots: [{ what: "combinations", name: "th" }] } });
 });
 
 test("All listed spots", async ({ page }) => {
@@ -64,5 +64,5 @@ test("All listed spots", async ({ page }) => {
   await report.practiseAll.click();
 
   await expect(page.getByText(`Practice: ${listed.join(" ")}`, { exact: true })).toBeVisible();
-  await expect(new TypingPage(page).timeLeft).toHaveText("1:00");
+  await expect(new TypingPage(page).timeLeft).toHaveText("5:00");
 });

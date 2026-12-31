@@ -75,10 +75,9 @@ Say "the last 30 days", not "this month". With fewer than 5 tests say that it is
 3. Name a letter that is right but far slower than the others, such as 34 against about 55 words per minute, as slow.
    The worst rows are sorted by accuracy, so look for slow ones with `--rows 0`.
 4. Say where to train it. Practice is started by the user on the page: **Practice** in the menu, then
-   - letters: **Letters**, a click on each letter, **Start**;
-   - combinations: **Combinations**, their length, **My mistakes**, **Start**. The tiles of **Random** show
-     only the most frequent ones;
-   - words: **Words**, their length, **My mistakes**, **Start**.
+   - the worst mistakes: **My mistakes**, **All** or one kind such as **Combinations**, **Start**. The trainer picks them
+     and leads each from single keys to words; the page shows which ones before the start;
+   - letters of your list that are not among them: **Full practice**, **Letters**, a click on each letter, **Start**.
 5. **My mistakes** counts tests and practice together over all time, or only the last 3 days a spot was typed when these
    went worse, so its list and percents differ from `stats`. Say so when you send the user there.
 

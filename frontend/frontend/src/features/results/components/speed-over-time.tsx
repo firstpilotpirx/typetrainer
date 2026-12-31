@@ -7,16 +7,17 @@ const HALF_DIGIT = 4;
 const HALF_UNIT = 4.5;
 
 interface SpeedOverTimeProps {
+  readonly title: string;
   readonly points: readonly SpeedPointResponse[];
 }
 
 /** How the speed changed during the test. */
-export function SpeedOverTime({ points }: SpeedOverTimeProps) {
+export function SpeedOverTime({ title, points }: SpeedOverTimeProps) {
   return (
     <figure className="flex flex-col gap-2">
-      <figcaption className="font-semibold">Speed during the test</figcaption>
+      <figcaption className="font-semibold">{title}</figcaption>
       <LineChart
-        label="Speed during the test"
+        label={title}
         unit="wpm"
         {...SIZE}
         points={points.map(({ second, speed }) => ({
