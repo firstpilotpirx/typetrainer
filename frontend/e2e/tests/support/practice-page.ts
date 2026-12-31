@@ -32,6 +32,13 @@ export class PracticePage {
     return this.page.getByRole("button", { name, exact: true });
   }
 
+  /** The kind, its group and one single item are still chosen. */
+  async expectChosen(kind: string, group: string, item: string): Promise<void> {
+    await expect(this.page.getByRole("radio", { name: kind })).toBeChecked();
+    await expect(this.page.getByRole("radio", { name: group })).toBeChecked();
+    await expect(this.item(item)).toHaveAttribute("aria-pressed", "true");
+  }
+
   /** Starts the practice and waits for its text. */
   async start(): Promise<void> {
     await this.startButton.click();

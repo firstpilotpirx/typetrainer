@@ -43,8 +43,8 @@ Needs: 2
 Files: `app/app/Cargo.toml`, `app/app/Cargo.lock`, `app/e2e/Cargo.lock`, `api/openapi.yaml`, `frontend/frontend/src/shared/api/schemas.ts`, `README.md`, `docs/product/requirements.md`, `skills/typetrainer/SKILL.md`
 Needs: 3
 
-- [ ] 4.1 Set the version 0.8.0 and generate the API description again; describe the two modes and the steps in `README.md` and `docs/product/requirements.md`, and in the skill where it names practice
-- [ ] 4.2 Run the released 0.7.0 on a made-up journal with practice by steps and write into the design what it does with these lines
-- [ ] 4.3 Commit the group
+- [x] 4.1 Set the version 0.8.0 and generate the API description again; describe the two modes and the steps in `README.md` and `docs/product/requirements.md`, and in the skill where it names practice
+- [x] 4.2 Run the released 0.7.0 on a made-up journal with practice by steps and write into the design what it does with these lines
+- [x] 4.3 Commit the group
 
 Manual checks by the user: none.

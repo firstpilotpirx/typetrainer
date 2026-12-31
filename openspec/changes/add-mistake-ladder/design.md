@@ -40,7 +40,19 @@ Only new calls and optional fields; nothing is removed, renamed or narrowed. The
 
 A line is `what`, `name`, `step` (`keys`, `combinations`, `words`, `mixed`) and `words`. The page sends the keys that wait before it asks for a line, so the program knows the finished one.
 
-The journal: `test_started` gets an optional `steps` with `spots`, every picked mistake in the order of the turns, and `lines` (mode `practice`, without `practice`); a new line `line_added` holds `test`, `what`, `name`, `step` and `words`. The text of a test is the words of its start and of the lines added, in this order. An older version of the trainer skips lines it does not know, so it does not see such practice; the applier checks what it does with the keys and the release notes say it.
+The journal: `test_started` gets an optional `steps` with `spots`, every picked mistake in the order of the turns, and `lines` (mode `practice`, without `practice`); a new line `line_added` holds `test`, `what`, `name`, `step` and `words`. The text of a test is the words of its start and of the lines added, in this order. An older version of the trainer skips lines it does not know, so it does not see such practice; § Older version says what the released 0.7.0 does with it.
+
+### Older version
+
+The released 0.7.0 was run on a made-up journal with one normal test and one practice by steps of 5 added lines:
+
+| What | 0.7.0 |
+| --- | --- |
+| The start with `steps` and each `line_added` | skipped; a warning at every start and `stats` counts them ("6 lines of the journal cannot be read and are skipped") |
+| The keys and the end of such practice | left out: they belong to no test it knows; practice statistics and weak spots lack them, its results answer 404 |
+| Normal tests | counted as before |
+| The file | stays byte for byte; new tests are added after it |
+| 0.8.0 started again afterwards | sees the practice, its results and the test typed in 0.7.0 |
 
 ### Core
 

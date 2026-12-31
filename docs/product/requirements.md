@@ -13,9 +13,10 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
    numbers, or symbols; a whole group or single ones of it. Letters, combinations and symbols begin with a short
    isolated warm-up, then come real words that contain them. Capital letters can be turned on.
 5. **Weak-spot practice:** one button under the report trains the listed weak combinations; without any, the letters,
-   then the words, the symbols, the numbers. Any group of the chosen practice can also be trained by mistakes: the
-   program picks its up to 3 worst ones. After the warm-up half of the text holds them, the rest is ordinary words, or
-   ordinary numbers in practice of numbers.
+   then the words, the symbols, the numbers. My mistakes, the second mode of practice, trains the worst mistakes the
+   program picks: 2 letters, 2 combinations and 2 words, or 3 of one kind. Every mistake goes from keys over
+   combinations and words to mixed text; the mistakes take turns, and each typed line decides the next step of its
+   mistake. The results show how far every mistake came.
 6. **Enter at the end of a line:** a switch under the text, off at first, for tests and practice: the last place of each
    line needs Enter instead of the space. Enter counts like that space, can be among the confusion pairs and is no weak
    spot. The choice is kept for the next start.
@@ -52,6 +53,8 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 - A spot is weak when less than 95 % of its samples are right, over all of them or over the last 3 days it was typed, or
   when it takes at least one and a half times the average time of its kind; mistakes come before slowness.
 - A spot weak by mistakes is learned when at least 98 % of enough samples of the last 3 days it was typed are right.
+- In practice of mistakes the share of a line is the share of its places right at the first try: at least 96 % opens the
+  next step, under 90 % leads one step back.
 - Weak spots are counted from normal tests and practice alike.
 - Progress uses normal tests only; practice statistics are kept apart, since practice is harder.
 - The transition from the previous letter is counted, not only the letter.

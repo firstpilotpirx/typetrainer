@@ -34,9 +34,7 @@ test("Two modes", async ({ page }) => {
   await practice.choose("Full practice");
 
   await expect(steps.kinds).toHaveCount(0);
-  await expect(page.getByRole("radio", { name: "Combinations" })).toBeChecked();
-  await expect(page.getByRole("radio", { name: "3 letters" })).toBeChecked();
-  await expect(practice.item("ing")).toHaveAttribute("aria-pressed", "true");
+  await practice.expectChosen("Combinations", "3 letters", "ing");
 });
 
 test("Line typed well", async ({ page, trainer }) => {

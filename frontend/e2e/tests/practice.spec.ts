@@ -56,9 +56,7 @@ test("Back to the choice", async ({ page }) => {
   await practice.openAgain();
 
   await expect(typing.figure("Speed")).toHaveCount(0);
-  await expect(page.getByRole("radio", { name: "Combinations" })).toBeChecked();
-  await expect(page.getByRole("radio", { name: "3 letters" })).toBeChecked();
-  await expect(practice.item("ing")).toHaveAttribute("aria-pressed", "true");
+  await practice.expectChosen("Combinations", "3 letters", "ing");
 });
 
 test("Brackets", async ({ page }) => {
