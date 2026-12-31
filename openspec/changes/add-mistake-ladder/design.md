@@ -104,28 +104,28 @@ The scenarios of the other changed requirements keep their tests:
 
 | Capability | Scenario | Level |
 | --- | --- | --- |
-| `practice` | New practice text | slice, as before |
-| `practice` | Back to the choice | slice, as before |
-| `practice` | Practice leaves tests alone | slice, as before |
-| `practice` | Combinations of a group | slice, as before |
-| `practice` | Numbers of the left hand | slice, as before |
-| `practice` | Brackets | slice, as before |
-| `practice` | Capitals on | slice, as before |
-| `practice` | Small letter for a capital one | slice, as before |
-| `practice` | No capitals for numbers and symbols | slice, as before |
-| `weak-spots` | Report after a test | slice, Vitest, as before |
-| `weak-spots` | Report after a restart | slice, Vitest, as before |
-| `weak-spots` | Weak spots cannot be loaded | slice, Vitest, as before |
-| `keyboard-map` | Keyboard of a period | slice, Vitest, as before |
-| `keyboard-map` | Letter with too few samples | slice, Vitest, as before |
-| `keyboard-map` | Nothing to show yet | slice, Vitest, as before |
-| `keyboard-map` | Same share as the weak spot | slice, Vitest, as before |
-| `keyboard-map` | Keyboard of this test | slice, Vitest, as before |
-| `keyboard-map` | Practice from the keyboard | slice, Vitest, as before |
-| `key-journal` | Recorded practice | slice, component, as before |
-| `key-journal` | Journal of an older version | slice, component, as before |
-| `key-journal` | Recorded practice by mistakes | slice, component, as before |
-| `key-journal` | Trainer started again before practice is typed | slice, component, as before |
+| `practice` | New practice text | Playwright |
+| `practice` | Back to the choice | Playwright |
+| `practice` | Practice leaves tests alone | unit, slice |
+| `practice` | Combinations of a group | unit, slice |
+| `practice` | Numbers of the left hand | unit, slice |
+| `practice` | Brackets | unit, slice, Playwright |
+| `practice` | Capitals on | unit, slice |
+| `practice` | Small letter for a capital one | Vitest |
+| `practice` | No capitals for numbers and symbols | slice, Vitest |
+| `weak-spots` | Report after a test | Vitest, Playwright |
+| `weak-spots` | Report after a restart | component, real folder |
+| `weak-spots` | Weak spots cannot be loaded | Vitest |
+| `keyboard-map` | Keyboard of a period | Vitest, Playwright |
+| `keyboard-map` | Letter with too few samples | slice, Vitest |
+| `keyboard-map` | Nothing to show yet | slice, Vitest |
+| `keyboard-map` | Same share as the weak spot | unit, slice |
+| `keyboard-map` | Keyboard of this test | unit, slice, Vitest |
+| `keyboard-map` | Practice from the keyboard | Vitest, Playwright |
+| `key-journal` | Recorded practice | component, real folder |
+| `key-journal` | Journal of an older version | component, real folder |
+| `key-journal` | Recorded practice by mistakes | component, real folder |
+| `key-journal` | Trainer started again before practice is typed | component, real folder, Vitest |
 
 ## Interface mock
 

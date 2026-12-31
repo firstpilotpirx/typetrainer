@@ -29,9 +29,9 @@ Needs: 1
 Files: `frontend/`
 Needs: 2
 
-- [ ] 3.1 Red: Vitest for the typing session: "Lines ahead", "Trainer stops during practice", a line that ends with Enter, "Length of practice", "Practise again", results without weak spots and keyboard
+- [ ] 3.1 Red: Vitest for the typing session: "Lines ahead", "Trainer stops during practice", a line that ends with Enter, "Length of practice", "Practise again"
 - [ ] 3.2 Green: a text that grows, its calls and its own length
-- [ ] 3.3 Red: Vitest for the screens: "Two modes", "All kinds", "One kind", "No samples yet", "No mistakes now", "The next text follows new mistakes", "One spot of the report", "All listed spots", "Step on the screen", "Last line", "Passed and stopped"
+- [ ] 3.3 Red: Vitest for the screens: "Two modes", "All kinds", "One kind", "No samples yet", "No mistakes now", "The next text follows new mistakes", "One spot of the report", "All listed spots", "Step on the screen", "Last line", "Passed and stopped", results without weak spots and keyboard
 - [ ] 3.4 Green: the choice, the steps on the typing screen, the results
 - [ ] 3.5 Red: Playwright for "Line typed well", "Step on the screen", "Last line" and "Two modes" on the built program; the check of the page's width takes in the new screens
 - [ ] 3.6 Green: what the browser tests still miss
@@ -44,6 +44,7 @@ Files: `app/app/Cargo.toml`, `app/app/Cargo.lock`, `app/e2e/Cargo.lock`, `api/op
 Needs: 3
 
 - [ ] 4.1 Set the version 0.8.0 and generate the API description again; describe the two modes and the steps in `README.md` and `docs/product/requirements.md`, and in the skill where it names practice
-- [ ] 4.2 Commit the group
+- [ ] 4.2 Run the released 0.7.0 on a made-up journal with practice by steps and write into the design what it does with these lines
+- [ ] 4.3 Commit the group
 
 Manual checks by the user: none.
