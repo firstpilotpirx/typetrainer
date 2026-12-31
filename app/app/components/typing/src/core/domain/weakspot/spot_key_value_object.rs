@@ -11,13 +11,14 @@ const FEWEST_OF_A_WORD: u32 = 2;
 
 /// A letter, combination, word, digit or symbol in small letters.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub(crate) struct SpotKeyValueObject {
-    pub(crate) kind: PracticeKindEnum,
-    pub(crate) name: String,
+pub struct SpotKeyValueObject {
+    pub kind: PracticeKindEnum,
+    pub name: String,
 }
 
 impl SpotKeyValueObject {
-    pub(crate) fn new(kind: PracticeKindEnum, name: String) -> Self {
+    #[must_use]
+    pub fn new(kind: PracticeKindEnum, name: String) -> Self {
         Self { kind, name }
     }
 

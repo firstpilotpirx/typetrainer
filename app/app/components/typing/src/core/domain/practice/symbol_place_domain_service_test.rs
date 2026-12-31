@@ -33,3 +33,10 @@ fn a_chosen_bracket_brings_its_pair_once() {
     assert_eq!(whole(&[")", "."]), [")", ".", "("]);
     assert_eq!(whole(&["(", ")", "'"]), ["(", ")", "'"]);
 }
+
+#[test]
+fn a_half_of_a_pair_becomes_whole() {
+    let whole = ["{", "}", "\"", "@"].map(SymbolPlaceDomainService::whole);
+
+    assert_eq!(whole, ["{}", "{}", "\"\"", "@"]);
+}

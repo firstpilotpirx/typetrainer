@@ -86,3 +86,13 @@ fn an_unknown_group_and_a_group_without_words_are_refused() {
         PracticeError::NoWord
     );
 }
+
+#[test]
+fn the_signs_of_a_kind_and_the_words() {
+    let catalogue = crate::lib_test::catalogue(&["Tea", "seat"]);
+
+    let digits = catalogue.signs(PracticeKindEnum::Numbers);
+
+    assert_eq!(digits.concat(), "1234567890");
+    assert_eq!(catalogue.words(), ["seat", "tea"]);
+}

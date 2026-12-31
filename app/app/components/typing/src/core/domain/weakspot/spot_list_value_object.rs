@@ -32,6 +32,19 @@ impl SpotListValueObject {
         Self { spots, judged }
     }
 
+    /// The lists one after another, no more than so many spots of each.
+    pub(crate) fn joined(lists: impl IntoIterator<Item = Self>, of_each: usize) -> Self {
+        let mut all = Self {
+            spots: Vec::new(),
+            judged: false,
+        };
+        for list in lists {
+            all.judged |= list.judged;
+            all.spots.extend(list.spots.into_iter().take(of_each));
+        }
+        all
+    }
+
     pub(crate) fn state(&self) -> SpotListStateEnum {
         match (self.spots.is_empty(), self.judged) {
             (false, _) => SpotListStateEnum::Found,

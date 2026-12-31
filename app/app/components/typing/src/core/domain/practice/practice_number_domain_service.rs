@@ -30,9 +30,18 @@ impl PracticeNumberDomainService {
 
     /// A number that holds the digit once, at a random place beside other digits.
     pub(crate) fn number_with(digit: &str, order: &mut RandomOrderDomainService) -> String {
+        Self::number_of(digit, &MIXED_LENGTHS, order)
+    }
+
+    /// The same with one of these lengths.
+    pub(crate) fn number_of(
+        digit: &str,
+        lengths: &[usize],
+        order: &mut RandomOrderDomainService,
+    ) -> String {
         let mut others = Self::digits();
         others.retain(|other| other != digit);
-        let length = order.pick(&MIXED_LENGTHS).copied().unwrap_or_default();
+        let length = order.pick(lengths).copied().unwrap_or_default();
         let mut number: Vec<&str> = (1..length)
             .filter_map(|_| order.pick(&others).map(String::as_str))
             .collect();

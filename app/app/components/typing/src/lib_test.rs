@@ -17,6 +17,8 @@ use crate::core::application::typing_ports::TypingPorts;
 use crate::core::application::typing_use_cases::TypingUseCases;
 use crate::core::application::word_list_error::WordListError;
 use crate::core::application::word_list_repository::WordListRepository;
+use crate::core::domain::ladder::ladder_line_value_object::LadderLineValueObject;
+use crate::core::domain::ladder::ladder_step_enum::LadderStepEnum;
 use crate::core::domain::page_settings_change_value_object::PageSettingsChangeValueObject;
 use crate::core::domain::page_settings_value_object::PageSettingsValueObject;
 use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
@@ -187,9 +189,27 @@ pub(crate) fn test_of(practice: Option<PracticeChoiceValueObject>) -> TypingTest
     )
 }
 
+/// The spot of that kind and name.
+pub(crate) fn spot(kind: PracticeKindEnum, name: &str) -> SpotKeyValueObject {
+    SpotKeyValueObject::new(kind, name.to_owned())
+}
+
+/// A line of practice by steps with the words of a text.
+pub(crate) fn ladder_line(
+    spot: &SpotKeyValueObject,
+    step: LadderStepEnum,
+    text: &str,
+) -> LadderLineValueObject {
+    LadderLineValueObject {
+        spot: spot.clone(),
+        step,
+        words: text.split(' ').map(str::to_owned).collect(),
+    }
+}
+
 /// A weak combination with these samples.
 pub(crate) fn weak_combination(name: &str, samples: SamplesValueObject) -> WeakSpotValueObject {
-    let key = SpotKeyValueObject::new(PracticeKindEnum::Combinations, name.to_owned());
+    let key = spot(PracticeKindEnum::Combinations, name);
     WeakSpotValueObject::new(key, samples, samples)
 }
 

@@ -16,9 +16,16 @@ impl FrequentCombinationsDomainService {
     /// The most frequent combinations of so many letters, by the number of words that hold them.
     /// Equally frequent ones stand by the alphabet.
     pub(crate) fn find(list: &[String], letters: usize) -> Vec<String> {
+        Self::holding(list, letters, "")
+    }
+
+    /// The same of those that hold the part.
+    pub(crate) fn holding(list: &[String], letters: usize, part: &str) -> Vec<String> {
         let mut holders: BTreeMap<String, usize> = BTreeMap::new();
-        for word in list {
-            for combination in Self::in_word(word, letters) {
+        for word in list.iter().filter(|word| word.contains(part)) {
+            let mut held = Self::in_word(word, letters);
+            held.retain(|combination| combination.contains(part));
+            for combination in held {
                 *holders.entry(combination).or_default() += 1;
             }
         }

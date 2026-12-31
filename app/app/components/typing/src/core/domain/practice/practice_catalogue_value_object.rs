@@ -15,9 +15,12 @@ use crate::core::domain::word_list_value_object::WordListValueObject;
 /// The name of a group, its items one by one, and the rule for its words.
 type GroupRow = (&'static str, &'static str, PracticeWordRuleEnum);
 
+/// The group that holds everything of its kind.
+const EVERY: &str = "all";
+
 const LETTERS: [GroupRow; 6] = [
     (
-        "all",
+        EVERY,
         "qwertyuiopasdfghjklzxcvbnm",
         PracticeWordRuleEnum::Holding,
     ),
@@ -28,19 +31,19 @@ const LETTERS: [GroupRow; 6] = [
     ("right-hand", "yuiophjklnm", PracticeWordRuleEnum::MadeOf),
 ];
 const WORDS: [GroupRow; 4] = [
-    ("all", "", PracticeWordRuleEnum::Every),
+    (EVERY, "", PracticeWordRuleEnum::Every),
     ("short", "", PracticeWordRuleEnum::OfLength(1, 4)),
     ("medium", "", PracticeWordRuleEnum::OfLength(5, 7)),
     ("long", "", PracticeWordRuleEnum::OfLength(8, usize::MAX)),
 ];
 const NUMBERS: [GroupRow; 3] = [
-    ("all", "1234567890", PracticeWordRuleEnum::Every),
+    (EVERY, "1234567890", PracticeWordRuleEnum::Every),
     ("left-hand", "12345", PracticeWordRuleEnum::Every),
     ("right-hand", "67890", PracticeWordRuleEnum::Every),
 ];
 const SYMBOLS: [GroupRow; 4] = [
     (
-        "all",
+        EVERY,
         ".,;:!?'\"-()[]{}<>@#$%&*_+=/\\|~^`",
         PracticeWordRuleEnum::Every,
     ),
@@ -80,8 +83,21 @@ impl PracticeCatalogueValueObject {
         Self { words, groups }
     }
 
+    /// The words of the list in small letters.
+    pub(crate) fn words(&self) -> &[String] {
+        &self.words
+    }
+
     pub(crate) fn groups(&self) -> &[PracticeGroupValueObject] {
         &self.groups
+    }
+
+    /// Every letter, digit or symbol of a kind.
+    pub(crate) fn signs(&self, kind: PracticeKindEnum) -> &[String] {
+        let mut groups = self.groups.iter();
+        groups
+            .find(|group| group.is(kind, EVERY))
+            .map_or(&[], PracticeGroupValueObject::items)
     }
 
     /// The group a choice names.

@@ -23,3 +23,12 @@ fn only_letters_make_a_combination_and_at_most_twelve_are_offered() {
     assert_eq!(find(&["it's", "a1b"], 2), ["it"]);
     assert_eq!(find(&["abcdefghijklmnop"], 2).len(), 12);
 }
+
+#[test]
+fn only_combinations_with_a_part() {
+    let list = ["job", "robot", "rob"].map(str::to_owned);
+
+    let found = FrequentCombinationsDomainService::holding(&list, 3, "ob");
+
+    assert_eq!(found, ["rob", "job", "obo"]);
+}

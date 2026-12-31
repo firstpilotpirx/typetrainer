@@ -3,15 +3,15 @@
 Files: `app/app/components/typing/src/core/`
 Needs: none
 
-- [ ] 1.1 Red: unit tests of the pick: "All kinds", "One kind", "Overlapping combinations", too few samples and no mistakes
-- [ ] 1.2 Green: the pick of the mistakes from the history
-- [ ] 1.3 Red: unit tests of the words of a line: "Width of a line", "Steps of a letter", "Steps of a combination", "Steps of a word", "Steps of a digit", "Steps of a symbol", also with a word list that has nothing for a step
-- [ ] 1.4 Green: the words of a line for a mistake and a step
-- [ ] 1.5 Red: unit tests of the step and the turn: "Line typed well", "Line typed badly", "Line typed fairly", "Corrected letter", "Skipped letter", "Turns", "Passed mistake", "All passed before the end", a late line of a step already left, and exactly 96 % and 90 %
-- [ ] 1.6 Green: the step after a line and the turn
-- [ ] 1.7 Red: unit tests of the summary: "Passed and stopped" and "Mistake without a finished line"
-- [ ] 1.8 Green: the summary for the results
-- [ ] 1.9 Commit the group
+- [x] 1.1 Red: unit tests of the pick: "All kinds", "One kind", "Overlapping combinations", too few samples and no mistakes
+- [x] 1.2 Green: the pick of the mistakes from the history
+- [x] 1.3 Red: unit tests of the words of a line: "Width of a line", "Steps of a letter", "Steps of a combination", "Steps of a word", "Steps of a digit", "Steps of a symbol", also with a word list that has nothing for a step
+- [x] 1.4 Green: the words of a line for a mistake and a step
+- [x] 1.5 Red: unit tests of the step and the turn: "Line typed well", "Line typed badly", "Line typed fairly", "Corrected letter", "Skipped letter", "Turns", "Passed mistake", "All passed before the end", a late line of a step already left, and exactly 96 % and 90 %
+- [x] 1.6 Green: the step after a line and the turn
+- [x] 1.7 Red: unit tests of the summary: "Passed and stopped" and "Mistake without a finished line"
+- [x] 1.8 Green: the summary for the results
+- [x] 1.9 Commit the group
 
 ## 2. Calls and journal
 
