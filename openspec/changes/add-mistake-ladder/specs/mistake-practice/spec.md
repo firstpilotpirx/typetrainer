@@ -112,7 +112,8 @@ every other number or word SHALL hold the mistake.
 
 ### Requirement: The line decides
 
-The share of a line SHALL be the share of its places that were typed right at the first try. At least 96 % SHALL open
+The share of a line SHALL be the share of its places that were typed right at the first try. Of several wrong letters in
+a row only the first SHALL count as a mistake; the others SHALL count neither as right nor as wrong. At least 96 % SHALL open
 the next step of that mistake, under 90 % SHALL lead one step back, anything between SHALL repeat the step with a new
 line. The first step has none before it.
 
@@ -138,9 +139,15 @@ A line that was made before the result was known SHALL NOT take a mistake back f
 
 #### Scenario: Corrected letter
 
-- **GIVEN** the user typed two wrong letters in a line of 40 and corrected both
+- **GIVEN** the user typed two wrong letters, far apart, in a line of 40 and corrected both
 - **WHEN** the next line of that mistake is made
 - **THEN** the step stays, because the corrected letters were not right at the first try
+
+#### Scenario: Skipped letter
+
+- **GIVEN** the user skipped one letter in the middle of a line of 40, so that five letters in a row were wrong, and went back
+- **WHEN** the next line of that mistake is made
+- **THEN** it is of the next step, because the row counts as one mistake
 
 ### Requirement: Mistakes take turns
 
@@ -179,9 +186,9 @@ twice SHALL be the same. When the trainer stops and starts again during practice
 
 #### Scenario: Trainer stops during practice
 
-- **GIVEN** the user types in practice of mistakes
+- **GIVEN** the user types in practice of six mistakes, and the last three had no line yet
 - **WHEN** the trainer stops and starts again
-- **THEN** the next line follows from the lines typed before
+- **THEN** the next lines are of these three, and later ones follow from the lines typed before
 - **AND** the journal holds every key once
 
 ### Requirement: Screen of the steps

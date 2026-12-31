@@ -24,12 +24,13 @@ Interface: web (the Practice page, the typing screen of this practice and its re
 ### Modified Capabilities
 
 - `practice`: My mistakes and the practice started from the report go by steps.
+- `weak-spots`, `keyboard-map`: the results of practice by steps show its mistakes instead of the weak spots and the keyboard.
 - `key-journal`: the lines a practice by steps grows by are recorded.
 
 ## Impact
 
 - New calls for the choice, the start and the next line; the keys and the results grow by optional fields. Every older call stays.
-- The journal gets a new kind of line, which older versions of the trainer cannot read.
+- The journal gets a new kind of line, which older versions of the trainer skip.
 - The user agreed that the older pictures of the Practice page (letters, symbols, mistakes) are replaced.
 
 ## Open points

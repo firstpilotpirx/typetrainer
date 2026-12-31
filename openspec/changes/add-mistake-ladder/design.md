@@ -18,7 +18,7 @@ Research read before this change: spread and mixed training is remembered better
 | What the program decides from | the keys in its history | they are there already, also after a restart | shares sent by the page |
 | Lines ahead | 3 at the start, one more for every finished line | the user never waits for a call; with 3 or more mistakes the turn hides the delay | one line ahead: a slow answer stops the typing |
 | One or two mistakes only | lines ahead may be of a step already left; they never take a step back from a mistake | at least two lines per step does no harm | hiding lines ahead |
-| Result of a line | the share of its places right at the first try, the whole line | a line holds few letters of the mistake itself; one slip in 40 passes, two do not | the share of the mistake alone |
+| Result of a line | the share of its places right at the first try, the whole line; a row of wrong letters is one mistake, its later letters count not at all | a line holds few letters of the mistake itself; one slip in 40 passes, two do not | the share of the mistake alone |
 | End of the round | passed mistakes leave; when all passed, mixed lines go on | the chosen time holds | ending early |
 | Where the added lines are kept | an own line of the journal, written before the page gets the text | the journal only grows, and the results can be counted again | rewriting the first line |
 | Practice or test | the start of a test names a choice or steps; both are practice | "no practice" would count as a normal test in progress and statistics | a practice choice made up for mixed kinds |
@@ -33,14 +33,14 @@ Only new calls and optional fields; nothing is removed, renamed or narrowed. The
 | Call | Content |
 | --- | --- |
 | `GET /api/mistake-practice` | for `all`, `letters`, `combinations`, `words`, `numbers`, `symbols`: the state of the list and its mistakes (`what`, `name`, `right`), in the order to show |
-| `POST /api/mistake-practice` | in: `seconds`, and either `of` (one of the six) or `spots` (`what`, `name`; from the report); out: `id`, `seconds`, `lines`, the first 3. Nothing to train answers like practice of a group without mistakes does now |
+| `POST /api/mistake-practice` | in: `seconds`, and either `of` (one of the six) or `spots` (`what`, `name`; from the report); out: `id`, `seconds`, `spots`, all picked mistakes in the order of their turns, and `lines`, the first 3. Nothing to train answers like practice of a group without mistakes does now |
 | `POST /api/tests/{id}/lines` | in: `have`, how many lines the page holds; out: the line after them and `last_right`, the share of the last finished line. The same `have` gives the same line. A test without steps is refused |
-| `POST /api/tests/{id}/keys` | `start` takes an optional `lines` instead of `practice`; its `words` stay the words of all these lines |
+| `POST /api/tests/{id}/keys` | `start` takes an optional `steps` (`spots` and `lines`) instead of `practice`; its `words` stay the words of all these lines |
 | `POST /api/tests/{id}/finish`, `GET /api/tests/{id}/results` | an optional `trained`: `what`, `name`, `first_right`, `last_right`, `step`, `passed`; only for practice by steps |
 
 A line is `what`, `name`, `step` (`keys`, `combinations`, `words`, `mixed`) and `words`. The page sends the keys that wait before it asks for a line, so the program knows the finished one.
 
-The journal: `test_started` gets an optional `lines` (mode `practice`, without `practice`); a new line `line_added` holds `test`, `what`, `name`, `step` and `words`. The text of a test is the words of its start and of the lines added, in this order. An older version of the trainer refuses such a journal, as with every new kind of line; the release notes say so.
+The journal: `test_started` gets an optional `steps` with `spots`, every picked mistake in the order of the turns, and `lines` (mode `practice`, without `practice`); a new line `line_added` holds `test`, `what`, `name`, `step` and `words`. The text of a test is the words of its start and of the lines added, in this order. An older version of the trainer skips lines it does not know, so it does not see such practice; the applier checks what it does with the keys and the release notes say it.
 
 ### Core
 
@@ -74,6 +74,7 @@ A folder `ladder` in the core beside `practice`: the pick of the mistakes, the s
 | `mistake-practice` | Line typed badly | unit, slice |
 | `mistake-practice` | Line typed fairly | unit, slice |
 | `mistake-practice` | Corrected letter | unit, slice |
+| `mistake-practice` | Skipped letter | unit, slice |
 | `mistake-practice` | Turns | unit, slice |
 | `mistake-practice` | Passed mistake | unit, slice |
 | `mistake-practice` | All passed before the end | unit, slice |
@@ -99,6 +100,33 @@ A folder `ladder` in the core beside `practice`: the pick of the mistakes, the s
 | `key-journal` | Counted after a restart | component, real folder |
 | `key-journal` | No normal test | slice |
 
+The scenarios of the other changed requirements keep their tests:
+
+| Capability | Scenario | Level |
+| --- | --- | --- |
+| `practice` | New practice text | slice, as before |
+| `practice` | Back to the choice | slice, as before |
+| `practice` | Practice leaves tests alone | slice, as before |
+| `practice` | Combinations of a group | slice, as before |
+| `practice` | Numbers of the left hand | slice, as before |
+| `practice` | Brackets | slice, as before |
+| `practice` | Capitals on | slice, as before |
+| `practice` | Small letter for a capital one | slice, as before |
+| `practice` | No capitals for numbers and symbols | slice, as before |
+| `weak-spots` | Report after a test | slice, Vitest, as before |
+| `weak-spots` | Report after a restart | slice, Vitest, as before |
+| `weak-spots` | Weak spots cannot be loaded | slice, Vitest, as before |
+| `keyboard-map` | Keyboard of a period | slice, Vitest, as before |
+| `keyboard-map` | Letter with too few samples | slice, Vitest, as before |
+| `keyboard-map` | Nothing to show yet | slice, Vitest, as before |
+| `keyboard-map` | Same share as the weak spot | slice, Vitest, as before |
+| `keyboard-map` | Keyboard of this test | slice, Vitest, as before |
+| `keyboard-map` | Practice from the keyboard | slice, Vitest, as before |
+| `key-journal` | Recorded practice | slice, component, as before |
+| `key-journal` | Journal of an older version | slice, component, as before |
+| `key-journal` | Recorded practice by mistakes | slice, component, as before |
+| `key-journal` | Trainer started again before practice is typed | slice, component, as before |
+
 ## Interface mock
 
 Agreed with the user in a form: "Да, делай". Choice [dark](mock/choice-dark.png), [light](mock/choice-light.png); typing [dark](mock/typing-dark.png), [light](mock/typing-light.png); results [dark](mock/results-dark.png), [light](mock/results-light.png); the clickable page is `mock/index.tsx`.
@@ -114,5 +142,5 @@ The user agreed in the same form to replace the older pictures of the Practice p
 ## Risks / Trade-offs
 
 - [The trainer is silent for longer than two lines] → the user waits at the end of the text while the clock runs; nothing typed is lost.
-- [Older versions cannot read the new journal] → said in the release notes; the file itself is never changed.
+- [Older versions do not see practice by steps] → said in the release notes; the file itself is never changed.
 - [The limits are not proven] → they stand in one policy and are easy to change.

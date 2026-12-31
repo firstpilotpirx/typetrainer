@@ -7,9 +7,11 @@ Needs: none
 - [ ] 1.2 Green: the pick of the mistakes from the history
 - [ ] 1.3 Red: unit tests of the words of a line: "Width of a line", "Steps of a letter", "Steps of a combination", "Steps of a word", "Steps of a digit", "Steps of a symbol", also with a word list that has nothing for a step
 - [ ] 1.4 Green: the words of a line for a mistake and a step
-- [ ] 1.5 Red: unit tests of the step and the turn: "Line typed well", "Line typed badly", "Line typed fairly", "Corrected letter", "Turns", "Passed mistake", "All passed before the end", a late line of a step already left, and exactly 96 % and 90 %
-- [ ] 1.6 Green: the step after a line, the turn and the summary; with unit tests of "Passed and stopped" and "Mistake without a finished line" first
-- [ ] 1.7 Commit the group
+- [ ] 1.5 Red: unit tests of the step and the turn: "Line typed well", "Line typed badly", "Line typed fairly", "Corrected letter", "Skipped letter", "Turns", "Passed mistake", "All passed before the end", a late line of a step already left, and exactly 96 % and 90 %
+- [ ] 1.6 Green: the step after a line and the turn
+- [ ] 1.7 Red: unit tests of the summary: "Passed and stopped" and "Mistake without a finished line"
+- [ ] 1.8 Green: the summary for the results
+- [ ] 1.9 Commit the group
 
 ## 2. Calls and journal
 
@@ -27,7 +29,7 @@ Needs: 1
 Files: `frontend/`
 Needs: 2
 
-- [ ] 3.1 Red: Vitest for the typing session: "Lines ahead", "Trainer stops during practice", a line that ends with Enter, "Length of practice", "Practise again"
+- [ ] 3.1 Red: Vitest for the typing session: "Lines ahead", "Trainer stops during practice", a line that ends with Enter, "Length of practice", "Practise again", results without weak spots and keyboard
 - [ ] 3.2 Green: a text that grows, its calls and its own length
 - [ ] 3.3 Red: Vitest for the screens: "Two modes", "All kinds", "One kind", "No samples yet", "No mistakes now", "The next text follows new mistakes", "One spot of the report", "All listed spots", "Step on the screen", "Last line", "Passed and stopped"
 - [ ] 3.4 Green: the choice, the steps on the typing screen, the results

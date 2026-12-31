@@ -53,16 +53,16 @@ SHALL NOT be made for them.
 #### Scenario: Too few samples
 
 - **GIVEN** the user has typed no symbol yet
-- **WHEN** the user chooses symbols by mistakes
+- **WHEN** a text of symbols by mistakes is asked for
 - **THEN** the trainer says that there are too few samples and advises random practice first
-- **AND** practice cannot be started
+- **AND** no text is made
 
 #### Scenario: No mistakes in a group
 
 - **GIVEN** the user typed the letters of the home row often and nearly always right
-- **WHEN** the user chooses the home row by mistakes
+- **WHEN** a text of the home row by mistakes is asked for
 - **THEN** the trainer says that this group has no weak spot now
-- **AND** practice cannot be started
+- **AND** no text is made
 
 ### Requirement: Practice from the report
 
@@ -87,3 +87,92 @@ practice SHALL go by the steps of `mistake-practice`, and a new text SHALL train
 - **GIVEN** the user started practice of the letter "b" from the report
 - **WHEN** the user types its first line well
 - **THEN** a later line is of the step "Combinations" of "b"
+
+### Requirement: Practice runs like a test
+
+Practice SHALL have the lengths, the typing screen, the keys and the results of a normal test, and SHALL say on the
+typing screen what is trained. A new text SHALL keep the choice. Practised words SHALL NOT count as words of recent
+tests. Practice by the steps of `mistake-practice` SHALL have its own typing screen, length and results where that
+capability says so.
+
+#### Scenario: New practice text
+
+- **GIVEN** the user is in practice of the home row
+- **WHEN** the user asks for a new text
+- **THEN** another text of the home row is shown and its clock waits
+
+#### Scenario: Back to the choice
+
+- **GIVEN** the results of a practice are shown
+- **WHEN** the user opens practice again
+- **THEN** the choice of practice is shown with the last choice kept
+
+#### Scenario: Practice leaves tests alone
+
+- **GIVEN** the user practised some words
+- **WHEN** a normal test starts
+- **THEN** these words may be in it
+
+### Requirement: Warm-up
+
+A practice of letters, combinations or symbols SHALL begin with a warm-up of only the trained ones, a fifth of the text
+but at most 20 groups, and go on with real words. A practice of words SHALL have no warm-up. Practice by the steps of
+`mistake-practice` SHALL have no such warm-up: its first step takes its place.
+
+#### Scenario: Combinations of a group
+
+- **GIVEN** the user chose combinations of 3 letters at random and no single one
+- **WHEN** practice starts
+- **THEN** the text begins with combinations of that group
+- **AND** every later word holds one of them
+
+### Requirement: Numbers
+
+Numbers SHALL come as all, left hand (1 to 5) and right hand (6 to 0). The text of random practice SHALL hold only
+numbers of 1 to 4 trained digits; no practice of numbers SHALL have a warm-up. The groups of the first step of
+`mistake-practice` are no warm-up.
+
+#### Scenario: Numbers of the left hand
+
+- **GIVEN** the user chose numbers of the left hand
+- **WHEN** practice starts
+- **THEN** the text holds only numbers of the digits 1 to 5
+
+### Requirement: Symbols
+
+Symbols SHALL come as all, punctuation, brackets and signs; together every symbol of a US keyboard. After a warm-up of
+only the trained symbols, real words SHALL carry them, in random practice every word, where writing uses them: a mark
+after a word, a pair of brackets or quotes around it, a sign between or beside words and numbers. Practice by the steps
+of `mistake-practice` SHALL carry the symbols as its steps say.
+
+#### Scenario: Brackets
+
+- **GIVEN** the user chose brackets
+- **WHEN** practice starts
+- **THEN** the text begins with groups of only brackets
+- **AND** every later word stands inside a pair of brackets
+
+### Requirement: Capital letters
+
+Full practice of letters, combinations and words SHALL have a switch for capital letters, off by default. When it is
+on, about every third word or group of the text, at random places, SHALL begin with a capital letter. A small letter
+typed for a capital one, or the other way round, SHALL be a mistake. Practice by the steps of `mistake-practice` SHALL
+hold small letters only and SHALL have no such switch.
+
+#### Scenario: Capitals on
+
+- **GIVEN** the user turned capital letters on
+- **WHEN** practice of words starts
+- **THEN** about a third of the words begin with a capital letter and the others hold none
+
+#### Scenario: Small letter for a capital one
+
+- **GIVEN** the next letter of the text is a capital "T"
+- **WHEN** the user types "t"
+- **THEN** the letter is shown as wrong
+
+#### Scenario: No capitals for numbers and symbols
+
+- **GIVEN** the user turned capital letters on
+- **WHEN** the user chooses numbers or symbols
+- **THEN** no switch for capital letters is shown and the words of the text hold no capital letter
