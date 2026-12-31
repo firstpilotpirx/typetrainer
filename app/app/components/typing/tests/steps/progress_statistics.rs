@@ -12,7 +12,7 @@ const EARLIER: &str = "2026-06-10";
 /// The first day of the two that hold it in the progress of the month.
 const ITS_SLOT: &str = "2026-06-09";
 
-fn address(period: &str, of: &str) -> String {
+pub(super) fn address(period: &str, of: &str) -> String {
     format!("/api/statistics?period={period}&of={of}")
 }
 

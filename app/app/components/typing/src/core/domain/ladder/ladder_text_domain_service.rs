@@ -1,5 +1,6 @@
 //! The words of a line.
 
+use super::ladder_course_value_object::LadderCourseValueObject;
 use super::ladder_items_value_object::{ITEMS, LadderItemsValueObject};
 use super::ladder_line_value_object::LadderLineValueObject;
 use super::ladder_step_enum::LadderStepEnum;
@@ -31,6 +32,17 @@ const EVERY_THIRD: usize = 3;
 pub(crate) struct LadderTextDomainService;
 
 impl LadderTextDomainService {
+    /// The line of the mistake whose turn is next; `None` only without a mistake.
+    pub(crate) fn next(
+        catalogue: &PracticeCatalogueValueObject,
+        totals: &WeakSpotTotalsValueObject,
+        course: &LadderCourseValueObject,
+        order: &mut RandomOrderDomainService,
+    ) -> Option<LadderLineValueObject> {
+        let (spot, step) = course.next_turn()?;
+        Some(Self::write(catalogue, totals, spot, step, order))
+    }
+
     /// A line for a mistake at a step. When the word list has nothing for the step, the line
     /// holds what the step before has.
     pub(crate) fn write(
@@ -145,18 +157,22 @@ fn of_a_word(
             LadderItemsValueObject::each(rounds(&longer, ITEMS, order))
         }
         LadderStepEnum::Words => {
-            let near = [PIECE_LENGTH, PAIR_LENGTH]
-                .map(|size| pieces(name, size))
-                .map(|parts| {
-                    matching(&others, |word| {
-                        parts.iter().any(|part| word.contains(part.as_str()))
-                    })
-                });
-            let near = near.into_iter().find(|words| !words.is_empty());
-            LadderItemsValueObject::mixed(&whole, &near.unwrap_or(others), EVERY_OTHER, order)
+            let near = words_near(name, &others).unwrap_or(others);
+            LadderItemsValueObject::mixed(&whole, &near, EVERY_OTHER, order)
         }
         LadderStepEnum::Mixed => LadderItemsValueObject::mixed(&whole, &others, EVERY_THIRD, order),
     }
+}
+
+/// The words that share a piece of 3 letters with the word, or else one of 2.
+fn words_near(name: &str, others: &[String]) -> Option<Vec<String>> {
+    let sizes = [PIECE_LENGTH, PAIR_LENGTH].into_iter();
+    let mut near = sizes.map(|size| {
+        let parts = pieces(name, size);
+        let shares = |word: &String| parts.iter().any(|part| word.contains(part.as_str()));
+        matching(others, shares)
+    });
+    near.find(|words| !words.is_empty())
 }
 
 fn of_a_digit(

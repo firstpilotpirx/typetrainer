@@ -1,7 +1,8 @@
 use serde_json::json;
 
-use super::{PracticeKindEnum, PracticeRequest, choice};
+use super::{PracticeRequest, choice};
 use crate::core::domain::practice::practice_way_enum::PracticeWayEnum;
+use crate::lib_test::KINDS;
 
 fn request(what: &str, capitals: bool) -> PracticeRequest {
     let body = json!({ "what": what, "group": "all", "chosen": ["r"], "capitals": capitals });
@@ -10,14 +11,7 @@ fn request(what: &str, capitals: bool) -> PracticeRequest {
 
 #[test]
 fn every_field_reaches_the_choice() {
-    let kinds = [
-        ("letters", PracticeKindEnum::Letters),
-        ("combinations", PracticeKindEnum::Combinations),
-        ("words", PracticeKindEnum::Words),
-        ("numbers", PracticeKindEnum::Numbers),
-        ("symbols", PracticeKindEnum::Symbols),
-    ];
-    for (what, kind) in kinds {
+    for (what, kind) in KINDS {
         let choice = choice(Some(request(what, false))).unwrap().unwrap();
 
         assert_eq!((choice.kind(), choice.group()), (kind, "all"));

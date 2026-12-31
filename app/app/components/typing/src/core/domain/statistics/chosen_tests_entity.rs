@@ -42,8 +42,8 @@ impl ChosenTestsEntity {
                 }
                 None
             }
-            JournalRecordEnum::Key { test, key } => {
-                self.unfinished.get_mut(&test)?.1.add(key);
+            record @ (JournalRecordEnum::Key { .. } | JournalRecordEnum::LineAdded { .. }) => {
+                self.unfinished.get_mut(record.test())?.1.take(record);
                 None
             }
             JournalRecordEnum::TestFinished { test, ending } => {

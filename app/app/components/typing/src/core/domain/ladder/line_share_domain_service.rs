@@ -25,9 +25,7 @@ impl LineShareDomainService {
         let ends = ends_of(lines);
         let mut tried = HashSet::new();
         let mut slip = None;
-        let in_time =
-            |key: &&KeyEventValueObject| key.is_press() && key.at_ms < length.milliseconds();
-        for press in keys.iter().filter(in_time) {
+        for press in presses_in_time(keys, length) {
             if press.typed.is_backspace() {
                 slip = None;
             }
@@ -45,6 +43,14 @@ impl LineShareDomainService {
         let finished = typed.into_iter().take_while(|line| line.finished);
         finished.map(|line| line.share).collect()
     }
+}
+
+fn presses_in_time(
+    keys: &[KeyEventValueObject],
+    length: TestLengthValueObject,
+) -> impl Iterator<Item = &KeyEventValueObject> {
+    let presses = keys.iter().filter(|key| key.is_press());
+    presses.filter(move |key| key.at_ms < length.milliseconds())
 }
 
 /// What was typed of one line.

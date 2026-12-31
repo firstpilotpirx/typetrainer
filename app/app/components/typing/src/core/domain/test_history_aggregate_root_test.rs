@@ -2,10 +2,13 @@ use super::{
     JournalRecordEnum, KeyBatchValueObject, TestHistoryAggregateRoot, TestIdValueObject,
     TestStartValueObject, TypingTestEntity,
 };
+use crate::LadderStepEnum;
 use crate::core::domain::practice::practice_kind_enum::PracticeKindEnum;
 use crate::core::domain::test_words_value_object::TestWordsValueObject;
 use crate::core::domain::word_list_value_object::WordListValueObject;
-use crate::lib_test::{WHOLE, length, practice, press, presses, start};
+use crate::lib_test::{
+    MINUTE, WHOLE, ladder_line, length, practice, press, presses, spot, start, start_by_steps,
+};
 
 fn id(low: u64) -> TestIdValueObject {
     TestIdValueObject::from_numbers(0, low)
@@ -192,4 +195,34 @@ fn an_unfinished_test_changes_no_weak_spot() {
 
     history.apply(history.ended(&id(1), WHOLE).unwrap());
     assert_eq!(history.spots().report().mixed_up.len(), 1);
+}
+
+/// A history in which practice by steps was given and its first key typed.
+fn with_steps() -> TestHistoryAggregateRoot {
+    let mut history = TestHistoryAggregateRoot::default();
+    let steps = start_by_steps(&["tttt"]).steps.unwrap();
+    history.offer(TypingTestEntity::by_steps(id(1), length(MINUTE), steps));
+    type_keys(&mut history, [0]);
+    history
+}
+
+#[test]
+fn practice_by_steps_keeps_the_lines_the_trainer_gave_and_grows() {
+    let mut history = with_steps();
+    let b = spot(PracticeKindEnum::Letters, "b");
+
+    history.apply(JournalRecordEnum::LineAdded {
+        test: id(1),
+        line: ladder_line(&b, LadderStepEnum::Keys, "bbbb"),
+    });
+
+    let grown = start_by_steps(&["tttt", "bbbb"]);
+    let begun = history.unfinished(&id(1)).unwrap().start();
+    assert_eq!((&begun.words, &begun.steps), (&grown.words, &grown.steps));
+    assert!(history.unfinished(&id(2)).is_none());
+}
+
+#[test]
+fn the_words_of_practice_by_steps_are_not_recent() {
+    assert!(!with_steps().recent().contains("tttt"));
 }

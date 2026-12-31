@@ -1,5 +1,6 @@
 //! One test the user can type.
 
+use super::ladder::ladder_start_value_object::LadderStartValueObject;
 use super::practice::practice_choice_value_object::PracticeChoiceValueObject;
 use super::practice::practice_way_enum::PracticeWayEnum;
 use super::test_id_value_object::TestIdValueObject;
@@ -13,6 +14,7 @@ pub(crate) struct TypingTestEntity {
     length: TestLengthValueObject,
     words: TestWordsValueObject,
     practice: Option<PracticeChoiceValueObject>,
+    steps: Option<LadderStartValueObject>,
 }
 
 impl TypingTestEntity {
@@ -27,7 +29,26 @@ impl TypingTestEntity {
             length,
             words,
             practice,
+            steps: None,
         }
+    }
+
+    /// Practice by steps; its text is the words of its first lines.
+    pub(crate) fn by_steps(
+        id: TestIdValueObject,
+        length: TestLengthValueObject,
+        steps: LadderStartValueObject,
+    ) -> Self {
+        let words = TestWordsValueObject::new(steps.words());
+        Self {
+            steps: Some(steps),
+            ..Self::new(id, length, words, None)
+        }
+    }
+
+    /// The mistakes and the first lines of practice by steps; nothing for any other test.
+    pub(crate) fn steps(&self) -> Option<&LadderStartValueObject> {
+        self.steps.as_ref()
     }
 
     pub(crate) fn id(&self) -> &TestIdValueObject {

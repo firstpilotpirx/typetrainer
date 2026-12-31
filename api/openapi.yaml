@@ -12,6 +12,63 @@ servers:
 - url: /
   description: The running trainer
 paths:
+  /api/mistake-practice:
+    get:
+      tags:
+      - practice
+      summary: Show what practice of mistakes trains
+      description: Gives the mistakes practice by steps would train now, for all kinds together and for each kind.
+      operationId: showMistakePractice
+      responses:
+        '200':
+          description: The mistakes of every choice
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MistakePracticeResponse'
+        '403':
+          description: The call came from another site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags:
+      - practice
+      summary: Start practice of mistakes
+      description: Gives practice by steps of the worst mistakes or of the named ones; it leaves no trace until it is typed.
+      operationId: startMistakePractice
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartMistakePracticeRequest'
+        required: true
+      responses:
+        '200':
+          description: The new practice
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StartMistakePracticeResponse'
+        '400':
+          description: The wish is wrong or there is nothing to train
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: The call came from another site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: There are no random numbers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/page-settings:
     get:
       tags:
@@ -359,6 +416,58 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /api/tests/{id}/lines:
+    post:
+      tags:
+      - tests
+      summary: Get the next line
+      description: Gives the next line of practice of mistakes by how the last one was typed. The same question gives the same line.
+      operationId: addLine
+      parameters:
+      - name: id
+        in: path
+        description: The id of the test
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-f]{32}$
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddLineRequest'
+        required: true
+      responses:
+        '200':
+          description: The line
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddLineResponse'
+        '400':
+          description: The count is wrong or the test has no steps
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: The call came from another site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: No such test is being typed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: The journal cannot be written
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/tests/{id}/results:
     get:
       tags:
@@ -493,6 +602,34 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
 components:
   schemas:
+    AddLineRequest:
+      type: object
+      description: The question for the line after those the page holds.
+      required:
+      - have
+      properties:
+        have:
+          type: integer
+          description: How many lines the page holds. The same number gives the same line.
+          minimum: 0
+      additionalProperties: false
+    AddLineResponse:
+      type: object
+      description: The next line of a practice.
+      required:
+      - line
+      properties:
+        last_right:
+          type: integer
+          format: int32
+          description: |-
+            The share of right letters in the last finished line, in thousandths of a percent; left out
+            while no line is finished.
+          maximum: 100000
+          minimum: 0
+        line:
+          $ref: '#/components/schemas/LadderLineResponse'
+      additionalProperties: false
     ChangePageSettingsRequest:
       type: object
       description: The choices to keep; one that is left out stays as it is.
@@ -637,6 +774,117 @@ components:
       - dactyl_3x5
       - dactyl_3x6
       - dactyl_4x6
+    LadderLineRequest:
+      type: object
+      description: A line the trainer gave.
+      required:
+      - what
+      - name
+      - step
+      - words
+      properties:
+        name:
+          type: string
+          description: The mistake it trains.
+          minLength: 1
+        step:
+          $ref: '#/components/schemas/LadderStepRequest'
+        what:
+          $ref: '#/components/schemas/PracticeKindRequest'
+        words:
+          type: array
+          items:
+            type: string
+          description: The text, word by word.
+          minItems: 1
+      additionalProperties: false
+    LadderLineResponse:
+      type: object
+      description: A line of the text and what it trains.
+      required:
+      - what
+      - name
+      - step
+      - words
+      properties:
+        name:
+          type: string
+          description: The mistake it trains.
+          minLength: 1
+        step:
+          $ref: '#/components/schemas/LadderStepResponse'
+        what:
+          $ref: '#/components/schemas/PracticeKindResponse'
+        words:
+          type: array
+          items:
+            type: string
+          description: The text, word by word.
+          minItems: 1
+      additionalProperties: false
+    LadderSpotRequest:
+      type: object
+      description: A mistake to train.
+      required:
+      - what
+      - name
+      properties:
+        name:
+          type: string
+          description: The letter, combination, word, digit or symbol itself.
+          minLength: 1
+        what:
+          $ref: '#/components/schemas/PracticeKindRequest'
+      additionalProperties: false
+    LadderSpotResponse:
+      type: object
+      description: A mistake that is trained.
+      required:
+      - what
+      - name
+      properties:
+        name:
+          type: string
+          description: The letter, combination, word, digit or symbol itself.
+          minLength: 1
+        what:
+          $ref: '#/components/schemas/PracticeKindResponse'
+      additionalProperties: false
+    LadderStartRequest:
+      type: object
+      description: The mistakes and the lines the trainer gave.
+      required:
+      - spots
+      - lines
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LadderLineRequest'
+          minItems: 1
+        spots:
+          type: array
+          items:
+            $ref: '#/components/schemas/LadderSpotRequest'
+          description: Every trained mistake in the order of the turns.
+          minItems: 1
+      additionalProperties: false
+    LadderStepRequest:
+      type: string
+      description: The step of a line the trainer gave.
+      enum:
+      - keys
+      - combinations
+      - words
+      - mixed
+    LadderStepResponse:
+      type: string
+      description: The step of a line, from single keys to words mixed with others.
+      enum:
+      - keys
+      - combinations
+      - words
+      - mixed
     LayoutRequest:
       type: string
       description: The places of the letters.
@@ -651,6 +899,77 @@ components:
       - qwerty
       - colemak
       - colemak_dh
+    MistakeListResponse:
+      type: object
+      description: The mistakes in the order to show.
+      required:
+      - state
+      - mistakes
+      properties:
+        mistakes:
+          type: array
+          items:
+            $ref: '#/components/schemas/MistakeResponse'
+          description: By kind, the worst first; only a list in the state `found` has any.
+        state:
+          $ref: '#/components/schemas/SpotListStateResponse'
+      additionalProperties: false
+    MistakePracticeResponse:
+      type: object
+      description: The mistakes of every choice.
+      required:
+      - all
+      - letters
+      - combinations
+      - words
+      - numbers
+      - symbols
+      properties:
+        all:
+          $ref: '#/components/schemas/MistakeListResponse'
+          description: Letters, combinations and words together.
+        combinations:
+          $ref: '#/components/schemas/MistakeListResponse'
+        letters:
+          $ref: '#/components/schemas/MistakeListResponse'
+        numbers:
+          $ref: '#/components/schemas/MistakeListResponse'
+        symbols:
+          $ref: '#/components/schemas/MistakeListResponse'
+        words:
+          $ref: '#/components/schemas/MistakeListResponse'
+      additionalProperties: false
+    MistakeResponse:
+      type: object
+      description: A mistake practice would train.
+      required:
+      - what
+      - name
+      - right
+      properties:
+        name:
+          type: string
+          description: The letter, combination, word, digit or symbol itself.
+          minLength: 1
+        right:
+          type: integer
+          format: int32
+          description: The share of right ones in thousandths of a percent.
+          maximum: 100000
+          minimum: 0
+        what:
+          $ref: '#/components/schemas/PracticeKindResponse'
+      additionalProperties: false
+    MistakeWishRequest:
+      type: string
+      description: 'Whose worst mistakes are trained: of letters, combinations and words together, or of one kind.'
+      enum:
+      - all
+      - letters
+      - combinations
+      - words
+      - numbers
+      - symbols
     MistakesResponse:
       type: object
       description: The mistakes in the groups of every kind, in the order to show.
@@ -914,6 +1233,11 @@ components:
           items:
             $ref: '#/components/schemas/SpeedPointResponse'
           description: The speed during the test, a point per 5 seconds.
+        trained:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrainedMistakeResponse'
+          description: How far every mistake came in practice of mistakes; no other test has them.
       additionalProperties: false
     SlotResponse:
       type: string
@@ -1032,6 +1356,64 @@ components:
             $ref: '#/components/schemas/SpotRowResponse'
           description: The smallest share of right ones first.
       additionalProperties: false
+    StartMistakePracticeRequest:
+      type: object
+      description: 'The wish for practice of mistakes: exactly one of `of` and `spots`.'
+      required:
+      - seconds
+      properties:
+        of:
+          oneOf:
+          - $ref: '#/components/schemas/MistakeWishRequest'
+            description: The trainer picks the worst mistakes of this choice.
+          - type: 'null'
+        seconds:
+          type: integer
+          format: int32
+          description: 'How long the practice lasts: 10 to 300.'
+          maximum: 300
+          minimum: 10
+        spots:
+          type:
+          - array
+          - 'null'
+          items:
+            $ref: '#/components/schemas/LadderSpotRequest'
+          description: The mistakes to train, each once.
+          minItems: 1
+      additionalProperties: false
+    StartMistakePracticeResponse:
+      type: object
+      description: A new practice of mistakes.
+      required:
+      - id
+      - seconds
+      - spots
+      - lines
+      properties:
+        id:
+          type: string
+          description: 32 hexadecimal digits.
+          pattern: ^[0-9a-f]{32}$
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LadderLineResponse'
+          description: The first 3 lines.
+          minItems: 1
+        seconds:
+          type: integer
+          format: int32
+          description: 'How long the practice lasts: 10 to 300.'
+          maximum: 300
+          minimum: 10
+        spots:
+          type: array
+          items:
+            $ref: '#/components/schemas/LadderSpotResponse'
+          description: Every trained mistake in the order of the turns.
+          minItems: 1
+      additionalProperties: false
     StartTestRequest:
       type: object
       description: The wish for a new test.
@@ -1143,6 +1525,13 @@ components:
           type: string
           format: date-time
           description: The date and time of the first letter with the offset of the time zone.
+        steps:
+          oneOf:
+          - $ref: '#/components/schemas/LadderStartRequest'
+            description: |-
+              The mistakes and lines of practice of mistakes, instead of `practice`; `words` are the words
+              of these lines.
+          - type: 'null'
         words:
           type: array
           items:
@@ -1208,6 +1597,42 @@ components:
       enum:
       - time
       - stopped
+    TrainedMistakeResponse:
+      type: object
+      description: A trained mistake with at least one finished line.
+      required:
+      - what
+      - name
+      - first_right
+      - last_right
+      - step
+      - passed
+      properties:
+        first_right:
+          type: integer
+          format: int32
+          description: The share of right letters in its first line, in thousandths of a percent.
+          maximum: 100000
+          minimum: 0
+        last_right:
+          type: integer
+          format: int32
+          description: The same for its last line, or for the line it passed with.
+          maximum: 100000
+          minimum: 0
+        name:
+          type: string
+          description: The letter, combination, word, digit or symbol itself.
+          minLength: 1
+        passed:
+          type: boolean
+          description: Whether it passed all steps.
+        step:
+          $ref: '#/components/schemas/LadderStepResponse'
+          description: The step it is at.
+        what:
+          $ref: '#/components/schemas/PracticeKindResponse'
+      additionalProperties: false
     WeakSpotReportResponse:
       type: object
       description: What the user often mistypes, over all tests or in one.

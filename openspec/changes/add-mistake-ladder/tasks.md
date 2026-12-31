@@ -18,11 +18,11 @@ Needs: none
 Files: `app/app/components/typing/`, `app/app/apps/`, `api/`, `frontend/frontend/src/shared/api/`
 Needs: 1
 
-- [ ] 2.1 Red: slice and component scenarios of "Recorded lines", "Counted after a restart", "No normal test", "Trainer stops during practice", also on a real folder
-- [ ] 2.2 Green: the start by steps and the added lines in the history and the journal; the text of a test grows
-- [ ] 2.3 Red: slice scenarios of `mistake-practice` and `practice` that the design gives this level
-- [ ] 2.4 Green: the calls for the choice, the start, the next line and the trained mistakes in the results; generate `api/openapi.yaml` and the schemas again
-- [ ] 2.5 Commit the group
+- [x] 2.1 Red: slice and component scenarios of "Recorded lines", "Counted after a restart", "No normal test", "Trainer stops during practice", also on a real folder
+- [x] 2.2 Green: the start by steps and the added lines in the history and the journal; the text of a test grows
+- [x] 2.3 Red: slice scenarios of `mistake-practice` and `practice` that the design gives this level
+- [x] 2.4 Green: the calls for the choice, the start, the next line and the trained mistakes in the results; generate `api/openapi.yaml` and the schemas again
+- [x] 2.5 Commit the group
 
 ## 3. Page
 

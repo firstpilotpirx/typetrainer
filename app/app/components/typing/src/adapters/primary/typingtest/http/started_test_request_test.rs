@@ -1,9 +1,9 @@
-use serde_json::json;
+use serde_json::{Value, json};
 
 use super::StartedTestRequest;
 use crate::PracticeKindEnum;
 use crate::core::domain::test_start_value_object::TestStartValueObject;
-use crate::lib_test::{length, practice as practice_of};
+use crate::lib_test::{length, practice as practice_of, start_by_steps};
 
 const TIME: &str = "2026-01-31T09:30:00+01:00";
 
@@ -13,6 +13,7 @@ fn start(seconds: u16, words: &[&str], started_at: &str) -> Result<TestStartValu
         words: words.iter().map(|&word| word.to_owned()).collect(),
         started_at: started_at.to_owned(),
         practice: None,
+        steps: None,
     })
 }
 
@@ -53,4 +54,24 @@ fn the_practice_reaches_the_start() {
         Some(practice_of(PracticeKindEnum::Numbers, "gone", &[]))
     );
     assert!(read(true).unwrap_err().contains("capital"));
+}
+
+#[test]
+fn the_steps_reach_the_start_only_without_a_practice() {
+    let read = |practice: Value| {
+        let line = json!({ "what": "letters", "name": "b", "step": "keys", "words": ["bnbn"] });
+        let body = json!({
+            "seconds": 60, "words": ["bnbn"], "started_at": TIME, "practice": practice,
+            "steps": { "spots": [{ "what": "letters", "name": "b" }], "lines": [line] },
+        });
+        let request: StartedTestRequest = serde_json::from_value(body).unwrap();
+        TestStartValueObject::try_from(request)
+    };
+    let choice = json!({ "what": "words", "group": "all", "chosen": [], "capitals": false });
+
+    assert_eq!(
+        read(Value::Null).unwrap().steps,
+        start_by_steps(&["bnbn"]).steps
+    );
+    assert!(read(choice).unwrap_err().contains("either"));
 }

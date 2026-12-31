@@ -16,6 +16,16 @@ pub(crate) enum SpotListStateResponse {
     TooFew,
 }
 
+impl From<SpotListStateEnum> for SpotListStateResponse {
+    fn from(state: SpotListStateEnum) -> Self {
+        match state {
+            SpotListStateEnum::Found => Self::Found,
+            SpotListStateEnum::NoSpot => Self::None,
+            SpotListStateEnum::TooFew => Self::TooFew,
+        }
+    }
+}
+
 /// Up to 3 weak spots.
 #[derive(Debug, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(deny_unknown_fields)]
@@ -29,11 +39,7 @@ pub(crate) struct SpotListResponse {
 impl From<&SpotListValueObject> for SpotListResponse {
     fn from(list: &SpotListValueObject) -> Self {
         Self {
-            state: match list.state() {
-                SpotListStateEnum::Found => SpotListStateResponse::Found,
-                SpotListStateEnum::NoSpot => SpotListStateResponse::None,
-                SpotListStateEnum::TooFew => SpotListStateResponse::TooFew,
-            },
+            state: list.state().into(),
             spots: list.spots().iter().map(WeakSpotResponse::from).collect(),
         }
     }

@@ -93,8 +93,8 @@ Feature: Practice
 
     Scenario: Mistakes of a group
       Given the user often mistypes "ent" and "ing" and rarely other combinations of 3 letters
-      When the user chooses combinations of 3 letters by mistakes
-      Then "ent" and "ing" are shown with their share of right ones, the worse one first
+      When the mistakes of the combinations of 3 letters are asked for
+      Then "ent" and "ing" are given with their share of right ones, the worse one first
 
     Scenario: The next text follows new mistakes
       Given the user is in practice of letters by mistakes, and another letter has just become one of the 3 worst
@@ -105,28 +105,28 @@ Feature: Practice
 
     Scenario: Words with the mistakes
       Given the user's worst letters are "r" and "b"
-      When practice of letters by mistakes starts
+      When a text of letters by mistakes is asked for
       Then the text begins with groups of only "r" and "b"
       And half of the later words hold "r" or "b" and the others are ordinary words without them
 
     Scenario: Numbers with the mistakes
       Given the user's worst digit is "7"
-      When practice of numbers by mistakes starts
+      When a text of numbers by mistakes is asked for
       Then half of the numbers hold "7" beside other digits and the rest are numbers without it
 
   Rule: Group without mistakes
 
     Scenario: Too few samples
       Given the user has typed no symbol yet
-      When the user chooses symbols by mistakes
+      When a text of symbols by mistakes is asked for
       Then the trainer says that there are too few samples and advises random practice first
-      And practice cannot be started
+      And no text is made
 
     Scenario: No mistakes in a group
       Given the user typed the letters of the home row often and nearly always right
-      When the user chooses the home row by mistakes
+      When a text of the home row by mistakes is asked for
       Then the trainer says that this group has no weak spot now
-      And practice cannot be started
+      And no text is made
 
   Rule: Practice from the report
 
@@ -134,6 +134,16 @@ Feature: Practice
       Given the report lists the combination "th"
       When the user starts practice of it
       Then practice of "th" is shown and its clock waits
+
+    Scenario: All listed spots
+      Given the report lists the combinations "th" and "ou"
+      When the user asks to practise the weak spots
+      Then practice of "th" and "ou" is shown and its clock waits
+
+    Scenario: Steps from the report
+      Given the user started practice of the letter "b" from the report
+      When the user types its first line well
+      Then a later line is of the step "combinations" of "b"
 
   Rule: Practice runs like a test
 

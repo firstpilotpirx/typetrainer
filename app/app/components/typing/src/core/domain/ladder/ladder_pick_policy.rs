@@ -1,8 +1,11 @@
 //! Which mistakes practice by steps trains, and in which order they take turns.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
+use super::ladder_choice_enum::LadderChoiceEnum;
 use super::ladder_wish_enum::LadderWishEnum;
+use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
+use crate::core::domain::practice::practice_error::PracticeError;
 use crate::core::domain::practice::practice_kind_enum::PracticeKindEnum;
 use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
 use crate::core::domain::weakspot::spot_list_value_object::SpotListValueObject;
@@ -36,6 +39,19 @@ impl LadderPickPolicy {
         }
     }
 
+    /// The mistakes a choice trains, in the order of their turns; there is at least one.
+    pub(crate) fn choose(
+        catalogue: &PracticeCatalogueValueObject,
+        totals: &WeakSpotTotalsValueObject,
+        choice: LadderChoiceEnum,
+    ) -> Result<Vec<SpotKeyValueObject>, PracticeError> {
+        let spots = match choice {
+            LadderChoiceEnum::Worst(wish) => worst(totals, wish)?,
+            LadderChoiceEnum::Named(spots) => checked(catalogue, spots)?,
+        };
+        Ok(Self::turns(spots))
+    }
+
     /// The mistakes in the order of their turns: the first of every kind, then the second ones.
     pub(crate) fn turns(spots: Vec<SpotKeyValueObject>) -> Vec<SpotKeyValueObject> {
         let mut before: HashMap<PracticeKindEnum, usize> = HashMap::new();
@@ -48,6 +64,39 @@ impl LadderPickPolicy {
         placed.sort_by_key(|&(place, _)| place);
         placed.into_iter().map(|(_, spot)| spot).collect()
     }
+}
+
+fn worst(
+    totals: &WeakSpotTotalsValueObject,
+    wish: LadderWishEnum,
+) -> Result<Vec<SpotKeyValueObject>, PracticeError> {
+    let picked = LadderPickPolicy::pick(totals, wish);
+    if picked.spots().is_empty() {
+        return Err(PracticeError::NoWeakSpot);
+    }
+    let spots = picked.spots().iter();
+    let keys = spots.map(|spot| SpotKeyValueObject::new(spot.kind(), spot.name().to_owned()));
+    Ok(keys.collect())
+}
+
+/// The named mistakes, when there are any, each once and one the words can train.
+fn checked(
+    catalogue: &PracticeCatalogueValueObject,
+    spots: Vec<SpotKeyValueObject>,
+) -> Result<Vec<SpotKeyValueObject>, PracticeError> {
+    if spots.is_empty() {
+        return Err(PracticeError::NoSpot);
+    }
+    let mut known = HashSet::new();
+    for spot in &spots {
+        catalogue.check(spot.kind, &spot.name)?;
+        if !known.insert(spot) {
+            return Err(PracticeError::SpotTwice {
+                item: spot.name.clone(),
+            });
+        }
+    }
+    Ok(spots)
 }
 
 #[cfg(test)]

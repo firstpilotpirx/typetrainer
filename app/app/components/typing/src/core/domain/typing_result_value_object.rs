@@ -1,5 +1,6 @@
 //! The results of a test.
 
+use super::ladder::trained_mistake_value_object::TrainedMistakeValueObject;
 use super::speed_point_value_object::SpeedPointValueObject;
 
 /// How the user typed one test; every figure is in thousandths.
@@ -12,6 +13,8 @@ pub(crate) struct TypingResultValueObject {
     /// Percent; 100 for an even speed.
     pub(crate) consistency: u32,
     pub(crate) speed_by_time: Vec<SpeedPointValueObject>,
+    /// How far every mistake came; only for practice by steps.
+    pub(crate) trained: Option<Vec<TrainedMistakeValueObject>>,
 }
 
 #[cfg(test)]

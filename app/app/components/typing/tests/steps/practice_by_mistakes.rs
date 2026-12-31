@@ -2,7 +2,8 @@ use axum::http::{Method, StatusCode};
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
 
-use super::practice::{WARM_UP, begin_practice, refusal};
+use super::ladder::ladder_typing::{Typed, begin_ladder, named_spots, type_line};
+use super::practice::{WARM_UP, begin_practice, open, refusal};
 use super::typed_text::{finish_text, open_trainer, report_of_all, spots};
 use super::typing_test::call;
 use crate::TypingWorld;
@@ -19,9 +20,12 @@ pub(super) async fn mistype_r_and_b(world: &mut TypingWorld) {
     finish_text(world, 1, &parts).await;
 }
 
-fn choose(world: &mut TypingWorld, name: &str) {
-    let named: NamedChoice = name.parse().unwrap();
-    world.practice.choose(named);
+/// Starts practice of the two mistyped letters.
+pub(super) async fn begin_with_r_and_b(world: &mut TypingWorld) {
+    open_trainer(world).await;
+    mistype_r_and_b(world).await;
+    begin_ladder(world, json!({ "of": "letters" })).await;
+    assert_eq!(world.practice.ladder.names(), ["r", "b"]);
 }
 
 #[given("the user often mistypes \"ent\" and \"ing\" and rarely other combinations of 3 letters")]
@@ -37,7 +41,13 @@ async fn mistypes_two(world: &mut TypingWorld) {
     finish_text(world, 1, &parts).await;
 }
 
-#[then("\"ent\" and \"ing\" are shown with their share of right ones, the worse one first")]
+#[when(regex = "^the mistakes of the (.+) are asked for$")]
+async fn mistakes_of(world: &mut TypingWorld, named: NamedChoice) {
+    world.practice.choose(named.by_mistakes());
+    open(world).await;
+}
+
+#[then("\"ent\" and \"ing\" are given with their share of right ones, the worse one first")]
 fn two_shown(world: &mut TypingWorld) {
     let mistakes = world.practice.mistakes();
     assert_eq!(mistakes["state"], "found");
@@ -48,23 +58,20 @@ fn two_shown(world: &mut TypingWorld) {
     "the user is in practice of letters by mistakes, and another letter has just become one of the 3 worst"
 )]
 async fn another_letter(world: &mut TypingWorld) {
-    open_trainer(world).await;
-    mistype_r_and_b(world).await;
-    choose(world, "letters by mistakes");
-    begin_practice(world).await;
-    assert_eq!(world.practice.trained, ["r", "b"]);
+    begin_with_r_and_b(world).await;
     finish_text(world, 2, &[("m", "m", 5), ("m", "x", 15)]).await;
 }
 
 #[when("the user asks for a new text after the results")]
 async fn asks_again(world: &mut TypingWorld) {
-    begin_practice(world).await;
+    begin_ladder(world, json!({ "of": "letters" })).await;
 }
 
 #[then("the new text trains that letter too")]
 fn trains_it(world: &mut TypingWorld) {
-    assert_eq!(world.practice.trained, ["m", "r", "b"]);
-    assert!(world.test[..WARM_UP].concat().contains('m'));
+    assert_eq!(world.practice.ladder.names(), ["m", "r", "b"]);
+    assert_eq!(world.practice.ladder.line(0).0, "m");
+    assert!(world.test[0].contains('m'));
 }
 
 #[given("the user's worst letters are \"r\" and \"b\"")]
@@ -79,10 +86,14 @@ async fn worst_digit(world: &mut TypingWorld) {
     finish_text(world, 1, &[("7", "7", 5), ("7", "x", 5)]).await;
 }
 
-#[when(regex = "^practice of (.+) starts$")]
-async fn practice_of(world: &mut TypingWorld, named: NamedChoice) {
+/// Reads what the trainer says about the group; there is a text only with a mistake.
+#[when(regex = "^a text of (.+ by mistakes) is asked for$")]
+async fn text_of(world: &mut TypingWorld, named: NamedChoice) {
     world.practice.choose(named);
-    begin_practice(world).await;
+    open(world).await;
+    if world.practice.mistakes()["state"] == "found" {
+        begin_practice(world).await;
+    }
 }
 
 #[then(
@@ -136,7 +147,7 @@ fn no_weak_spot(world: &mut TypingWorld) {
     assert_eq!(world.practice.mistakes(), &none);
 }
 
-#[then("practice cannot be started")]
+#[then("no text is made")]
 async fn cannot_start(world: &mut TypingWorld) {
     let (status, answer) = refusal(world).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
@@ -149,25 +160,72 @@ async fn lists_th(world: &mut TypingWorld) {
     finish_text(world, 1, &[("the", "the", 5), ("the", "txe", 5)]).await;
 }
 
+#[given("the report lists the combinations \"th\" and \"ou\"")]
+async fn lists_two(world: &mut TypingWorld) {
+    open_trainer(world).await;
+    let parts = [
+        ("th", "th", 5),
+        ("th", "xh", 5),
+        ("ou", "ou", 6),
+        ("ou", "xu", 4),
+    ];
+    finish_text(world, 1, &parts).await;
+}
+
+/// The listed combinations as the page sends them.
+async fn listed(world: &TypingWorld) -> Vec<Value> {
+    let report = report_of_all(world).await;
+    let listed = report["combinations"]["spots"].as_array().unwrap().iter();
+    listed
+        .map(|spot| json!({ "what": spot["what"], "name": spot["name"] }))
+        .collect()
+}
+
 #[when("the user starts practice of it")]
 async fn starts_it(world: &mut TypingWorld) {
-    let report = report_of_all(world).await;
-    let listed = report["combinations"]["spots"].as_array().unwrap();
-    let spot = listed.iter().find(|spot| spot["name"] == "th").unwrap();
-    world.practice.choice = json!({
-        "what": spot["what"], "group": spot["group"], "chosen": [spot["name"]],
-        "capitals": false, "by": "mistakes",
-    });
-    begin_practice(world).await;
+    let mut spots = listed(world).await;
+    spots.retain(|spot| spot["name"] == "th");
+    begin_ladder(world, json!({ "spots": spots })).await;
+}
+
+#[when("the user asks to practise the weak spots")]
+async fn starts_all(world: &mut TypingWorld) {
+    let spots = listed(world).await;
+    begin_ladder(world, json!({ "spots": spots })).await;
+}
+
+async fn assert_shown(world: &TypingWorld, names: &[&str]) {
+    assert_eq!(world.practice.ladder.names(), names);
+    let path = format!("/api/tests/{}/results", world.id);
+    let (status, _) = call(world, Method::GET, &path, &Value::Null).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
 }
 
 #[then("practice of \"th\" is shown and its clock waits")]
 async fn th_is_shown(world: &mut TypingWorld) {
-    assert_eq!(world.practice.trained, ["th"]);
-    assert!(world.test[..WARM_UP].iter().all(|word| word == "th"));
-    let holding = world.test[WARM_UP..].iter().filter(|w| w.contains("th"));
-    assert_eq!(holding.count(), HALF);
-    let path = format!("/api/tests/{}/results", world.id);
-    let (status, _) = call(world, Method::GET, &path, &Value::Null).await;
-    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_shown(world, &["th"]).await;
+    assert!(world.test.iter().all(|word| word == "th" || word == "ht"));
+}
+
+#[then("practice of \"th\" and \"ou\" is shown and its clock waits")]
+async fn both_are_shown(world: &mut TypingWorld) {
+    assert_shown(world, &["th", "ou"]).await;
+}
+
+#[given("the user started practice of the letter \"b\" from the report")]
+async fn b_from_the_report(world: &mut TypingWorld) {
+    open_trainer(world).await;
+    mistype_r_and_b(world).await;
+    begin_ladder(world, named_spots(&["b"])).await;
+}
+
+#[when("the user types its first line well")]
+async fn first_line_well(world: &mut TypingWorld) {
+    assert_eq!(world.practice.ladder.line(0), ("b", "keys"));
+    type_line(world, Typed::Well).await;
+}
+
+#[then("a later line is of the step \"combinations\" of \"b\"")]
+fn later_line(world: &mut TypingWorld) {
+    assert_eq!(world.practice.ladder.last_line(), ("b", "combinations"));
 }

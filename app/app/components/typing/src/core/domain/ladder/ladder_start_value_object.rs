@@ -10,6 +10,15 @@ pub struct LadderStartValueObject {
     pub lines: Vec<LadderLineValueObject>,
 }
 
+impl LadderStartValueObject {
+    /// The text: the words of every line.
+    #[must_use]
+    pub fn words(&self) -> Vec<String> {
+        let lines = self.lines.iter();
+        lines.flat_map(|line| line.words.clone()).collect()
+    }
+}
+
 #[cfg(test)]
 #[path = "ladder_start_value_object_test.rs"]
 mod ladder_start_value_object_test;

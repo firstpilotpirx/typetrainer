@@ -120,11 +120,20 @@ impl PracticeCatalogueValueObject {
         choice: &PracticeChoiceValueObject,
     ) -> Result<&[String], PracticeError> {
         self.group(choice)?;
-        let mut items = choice.chosen().iter();
-        match items.find(|item| !is_in_words(&self.words, choice.kind(), item)) {
-            Some(item) => Err(PracticeError::NotInWords { item: item.clone() }),
-            None => Ok(&self.words),
+        for item in choice.chosen() {
+            self.check(choice.kind(), item)?;
         }
+        Ok(&self.words)
+    }
+
+    /// Refuses an item that is not of its kind or in none of the words.
+    pub(crate) fn check(&self, kind: PracticeKindEnum, item: &str) -> Result<(), PracticeError> {
+        if is_in_words(&self.words, kind, item) {
+            return Ok(());
+        }
+        Err(PracticeError::NotInWords {
+            item: item.to_owned(),
+        })
     }
 
     /// The items a choice trains and the words of the list for them.

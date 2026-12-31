@@ -18,4 +18,8 @@ fn the_error_names_what_is_wrong() {
         outside.to_string(),
         "\"q\" is not in the group \"home-row\""
     );
+    let twice = PracticeError::SpotTwice {
+        item: "b".to_owned(),
+    };
+    assert_eq!(twice.to_string(), "spots names \"b\" twice");
 }

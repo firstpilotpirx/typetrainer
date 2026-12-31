@@ -18,6 +18,7 @@ use crate::core::application::typing_use_cases::TypingUseCases;
 use crate::core::application::word_list_error::WordListError;
 use crate::core::application::word_list_repository::WordListRepository;
 use crate::core::domain::ladder::ladder_line_value_object::LadderLineValueObject;
+use crate::core::domain::ladder::ladder_start_value_object::LadderStartValueObject;
 use crate::core::domain::ladder::ladder_step_enum::LadderStepEnum;
 use crate::core::domain::page_settings_change_value_object::PageSettingsChangeValueObject;
 use crate::core::domain::page_settings_value_object::PageSettingsValueObject;
@@ -25,6 +26,7 @@ use crate::core::domain::practice::practice_catalogue_value_object::PracticeCata
 use crate::core::domain::statistics::period_enum::PeriodEnum;
 use crate::core::domain::statistics::statistics_kind_enum::StatisticsKindEnum;
 use crate::core::domain::statistics::statistics_question_value_object::StatisticsQuestionValueObject;
+use crate::core::domain::test_history_aggregate_root::TestHistoryAggregateRoot;
 use crate::core::domain::typing_test_entity::TypingTestEntity;
 use crate::core::domain::weakspot::samples_value_object::SamplesValueObject;
 use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
@@ -42,6 +44,15 @@ pub(crate) const WHOLE: TestEndingValueObject = TestEndingValueObject {
     ended: TestEndEnum::Time,
     elapsed_ms: 60_000,
 };
+
+/// Every kind of practice with its name in the calls.
+pub(crate) const KINDS: [(&str, PracticeKindEnum); 5] = [
+    ("letters", PracticeKindEnum::Letters),
+    ("combinations", PracticeKindEnum::Combinations),
+    ("words", PracticeKindEnum::Words),
+    ("numbers", PracticeKindEnum::Numbers),
+    ("symbols", PracticeKindEnum::Symbols),
+];
 
 /// A right press of `t` at the place of that number.
 pub(crate) fn press(seq: u32) -> KeyEventValueObject {
@@ -78,6 +89,21 @@ pub(crate) fn start(word: &str) -> TestStartValueObject {
         started_at: StartTimeValueObject::from_text("2026-01-31T08:30:00Z").unwrap(),
         words: TestWordsValueObject::new(vec![word.to_owned()]),
         practice: None,
+        steps: None,
+    }
+}
+
+/// The begin of practice by steps of the letter "b" whose first lines are these texts.
+pub(crate) fn start_by_steps(lines: &[&str]) -> TestStartValueObject {
+    let b = spot(PracticeKindEnum::Letters, "b");
+    let line = |text: &&str| ladder_line(&b, LadderStepEnum::Keys, text);
+    let lines = lines.iter().map(line).collect();
+    let spots = vec![b.clone()];
+    let steps = LadderStartValueObject { spots, lines };
+    TestStartValueObject {
+        words: TestWordsValueObject::new(steps.words()),
+        steps: Some(steps),
+        ..start("")
     }
 }
 
@@ -143,6 +169,18 @@ pub(crate) fn facts_of(
     let mut facts: Vec<JournalRecordEnum> = std::iter::once(started).chain(typed).collect();
     facts.push(JournalRecordEnum::TestFinished { test, ending });
     facts
+}
+
+/// A history of one test in which "r" was often wrong.
+pub(crate) fn with_a_weak_r() -> TestHistoryAggregateRoot {
+    let text = "rrrrrrrrrr rrrrrrrrrr";
+    let keys = presses(text, "rrrrrrrrrr xxxxxxxxxx", 1);
+    let list = WordListValueObject::from_entries(["river"]).unwrap();
+    let mut history = TestHistoryAggregateRoot::new(&list);
+    for fact in facts_of(1, &start_of_text("2026-01-31", text), keys, WHOLE) {
+        history.apply(fact);
+    }
+    history
 }
 
 /// The day the unit tests of the statistics run on.

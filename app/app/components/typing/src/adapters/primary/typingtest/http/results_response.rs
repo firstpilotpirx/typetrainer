@@ -4,6 +4,7 @@ use serde::Serialize;
 use utoipa::ToSchema;
 
 use super::speed_point_response::{SpeedPointResponse, from_thousandths};
+use crate::adapters::primary::ladder::http::trained_mistake_response::TrainedMistakeResponse;
 use crate::core::domain::typing_result_value_object::TypingResultValueObject;
 
 /// How the user typed one test.
@@ -21,6 +22,10 @@ pub(crate) struct ResultsResponse {
     pub(crate) consistency: f64,
     /// The speed during the test, a point per 5 seconds.
     pub(crate) speed_by_time: Vec<SpeedPointResponse>,
+    /// How far every mistake came in practice of mistakes; no other test has them.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    pub(crate) trained: Option<Vec<TrainedMistakeResponse>>,
 }
 
 impl From<&TypingResultValueObject> for ResultsResponse {
@@ -34,6 +39,7 @@ impl From<&TypingResultValueObject> for ResultsResponse {
                 .iter()
                 .map(SpeedPointResponse::from)
                 .collect(),
+            trained: result.trained.as_deref().map(TrainedMistakeResponse::each),
         }
     }
 }

@@ -26,8 +26,17 @@ pub(crate) struct Typist {
 impl Typist {
     /// Puts the user in front of a new text.
     pub(crate) fn face(&mut self, words: &[String]) {
-        let mut places = Vec::new();
-        for (word, letters) in words.iter().enumerate() {
+        *self = Self {
+            enter_at_line_end: self.enter_at_line_end,
+            ..Self::default()
+        };
+        self.grow(words);
+    }
+
+    /// Puts more words after the text; the cursor stays.
+    pub(crate) fn grow(&mut self, words: &[String]) {
+        let known = self.text.last().map_or(0, |(_, word, _)| word + 1);
+        for (word, letters) in (known..).zip(words) {
             let ends_line = (word + 1).is_multiple_of(WORDS_IN_LINE);
             let last = if self.enter_at_line_end && ends_line {
                 ENTER
@@ -35,13 +44,9 @@ impl Typist {
                 ' '
             };
             let letters = letters.chars().chain([last]).enumerate();
-            places.extend(letters.map(|(position, letter)| (letter, word, position)));
+            self.text
+                .extend(letters.map(|(position, letter)| (letter, word, position)));
         }
-        *self = Self {
-            enter_at_line_end: self.enter_at_line_end,
-            text: places,
-            ..Self::default()
-        };
     }
 
     /// Presses and releases the letter of the cursor, or a wrong one.
