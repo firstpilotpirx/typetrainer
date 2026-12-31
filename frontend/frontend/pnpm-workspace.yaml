@@ -3,6 +3,8 @@ packages:
 # ajv-cli 5.0.0 asks for fast-json-patch 2, which lets a patch change the prototype of an object (GHSA-8gh8-hqwg-xf34)
 overrides:
   fast-json-patch: 3.1.1
+  # orval 8 asks for exactly 4.3.2, which a small file can keep busy for very long (GHSA-2xrw-5p2q-h55j)
+  js-yaml@4: 4.3.3
 # esbuild runs without its install script
 allowBuilds:
   esbuild: false
