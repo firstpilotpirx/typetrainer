@@ -9,7 +9,8 @@ comes next.
 
 The trainer SHALL pick the mistakes itself: the 2 worst letters, combinations and words, or the 3 worst mistakes of one
 kind when the user names letters, combinations, words, numbers or symbols. A combination that holds or is held by a
-worse picked one SHALL be passed over. The choice SHALL show each picked mistake with its share of right ones.
+worse picked one SHALL be passed over, and so SHALL a letter that no word of the list holds; it cannot be started
+either. The choice SHALL show each picked mistake with its share of right ones.
 
 #### Scenario: All kinds
 
@@ -223,8 +224,8 @@ another length before typing. Everything else SHALL be as in a normal test.
 
 After practice of mistakes the results SHALL show, beside speed, accuracy and consistency, every mistake with a
 finished line: the share of its first and of its last line, and whether it passed or at which step it stopped. For a
-passed mistake the last line SHALL be the one it passed with. The user SHALL be able to start again with mistakes
-picked anew.
+passed mistake the last line SHALL be the one it passed with. When no line was finished, the results SHALL say so.
+The user SHALL be able to start again with mistakes picked anew.
 
 #### Scenario: Passed and stopped
 
