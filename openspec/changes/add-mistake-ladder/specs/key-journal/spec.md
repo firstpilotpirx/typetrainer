@@ -3,8 +3,9 @@
 ### Requirement: Lines of a growing text
 
 For practice of mistakes the journal SHALL name every picked mistake at its start, also one without a line yet, and the
-mistake and the step of every line, also of those added while the user types, before a key of that line is recorded. Such practice SHALL count as practice everywhere, never as
-a normal test, and its words SHALL be counted like those of any practice.
+mistake and the step of every line, also of those added while the user types, before a key of that line is recorded.
+Such practice SHALL count as practice everywhere, never as a normal test, and its words SHALL be counted like those of
+any practice.
 
 #### Scenario: Recorded lines
 

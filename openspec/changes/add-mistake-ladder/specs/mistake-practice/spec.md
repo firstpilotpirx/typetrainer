@@ -110,14 +110,29 @@ every other number or word SHALL hold the mistake.
 - **WHEN** its practice goes through its steps
 - **THEN** the first line holds only symbols and the later ones words that carry "{" with its pair
 
+### Requirement: Share of a line
+
+The share of a line SHALL be the share of its places that were typed right at the first try. Of several wrong letters
+in a row only the first SHALL count as a mistake; the others SHALL count neither as right nor as wrong.
+
+#### Scenario: Corrected letter
+
+- **GIVEN** the user typed two wrong letters, far apart, in a line of 40 and corrected both
+- **WHEN** the next line of that mistake is made
+- **THEN** the step stays, because the corrected letters were not right at the first try
+
+#### Scenario: Skipped letter
+
+- **GIVEN** the user skipped one letter in the middle of a line of 40, so that five letters in a row were
+  wrong, and went back
+- **WHEN** the next line of that mistake is made
+- **THEN** it is of the next step, because the row counts as one mistake
+
 ### Requirement: The line decides
 
-The share of a line SHALL be the share of its places that were typed right at the first try. Of several wrong letters in
-a row only the first SHALL count as a mistake; the others SHALL count neither as right nor as wrong. At least 96 % SHALL open
-the next step of that mistake, under 90 % SHALL lead one step back, anything between SHALL repeat the step with a new
-line. The first step has none before it.
-
-A line that was made before the result was known SHALL NOT take a mistake back from a step it opened meanwhile.
+At least 96 % SHALL open the next step of that mistake, under 90 % SHALL lead one step back, anything between SHALL
+repeat the step with a new line. The first step has none before it. A line that was made before the result was known
+SHALL NOT take a mistake back from a step it opened meanwhile.
 
 #### Scenario: Line typed well
 
@@ -136,18 +151,6 @@ A line that was made before the result was known SHALL NOT take a mistake back f
 - **GIVEN** the line of the step "Words" of "b" was typed with 93 % right
 - **WHEN** the next line of "b" is made
 - **THEN** it is another line of the step "Words"
-
-#### Scenario: Corrected letter
-
-- **GIVEN** the user typed two wrong letters, far apart, in a line of 40 and corrected both
-- **WHEN** the next line of that mistake is made
-- **THEN** the step stays, because the corrected letters were not right at the first try
-
-#### Scenario: Skipped letter
-
-- **GIVEN** the user skipped one letter in the middle of a line of 40, so that five letters in a row were wrong, and went back
-- **WHEN** the next line of that mistake is made
-- **THEN** it is of the next step, because the row counts as one mistake
 
 ### Requirement: Mistakes take turns
 
@@ -225,7 +228,8 @@ picked anew.
 
 #### Scenario: Passed and stopped
 
-- **GIVEN** "b" passed all steps, from 84 % to 97 %, and "ght" got a line of 80 % and then one of 92 % in the step "Words"
+- **GIVEN** "b" passed all steps, from 84 % to 97 %, and "ght" got a line of 80 % and then one of
+  92 % in the step "Words"
 - **WHEN** the time is over
 - **THEN** the results show "b" from 84 % to 97 % as passed and "ght" from 80 % to 92 % as stopped at "Words"
 
