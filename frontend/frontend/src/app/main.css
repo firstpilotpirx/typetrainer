@@ -1,8 +1,11 @@
 @import "tailwindcss";
 @import "./theme/theme.css";
 
-/* The names of the tokens are no classes in use. */
+/* The names of the tokens and the words of the tests are no classes in use. */
 @source not "./theme";
+@source not "../**/*.test.{ts,tsx}";
+/* Words of the code that are names of classes too. */
+@source not inline("{fixed,hidden,table}");
 
 /* The typed text on a computer without a system font of its kind. */
 @font-face {
@@ -30,4 +33,22 @@
 
 @utility stroke-dashed {
   stroke-dasharray: 3 3;
+}
+
+/* The wrong letter under the one to type, which is `relative`: it takes no room, and the element keeps its text. */
+@utility typed-below {
+  &::after {
+    content: attr(data-typed);
+    position: absolute;
+    inset: 100% 0 auto;
+    text-align: center;
+    font-size: var(--text-typed);
+    line-height: 1.1;
+  }
+
+  /* Larger and higher: it is hard to see at the size of a letter. */
+  &[data-typed="␣"]::after {
+    scale: 1.33;
+    translate: 0 -20%;
+  }
 }

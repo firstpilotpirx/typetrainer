@@ -4,11 +4,11 @@ import { TypingPage } from "./typing-page";
 
 const START = new Date("2026-01-31T09:30:00Z");
 
-/** Types as the picture shows: 3 corrected letters, 1 wrong one, the cursor in "three". */
+/** Types as the picture shows: 3 corrected letters, 2 wrong ones, a space the first of them, the cursor in "three". */
 async function typeAsInTheDesign(typing: TypingPage): Promise<void> {
   await typing.typeWithBackspace("their ho", "x", "use");
   await typing.typeWithBackspace(" wo", "x", "uld");
-  await typing.typeWithBackspace(" never c", "x", "hange");
+  await typing.typeWithBackspace(" nev r c", "x", "hange");
   await typing.type(" aftwr ");
   await typing.type("three".slice(0, -1));
 }
