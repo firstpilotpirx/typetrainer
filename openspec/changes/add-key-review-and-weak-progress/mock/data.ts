@@ -71,9 +71,13 @@ export const tests: readonly TestRow[] = [
   { at: "Jun 27, 19:02", length: "30 s", speed: 52, accuracy: 98, mistakes: 2, left: 0 },
 ];
 
-/** `[x]` a corrected letter, `{x}` one left wrong. */
+/** `[x]` a corrected letter, `{x}` one left wrong; written as a word with the place of that letter. */
 export const text =
-  "people go thr[o]ugh the old house and bring water for an[o]ther long day while the pro[b]lem of the c[o]untry would change after every small st{e}p they make t[o]gether near the river";
+  "people go through[3] the old house and bring water for another[2] long day while the problem[3] of the country[1] would change after every small step{2} they make together[1] near the river".replace(
+    /(\w+)([[{])(\d)([\]}])/g,
+    (_, word: string, open: string, at: string, close: string) =>
+      word.slice(0, Number(at)) + open + word.charAt(Number(at)) + close + word.slice(Number(at) + 1),
+  );
 
 export interface Mistake {
   readonly word: string;

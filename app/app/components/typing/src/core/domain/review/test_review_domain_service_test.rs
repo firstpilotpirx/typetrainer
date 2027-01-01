@@ -76,11 +76,11 @@ fn skipped_letter() {
 
 #[test]
 fn erased_and_not_typed_again() {
-    let review = review("through", "thrp⌫");
+    let review = review("house", "hop⌫");
 
-    let expected = mistake(("through", 3), ("o", "p"), 1, false);
+    let expected = mistake(("house", 2), ("u", "p"), 1, false);
     assert_eq!(review.mistakes, [expected]);
-    assert_eq!(runs(&review), [("thr", PlaceMarkEnum::Right)]);
+    assert_eq!(runs(&review), [("ho", PlaceMarkEnum::Right)]);
 }
 
 #[test]

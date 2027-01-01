@@ -19,7 +19,7 @@ Feature: Key review
   Rule: List of mistakes
 
     Scenario: Corrected mistake
-      Given the user typed "thr", then "p" for "o", erased it and typed "ough"
+      Given the user typed "through" with "p" for "o", erased the "p" and typed "ough"
       When the review of that test is opened
       Then the list shows "through" with "o" typed as "p", one erased letter, and that it was corrected
 

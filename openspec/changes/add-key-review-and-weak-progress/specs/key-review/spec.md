@@ -31,7 +31,7 @@ that is not right at the end, also an erased one, SHALL be left wrong.
 
 #### Scenario: Corrected mistake
 
-- **GIVEN** the user typed "thr", then "p" for "o", erased it and typed "ough"
+- **GIVEN** the user typed "through" with "p" for "o", erased the "p" and typed "ough"
 - **WHEN** the review is opened
 - **THEN** the list shows "through" with "o" typed as "p", one erased letter, and that it was corrected
 

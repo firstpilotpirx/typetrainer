@@ -92,10 +92,11 @@ than 2 seconds.
 
 ### Statistics
 
-Statistics in the menu has three views of the same period: Typing, Weak spots and History. Typing shows how it goes over a day (today), a week (the last 7 days), a month (the last 30 days), a
-year (this month and the 11 before it) or all time. Speed, accuracy and consistency are the averages of the tests, a
-long test counting more than a short one, each with its difference to the period before; a click on one of them draws
-its progress.
+Statistics in the menu has three views of the same period: Typing, Weak spots and History. The period is a day (today),
+a week (the last 7 days), a month (the last 30 days), a year (this month and the 11 before it) or all time.
+
+Typing shows speed, accuracy and consistency: the averages of the tests, a long test counting more than a short one,
+each with its difference to the period before; a click on one of them draws its progress.
 
 Three tables list the letters, the combinations of 2 to 5 letters and the words of the period with their share of right
 ones and their speed, the worst first; a click on the head of a column sorts by it. They need as many samples as a weak

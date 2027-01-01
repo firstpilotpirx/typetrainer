@@ -91,9 +91,9 @@ const HISTORY = {
   })),
 };
 
-/** `[x]` a corrected letter, `{x}` one left wrong. */
+/** After a word `[3]` names the place of a corrected letter, `{3}` of one left wrong. */
 const TYPED =
-  "people go thr[o]ugh the old house and bring water for an[o]ther long day while the pro[b]lem of the c[o]untry would change after every small st{e}p they make t[o]gether near the river";
+  "people go through[3] the old house and bring water for another[2] long day while the problem[3] of the country[1] would change after every small step{2} they make together[1] near the river";
 const MARKS = new Map([
   ["[", "corrected"],
   ["{", "wrong"],
@@ -112,9 +112,16 @@ const REVIEW = {
   speed: 49,
   accuracy: 95,
   corrections: { mistakes: 6, corrected: 5, left: 1, erased: 8, seconds: 4, share: 7 },
-  text: TYPED.split(/(\[.\]|\{.\})/).map((part) => {
-    const mark = MARKS.get(part.charAt(0));
-    return mark === undefined ? { letters: part, mark: "right" } : { letters: part.charAt(1), mark };
+  text: TYPED.split(/(?<= )/).flatMap((part) => {
+    const [word = "", sign = "", at = ""] = part.split(/([[{])/);
+    const mark = MARKS.get(sign);
+    if (mark === undefined) return [{ letters: part, mark: "right" }];
+    const place = Number.parseInt(at, 10);
+    return [
+      { letters: word.slice(0, place), mark: "right" },
+      { letters: word.charAt(place), mark },
+      { letters: `${word.slice(place + 1)} `, mark: "right" },
+    ];
   }),
   mistakes: [
     mistake("through", 3, "p", 1),

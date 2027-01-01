@@ -29,9 +29,11 @@ export function SortButton({ name, sort, isFirst, onSort }: SortButtonProps) {
           viewBox="0 0 24 24"
           width={ICON}
           height={ICON}
+          fill="none"
+          strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className={`fill-none stroke-2 ${isChosen ? "stroke-accent" : "stroke-text-muted"}`}
+          className={isChosen ? "stroke-accent" : "stroke-text-muted"}
         >
           {(isChosen ? arrow : [...UP, ...DOWN]).map((line) => (
             <path key={line} d={line} />

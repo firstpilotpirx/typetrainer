@@ -86,7 +86,7 @@ fn all_lines(world: &mut TypingWorld) {
     assert_eq!(shown_text(world), lines.collect::<String>());
 }
 
-#[given("the user typed \"thr\", then \"p\" for \"o\", erased it and typed \"ough\"")]
+#[given("the user typed \"through\" with \"p\" for \"o\", erased the \"p\" and typed \"ough\"")]
 async fn typed_through(world: &mut TypingWorld) {
     type_today(world, 1, &[("through", "thrp⌫ough", 1)]).await;
 }

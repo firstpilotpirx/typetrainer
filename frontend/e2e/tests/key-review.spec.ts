@@ -26,13 +26,13 @@ test("From the results", async ({ page }) => {
   const typing = new TypingPage(page);
   await typing.open();
   await typing.typeWithBackspace("t", "x", "heir ");
-  await typing.type("thxir ");
+  await typing.type("txeir ");
   await page.keyboard.press("Escape");
   const review = new ReviewPage(page);
 
   await review.open.click();
 
-  await expect(review.mistakes).toHaveText([/^theirh→x1Corrected$/, /^theire→x0Left wrong$/]);
+  await expect(review.mistakes).toHaveText([/^theirh→x1Corrected$/, /^theirh→x0Left wrong$/]);
   await expect(review.text).toHaveText("their their");
   await expect(typing.figure("Speed")).toBeHidden();
   await review.back("Results").click();

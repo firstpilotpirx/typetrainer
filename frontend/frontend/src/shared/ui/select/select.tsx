@@ -34,9 +34,11 @@ export function Select<Id extends string>({ label, options, chosen, onChoose }: 
         viewBox="0 0 24 24"
         width={ICON}
         height={ICON}
+        fill="none"
+        strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="absolute fill-none stroke-text-muted stroke-2"
+        className="absolute stroke-text-muted"
         style={{ right: "0.6875rem", pointerEvents: "none" }}
       >
         <path d="M6 9l6 6 6-6" />
