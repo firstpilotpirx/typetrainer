@@ -15,4 +15,5 @@ fn tests_and_practice_are_apart() {
 
     assert_eq!(held(StatisticsKindEnum::Tests), [true, false, false]);
     assert_eq!(held(StatisticsKindEnum::Practice), [false, true, true]);
+    assert_eq!(held(StatisticsKindEnum::Both), [true, true, true]);
 }

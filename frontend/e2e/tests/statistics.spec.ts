@@ -63,3 +63,15 @@ test("One combination", async ({ page, trainer }) => {
   await statistics.showEverything.click();
   await expect(statistics.figure("Accuracy")).toContainText("96%");
 });
+
+test("Learned letter", async ({ page, trainer }) => {
+  await trainer.remember([...typedEarlier(40, 6), ...typedEarlier(9, 0), ...typedEarlier(5, 0), ...typedEarlier(1, 0)]);
+  await new TypingPage(page).open();
+  const statistics = new StatisticsPage(page);
+  await statistics.open();
+
+  await statistics.openView("Weak spots");
+
+  await expect(statistics.weakSpot("h")).toHaveText("h50 %100 %✓ Learned");
+  await expect(page.getByRole("button", { name: /^Letters/ })).toContainText("✓ 1 learned");
+});

@@ -17,6 +17,13 @@ pub(crate) struct StatisticsQuestionValueObject {
 }
 
 impl StatisticsQuestionValueObject {
+    /// Every test and every practice there is.
+    pub(crate) const EVERYTHING: Self = Self {
+        period: PeriodEnum::All,
+        of: StatisticsKindEnum::Both,
+        today: Date::MAX,
+    };
+
     /// Where a test counts, by the day its first letter had; most count nowhere.
     pub(crate) fn part(self, start: &TestStartValueObject) -> Option<PeriodPartEnum> {
         let day = start.started_at.day();

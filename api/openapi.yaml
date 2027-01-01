@@ -7,7 +7,7 @@ info:
   license:
     name: MIT OR Apache-2.0
     identifier: MIT OR Apache-2.0
-  version: 0.9.1
+  version: 0.10.0
 servers:
 - url: /
   description: The running trainer
@@ -264,6 +264,141 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /api/statistics/tests:
+    get:
+      tags:
+      - statistics
+      summary: List the tests of a period
+      description: Lists the finished tests or practices of a period that ends today, the newest first and at most 200, with the numbers of correction of all of them.
+      operationId: showTests
+      parameters:
+      - name: period
+        in: query
+        description: The time that is counted; it ends today.
+        required: true
+        schema:
+          $ref: '#/components/schemas/PeriodRequest'
+      - name: of
+        in: query
+        description: What is counted.
+        required: true
+        schema:
+          $ref: '#/components/schemas/StatisticsKindRequest'
+      responses:
+        '200':
+          description: The tests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestListResponse'
+        '400':
+          description: There is no such period or kind
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: The call came from another site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: The journal cannot be read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/statistics/weak:
+    get:
+      tags:
+      - statistics
+      summary: Show the progress of the weak spots
+      description: Tells which letters, combinations and words were weak by mistakes in a period that ends today, as they stood at the end of each day, and what became of them. Tests and practice count together. Each list has at most 200 rows.
+      operationId: showWeakProgress
+      parameters:
+      - name: period
+        in: query
+        description: The time that is counted; it ends today.
+        required: true
+        schema:
+          $ref: '#/components/schemas/PeriodRequest'
+      responses:
+        '200':
+          description: The weak spots
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeakProgressResponse'
+        '400':
+          description: There is no such period
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: The call came from another site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: The journal cannot be read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/statistics/weak/spot:
+    get:
+      tags:
+      - statistics
+      summary: Show the progress of one weak spot
+      description: Gives the share of right ones of one letter, combination or word of the word list over a period that ends today, tests and practice together.
+      operationId: showWeakSpotProgress
+      parameters:
+      - name: period
+        in: query
+        description: The time that is counted; it ends today.
+        required: true
+        schema:
+          $ref: '#/components/schemas/PeriodRequest'
+      - name: what
+        in: query
+        description: The kind it is of.
+        required: true
+        schema:
+          $ref: '#/components/schemas/SpotKindRequest'
+      - name: name
+        in: query
+        description: The letter, combination or word itself.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Its line
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeakSpotProgressResponse'
+        '400':
+          description: There is no such period or kind, or no name
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: The call came from another site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: The journal cannot be read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/status:
     get:
       tags:
@@ -502,6 +637,46 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /api/tests/{id}/review:
+    get:
+      tags:
+      - tests
+      summary: Show what was typed in a test
+      description: Gives the typed text of a finished test or practice with every place marked, its mistakes in the order typed and the numbers of correction.
+      operationId: showTestReview
+      parameters:
+      - name: id
+        in: path
+        description: The id of the test
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9a-f]{32}$
+      responses:
+        '200':
+          description: The review
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestReviewResponse'
+        '403':
+          description: The call came from another site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: No such test was finished
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: The journal cannot be read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/tests/{id}/weak-spots:
     get:
       tags:
@@ -641,6 +816,48 @@ components:
           $ref: '#/components/schemas/KeyboardRequest'
         layout:
           $ref: '#/components/schemas/LayoutRequest'
+      additionalProperties: false
+    CorrectionsResponse:
+      type: object
+      description: What mistakes and their corrections cost in a test or in all tests of a period.
+      required:
+      - mistakes
+      - corrected
+      - left
+      - erased
+      - seconds
+      - share
+      properties:
+        corrected:
+          type: integer
+          format: int32
+          description: How many of them were corrected.
+          minimum: 0
+        erased:
+          type: integer
+          format: int32
+          description: The erased letters, also those no mistake caused.
+          minimum: 0
+        left:
+          type: integer
+          format: int32
+          description: How many of them stayed.
+          minimum: 0
+        mistakes:
+          type: integer
+          format: int32
+          minimum: 0
+        seconds:
+          type: number
+          format: double
+          description: The time the corrections took.
+          minimum: 0
+        share:
+          type: number
+          format: double
+          description: Percent of the typing time the corrections took.
+          maximum: 100
+          minimum: 0
       additionalProperties: false
     ErrorResponse:
       type: object
@@ -899,6 +1116,20 @@ components:
       - qwerty
       - colemak
       - colemak_dh
+    MarkedRunResponse:
+      type: object
+      description: Letters of the text that follow each other and have the same mark.
+      required:
+      - letters
+      - mark
+      properties:
+        letters:
+          type: string
+          description: The letters as they had to be typed.
+          minLength: 1
+        mark:
+          $ref: '#/components/schemas/PlaceMarkResponse'
+      additionalProperties: false
     MistakeListResponse:
       type: object
       description: The mistakes in the order to show.
@@ -1048,6 +1279,13 @@ components:
       - month
       - year
       - all
+    PlaceMarkResponse:
+      type: string
+      description: Right at once, wrong at first and right at the end, or wrong at the end.
+      enum:
+      - right
+      - corrected
+      - wrong
     PracticeGroupResponse:
       type: object
       description: A group of things to train together.
@@ -1238,6 +1476,42 @@ components:
           items:
             $ref: '#/components/schemas/TrainedMistakeResponse'
           description: How far every mistake came in practice of mistakes; no other test has them.
+      additionalProperties: false
+    ReviewedMistakeResponse:
+      type: object
+      description: One mistake; wrong letters in a row are one.
+      required:
+      - word
+      - at
+      - needed
+      - typed
+      - erased
+      - corrected
+      properties:
+        at:
+          type: integer
+          format: int32
+          description: The number of its first letter in the word, from 0; after the last one is the space.
+          minimum: 0
+        corrected:
+          type: boolean
+          description: Whether it is right at the end.
+        erased:
+          type: integer
+          format: int32
+          description: How many letters were erased to correct it.
+          minimum: 0
+        needed:
+          type: string
+          description: The letters that had to be typed, up to the end of the word.
+          minLength: 1
+        typed:
+          type: string
+          description: The letters typed for them.
+          minLength: 1
+        word:
+          type: string
+          description: The word it began in.
       additionalProperties: false
     SlotResponse:
       type: string
@@ -1597,6 +1871,115 @@ components:
       enum:
       - time
       - stopped
+    TestListResponse:
+      type: object
+      description: The finished tests or practices of a period.
+      required:
+      - count
+      - corrections
+      - rows
+      properties:
+        corrections:
+          $ref: '#/components/schemas/CorrectionsResponse'
+          description: The sums over all of them.
+        count:
+          type: integer
+          description: How many there are.
+          minimum: 0
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/TestRowResponse'
+          description: The newest first.
+      additionalProperties: false
+    TestReviewResponse:
+      type: object
+      description: What the user typed in a test and how each mistake ended.
+      required:
+      - started_at
+      - seconds
+      - speed
+      - accuracy
+      - corrections
+      - text
+      - mistakes
+      properties:
+        accuracy:
+          type: number
+          format: double
+          description: Percent of the letter presses that were right.
+          maximum: 100
+          minimum: 0
+        corrections:
+          $ref: '#/components/schemas/CorrectionsResponse'
+        mistakes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReviewedMistakeResponse'
+          description: In the order typed.
+        seconds:
+          type: integer
+          format: int32
+          description: How long it lasted.
+          minimum: 0
+        speed:
+          type: number
+          format: double
+          description: Words per minute.
+          minimum: 0
+        started_at:
+          type: string
+          description: The time of its first letter.
+        text:
+          type: array
+          items:
+            $ref: '#/components/schemas/MarkedRunResponse'
+          description: The text up to where the user stopped.
+      additionalProperties: false
+    TestRowResponse:
+      type: object
+      description: One finished test or practice.
+      required:
+      - test
+      - started_at
+      - seconds
+      - speed
+      - accuracy
+      - mistakes
+      - left
+      properties:
+        accuracy:
+          type: number
+          format: double
+          description: Percent of the letter presses that were right.
+          maximum: 100
+          minimum: 0
+        left:
+          type: integer
+          format: int32
+          description: How many of them stayed.
+          minimum: 0
+        mistakes:
+          type: integer
+          format: int32
+          minimum: 0
+        seconds:
+          type: integer
+          format: int32
+          description: How long it lasted.
+          minimum: 0
+        speed:
+          type: number
+          format: double
+          description: Words per minute.
+          minimum: 0
+        started_at:
+          type: string
+          description: The time of its first letter.
+        test:
+          type: string
+          description: The id of the test.
+      additionalProperties: false
     TrainedMistakeResponse:
       type: object
       description: A trained mistake with at least one finished line.
@@ -1632,6 +2015,142 @@ components:
           description: The step it is at.
         what:
           $ref: '#/components/schemas/PracticeKindResponse'
+      additionalProperties: false
+    WeakKindResponse:
+      type: object
+      description: Those that were weak by mistakes at any time in the period.
+      required:
+      - weak
+      - learned
+      - new
+      - judged
+      - points
+      - count
+      - rows
+      properties:
+        count:
+          type: integer
+          description: How many were weak at any time in the period.
+          minimum: 0
+        judged:
+          type: boolean
+          description: Whether any had enough samples to be judged.
+        learned:
+          type: integer
+          description: How many were learned in it.
+          minimum: 0
+        new:
+          type: integer
+          description: How many are weak at its end and were not when it began.
+          minimum: 0
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/WeakPointResponse'
+          description: |-
+            How many were weak over the period, the oldest first; without a point where nothing was
+            typed.
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/WeakRowResponse'
+          description: The weak ones first, the smallest share now first, then the learned ones.
+        weak:
+          type: integer
+          description: How many are weak at the end of the period.
+          minimum: 0
+      additionalProperties: false
+    WeakPointResponse:
+      type: object
+      description: How many were weak at the end of a test or of some days in which something was typed.
+      required:
+      - from
+      - slot
+      - weak
+      properties:
+        from:
+          type: string
+          description: The start time of the test, or the first date of the days.
+        slot:
+          $ref: '#/components/schemas/SlotResponse'
+        weak:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+    WeakProgressResponse:
+      type: object
+      description: How the weak letters, combinations and words of a period went, tests and practice together.
+      required:
+      - letters
+      - combinations
+      - words
+      properties:
+        combinations:
+          $ref: '#/components/schemas/WeakKindResponse'
+        letters:
+          $ref: '#/components/schemas/WeakKindResponse'
+        words:
+          $ref: '#/components/schemas/WeakKindResponse'
+      additionalProperties: false
+    WeakRowResponse:
+      type: object
+      description: One letter, combination or word that was weak in the period.
+      required:
+      - name
+      - then
+      - now
+      - state
+      properties:
+        name:
+          type: string
+          description: The letter, combination or word itself.
+          minLength: 1
+        now:
+          type: number
+          format: double
+          description: Percent of the right ones on the last 3 days it was typed.
+          maximum: 100
+          minimum: 0
+        state:
+          $ref: '#/components/schemas/WeakStateResponse'
+        then:
+          type: number
+          format: double
+          description: Percent of the right ones when the period began, or when it became weak in it.
+          maximum: 100
+          minimum: 0
+      additionalProperties: false
+    WeakSpotPointResponse:
+      type: object
+      description: How it went in a test or in some days in which it was typed.
+      required:
+      - from
+      - slot
+      - right
+      properties:
+        from:
+          type: string
+          description: The start time of the test, or the first date of the days.
+        right:
+          type: number
+          format: double
+          description: Percent of the right ones.
+          maximum: 100
+          minimum: 0
+        slot:
+          $ref: '#/components/schemas/SlotResponse'
+      additionalProperties: false
+    WeakSpotProgressResponse:
+      type: object
+      description: Its share of right ones over a period, tests and practice together.
+      required:
+      - points
+      properties:
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/WeakSpotPointResponse'
+          description: The oldest first; without a point where it was not typed.
       additionalProperties: false
     WeakSpotReportResponse:
       type: object
@@ -1697,6 +2216,17 @@ components:
         what:
           $ref: '#/components/schemas/PracticeKindResponse'
       additionalProperties: false
+    WeakStateResponse:
+      type: string
+      description: |-
+        Not weak any more, weak with a larger, a smaller or the same share of right ones, or weak only
+        since the period began.
+      enum:
+      - learned
+      - better
+      - worse
+      - same
+      - new
 tags:
 - name: trainer
   description: The program itself

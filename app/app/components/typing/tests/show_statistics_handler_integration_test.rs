@@ -4,21 +4,20 @@
 #[path = "support/refusal.rs"]
 mod refusal;
 
-use axum::http::StatusCode;
-use refusal::{first_answer, is_refused};
+use refusal::{is_refused, right_answer};
 use serde_json::json;
 
 #[tokio::test]
 async fn nothing_typed_gives_statistics_without_tests() {
     for period in ["day", "week", "month", "year", "all"] {
         let address = format!("/api/statistics?period={period}&of=practice");
-        let (status, answer) = first_answer(&address).await;
+        let answer = right_answer(&address).await;
 
         let empty = json!({ "count": 0, "rows": [] });
         let expected = json!({
             "tests": 0, "points": [], "letters": empty, "combinations": empty, "words": empty,
         });
-        assert_eq!((status, answer), (StatusCode::OK, expected), "{period}");
+        assert_eq!(answer, expected, "{period}");
     }
 }
 

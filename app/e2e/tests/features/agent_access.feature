@@ -38,3 +38,18 @@ Feature: Agent access
         | settings  |
         | word list |
         | journal   |
+
+  Rule: Weak spots and corrections by command
+
+    Scenario: Progress of the weak spots
+      Given a journal of several months
+      And the trainer is running
+      When the agent asks for the weak spots of the month
+      Then the command prints the same counts and shares as the page shows
+
+    Scenario: Corrections of a period
+      Given a journal of several months
+      And the trainer is running
+      When the agent asks for the tests of the week
+      Then the command prints the numbers of correction of the week and its tests, the newest first
+      And they are the same as on the page

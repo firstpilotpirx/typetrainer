@@ -8,7 +8,7 @@ import { realScreen } from "../support/real-screen";
 const PAGE = { width: 1280, height: 1300 };
 const DENSITY = 2;
 /** The heights of the pictures, in their own pixels. */
-const RESULTS_HEIGHT = 720;
+const RESULTS_HEIGHT = 733;
 const REPORT_HEIGHT = 2518;
 
 test.use(realScreen(PAGE, DENSITY));

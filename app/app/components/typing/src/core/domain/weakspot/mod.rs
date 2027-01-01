@@ -13,6 +13,7 @@ pub(crate) mod test_spots_domain_service;
 pub(crate) mod test_spots_value_object;
 pub(crate) mod typed_place_enum;
 pub(crate) mod typed_places_value_object;
+pub(crate) mod typed_press_enum;
 pub(crate) mod vocabulary_value_object;
 pub(crate) mod weak_spot_policy;
 pub(crate) mod weak_spot_report_value_object;

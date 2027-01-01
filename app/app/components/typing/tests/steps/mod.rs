@@ -6,6 +6,7 @@ mod ladder;
 mod period_typing;
 mod practice;
 mod practice_by_mistakes;
+mod progress;
 mod progress_statistics;
 mod trainer_settings;
 mod typed_text;

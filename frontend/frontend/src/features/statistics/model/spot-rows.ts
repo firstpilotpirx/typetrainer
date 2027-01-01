@@ -14,31 +14,6 @@ export const LENGTHS = [
   ["5", "5"],
 ] as const;
 
-/** The column that orders the rows: the worst first or, reversed, the best; names by the alphabet. */
-export interface Sort {
-  readonly by: keyof SpotRowResponse;
-  readonly isReversed: boolean;
-}
-
-/** The order the trainer gives. */
-export const ACCURACY_FIRST: Sort = { by: "right", isReversed: false };
-
-/** The order after a click on a column. */
-export function nextSort(sort: Sort, by: Sort["by"]): Sort {
-  return { by, isReversed: sort.by === by && !sort.isReversed };
-}
-
-function difference(a: SpotRowResponse, b: SpotRowResponse, by: Sort["by"]): number {
-  if (by === "name") return a.name.localeCompare(b.name);
-  return by === "right" ? a.right - b.right : (a.speed ?? 0) - (b.speed ?? 0);
-}
-
-/** All rows in this order; those without a speed stand last in an order by speed. */
-export function sortRows(rows: readonly SpotRowResponse[], { by, isReversed }: Sort): readonly SpotRowResponse[] {
-  const hasNone = ({ speed }: SpotRowResponse) => Number(by === "speed" && speed === undefined);
-  return rows.toSorted((a, b) => hasNone(a) - hasNone(b) || difference(a, b, by) * (isReversed ? -1 : 1));
-}
-
 /** The rows of the combinations of this length, or all of them. */
 export function ofLength(table: SpotTableResponse, length: string): SpotTableResponse {
   if (length === "") return table;
@@ -58,6 +33,11 @@ export function moreText(count: number, isAll: boolean): string | undefined {
   const part = `${String(MOST_ROWS)} of ${String(count)}`;
   if (isAll) return isCut ? `Show fewer (${part} shown)` : "Show fewer";
   return isCut ? `Show ${part}` : `Show all ${String(count)}`;
+}
+
+/** Says that a list holds only some of its rows; nothing when it holds all of them. */
+export function cutText(which: "first" | "newest", count: number): string | undefined {
+  return count > MOST_ROWS ? `The ${which} ${String(MOST_ROWS)} of ${String(count)}.` : undefined;
 }
 
 /** The share of right ones, as shown, is too small. */
