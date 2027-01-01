@@ -82,7 +82,7 @@ export class TypingPage {
     return Promise.all(drawn);
   }
 
-  /** Where each of the first letters ends, and its height on the page; the cursor stands at the start of a letter. */
+  /** Where each of the first letters ends, and its height on the page. */
   async letterEnds(count: number): Promise<{ readonly right: number; readonly top: number }[]> {
     const letters = await this.text.locator("[data-look]").all();
     const ends = letters.slice(0, count).map((letter) =>
@@ -94,12 +94,17 @@ export class TypingPage {
     return Promise.all(ends);
   }
 
-  /** Whether the line of the cursor is drawn over the letter before it, whose end it covers. */
-  async seesCursor(): Promise<boolean> {
-    return this.text.locator('[data-look="current"]').evaluate((current) => {
-      const { left, top, height } = current.getBoundingClientRect();
-      return document.elementFromPoint(left + 1, top + height / 2) === current;
-    });
+  /** The places of the first letters that stand on a background of their own: the one to type and the wrong ones. */
+  async placesOnBlocks(count: number): Promise<number[]> {
+    const letters = await this.text.locator("[data-look]").all();
+    const filled = await Promise.all(
+      letters
+        .slice(0, count)
+        .map((letter) =>
+          letter.evaluate((element) => getComputedStyle(element).backgroundColor !== "rgba(0, 0, 0, 0)"),
+        ),
+    );
+    return filled.flatMap((isFilled, place) => (isFilled ? [place] : []));
   }
 
   /** Types the next letters of the text without a mistake; the cursor stands in the first line. */
