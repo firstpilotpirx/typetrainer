@@ -28,6 +28,7 @@ weak only by slowness SHALL NOT be shown.
 
 Each kind SHALL show how many spots are weak at the end of the period, how many of those shown were learned in it, and
 how many are new: not weak when it began and weak at its end. A spot is learned when it is not weak at the end.
+When nothing was typed before the period, as for all time, none SHALL be new.
 
 #### Scenario: Counts of the month
 
@@ -40,6 +41,12 @@ how many are new: not weak when it began and weak at its end. A spot is learned 
 - **GIVEN** "n" was weak when the month began, was learned in it and is weak again
 - **WHEN** the user chooses the month
 - **THEN** "n" counts as weak, neither as learned nor as new
+
+#### Scenario: First month of a new user
+
+- **GIVEN** the user began to type two weeks ago and 5 letters are weak
+- **WHEN** the user chooses the month
+- **THEN** the letters show 5 weak and none new
 
 ### Requirement: Then and now
 

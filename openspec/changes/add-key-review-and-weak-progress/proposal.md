@@ -15,7 +15,7 @@ Current stage: PoC. Target stage: MVP.
 Scope: the review, the numbers of correction, the progress of the weak spots, the command.
 Acceptance bar: for a made-up journal of several months the user opens an old test and sees each slip and its correction, and reads which weak letters and words were learned in the month; the page and the command show the same numbers.
 Out of scope: a replay of a test in real time; unfinished tests in the list; digits and symbols and slow spots in the progress of the weak ones; changing or deleting the journal; a new format of the journal.
-Interface: web (the Statistics page, the results of a test, the review of a test), CLI/TUI (the statistics command, JSON only).
+Interface: web (the Statistics page, the results of a test, the review of a test), CLI/TUI (the statistics command, JSON only); mock agreed: [mock](mock/index.tsx): weak spots [dark](mock/weak-dark.png), [light](mock/weak-light.png); history [dark](mock/history-dark.png), [light](mock/history-light.png); review [dark](mock/review-dark.png), [light](mock/review-light.png).
 
 ## Capabilities
 

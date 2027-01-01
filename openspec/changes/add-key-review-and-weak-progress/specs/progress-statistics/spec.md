@@ -17,3 +17,13 @@ they are counted apart: for the typing and the list of tests.
 - **GIVEN** the Statistics page is open
 - **WHEN** the user opens the weak spots
 - **THEN** there is no choice between tests and practice
+
+### Requirement: Sorted lists of the views
+
+The user SHALL be able to sort the weak spots, the tests and the mistakes of a test by every column.
+
+#### Scenario: Tests with the most mistakes
+
+- **GIVEN** the tests of the month are listed
+- **WHEN** the user sorts them by mistakes, the most first
+- **THEN** the test with the most mistakes of all listed comes first

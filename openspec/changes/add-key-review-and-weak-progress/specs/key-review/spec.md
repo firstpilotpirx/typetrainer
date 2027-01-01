@@ -2,8 +2,8 @@
 
 ### Requirement: Review of a test
 
-The trainer SHALL show for every finished test or practice its typed text with every place marked as right at the first
-try, corrected, or left wrong. The text SHALL end where the user stopped.
+The trainer SHALL show for every finished test or practice its typed text with every place marked as right, corrected (it
+held a wrong letter and is right at the end) or left wrong. The text SHALL end where the user stopped.
 
 #### Scenario: Three kinds of places
 
@@ -26,7 +26,8 @@ try, corrected, or left wrong. The text SHALL end where the user stopped.
 ### Requirement: List of mistakes
 
 The review SHALL list the mistakes of the test in the order typed, each with its word, the expected and the typed
-letters, the erased letters, and whether it was corrected. Several wrong letters in a row SHALL be one mistake.
+letters, the erased letters, and whether it was corrected. Several wrong letters in a row SHALL be one mistake. A mistake
+that is not right at the end, also an erased one, SHALL be left wrong.
 
 #### Scenario: Corrected mistake
 
@@ -46,6 +47,12 @@ letters, the erased letters, and whether it was corrected. Several wrong letters
 - **WHEN** the review is opened
 - **THEN** the list shows one mistake of that word, left wrong
 
+#### Scenario: Erased and not typed again
+
+- **GIVEN** the time was over when the user had erased a wrong letter and not typed the right one
+- **WHEN** the review is opened
+- **THEN** the list shows that mistake as left wrong
+
 #### Scenario: No mistakes
 
 - **GIVEN** the user typed a test without a mistake
@@ -63,6 +70,12 @@ seconds SHALL NOT count in that time.
 - **GIVEN** the user made 5 mistakes, corrected 4 of them and erased 7 letters
 - **WHEN** the review is opened
 - **THEN** it shows 5 mistakes, 4 corrected, 1 left and 7 erased letters
+
+#### Scenario: Right letters erased without a mistake
+
+- **GIVEN** the user made no mistake, but erased two right letters and typed them again
+- **WHEN** the review is opened
+- **THEN** it shows no mistakes and 2 erased letters
 
 #### Scenario: Numbers of a period
 
