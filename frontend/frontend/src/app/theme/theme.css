@@ -47,9 +47,6 @@
   --text-sign: 0.75em;
   --text-sign--line-height: 2.5;
   --text-typed: calc(var(--text-typing) * 0.5625);
-  --text-typed--line-height: calc(20 / 18);
-  --text-typed-space: calc(var(--text-typing) * 0.75);
-  --text-typed-space--line-height: calc(10 / 24);
   --text-timer: 2.25rem;
   --text-timer--line-height: 1.5;
   --text-number: 2.75rem;

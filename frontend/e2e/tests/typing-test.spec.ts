@@ -92,8 +92,8 @@ test.describe("Wrong letters in sight", () => {
   test("Removed mistake", async ({ page }) => {
     const typing = new TypingPage(page);
     await typing.open();
-    await typing.type("thr");
-    expect(await typing.lettersBelow(4)).toEqual(["", "", "r", ""]);
+    await typing.type("thx");
+    expect(await typing.lettersBelow(4)).toEqual(["", "", "x", ""]);
 
     await page.keyboard.press("Backspace");
 

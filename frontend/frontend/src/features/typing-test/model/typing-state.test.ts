@@ -57,8 +57,8 @@ it("Several wrong letters in a row", () => {
 });
 
 it("Removed mistake", () => {
-  const wrong = type(begin(), "thr");
-  expect(wrongLetters(wrong)).toEqual({ 2: "r" });
+  const wrong = type(begin(), "thx");
+  expect(wrongLetters(wrong)).toEqual({ 2: "x" });
 
   const removed = removeLetter(wrong);
 
@@ -67,7 +67,7 @@ it("Removed mistake", () => {
 });
 
 it("Another wrong letter at the same place", () => {
-  const state = typeLetter(removeLetter(type(begin(), "thr")), "w");
+  const state = typeLetter(removeLetter(type(begin(), "thx")), "w");
 
   expect(wrongLetters(state)).toEqual({ 2: "w" });
 });

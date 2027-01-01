@@ -21,7 +21,7 @@ of a place, so a wrong letter is known and not shown. Tests, practice and practi
 | How it is drawn | the letter's element names the typed one in `data-typed`, and its `::after`, placed absolutely under it, shows it; the rule is a named `@utility` in `main.css` as `stroke-dashed` is, since components may hold no arbitrary values | it takes no room, so no line moves; the text content of the screen stays the text to type, which the tests read | a nested element: its letter would become part of the text |
 | The line of the cursor after a wrong letter | the current letter is positioned too, so its line is drawn over the wrong letter's background | a positioned letter is drawn over one that is not, and would hide the cursor | moving the letter below out of the wrong letter's element |
 | Size | a theme token of 0.5625 of the typing size, counted from the theme variable and not from the element | as in the mock on a wide page, smaller on a narrow one, and the same under the smaller Enter sign | a fixed size: too wide on a narrow page |
-| Space sign | its own larger size, set higher | at the letter's size it is hard to see; agreed in the mock | the letter's size |
+| Space sign | the same element, scaled to 1.33 and moved up; one size token keeps the styles within their limit | at the letter's size it is hard to see; agreed in the mock | the letter's size |
 | Corrected letters | no change: the underline stays and no letter stands below | the wrong letter is gone from the text | keeping the letter: it would cover the underline |
 
 ### Test levels
