@@ -78,6 +78,17 @@ test.describe("Wrong letters in sight", () => {
     expect(await typing.letterEnds(text.length)).toEqual(ends);
   });
 
+  test("the cursor stays in sight right after a wrong letter", async ({ page }) => {
+    const typing = new TypingPage(page);
+    await typing.open();
+    await typing.type("th");
+    expect(await typing.seesCursor()).toBe(true);
+
+    await typing.type("r");
+
+    expect(await typing.seesCursor()).toBe(true);
+  });
+
   test("Removed mistake", async ({ page }) => {
     const typing = new TypingPage(page);
     await typing.open();

@@ -94,6 +94,14 @@ export class TypingPage {
     return Promise.all(ends);
   }
 
+  /** Whether the line of the cursor is drawn over the letter before it, whose end it covers. */
+  async seesCursor(): Promise<boolean> {
+    return this.text.locator('[data-look="current"]').evaluate((current) => {
+      const { left, top, height } = current.getBoundingClientRect();
+      return document.elementFromPoint(left + 1, top + height / 2) === current;
+    });
+  }
+
   /** Types the next letters of the text without a mistake; the cursor stands in the first line. */
   async typeRight(count: number): Promise<string> {
     const cursor = (await this.looks(FIRST_LINE)).indexOf("current");
