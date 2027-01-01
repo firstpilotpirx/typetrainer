@@ -22,7 +22,8 @@ The journal holds every press and release with its expected letter, its time and
 | Shown spots | weak at the end of the day before the period, or at the end of a day in it | what came and went within a day is noise | after each test |
 | New | weak at the end, not weak before the period, and something was typed before the period | a new user would see only "new"; all time has no before | every spot that became weak |
 | Then and now | then: the share that made it weak, at the start of the period or on the day it became weak; now: the last 3 days typed with enough samples, else all | now must move soon after practice | averages of two periods |
-| Tests and practice | together | weak spots are judged so, and practice is where they are learned | the switch of the other views |
+| Tests and practice | together in the view of the weak spots only. This replaces, for that view, "Progress uses normal tests only" of `docs/product/requirements.md` and "a switch, never together" of `add-progress-and-agent-access`; the user agreed to it with the mock | weak spots are judged over both, and practice is where they are learned | the switch of the other views |
+| Points of the day | the state after each test or practice, since a day has no other points; the table still follows the end of the day | a line of one point says nothing | no line for the day |
 | Slow spots | left out | slowness is relative to the average, so a spot can turn slow without a change of its own | a second list |
 | Reading time | the same reading of the whole journal as all time (1.3 s for 2000 tests); the calls run beside the threads that answer. Measured in task 3.4 with the limit of 2 seconds | a promise only where a measurement shows the need | caching |
 
@@ -43,12 +44,13 @@ Only new calls.
 
 ### Command
 
-`typetrainer stats --view typing|weak|tests` prints the answer of the matching call; `typing` is the default and prints what it prints today. `--rows` limits the rows of each table. `--view weak` takes no `--of`, and `--what` with `--name` go only with `typing`: otherwise the command ends with code 2 and says why.
+`typetrainer stats --view typing|weak|tests` prints the answer of the matching call; `typing` is the default and prints what it prints today. `--rows` limits the rows of each table; 0 prints all, also over the 200 of the calls. `--view weak` takes no `--of`, and `--what` with `--name` go only with `typing`: otherwise the command ends with code 2 and says why.
 
 ### Page
 
-- The feature `statistics` gets the views; a new feature `review` holds the screen of one test, used by the history and by the results. The chart, the switch rows, the table head with sorting and the number tiles are shared with what exists.
+- The feature `statistics` gets the views; a new feature `review` holds the screen of one test, used by the history and by the results; `app/` joins the three, no feature imports another. The chart, the switch rows, the table head with sorting and the number tiles are shared with what exists.
 - The results get a plain button "What you typed"; the review then has "← Results" instead of "← All tests". The results stay as they were after going back.
+- Sorting covers the rows the page got, at most 200.
 - The view starts with Typing and, like the period, is kept while the page is open. An answer that comes after a newer question is dropped.
 - Limits of the page stay: 88 kB of script (81.6 in use) and 4 kB of style (3.92 in use), so the new parts reuse the classes in use. When the style cannot fit after that, the work stops and asks; the limit is not raised on its own.
 
@@ -94,6 +96,7 @@ Only new calls.
 | `weak-progress` | Learned letter | unit, slice, Playwright |
 | `weak-progress` | Not typed in the period | unit |
 | `weak-progress` | Order | unit, slice |
+| `weak-progress` | More weak spots than fit | slice, Vitest |
 | `weak-progress` | Fewer from week to week | unit, slice |
 | `weak-progress` | All time | unit |
 | `weak-progress` | One letter | slice, Vitest |
@@ -103,6 +106,8 @@ Only new calls.
 | `progress-statistics` | Period stays | Vitest |
 | `progress-statistics` | No choice of practice for the weak spots | Vitest |
 | `progress-statistics` | Tests with the most mistakes | Vitest |
+| `progress-statistics` | Practice does not lower the tests | slice, as before |
+| `progress-statistics` | Practice alone | slice, Vitest, as before |
 | `agent-access` | Progress of the weak spots | E2E |
 | `agent-access` | Corrections of a period | E2E |
 

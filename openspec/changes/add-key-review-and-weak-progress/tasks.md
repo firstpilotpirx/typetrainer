@@ -13,7 +13,7 @@ Files: `app/app/components/typing/src/core/domain/weakprogress/`, `app/app/compo
 Needs: 1
 
 - [ ] 2.1 Red: unit tests for the scenarios of `weak-progress` that `design.md` names as unit
-- [ ] 2.2 Green: the state of every spot at the end of each day, the counts, the rows, the points, and the line of one spot over tests and practice
+- [ ] 2.2 Green: the state of every spot at the end of each day and, for the day, after each test, the counts, the rows, the points, and the line of one spot over tests and practice
 - [ ] 2.3 Commit the group
 
 ## 3. Calls
@@ -34,7 +34,7 @@ Needs: 3
 
 - [ ] 4.1 Red: E2E scenarios "Progress of the weak spots" and "Corrections of a period"; unit tests for the options that do not go together
 - [ ] 4.2 Green: `stats --view`
-- [ ] 4.3 Tell in the agent skill when to ask for each view and how to read its numbers
+- [ ] 4.3 Tell in the agent skill when to ask for each view and how to read its numbers; "Tests and practice are never mixed" gets its exception
 - [ ] 4.4 Commit the group
 
 ## 5. Page
@@ -54,7 +54,7 @@ Needs: 3
 Files: `app/app/Cargo.toml`, `app/app/Cargo.lock`, `api/openapi.yaml`, `frontend/frontend/src/shared/api/schemas.ts`, `README.md`, `docs/product/requirements.md`
 Needs: 4, 5
 
-- [ ] 6.1 Set the version 0.9.0 and generate the API description again; describe the review, the history and the progress of the weak spots in `README.md` and in "Reports and statistics" and "Counting rules" of `docs/product/requirements.md`
+- [ ] 6.1 Set the version 0.9.0 and generate the API description again; describe the review, the history and the progress of the weak spots in `README.md` and in "Reports and statistics" and "Counting rules" of `docs/product/requirements.md`; the lines there and in `README.md` that keep tests and practice apart get the exception of the weak spots
 - [ ] 6.2 Commit the group
 
 Manual checks by the user: none.

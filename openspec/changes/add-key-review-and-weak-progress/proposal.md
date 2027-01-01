@@ -26,7 +26,7 @@ Interface: web (the Statistics page, the results of a test, the review of a test
 
 ### Modified Capabilities
 
-- `progress-statistics`: the page has three views.
+- `progress-statistics`: the page has three views; tests and practice stay apart except for the weak spots.
 - `agent-access`: the command prints the new numbers.
 
 ## Impact

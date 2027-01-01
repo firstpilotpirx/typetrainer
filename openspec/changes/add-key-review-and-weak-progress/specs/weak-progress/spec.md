@@ -27,7 +27,8 @@ weak only by slowness SHALL NOT be shown.
 ### Requirement: Learned, new and weak
 
 Each kind SHALL show how many spots are weak at the end of the period, how many of those shown were learned in it, and
-how many are new: not weak when it began and weak at its end. A spot is learned when it is not weak at the end.
+how many are new: not weak when it began and weak at its end. A spot is learned when it is not weak at the end,
+whichever rule of `weak-spots` ended it.
 When nothing was typed before the period, as for all time, none SHALL be new.
 
 #### Scenario: Counts of the month
@@ -77,6 +78,16 @@ was typed, when they hold enough samples, else of all its samples. Both SHALL be
 - **GIVEN** weak and learned letters are shown
 - **WHEN** the user looks at the list
 - **THEN** the weak ones come first, the smallest share now first, and the learned ones after them
+
+### Requirement: Long lists of weak spots
+
+At most the first 200 weak spots of a kind SHALL be listed, and the page SHALL say how many there are.
+
+#### Scenario: More weak spots than fit
+
+- **GIVEN** 250 combinations were weak in the year
+- **WHEN** the user chooses the year and the combinations
+- **THEN** the first 200 are listed and the page says that there are 250
 
 ### Requirement: Number of weak spots over time
 
