@@ -73,10 +73,11 @@ impl FilesystemJournalRepository {
         }
     }
 
-    /// Shows the facts of the file when there is one and counts the lines that cannot be read.
+    /// Shows the facts of the file when there is one and counts the lines that cannot be read. No
+    /// result is counted from the release of a key, so those lines, half of all, are passed over.
     fn show_found(&self, show: &mut dyn FnMut(JournalRecordEnum)) -> io::Result<usize> {
         match self.find()? {
-            Some(file) => show_lines(file, show),
+            Some(file) => show_lines(file, |line| !JournalLineRecord::is_release(line), show),
             None => Ok(0),
         }
     }
@@ -109,11 +110,19 @@ fn ends_with_a_line_break(file: &mut File) -> io::Result<bool> {
     Ok(last == [LINE_BREAK])
 }
 
-/// Shows the fact of every line that can be read and counts the other lines.
-fn show_lines(file: File, show: &mut dyn FnMut(JournalRecordEnum)) -> io::Result<usize> {
+/// Shows the fact of every wanted line that can be read and counts those that cannot.
+fn show_lines(
+    file: File,
+    wanted: impl Fn(&[u8]) -> bool,
+    show: &mut dyn FnMut(JournalRecordEnum),
+) -> io::Result<usize> {
     let mut skipped = 0;
     for line in BufReader::new(file).split(LINE_BREAK) {
-        let record = serde_json::from_slice::<JournalLineRecord>(&line?).ok();
+        let line = line?;
+        if !wanted(&line) {
+            continue;
+        }
+        let record = serde_json::from_slice::<JournalLineRecord>(&line).ok();
         match record.and_then(JournalLineToDomainMapper::to_domain) {
             Some(record) => show(record),
             None => skipped += 1,
@@ -124,7 +133,10 @@ fn show_lines(file: File, show: &mut dyn FnMut(JournalRecordEnum)) -> io::Result
 
 impl JournalRepository for FilesystemJournalRepository {
     fn replay(&self, show: &mut dyn FnMut(JournalRecordEnum)) -> Result<(), JournalError> {
-        self.end_reading(self.prepare().and_then(|file| show_lines(file, show)))
+        self.end_reading(
+            self.prepare()
+                .and_then(|file| show_lines(file, |_| true, show)),
+        )
     }
 
     fn read(&self, show: &mut dyn FnMut(JournalRecordEnum)) -> Result<(), JournalError> {

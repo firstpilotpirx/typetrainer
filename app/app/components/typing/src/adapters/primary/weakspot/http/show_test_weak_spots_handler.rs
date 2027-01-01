@@ -33,7 +33,8 @@ pub(crate) async fn show_test_weak_spots(
     let unknown = || ErrorResponse::not_found(&"no such test was finished");
     let test = TestIdValueObject::from_text(&id).ok_or_else(unknown)?;
     let report = cases
-        .test_weak_spots
+        .test_reports
+        .weak_spots
         .execute(&test)
         .map_err(|error| ErrorResponse::internal(&error))?
         .ok_or_else(unknown)?;

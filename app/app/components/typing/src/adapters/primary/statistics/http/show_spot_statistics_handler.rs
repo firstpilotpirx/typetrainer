@@ -37,6 +37,7 @@ pub(crate) async fn show_spot_statistics(
         let (period, of) = (request.period.into(), request.of.into());
         cases
             .statistics
+            .typing
             .execute_for_spot(period, of, &request.spot())
     });
     Ok(Json(progress.await?.into()))

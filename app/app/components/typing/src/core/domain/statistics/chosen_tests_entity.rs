@@ -48,8 +48,9 @@ impl ChosenTestsEntity {
             }
             JournalRecordEnum::TestFinished { test, ending } => {
                 let (part, typed) = self.unfinished.remove(&test)?;
-                self.finished.insert(test);
+                self.finished.insert(test.clone());
                 Some(ChosenTestValueObject {
+                    test,
                     part,
                     typed,
                     ending,

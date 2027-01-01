@@ -34,13 +34,18 @@ pub(crate) async fn show_statistics(
     request: Result<Query<StatisticsRequest>, QueryRejection>,
 ) -> Result<Json<StatisticsResponse>, ErrorResponse> {
     let Query(StatisticsRequest { period, of }) = request?;
-    let count = move || cases.statistics.execute(period.into(), of.into(), None);
+    let count = move || {
+        cases
+            .statistics
+            .typing
+            .execute(period.into(), of.into(), None)
+    };
     let statistics = in_background(count).await?;
     Ok(Json(statistics.into()))
 }
 
 /// Reads the journal beside the threads that answer the calls, since that can take seconds.
-pub(super) async fn in_background<T: Send + 'static>(
+pub(crate) async fn in_background<T: Send + 'static>(
     count: impl FnOnce() -> Result<T, JournalError> + Send + 'static,
 ) -> Result<T, ErrorResponse> {
     spawn_blocking(count)

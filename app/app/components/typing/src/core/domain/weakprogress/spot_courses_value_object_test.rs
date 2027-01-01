@@ -37,8 +37,8 @@ fn the_weak_ones_are_counted_for_each_kind() {
 fn digits_and_symbols_are_left_out() {
     let mut courses = SpotCoursesValueObject::default();
 
-    assert!(ten(&mut courses, PracticeKindEnum::Numbers, "7", false).is_empty());
-    assert!(ten(&mut courses, PracticeKindEnum::Symbols, "{", false).is_empty());
+    assert_eq!(ten(&mut courses, PracticeKindEnum::Numbers, "7", false), []);
+    assert_eq!(ten(&mut courses, PracticeKindEnum::Symbols, "{", false), []);
 }
 
 #[test]

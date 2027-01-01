@@ -25,7 +25,7 @@ The journal holds every press and release with its expected letter, its time and
 | Tests and practice | together in the view of the weak spots only. This replaces, for that view, "Progress uses normal tests only" of `docs/product/requirements.md` and "a switch, never together" of `add-progress-and-agent-access`; the user agreed to it with the mock | weak spots are judged over both, and practice is where they are learned | the switch of the other views |
 | Points of the day | the state after each test or practice, since a day has no other points; the table still follows the end of the day | a line of one point says nothing | no line for the day |
 | Slow spots | left out | slowness is relative to the average, so a spot can turn slow without a change of its own | a second list |
-| Reading time | the same reading of the whole journal as all time (1.3 s for 2000 tests); the calls run beside the threads that answer. Measured in task 3.4 with the limit of 2 seconds | a promise only where a measurement shows the need | caching |
+| Reading time | the same reading of the whole journal as all time; the calls run beside the threads that answer. Measured in task 3.4 on an invented journal of 2000 tests of a minute over two years (250 letters each, 1.05 million lines, 173 MB) in a release build, 5 questions each, while other work loaded the machine: first the weak spots took 2.4–3.3 s for all time and the list of tests 1.7–2.3 s, over the limit of 2 seconds. So the statistics and the review now pass over the lines of key releases, half of all, before parsing: no rule counts a release. After that, in the same conditions: weak spots of all time 1.1 s, of a month 1.0 s, one letter 0.9 s, the list of tests 0.7 s, one review 0.6 s, and the older statistics of all time 1.1 s instead of 2.3 s | a promise only where a measurement shows the need | caching |
 
 ### API
 
@@ -127,5 +127,5 @@ The user accepted the first version. The mock draws the view Typing only as a no
 ## Risks / Trade-offs
 
 - [Combinations overlap, so one slip can make several of them weak] → the counts tell the direction, not a number of slips; My mistakes still trains only one of them.
-- [The journal is read whole for every view] → measured in task 3.4.
+- [The journal is read whole for every view] → measured in task 3.4, about 1 second for 2000 tests.
 - [A longer word list changes which combinations and words count, also for the past] → as in the statistics of today.

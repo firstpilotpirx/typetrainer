@@ -18,7 +18,7 @@ use crate::{TypingWorld, journal_folder};
 
 const CUT_LINE: &str = r#"{"type":"key","v":1,"te"#;
 const STEP_MS: u32 = 250;
-const OLD_TEST: &str = "000000000000000000000000000000aa";
+pub(super) const OLD_TEST: &str = "000000000000000000000000000000aa";
 /// The made-up test of version 0.2.0: a press of `t` in every second, the third one wrong.
 const OLD_PRESSES: u32 = 60;
 const OLD_WRONG: u32 = 2;

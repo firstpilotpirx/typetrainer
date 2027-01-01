@@ -28,14 +28,10 @@ impl<'a> WeakProgressEntity<'a> {
         vocabulary: &'a VocabularyValueObject,
     ) -> Self {
         // WHY: a spot is judged over everything typed until a day, also long before the period.
-        let everything = StatisticsQuestionValueObject {
-            period: PeriodEnum::All,
-            ..question
-        };
         Self {
             vocabulary,
             question,
-            tests: ChosenTestsEntity::new(everything),
+            tests: ChosenTestsEntity::new(StatisticsQuestionValueObject::EVERYTHING),
             courses: SpotCoursesValueObject::default(),
             moments: WeakMomentsValueObject::new(question.period == PeriodEnum::Day),
         }

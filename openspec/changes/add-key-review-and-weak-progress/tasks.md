@@ -21,11 +21,11 @@ Needs: 1
 Files: `app/app/components/typing/src/core/application/`, `app/app/components/typing/src/adapters/`, `app/app/components/typing/src/lib.rs`, `app/app/components/typing/tests/`, `api/`, `frontend/frontend/src/shared/api/`
 Needs: 1, 2
 
-- [ ] 3.1 Red: slice and component scenarios of `key-review` and `weak-progress` that `design.md` names
-- [ ] 3.2 Green: the use cases and the four calls
-- [ ] 3.3 Generate `api/openapi.yaml` and the schemas again
-- [ ] 3.4 Measure the weak spots and the history of all time on an invented journal of 2000 tests in a release build, the journal kept outside the repository; write the numbers into `design.md`; over 2 seconds make the reading faster, not the promise weaker
-- [ ] 3.5 Commit the group
+- [x] 3.1 Red: slice and component scenarios of `key-review` and `weak-progress` that `design.md` names
+- [x] 3.2 Green: the use cases and the four calls
+- [x] 3.3 Generate `api/openapi.yaml` and the schemas again
+- [x] 3.4 Measure the weak spots and the history of all time on an invented journal of 2000 tests in a release build, the journal kept outside the repository; write the numbers into `design.md`; over 2 seconds make the reading faster, not the promise weaker
+- [x] 3.5 Commit the group
 
 ## 4. Command and skill
 

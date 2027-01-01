@@ -106,7 +106,7 @@ fn learned_before_the_period() {
         ],
     );
 
-    assert!(month.rows.is_empty());
+    assert_eq!(month.rows, []);
     assert!(month.judged);
 }
 
@@ -201,7 +201,7 @@ fn not_typed_in_the_period() {
         (row.name.as_str(), row.state),
         ("zebra", WeakStateEnum::Same)
     );
-    assert!(week.points.is_empty());
+    assert_eq!(week.points, []);
 }
 
 #[test]
