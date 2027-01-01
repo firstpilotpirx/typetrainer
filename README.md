@@ -6,9 +6,10 @@ real English words.
 It runs on your own computer: one program serves the page in the browser and keeps every result in plain files on
 your disk. No account, no cloud.
 
-**Status:** version 0.8 gives the normal test, practice of what you choose or of your mistakes, step by step from keys
-to words, Enter at the end of a line if you want it, the results with your weak spots, the statistics over time, on the
-page and for an agent, your letters on a picture of your keyboard, and the full record of keys. The requirements are in
+**Status:** version 0.10 gives the normal test, practice of what you choose or of your mistakes, step by step from keys
+to words, Enter at the end of a line if you want it, the results with your weak spots, the review of every
+typed test, the statistics over time and how your weak spots get learned, on the page and for an agent, your letters on
+a picture of your keyboard, and the full record of keys. The requirements are in
 [docs/product/requirements.md](docs/product/requirements.md), the planned work in `openspec/changes/`.
 
 ## Install
@@ -81,9 +82,17 @@ leaves the list once 98 % of it is right over the last 3 days you typed it.
 A click on a spot starts practice of that one alone, by the same steps as My mistakes; Practise weak spots trains the
 listed combinations so, or the letters, words, symbols or numbers when there is none.
 
+### Review of a test
+
+What you typed, under the results of a test or practice, shows its text with every mistake: blue where you corrected it,
+red where you left it wrong. Under the text stands each mistake with its word, what was needed, what you typed, how many
+letters you erased for it and how it ended. Several wrong letters in a row are one mistake. Over the text stand the
+mistakes, those corrected and left wrong, the erased letters and the time the corrections took, without pauses of more
+than 2 seconds.
+
 ### Statistics
 
-Statistics in the menu shows how it goes over a day (today), a week (the last 7 days), a month (the last 30 days), a
+Statistics in the menu has three views of the same period: Typing, Weak spots and History. Typing shows how it goes over a day (today), a week (the last 7 days), a month (the last 30 days), a
 year (this month and the 11 before it) or all time. Speed, accuracy and consistency are the averages of the tests, a
 long test counting more than a short one, each with its difference to the period before; a click on one of them draws
 its progress.
@@ -92,7 +101,17 @@ Three tables list the letters, the combinations of 2 to 5 letters and the words 
 ones and their speed, the worst first; a click on the head of a column sorts by it. They need as many samples as a weak
 spot. A click on a letter, combination or word shows its own numbers and progress; Show everything goes back.
 
-Normal tests and practice are never mixed: practice is harder. The switch on the right shows one or the other.
+Weak spots shows whether the weak ones get learned: for letters, combinations and words how many are weak now, how many
+were learned in the period and how many are new, and the line of the number of weak ones. The table lists every one that
+was weak at the end of a day of the period, or when it began, with its share of right ones then and now: then is the
+share that made it weak, now that of the last 3 days you typed it. A click on one draws its own line.
+
+History lists the tests of the period, the newest first, with their mistakes and how many were left wrong, and the
+numbers of correction of them all. A click on a test opens its review, also of one typed long ago. A table of the weak
+spots or of the tests shows up to 200 rows and tells how many there are.
+
+Normal tests and practice are not mixed in Typing and History: practice is harder. The switch on the right shows one or
+the other. Only Weak spots counts both together, since practice is where the weak ones are learned.
 
 ### Keyboard
 
@@ -112,6 +131,8 @@ covers the same tests as the weak spots; for This test it shows every letter typ
 typetrainer stats                                  # the last 30 days, the 20 worst rows of each table
 typetrainer stats --period year --of practice      # day, week, month, year or all; tests or practice
 typetrainer stats --what letters --name r          # one of letters, combinations or words
+typetrainer stats --view weak --period month       # how the weak spots get learned
+typetrainer stats --view tests --period week       # the tests and their corrections
 typetrainer stats --rows 0                         # every row
 ```
 

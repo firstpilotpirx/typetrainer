@@ -59,6 +59,7 @@ Only new calls.
 | Views | "Typing", "Weak spots", "History" |
 | Nothing weak | "No letter was weak in this period." (combination, word) |
 | Too little typed | "Too few samples yet." |
+| Weak ones, nothing typed in the period | "Nothing typed in this period." in place of the line |
 | No tests | "No tests in this period." / "No practice in this period." |
 | No mistakes | "No mistakes in this test." |
 | Not loaded | "The statistics could not be loaded." / "The test could not be loaded." |

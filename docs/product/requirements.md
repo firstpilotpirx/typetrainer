@@ -36,12 +36,19 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 3. **Over time:** a page of its own for a day, a week, a month, a year or all time: speed, accuracy and consistency with
    their difference to the period before, and the progress of one of them; overall, per letter, per combination and per
    word. Three tables list the letters, combinations and words with their accuracy and speed, the worst first.
-4. **On the keyboard:** the page of statistics and the report show the letters on a picture of the user's keyboard, the
+4. **Review of a test:** every finished test and practice, also an old one, shows its text with each place right,
+   corrected or left wrong, and its mistakes: the word, the needed and the typed letters, the erased letters and how it
+   ended; with the numbers of correction and the time corrections took. The results lead to it, and so does the history:
+   the tests of a period, the newest first, with the numbers of correction of them all.
+5. **Progress of the weak spots:** for letters, combinations and words apart, how many are weak at the end of a period,
+   how many were learned in it and how many are new, their number over time, and each one with its share of right ones
+   then and now.
+6. **On the keyboard:** the page of statistics and the report show the letters on a picture of the user's keyboard, the
    weaker the redder, by accuracy or speed. The user chooses a standard keyboard or a Dactyl 3×5, 3×6 or 4×6, and QWERTY,
    Colemak or Colemak-DH; both choices are kept. A click on a letter shows its progress or, after a test, starts its
    practice.
-5. **For an agent:** a command prints the same statistics as JSON, and a skill tells an agent how to open the trainer
-   and how to answer a question about progress.
+7. **For an agent:** a command prints the same statistics as JSON, the progress of the weak spots and the tests too, and
+   a skill tells an agent how to open the trainer and how to answer a question about progress.
 
 ## Counting rules
 
@@ -56,7 +63,12 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 - In practice of mistakes the share of a line is the share of its places right at the first try: at least 96 % opens the
   next step, under 90 % leads one step back.
 - Weak spots are counted from normal tests and practice alike.
-- Progress uses normal tests only; practice statistics are kept apart, since practice is harder.
+- Progress uses normal tests only; practice statistics are kept apart, since practice is harder. The progress of the
+  weak spots alone counts both together, since practice is where they are learned.
+- The progress of the weak spots holds those weak by mistakes, not by slowness, at the end of the day before the period
+  or of a day in it. One is new when it was not weak before the period and something was typed before it.
+- A mistake is corrected when its place is right at the end of the test. The time of corrections runs from its first
+  wrong letter to the right one in its place; time in which two are open counts once.
 - The transition from the previous letter is counted, not only the letter.
 
 ## Screen

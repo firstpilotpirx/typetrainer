@@ -54,7 +54,7 @@ Needs: 3
 Files: `app/app/Cargo.toml`, `app/app/Cargo.lock`, `api/openapi.yaml`, `frontend/frontend/src/shared/api/schemas.ts`, `README.md`, `docs/product/requirements.md`
 Needs: 4, 5
 
-- [ ] 6.1 Set the version 0.9.0 and generate the API description again; describe the review, the history and the progress of the weak spots in `README.md` and in "Reports and statistics" and "Counting rules" of `docs/product/requirements.md`; the lines there and in `README.md` that keep tests and practice apart get the exception of the weak spots
-- [ ] 6.2 Commit the group
+- [x] 6.1 Set the version 0.10.0 and generate the API description again; describe the review, the history and the progress of the weak spots in `README.md` and in "Reports and statistics" and "Counting rules" of `docs/product/requirements.md`; the lines there and in `README.md` that keep tests and practice apart get the exception of the weak spots
+- [x] 6.2 Commit the group
 
 Manual checks by the user: none.

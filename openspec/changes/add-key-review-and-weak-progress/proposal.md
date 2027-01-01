@@ -41,4 +41,4 @@ None.
 ## Release
 
 SemVer: MINOR — new capability.
-Target version: 0.9.0.
+Target version: 0.10.0.
