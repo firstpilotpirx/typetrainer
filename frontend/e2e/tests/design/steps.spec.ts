@@ -1,13 +1,13 @@
 // The agreed pictures of practice by steps: the typing screen and the results; see screens.spec.ts for what they need.
-import type { Locator, Page, TestInfo } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { expect, StepsPage, test, TypingPage } from "../support";
-import { type Area, expectDesignPart, expectDesignRows } from "../support/expect-design";
+import { expectDesignRows } from "../support/expect-design";
+import { boxOf, expectPart, PICTURE_DENSITY } from "../support/expect-part";
 import { answerAsInTheDesign } from "../support/mock-answers";
 import { realScreen } from "../support/real-screen";
 import { answerWithSteps } from "../support/steps-answers";
 
 const PAGE = { width: 1280, height: 720 };
-const DENSITY = 3;
 const START = new Date("2026-01-31T09:30:00Z");
 /** The place of the wrong letter and that of the cursor in the first line. */
 const WRONG = 7;
@@ -26,7 +26,7 @@ const PICTURED = {
 };
 const HINT_UNDER_TEXT = 24;
 
-test.use(realScreen(PAGE, DENSITY));
+test.use(realScreen(PAGE, PICTURE_DENSITY));
 
 /** Types the first line with one wrong letter and goes back into it, so that its share is known. */
 async function typeAsInTheDesign(page: Page): Promise<void> {
@@ -44,28 +44,6 @@ async function typeAsInTheDesign(page: Page): Promise<void> {
   for (let place = line.length; place > CURSOR; place -= 1) await page.keyboard.press("Backspace");
   await page.clock.fastForward(78_000);
   await expect(typing.timeLeft).toHaveText("3:42");
-}
-
-async function boxOf(part: Locator): Promise<Area> {
-  const box = await part.boundingBox();
-  if (box === null) throw new Error("a part of the screen is not on the page");
-  return box;
-}
-
-/** A part of the page looks like the same part of the picture, whose place on the page is another one. */
-async function expectPart(part: Locator, info: TestInfo, picture: string, pictured: Area): Promise<void> {
-  const box = await boxOf(part);
-  const x = Math.floor(pictured.x);
-  const y = Math.floor(pictured.y);
-  const size = { width: Math.ceil(pictured.width) + 1, height: Math.ceil(pictured.height) + 1 };
-  const design = {
-    x: x * DENSITY,
-    y: y * DENSITY,
-    width: size.width * DENSITY,
-    height: size.height * DENSITY,
-  };
-  const clip = { x: box.x - (pictured.x - x), y: box.y - (pictured.y - y), ...size };
-  await expectDesignPart(part.page(), info, { picture, part: design }, clip);
 }
 
 for (const theme of ["light", "dark"] as const) {

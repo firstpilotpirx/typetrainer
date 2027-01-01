@@ -12,10 +12,10 @@ Needs: none
 Files: `frontend/frontend/src/features/typing-test/components/`, `frontend/frontend/src/app/`, `frontend/e2e/`
 Needs: 1
 
-- [ ] 2.1 Red: Vitest in `typing-screen.test.tsx`: the wrong letter's element names the typed letter, the others name none, and the text content stays the text to type; Playwright in `typing-test.spec.ts` for "Wrong letter below the expected one" (the text does not move) and "Removed mistake", in `practice.spec.ts` for "Wrong letter in practice"
-- [ ] 2.2 Red: design tests, light and dark: replace `typing-screen/typing-*.design.png` by `mock/accepted-*.png` and compare its parts, with a typed space in "never"; replace `typing-screen/steps-*.design.png` by `mock/steps-*.png`
-- [ ] 2.3 Green: the letter below the expected one, its size tokens and the generated `theme.css`
-- [ ] 2.4 Commit the group
+- [x] 2.1 Red: Vitest in `typing-screen.test.tsx`: the wrong letter's element names the typed letter, the others name none, and the text content stays the text to type; Playwright in `typing-test.spec.ts` for "Wrong letter below the expected one" (the text does not move) and "Removed mistake", in `practice.spec.ts` for "Wrong letter in practice"
+- [x] 2.2 Red: design tests, light and dark: replace `typing-screen/typing-*.design.png` by `mock/accepted-*.png` and compare its parts, with a typed space in "never"; replace `typing-screen/steps-*.design.png` by `mock/steps-*.png`
+- [x] 2.3 Green: the letter below the expected one, its size tokens and the generated `theme.css`
+- [x] 2.4 Commit the group
 
 ## 3. Version and documents
 

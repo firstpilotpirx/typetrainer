@@ -4,11 +4,8 @@ import type { Page } from "@playwright/test";
 import { test, TypingPage } from "../support";
 import { expectDesign } from "../support/expect-design";
 import { answerAsInTheDesign } from "../support/mock-answers";
-import { openAsInTheDesign } from "../support/open-as-in-the-design";
 
 const PAGE = { width: 1280, height: 720 };
-/** The part of the page a picture shows: its top. */
-const TYPING_AREA = { x: 0, y: 0, width: PAGE.width, height: 522 };
 /** The lengths and the row of the field under them, with an edge around both. */
 const FIELD_SIZE = { width: 406, height: 88 };
 const FIELD_EDGE = 6;
@@ -30,15 +27,6 @@ async function openFieldAsInTheDesign(page: Page): Promise<TypingPage> {
 }
 
 for (const theme of ["light", "dark"] as const) {
-  test.describe(`Typing screen, ${theme}`, () => {
-    test.use({ colorScheme: theme, deviceScaleFactor: 3 });
-
-    test("looks as agreed", async ({ page }, info) => {
-      await openAsInTheDesign(page);
-      await expectDesign(page, info, `typing-screen/typing-${theme}.design.png`, TYPING_AREA);
-    });
-  });
-
   test.describe(`Field of a length, ${theme}`, () => {
     test.use({ colorScheme: theme, deviceScaleFactor: 3 });
 

@@ -27,6 +27,11 @@ export const component = {
   // The sign of Enter among the letters: smaller, on a line as high as theirs.
   "text-sign": "0.75em",
   "text-sign--line-height": "2.5",
+  // A wrong letter below the one to type; the sign of a space is larger and stands higher.
+  "text-typed": "calc(var(--text-typing) * 0.5625)",
+  "text-typed--line-height": "calc(20 / 18)",
+  "text-typed-space": "calc(var(--text-typing) * 0.75)",
+  "text-typed-space--line-height": "calc(10 / 24)",
   "text-timer": "2.25rem",
   "text-timer--line-height": "1.5",
   "text-number": "2.75rem",

@@ -41,6 +41,21 @@ test("New practice text", async ({ page, trainer }) => {
     .toMatchObject({ type: "test_started", mode: "practice", practice: HOME_ROW });
 });
 
+test("Wrong letter in practice", async ({ page }) => {
+  const practice = new PracticePage(page);
+  const typing = new TypingPage(page);
+  await practice.open();
+  await practice.choose("Home row");
+  await practice.start();
+  await typing.typeRight(1);
+
+  // No letter of the home row.
+  await typing.type("x");
+
+  expect(await typing.looks(3)).toEqual(["right", "wrong", "current"]);
+  expect(await typing.lettersBelow(3)).toEqual(["", "x", ""]);
+});
+
 test("Back to the choice", async ({ page }) => {
   const practice = new PracticePage(page);
   const typing = new TypingPage(page);

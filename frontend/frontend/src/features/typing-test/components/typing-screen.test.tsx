@@ -13,6 +13,7 @@ function show(change: Partial<TypingScreenProps> = {}) {
     onEnterAtLineEndChange: vi.fn(),
     cursor: 3,
     lookOf: (place) => looks.at(place) ?? "coming",
+    wrongLetterAt: () => undefined,
     secondsLeft: 60,
     started: false,
     seconds: 60,
@@ -29,6 +30,16 @@ it("shows every letter with its look", () => {
   const letters = [...screen.getByRole("group", { name: "Text to type" }).querySelectorAll("[data-look]")];
   expect(letters.map((letter) => letter.textContent).join("")).toBe("their house ");
   expect(letters.slice(0, 5).map((letter) => letter.getAttribute("data-look"))).toEqual([...looks, "coming"]);
+});
+
+it("Wrong letter below the expected one", () => {
+  show({ wrongLetterAt: (place) => (place === 1 ? "r" : undefined) });
+
+  const text = screen.getByRole("group", { name: "Text to type" });
+  const typed = [...text.querySelectorAll("[data-look]")].map((letter) => letter.getAttribute("data-typed"));
+  expect(typed.slice(0, 3)).toEqual([null, "r", null]);
+  expect(typed.filter((letter) => letter !== null)).toHaveLength(1);
+  expect(text.textContent).toBe("their house ");
 });
 
 it("before the start offers the lengths", async () => {

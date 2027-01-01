@@ -31,3 +31,23 @@
 @utility stroke-dashed {
   stroke-dasharray: 3 3;
 }
+
+/* The wrong letter under the one to type: it takes no room, and the text of the element stays as it is. */
+@utility typed-below {
+  position: relative;
+
+  &::after {
+    content: attr(data-typed);
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    text-align: center;
+    font-size: var(--text-typed);
+    line-height: var(--text-typed--line-height);
+  }
+
+  &[data-typed="␣"]::after {
+    font-size: var(--text-typed-space);
+    line-height: var(--text-typed-space--line-height);
+  }
+}
