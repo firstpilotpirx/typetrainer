@@ -69,3 +69,27 @@ The user SHALL be able to start again with mistakes picked anew.
 - **GIVEN** the results of Repeat are shown and "b" is no longer among the worst
 - **WHEN** the user practises again
 - **THEN** the mistakes are picked anew and "b" is not among them
+
+### Requirement: Mistakes take turns
+
+The lines SHALL go round the mistakes that have not passed all steps, the kinds in turn. A mistake whose line of the
+last step was typed well has passed and SHALL leave the round. When every mistake has passed, lines of the last step
+SHALL follow for all of them until the time is over; a lesson ends then (`lessons`).
+
+#### Scenario: Turns
+
+- **GIVEN** the trained mistakes are "b", "r", "ob" and "probably"
+- **WHEN** practice starts
+- **THEN** the first four lines are of "b", "ob", "probably" and "r"
+
+#### Scenario: Passed mistake
+
+- **GIVEN** "b" and "ob" are trained and "b" has passed all steps
+- **WHEN** the next lines are made
+- **THEN** all of them are of "ob"
+
+#### Scenario: All passed before the end
+
+- **GIVEN** every trained mistake has passed and time is left
+- **WHEN** the next lines are made
+- **THEN** they are of the step "Mixed", the mistakes in turn
