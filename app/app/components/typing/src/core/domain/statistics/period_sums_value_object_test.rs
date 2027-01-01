@@ -94,6 +94,24 @@ fn a_day_has_a_point_for_each_test_in_the_order_typed() {
 }
 
 #[test]
+fn a_point_can_hold_the_last_sum_of_its_days() {
+    let mut sums = PeriodSumsValueObject::default();
+    for (start, number) in [
+        ("2026-06-02T09:00:00Z", 2),
+        ("2026-06-02T08:00:00Z", 1),
+        ("2026-06-03T08:00:00Z", 3),
+    ] {
+        let start = StartTimeValueObject::from_text(start).unwrap();
+        sums.add(PeriodPartEnum::Now, &start, number);
+    }
+
+    let points = sums.points(question(PeriodEnum::Month), |held| held.last().copied());
+
+    let last: Vec<u32> = points.iter().map(|point| point.figures).collect();
+    assert_eq!(last, [2, 3]);
+}
+
+#[test]
 fn tests_before_the_period_are_no_points() {
     let mut sums = PeriodSumsValueObject::default();
     let start = StartTimeValueObject::from_text("2026-06-29T08:00:00Z").unwrap();

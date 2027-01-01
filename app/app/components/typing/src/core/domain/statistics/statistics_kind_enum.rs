@@ -2,11 +2,12 @@
 
 use crate::core::domain::test_start_value_object::TestStartValueObject;
 
-/// Normal tests or practice, never both together.
+/// Normal tests or practice, each apart; both together only for the weak spots.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum StatisticsKindEnum {
     Tests,
     Practice,
+    Both,
 }
 
 impl StatisticsKindEnum {
@@ -14,6 +15,7 @@ impl StatisticsKindEnum {
         match self {
             Self::Tests => !start.is_practice(),
             Self::Practice => start.is_practice(),
+            Self::Both => true,
         }
     }
 }

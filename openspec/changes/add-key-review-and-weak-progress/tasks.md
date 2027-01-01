@@ -12,9 +12,9 @@ Needs: none
 Files: `app/app/components/typing/src/core/domain/weakprogress/`, `app/app/components/typing/src/core/domain/weakspot/`, `app/app/components/typing/src/core/domain/statistics/`
 Needs: 1
 
-- [ ] 2.1 Red: unit tests for the scenarios of `weak-progress` that `design.md` names as unit
-- [ ] 2.2 Green: the state of every spot at the end of each day and, for the day, after each test, the counts, the rows, the points, and the line of one spot over tests and practice
-- [ ] 2.3 Commit the group
+- [x] 2.1 Red: unit tests for the scenarios of `weak-progress` that `design.md` names as unit
+- [x] 2.2 Green: the state of every spot at the end of each day and, for the day, after each test, the counts, the rows, the points, and the line of one spot over tests and practice
+- [x] 2.3 Commit the group
 
 ## 3. Calls
 

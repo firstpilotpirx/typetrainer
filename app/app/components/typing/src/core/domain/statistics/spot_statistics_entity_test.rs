@@ -1,6 +1,10 @@
-use super::{ProgressValueObject, SpotKeyValueObject, SpotStatisticsEntity, VocabularyValueObject};
+use super::{
+    ProgressValueObject, SpotKeyValueObject, SpotStatisticsEntity, StatisticsQuestionValueObject,
+    VocabularyValueObject,
+};
 use crate::core::domain::statistics::period_enum::PeriodEnum;
-use crate::lib_test::{WHOLE, facts_of, presses, question, start_of_text};
+use crate::core::domain::statistics::statistics_kind_enum::StatisticsKindEnum;
+use crate::lib_test::{WHOLE, facts_of, presses, question, start, start_by_steps, start_of_text};
 use crate::{PracticeKindEnum, WordListValueObject};
 
 /// The progress of a combination after "their" yesterday and, 200 and 400 milliseconds a letter,
@@ -43,6 +47,30 @@ fn the_consistency_of_a_spot_tells_how_even_its_times_are() {
 
     // WHY: 200 and 400 ms: the mean is 300 and the deviation 100.
     assert_eq!((ir.speed, ir.consistency), (Some(40_000), Some(66_667)));
+}
+
+#[test]
+fn a_spot_can_be_followed_over_tests_and_practice_together() {
+    let list = WordListValueObject::from_entries(["their"]).unwrap();
+    let vocabulary = VocabularyValueObject::from_list(&list);
+    let spot = SpotKeyValueObject::new(PracticeKindEnum::Letters, "b".to_owned());
+    let points = |of| {
+        let question = StatisticsQuestionValueObject {
+            of,
+            ..question(PeriodEnum::All)
+        };
+        let mut counted = SpotStatisticsEntity::new(question, &spot, &vocabulary);
+        for (id, start) in [(1, start("b")), (2, start_by_steps(&["b"]))] {
+            for fact in facts_of(id, &start, presses("b", "b", 1), WHOLE) {
+                counted.apply(fact);
+            }
+        }
+        let all = counted.samples.count();
+        (all, counted.progress().now.is_some())
+    };
+
+    assert_eq!(points(StatisticsKindEnum::Tests), (1, true));
+    assert_eq!(points(StatisticsKindEnum::Both), (2, true));
 }
 
 #[test]

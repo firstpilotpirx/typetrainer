@@ -29,6 +29,15 @@ fn the_worse_share_is_that_of_all_or_of_the_last_three_days() {
 }
 
 #[test]
+fn now_is_the_share_of_the_last_days_when_they_are_enough() {
+    let enough = history(&[(1, 5, 5), (2, 9, 1), (3, 9, 1), (4, 9, 1)]);
+    let few = history(&[(1, 9, 1), (2, 1, 0), (3, 1, 0), (4, 1, 0)]);
+
+    assert_eq!(enough.now(FEWEST).right_share(), 90_000);
+    assert_eq!(few.now(FEWEST).right_share(), 92_307);
+}
+
+#[test]
 fn a_few_samples_of_the_last_days_say_nothing() {
     let few = history(&[(1, 99, 1), (2, 0, 1), (3, 0, 1), (4, 0, 1)]);
 

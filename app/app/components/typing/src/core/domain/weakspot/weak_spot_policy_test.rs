@@ -86,6 +86,9 @@ fn a_letter_with_few_samples_is_not_judged() {
 
     assert_eq!(mistyped.state(), SpotListStateEnum::TooFew);
     assert_eq!(weak.state(), SpotListStateEnum::TooFew);
+    let mut few = SpotHistoryValueObject::default();
+    few.add(Date::default(), samples(("a", 0, 9, 900)));
+    assert!(!WeakSpotPolicy::is_mistyped(&key("a"), &few));
     let [mistyped, _] = lists(&[("a", 10, 0, 100)]);
     assert_eq!(mistyped.state(), SpotListStateEnum::NoSpot);
 }
