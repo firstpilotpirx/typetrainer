@@ -32,10 +32,10 @@ Needs: 1, 2
 Files: `app/app/apps/typetrainer/`, `app/app/components/typing/src/adapters/primary/statistics/cli/`, `app/e2e/`, `skills/typetrainer/SKILL.md`
 Needs: 3
 
-- [ ] 4.1 Red: E2E scenarios "Progress of the weak spots" and "Corrections of a period"; unit tests for the options that do not go together
-- [ ] 4.2 Green: `stats --view`
-- [ ] 4.3 Tell in the agent skill when to ask for each view and how to read its numbers; "Tests and practice are never mixed" gets its exception
-- [ ] 4.4 Commit the group
+- [x] 4.1 Red: E2E scenarios "Progress of the weak spots" and "Corrections of a period"; unit tests for the options that do not go together
+- [x] 4.2 Green: `stats --view`
+- [x] 4.3 Tell in the agent skill when to ask for each view and how to read its numbers; "Tests and practice are never mixed" gets its exception
+- [x] 4.4 Commit the group
 
 ## 5. Page
 

@@ -5,19 +5,21 @@ use std::io::{self, ErrorKind, Write};
 use serde::Serialize;
 
 use super::stats_error::StatsError;
-use super::stats_request::StatsRequest;
+use super::stats_request::{StatsRequest, StatsWishRequest};
+use crate::adapters::primary::review::http::test_list_response::TestListResponse;
 use crate::adapters::primary::statistics::http::spot_statistics_response::SpotStatisticsResponse;
 use crate::adapters::primary::statistics::http::statistics_response::StatisticsResponse;
-use crate::core::application::show_statistics_use_case::ShowStatisticsUseCase;
+use crate::adapters::primary::statistics::http::weak_progress_response::WeakProgressResponse;
+use crate::core::application::statistics_use_cases::StatisticsUseCases;
 
 /// Prints the statistics without a running trainer.
 #[derive(Debug)]
 pub struct StatsCommand {
-    statistics: ShowStatisticsUseCase,
+    statistics: StatisticsUseCases,
 }
 
 impl StatsCommand {
-    pub(crate) fn new(statistics: ShowStatisticsUseCase) -> Self {
+    pub(crate) fn new(statistics: StatisticsUseCases) -> Self {
         Self { statistics }
     }
 
@@ -27,13 +29,29 @@ impl StatsCommand {
     ///
     /// Fails when the journal cannot be read or the line cannot be written.
     pub fn run(&self, request: &StatsRequest, out: &mut dyn Write) -> Result<(), StatsError> {
-        let (period, of) = (request.period.into(), request.of.into());
-        let printed = if let Some(spot) = request.spot() {
-            let progress = self.statistics.execute_for_spot(period, of, &spot)?;
-            print(out, &SpotStatisticsResponse::from(progress))
-        } else {
-            let statistics = self.statistics.execute(period, of, request.limit())?;
-            print(out, &StatisticsResponse::from(statistics))
+        let (period, limit) = (request.period.into(), request.limit);
+        let StatisticsUseCases {
+            typing,
+            weak,
+            tests,
+        } = &self.statistics;
+        let printed = match &request.wish {
+            StatsWishRequest::Typing(of) => {
+                let statistics = typing.execute(period, (*of).into(), limit)?;
+                print(out, &StatisticsResponse::from(statistics))
+            }
+            StatsWishRequest::Spot(of, spot) => {
+                let progress = typing.execute_for_spot(period, (*of).into(), spot)?;
+                print(out, &SpotStatisticsResponse::from(progress))
+            }
+            StatsWishRequest::Weak => {
+                let progress = weak.execute(period, limit)?;
+                print(out, &WeakProgressResponse::from(progress))
+            }
+            StatsWishRequest::Tests(of) => {
+                let list = tests.execute(period, (*of).into(), limit)?;
+                print(out, &TestListResponse::from(list))
+            }
         };
         Ok(printed?)
     }
