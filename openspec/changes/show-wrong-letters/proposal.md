@@ -6,16 +6,19 @@ mistake". Seeing the typed letter beside the expected one shows at once which ke
 
 ## What Changes
 
-- When the user types a wrong letter, the page shows that typed letter near the mistake, above or below the
-  expected letter in the text.
-- The expected text stays readable: the wrong letter is an addition beside it, not a replacement.
+- While a wrong letter stands in the text, the page shows the typed letter small below the expected one. Removing the
+  mistake removes it; typing another wrong letter there shows that one.
+- A wrongly typed space or Enter has no letter to show, so a small sign stands for it.
+- The expected text stays readable and the lines do not move.
+- It works the same in tests and in both kinds of practice, which share the typing screen.
 
 Current stage: idea. Target stage: MVP.
 Scope: showing the wrongly typed letters near their mistakes in the text the user types.
-Acceptance bar: after a wrong key press the user sees the typed letter directly above or below the expected
-letter, and the text lines do not move.
-Out of scope: how mistakes are counted, recorded in the journal or used to build practice.
-Interface: web.
+Acceptance bar: after a wrong key press the user sees the typed letter directly below the expected letter, and the
+text lines do not move.
+Out of scope: how mistakes are counted, recorded in the journal or used to build practice; a setting to turn it off; the
+wrong letters in the results.
+Interface: web (the typing screen); mock agreed: [mock](mock/index.tsx), pictures [dark](mock/accepted-dark.png), [light](mock/accepted-light.png).
 
 ## Capabilities
 
@@ -29,15 +32,7 @@ Interface: web.
 
 ## Open points
 
-- Above or below the text: the user accepts either. Proposed: below the expected letter; settle it on a mock at
-  design.
-- Several wrong presses at one place: proposed to show the last wrong letter only.
-- After the mistake is corrected: proposed to remove the wrong letter when the user erases it, and keep it while
-  the mistake stays in the text.
-- A wrong space or Enter has no visible letter: proposed to show a small sign for it.
-- Practice texts: proposed to show wrong letters there the same way as in a normal test; if so, the specs stage
-  checks whether `practice` and `mistake-practice` need a change too.
-- Turning it off: proposed to have no setting in this change.
+None.
 
 ## Release
 
