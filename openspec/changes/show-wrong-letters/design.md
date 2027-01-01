@@ -18,7 +18,7 @@ of a place, so a wrong letter is known and not shown. Tests, practice and practi
 | Where the wrong letter comes from | a pure function of the typing state beside `letterLook`, which gives the letter to show at a place or nothing; the shown test hands it to the screen as it hands `lookOf` | the state already holds it, so a removed or replaced mistake needs no rule of its own | a list of wrong letters kept apart: a second truth |
 | Several wrong presses at one place | the one that stands there now | a place holds one letter; earlier ones were removed with Backspace | a row of letters: no room below one letter |
 | Wrong space and Enter | `␣` and the `↵` in use | neither has a letter to show | nothing: the user would not see what was typed |
-| How it is drawn | the letter's element names the typed one in `data-typed`, and its `::after`, placed absolutely under it, shows it | it takes no room, so no line moves; the text content of the screen stays the text to type, which the tests read | a nested element: its letter would become part of the text |
+| How it is drawn | the letter's element names the typed one in `data-typed`, and its `::after`, placed absolutely under it, shows it; the rule is a named `@utility` in `main.css` as `stroke-dashed` is, since components may hold no arbitrary values | it takes no room, so no line moves; the text content of the screen stays the text to type, which the tests read | a nested element: its letter would become part of the text |
 | Size | a theme token of 0.5625 of the typing size, counted from the theme variable and not from the element | as in the mock on a wide page, smaller on a narrow one, and the same under the smaller Enter sign | a fixed size: too wide on a narrow page |
 | Space sign | its own larger size, set higher | at the letter's size it is hard to see; agreed in the mock | the letter's size |
 | Corrected letters | no change: the underline stays and no letter stands below | the wrong letter is gone from the text | keeping the letter: it would cover the underline |
@@ -40,13 +40,13 @@ The program does not change, so there is no slice, component or program E2E test
 ### Design pictures
 
 The older pictures `typing-screen/typing-*` and `typing-screen/steps-*` show a mistake with no letter below it. The user
-agreed to replace them: by `mock/accepted-*.png` and by `mock/steps-*.png`, which is the older practice picture with the
+agreed on 2027-01-01 to replace them: by `mock/accepted-*.png` and by `mock/steps-*.png`, which is the older practice picture with the
 letter added. The text of the accepted picture stands higher than on the page, which is centred by height, so its parts
 are compared on their own, as the test of practice by steps does already.
 
 ## Interface mock
 
-Agreed with the user: [mock](mock/index.tsx), pictures [dark](mock/accepted-dark.png), [light](mock/accepted-light.png).
+Agreed with the user on 2027-01-01: [mock](mock/index.tsx), pictures [dark](mock/accepted-dark.png), [light](mock/accepted-light.png).
 
 | What | Chosen | Rejected | Why |
 | --- | --- | --- | --- |
