@@ -60,6 +60,47 @@ test.describe("Typing screen", () => {
   });
 });
 
+test.describe("Wrong letters in sight", () => {
+  test.use({ words: ["their"] });
+
+  test("Wrong letter below the expected one", async ({ page }) => {
+    const typing = new TypingPage(page);
+    await typing.open();
+    const text = await typing.letters();
+    const box = await typing.text.boundingBox();
+    const ends = await typing.letterEnds(text.length);
+
+    await typing.type("thri");
+
+    expect(await typing.lettersBelow(6)).toEqual(["", "", "r", "", "", ""]);
+    expect(await typing.letters()).toBe(text);
+    expect(await typing.text.boundingBox()).toEqual(box);
+    expect(await typing.letterEnds(text.length)).toEqual(ends);
+  });
+
+  test("the cursor stays in sight right after a wrong letter", async ({ page }) => {
+    const typing = new TypingPage(page);
+    await typing.open();
+    await typing.type("th");
+    expect(await typing.seesCursor()).toBe(true);
+
+    await typing.type("r");
+
+    expect(await typing.seesCursor()).toBe(true);
+  });
+
+  test("Removed mistake", async ({ page }) => {
+    const typing = new TypingPage(page);
+    await typing.open();
+    await typing.type("thx");
+    expect(await typing.lettersBelow(4)).toEqual(["", "", "x", ""]);
+
+    await page.keyboard.press("Backspace");
+
+    expect(await typing.lettersBelow(4)).toEqual(["", "", "", ""]);
+  });
+});
+
 test("Clock waits for the first letter", async ({ page }) => {
   await page.clock.install();
   const typing = new TypingPage(page);

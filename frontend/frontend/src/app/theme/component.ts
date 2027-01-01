@@ -29,6 +29,8 @@ export const component = {
   "text-sign--line-height": "2.5",
   "text-count": "2rem",
   "text-count--line-height": "1",
+  // A wrong letter below the one to type.
+  "text-typed": "calc(var(--text-typing) * 0.5625)",
   "text-timer": "2.25rem",
   "text-timer--line-height": "1.5",
   "text-number": "2.75rem",

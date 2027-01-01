@@ -70,6 +70,38 @@ export class TypingPage {
     return Promise.all(letters.slice(0, count).map((letter) => letter.getAttribute("data-look")));
   }
 
+  /** What the page draws below each of the first letters; nothing is an empty text. */
+  async lettersBelow(count: number): Promise<string[]> {
+    const letters = await this.text.locator("[data-look]").all();
+    const drawn = letters.slice(0, count).map((letter) =>
+      letter.evaluate((element) => {
+        const { content } = getComputedStyle(element, "::after");
+        return content === "none" ? "" : content.replaceAll('"', "");
+      }),
+    );
+    return Promise.all(drawn);
+  }
+
+  /** Where each of the first letters ends, and its height on the page; the cursor stands at the start of a letter. */
+  async letterEnds(count: number): Promise<{ readonly right: number; readonly top: number }[]> {
+    const letters = await this.text.locator("[data-look]").all();
+    const ends = letters.slice(0, count).map((letter) =>
+      letter.evaluate((element) => {
+        const { right, top } = element.getBoundingClientRect();
+        return { right, top };
+      }),
+    );
+    return Promise.all(ends);
+  }
+
+  /** Whether the line of the cursor is drawn over the letter before it, whose end it covers. */
+  async seesCursor(): Promise<boolean> {
+    return this.text.locator('[data-look="current"]').evaluate((current) => {
+      const { left, top, height } = current.getBoundingClientRect();
+      return document.elementFromPoint(left + 1, top + height / 2) === current;
+    });
+  }
+
   /** Types the next letters of the text without a mistake; the cursor stands in the first line. */
   async typeRight(count: number): Promise<string> {
     const cursor = (await this.looks(FIRST_LINE)).indexOf("current");

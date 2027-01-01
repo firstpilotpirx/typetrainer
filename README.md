@@ -7,9 +7,9 @@ It runs on your own computer: one program serves the page in the browser and kee
 your disk. No account, no cloud.
 
 **Status:** version 0.10 gives the normal test, practice of what you choose or of your mistakes, step by step from keys
-to words, Enter at the end of a line if you want it, the results with your weak spots, the review of every
-typed test, the statistics over time and how your weak spots get learned, on the page and for an agent, your letters on
-a picture of your keyboard, and the full record of keys. The requirements are in
+to words, each wrong letter in sight below the right one, Enter at the end of a line if you want it, the results with
+your weak spots, the review of every typed test, the statistics over time and how your weak spots get learned, on the
+page and for an agent, your letters on a picture of your keyboard, and the full record of keys. The requirements are in
 [docs/product/requirements.md](docs/product/requirements.md), the planned work in `openspec/changes/`.
 
 ## Install
@@ -33,6 +33,9 @@ typetrainer serve
 It prints the link of the page, <http://127.0.0.1:4747>, and runs until Ctrl+C. A second start prints the link of the
 trainer that already runs. In the page the clock starts with the first letter; Tab gives a new text, Esc ends the test.
 A test lasts 30 seconds, 1 to 5 minutes, or any whole number of seconds from 10 to 300 entered under Custom.
+
+While a mistake stands in the text, the letter you typed is shown small below the expected one: ␣ for a space, ↵ for
+Enter. It goes when you remove the mistake with Backspace.
 
 Enter at the end of a line, the switch under the text, makes each line end with ↵: there you press Enter, and a space is
 a mistake. It works in tests and in practice and stays as you set it for the next start.

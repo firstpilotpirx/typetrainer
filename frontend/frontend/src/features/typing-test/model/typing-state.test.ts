@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { textLines } from "./text-lines";
-import { beginTyping, letterLook, removeLetter, typeLetter, type TypingState } from "./typing-state";
+import { beginTyping, letterLook, removeLetter, typeLetter, type TypingState, wrongLetter } from "./typing-state";
 
 const begin = (...words: readonly string[]) =>
   beginTyping(textLines(words.length > 0 ? words : ["their", "house"], false));
@@ -37,4 +37,47 @@ it("takes no letter after the last place", () => {
   const full = type(begin("a"), "a ");
 
   expect(typeLetter(full, "b")).toEqual(full);
+});
+
+/** The wrong letters in sight, by their places. */
+const wrongLetters = (state: TypingState) =>
+  Object.fromEntries(
+    state.places.flatMap((_, at) => {
+      const letter = wrongLetter(state, at);
+      return letter === undefined ? [] : [[at, letter]];
+    }),
+  );
+
+it("Wrong letter below the expected one", () => {
+  expect(wrongLetters(type(begin(), "thri"))).toEqual({ 2: "r" });
+});
+
+it("Several wrong letters in a row", () => {
+  expect(wrongLetters(type(begin(), "tjwi"))).toEqual({ 1: "j", 2: "w" });
+});
+
+it("Removed mistake", () => {
+  const wrong = type(begin(), "thx");
+  expect(wrongLetters(wrong)).toEqual({ 2: "x" });
+
+  const removed = removeLetter(wrong);
+
+  expect(wrongLetters(removed)).toEqual({});
+  expect(wrongLetters(typeLetter(removed, "e"))).toEqual({});
+});
+
+it("Another wrong letter at the same place", () => {
+  const state = typeLetter(removeLetter(type(begin(), "thx")), "w");
+
+  expect(wrongLetters(state)).toEqual({ 2: "w" });
+});
+
+it("Wrong space", () => {
+  expect(wrongLetters(type(begin(), "th "))).toEqual({ 2: "␣" });
+});
+
+it("Wrong Enter", () => {
+  const state = type(beginTyping(textLines(["their", "house"], true)), "th↵");
+
+  expect(wrongLetters(state)).toEqual({ 2: "↵" });
 });

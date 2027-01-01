@@ -4,6 +4,7 @@
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { expect, test, TypingPage } from "../support";
 import { type Area, expectDesignPart, type Rows } from "../support/expect-design";
+import { boxOf } from "../support/expect-part";
 import { answerWithEnter } from "../support/mock-answers";
 
 const PAGE = { width: 1280, height: 720 };
@@ -22,12 +23,6 @@ const EDGE = 10;
 const SWITCH_UNDER_HINT = 20;
 
 test.use({ viewport: PAGE });
-
-async function boxOf(part: Locator): Promise<Area> {
-  const box = await part.boundingBox();
-  if (box === null) throw new Error("a part of the screen is not on the page");
-  return box;
-}
 
 const middleOf = ({ x, width }: Area): number => x + width / 2;
 

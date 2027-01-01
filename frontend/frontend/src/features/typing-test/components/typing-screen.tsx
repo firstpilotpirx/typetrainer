@@ -12,6 +12,8 @@ export interface TypingScreenProps {
   readonly lines: readonly TextLine[];
   readonly cursor: number;
   readonly lookOf: (place: number) => LetterLookEnum;
+  /** The wrong letter that stands at a place, if any. */
+  readonly wrongLetterAt: (place: number) => string | undefined;
   readonly secondsLeft: number;
   /** The clock runs: the first letter was typed. */
   readonly started: boolean;
@@ -86,7 +88,7 @@ function Hint({ started, steps }: Pick<TypingScreenProps, "started" | "steps">) 
 
 /** The typing screen: nothing but the time left and the text. */
 export function TypingScreen(props: TypingScreenProps) {
-  const { lines, cursor, lookOf, secondsLeft, started, steps } = props;
+  const { lines, cursor, lookOf, wrongLetterAt, secondsLeft, started, steps } = props;
   return (
     <div className="flex min-h-155 flex-col justify-center">
       <div className="mx-auto flex w-fit flex-col">
@@ -108,7 +110,7 @@ export function TypingScreen(props: TypingScreenProps) {
             <LengthAndTitle {...props} />
           )}
         </div>
-        <TextToType lines={lines} cursor={cursor} lookOf={lookOf} />
+        <TextToType lines={lines} cursor={cursor} lookOf={lookOf} wrongLetterAt={wrongLetterAt} />
         <Hint started={started} steps={steps} />
         {!started && <LineEndSwitch isOn={props.enterAtLineEnd} onChange={props.onEnterAtLineEndChange} />}
       </div>
