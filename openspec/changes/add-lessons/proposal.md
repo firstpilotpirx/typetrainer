@@ -26,7 +26,8 @@ Acceptance bar: the user can start a lesson for any single letter and for combin
 kind of training in the chosen scheme, and sees after a restart which lessons are passed.
 Out of scope: how normal tests and Repeat choose their text; lessons that follow a calendar; languages other than
 English; removing the calls that only the former Practice page used (the API check refuses a removal).
-Interface: web.
+Interface: web (the menu, Courses, Repeat, the typing screen and the results of a lesson); mock agreed: [mock](mock/index.tsx),
+by the unattended run after the user picked the scheme from drawn options and asked for no more questions.
 
 ## Capabilities
 

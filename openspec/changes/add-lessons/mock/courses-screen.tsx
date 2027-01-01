@@ -6,7 +6,7 @@ import { Frame, stay } from "./frame";
 function stateOf({ state }: Lesson): readonly [string, string] {
   if (state === "passed") return ["✓ passed", "text-success"];
   if (state === "repeat") return ["repeat", "text-danger"];
-  return [state === "new" ? "new" : `step ${String(state)} of 4`, "text-text-muted"];
+  return [state === "new" ? "new" : `step ${String(state)}/4`, "text-text-muted"];
 }
 
 function Tile({ lesson, picked, onPick }: { readonly lesson: Lesson; readonly picked: boolean; readonly onPick: () => void }) {
@@ -37,7 +37,7 @@ export function Courses({ course = "Letters", several = false, picked: first = [
   return (
     <Frame>
       <main className="mx-auto max-w-[860px] px-8 py-8">
-        <Stack gap={5}>
+        <Stack gap={6}>
           <div className="grid grid-cols-5 gap-3">
             {courses.map(({ name, done, of }) => (
               <button key={name} type="button" className={`cursor-pointer rounded-[12px] border px-4 py-3 text-left ${name === course ? "border-accent bg-accent-soft" : "border-border bg-surface"}`}>

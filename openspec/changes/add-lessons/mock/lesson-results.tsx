@@ -26,8 +26,8 @@ export function LessonResults({ onNext = stay }: { readonly onNext?: () => void 
               <Figure label="Consistency" value="78" unit="%" />
             </Row>
             <Row gap={3}>
-              <Button variant="ghost" size="lg">Courses</Button>
-              <Button variant="ghost" size="lg">Again <Kbd>Tab</Kbd></Button>
+              <Button variant="secondary" size="lg">Courses</Button>
+              <Button variant="secondary" size="lg">Again <Kbd>Tab</Kbd></Button>
               <Button size="lg" onClick={onNext}>Next lesson: l</Button>
             </Row>
           </Row>

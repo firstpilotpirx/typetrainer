@@ -8,7 +8,7 @@ const now = 2;
 
 function lookOf(line: number, at: number) {
   if (line > 0 || at > typed) return "text-text-muted";
-  return at === typed ? "-ml-0.5 border-l-2 border-accent text-text-muted" : "text-text";
+  return at === typed ? "bg-accent text-on-accent" : "text-text";
 }
 
 /** The typing screen of a lesson: the time that has passed, and its steps. */
