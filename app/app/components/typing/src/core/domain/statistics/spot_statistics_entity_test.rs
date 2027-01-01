@@ -1,10 +1,8 @@
-use super::{
-    ProgressValueObject, SpotKeyValueObject, SpotStatisticsEntity, StatisticsQuestionValueObject,
-    VocabularyValueObject,
-};
+use super::{ProgressValueObject, SpotKeyValueObject, SpotStatisticsEntity, VocabularyValueObject};
+use crate::core::domain::statistics::mod_test::{question, question_of};
 use crate::core::domain::statistics::period_enum::PeriodEnum;
 use crate::core::domain::statistics::statistics_kind_enum::StatisticsKindEnum;
-use crate::lib_test::{WHOLE, facts_of, presses, question, start, start_by_steps, start_of_text};
+use crate::lib_test::{WHOLE, facts_of, presses, start, start_by_steps, start_of_text};
 use crate::{PracticeKindEnum, WordListValueObject};
 
 /// The progress of a combination after "their" yesterday and, 200 and 400 milliseconds a letter,
@@ -55,10 +53,7 @@ fn a_spot_can_be_followed_over_tests_and_practice_together() {
     let vocabulary = VocabularyValueObject::from_list(&list);
     let spot = SpotKeyValueObject::new(PracticeKindEnum::Letters, "b".to_owned());
     let points = |of| {
-        let question = StatisticsQuestionValueObject {
-            of,
-            ..question(PeriodEnum::All)
-        };
+        let question = question_of(PeriodEnum::All, of);
         let mut counted = SpotStatisticsEntity::new(question, &spot, &vocabulary);
         for (id, start) in [(1, start("b")), (2, start_by_steps(&["b"]))] {
             for fact in facts_of(id, &start, presses("b", "b", 1), WHOLE) {

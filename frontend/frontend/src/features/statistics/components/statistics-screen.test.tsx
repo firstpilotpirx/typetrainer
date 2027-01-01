@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { SpotStatisticsResponse, StatisticsResponse } from "../../../shared/api";
 import type { KeyboardChoice } from "../../../shared/keyboard";
 import { StatisticsScreen, useStatistics } from ".";
+import { chart, choose, press, rowsOf } from "./screen-parts";
 
 const NO_ROWS = { count: 0, rows: [] };
 const NOTHING: StatisticsResponse = { tests: 0, points: [], letters: NO_ROWS, combinations: NO_ROWS, words: NO_ROWS };
@@ -54,17 +55,9 @@ function Opened() {
 }
 
 const show = () => render(<Opened />);
-const choose = (name: string) => userEvent.click(screen.getByRole("radio", { name }));
-const press = async (name: string | RegExp) => userEvent.click(await screen.findByRole("button", { name }));
 /** The large number with this name; the head of a column has the same name, but no number. */
 const figure = (label: string) =>
   screen.findByRole("button", { name: (name) => name.startsWith(label) && /\d|–/u.test(name) });
-const chart = () => screen.getByRole("img");
-const rowsOf = (name: string) =>
-  within(screen.getByRole("table", { name }))
-    .getAllByRole("row")
-    .slice(1)
-    .map(({ textContent }) => textContent);
 const manyCombinations = (count: number) =>
   table(...Array.from({ length: count }, (_, at): [string, number, number] => [`c${String(at)}`, 80, 1000 - at]));
 

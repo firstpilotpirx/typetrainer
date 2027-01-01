@@ -29,6 +29,7 @@ pub(crate) mod start_ladder_use_case;
 pub(crate) mod start_test_error;
 pub(crate) mod start_test_use_case;
 pub(crate) mod start_typing_error;
+pub(crate) mod statistics_ports;
 pub(crate) mod statistics_use_cases;
 pub(crate) mod test_report_use_cases;
 pub(crate) mod today_service;

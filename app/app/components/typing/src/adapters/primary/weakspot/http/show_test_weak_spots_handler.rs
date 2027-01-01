@@ -6,9 +6,9 @@ use axum::Json;
 use axum::extract::{Path, State};
 
 use super::weak_spot_report_response::WeakSpotReportResponse;
+use crate::adapters::primary::review::http::show_test_review_handler::finished_test;
 use crate::adapters::primary::typingtest::http::error_response::ErrorResponse;
 use crate::core::application::typing_use_cases::TypingUseCases;
-use crate::core::domain::test_id_value_object::TestIdValueObject;
 
 /// Answers with the weak spots of one finished test.
 #[utoipa::path(
@@ -21,23 +21,21 @@ use crate::core::domain::test_id_value_object::TestIdValueObject;
     params(("id" = String, Path, description = "The id of the test", pattern = "^[0-9a-f]{32}$")),
     responses(
         (status = 200, description = "The report of the test", body = WeakSpotReportResponse),
-        (status = 403, description = "The call came from another site", body = ErrorResponse),
         (status = 404, description = "No such test was finished", body = ErrorResponse),
-        (status = 500, description = "The journal cannot be read", body = ErrorResponse),
+        ErrorResponse,
     ),
 )]
 pub(crate) async fn show_test_weak_spots(
     State(cases): State<Arc<TypingUseCases>>,
     Path(id): Path<String>,
 ) -> Result<Json<WeakSpotReportResponse>, ErrorResponse> {
-    let unknown = || ErrorResponse::not_found(&"no such test was finished");
-    let test = TestIdValueObject::from_text(&id).ok_or_else(unknown)?;
+    let test = finished_test(&id)?;
     let report = cases
         .test_reports
         .weak_spots
         .execute(&test)
         .map_err(|error| ErrorResponse::internal(&error))?
-        .ok_or_else(unknown)?;
+        .ok_or_else(ErrorResponse::no_finished_test)?;
     Ok(Json(WeakSpotReportResponse::from(&report)))
 }
 

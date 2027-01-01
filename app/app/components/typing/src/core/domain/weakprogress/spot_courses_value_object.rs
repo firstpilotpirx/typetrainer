@@ -115,38 +115,42 @@ impl SpotCoursesValueObject {
         kind: PracticeKindEnum,
         points: Vec<ProgressPointValueObject<usize>>,
     ) -> WeakKindValueObject {
-        let of_kind = || {
-            self.courses
-                .iter()
-                .filter(|course| course.key().kind == kind)
+        let rows = self.rows(kind);
+        let in_state = |state| rows.iter().filter(|row| row.state == state).count();
+        WeakKindValueObject {
+            weak: self.courses_of(kind).filter(|one| one.is_weak()).count(),
+            learned: in_state(WeakStateEnum::Learned),
+            new: in_state(WeakStateEnum::New),
+            judged: self.courses_of(kind).any(SpotCourseValueObject::is_judged),
+            points,
+            count: rows.len(),
+            rows,
+        }
+    }
+
+    fn courses_of(&self, kind: PracticeKindEnum) -> impl Iterator<Item = &SpotCourseValueObject> {
+        let courses = self.courses.iter();
+        courses.filter(move |course| course.key().kind == kind)
+    }
+
+    /// The rows of a kind: the weak ones first, then by the share now and by the name.
+    fn rows(&self, kind: PracticeKindEnum) -> Vec<WeakRowValueObject> {
+        let row_of = |course| {
+            let (now, row) = SpotCourseValueObject::row(course, self.typed_before)?;
+            Some((course, now, row))
         };
         let mut shown: Vec<(
             &SpotCourseValueObject,
             SamplesValueObject,
             WeakRowValueObject,
-        )> = of_kind()
-            .filter_map(|course| {
-                let (now, row) = course.row(self.typed_before)?;
-                Some((course, now, row))
-            })
-            .collect();
+        )> = self.courses_of(kind).filter_map(row_of).collect();
         shown.sort_by(|(course, now, _), (other, others, _)| {
             let weak_first = other.is_weak().cmp(&course.is_weak());
             weak_first
                 .then_with(|| now.compare_share(*others))
                 .then_with(|| course.key().order(other.key()))
         });
-        let rows: Vec<WeakRowValueObject> = shown.into_iter().map(|(_, _, row)| row).collect();
-        let in_state = |state| rows.iter().filter(|row| row.state == state).count();
-        WeakKindValueObject {
-            weak: of_kind().filter(|course| course.is_weak()).count(),
-            learned: in_state(WeakStateEnum::Learned),
-            new: in_state(WeakStateEnum::New),
-            judged: of_kind().any(SpotCourseValueObject::is_judged),
-            points,
-            count: rows.len(),
-            rows,
-        }
+        shown.into_iter().map(|(_, _, row)| row).collect()
     }
 }
 

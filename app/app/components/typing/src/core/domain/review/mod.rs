@@ -13,3 +13,7 @@ pub(crate) mod test_list_value_object;
 pub(crate) mod test_review_domain_service;
 pub(crate) mod test_review_value_object;
 pub(crate) mod test_row_value_object;
+
+#[cfg(test)]
+#[path = "mod_test.rs"]
+pub(crate) mod mod_test;

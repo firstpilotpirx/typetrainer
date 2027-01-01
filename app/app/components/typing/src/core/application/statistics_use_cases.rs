@@ -6,6 +6,7 @@ use super::journal_repository::JournalRepository;
 use super::show_statistics_use_case::ShowStatisticsUseCase;
 use super::show_test_list_use_case::ShowTestListUseCase;
 use super::show_weak_progress_use_case::ShowWeakProgressUseCase;
+use super::statistics_ports::StatisticsPorts;
 use super::today_service::TodayService;
 use crate::core::domain::word_list_value_object::WordListValueObject;
 
@@ -23,10 +24,14 @@ impl StatisticsUseCases {
         journal: &Arc<dyn JournalRepository>,
         today: &Arc<dyn TodayService>,
     ) -> Self {
+        let ports = StatisticsPorts {
+            journal: Arc::clone(journal),
+            today: Arc::clone(today),
+        };
         Self {
-            typing: ShowStatisticsUseCase::new(list, Arc::clone(journal), Arc::clone(today)),
-            weak: ShowWeakProgressUseCase::new(list, Arc::clone(journal), Arc::clone(today)),
-            tests: ShowTestListUseCase::new(Arc::clone(journal), Arc::clone(today)),
+            typing: ShowStatisticsUseCase::new(list, ports.clone()),
+            weak: ShowWeakProgressUseCase::new(list, ports.clone()),
+            tests: ShowTestListUseCase::new(ports),
         }
     }
 }

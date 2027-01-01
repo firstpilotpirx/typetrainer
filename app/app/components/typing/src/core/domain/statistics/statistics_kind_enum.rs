@@ -12,11 +12,7 @@ pub(crate) enum StatisticsKindEnum {
 
 impl StatisticsKindEnum {
     pub(crate) fn holds(self, start: &TestStartValueObject) -> bool {
-        match self {
-            Self::Tests => !start.is_practice(),
-            Self::Practice => start.is_practice(),
-            Self::Both => true,
-        }
+        self == Self::Both || (self == Self::Practice) == start.is_practice()
     }
 }
 

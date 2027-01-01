@@ -23,10 +23,9 @@ pub(crate) struct WeakKindValueObject {
 }
 
 impl WeakKindValueObject {
-    /// The same numbers with the first rows only.
-    pub(crate) fn first(mut self, rows: usize) -> Self {
+    /// Leaves the first rows only; the numbers stay.
+    pub(crate) fn cut(&mut self, rows: usize) {
         self.rows.truncate(rows);
-        self
     }
 }
 

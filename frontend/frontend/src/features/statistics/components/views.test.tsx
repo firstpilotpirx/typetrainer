@@ -1,8 +1,9 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { TestListResponse, WeakKindResponse, WeakProgressResponse } from "../../../shared/api";
 import { StatisticsScreen, useStatistics } from ".";
+import { chart, choose, press, rowsOf } from "./screen-parts";
 
 const NO_ROWS = { count: 0, rows: [] };
 const NOTHING = { tests: 0, points: [], letters: NO_ROWS, combinations: NO_ROWS, words: NO_ROWS };
@@ -63,16 +64,8 @@ function Opened() {
   return <StatisticsScreen {...useStatistics(true)} keyboard={keyboard} onOpenTest={onOpenTest} />;
 }
 
-const choose = (name: string) => userEvent.click(screen.getByRole("radio", { name }));
-const press = async (name: string | RegExp) => userEvent.click(await screen.findByRole("button", { name }));
 const tile = (name: string) =>
   screen.findByRole("button", { name: (text) => text.startsWith(name) && /\d/u.test(text) });
-const chart = () => screen.getByRole("img");
-const rowsOf = (name: string) =>
-  within(screen.getByRole("table", { name }))
-    .getAllByRole("row")
-    .slice(1)
-    .map(({ textContent }) => textContent);
 const asked = () => fetching.mock.calls.map(([url]) => url);
 
 async function openView(name: "Weak spots" | "History") {

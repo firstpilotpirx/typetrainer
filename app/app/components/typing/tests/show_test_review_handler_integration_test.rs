@@ -8,17 +8,13 @@ use std::sync::Arc;
 
 use axum::http::StatusCode;
 use serde_json::{Value, json};
-use typed_test::{FakeJournalRepository, first_keys, send, trainer};
+use typed_test::{send, trainer, until_the_end};
 
 #[tokio::test]
 async fn a_review_exists_from_the_end_of_the_test_on() {
-    let journal = Arc::<FakeJournalRepository>::default();
-    let router = trainer(&journal).await;
+    let router = trainer(&Arc::default()).await;
 
-    send(&router, "keys", first_keys(&[0, 1])).await;
-    let (before, _) = send(&router, "review", Value::Null).await;
-    let end = json!({ "ended": "time", "elapsed_ms": 60_000 });
-    send(&router, "finish", end).await;
+    let (before, _) = until_the_end(&router, "review").await;
     let (after, review) = send(&router, "review", Value::Null).await;
 
     assert_eq!((before, after), (StatusCode::NOT_FOUND, StatusCode::OK));

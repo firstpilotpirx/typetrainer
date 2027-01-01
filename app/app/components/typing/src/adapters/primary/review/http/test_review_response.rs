@@ -4,6 +4,7 @@ use serde::Serialize;
 use utoipa::ToSchema;
 
 use super::corrections_response::CorrectionsResponse;
+use super::finished_test_response::{accuracy, record_of_a_finished_test};
 use crate::adapters::primary::typingtest::http::speed_point_response::from_thousandths;
 use crate::core::domain::review::marked_run_value_object::MarkedRunValueObject;
 use crate::core::domain::review::mistake_value_object::MistakeValueObject;
@@ -81,25 +82,17 @@ impl From<MistakeValueObject> for ReviewedMistakeResponse {
     }
 }
 
-/// What the user typed in a test and how each mistake ended.
-#[derive(Debug, Clone, PartialEq, Serialize, ToSchema)]
-#[serde(deny_unknown_fields)]
-pub(crate) struct TestReviewResponse {
-    /// The time of its first letter.
-    pub(crate) started_at: String,
-    /// How long it lasted.
-    pub(crate) seconds: u32,
-    /// Words per minute.
-    #[schema(minimum = 0)]
-    pub(crate) speed: f64,
-    /// Percent of the letter presses that were right.
-    #[schema(minimum = 0, maximum = 100)]
-    pub(crate) accuracy: f64,
-    pub(crate) corrections: CorrectionsResponse,
-    /// The text up to where the user stopped.
-    pub(crate) text: Vec<MarkedRunResponse>,
-    /// In the order typed.
-    pub(crate) mistakes: Vec<ReviewedMistakeResponse>,
+record_of_a_finished_test! {
+    /// What the user typed in a test and how each mistake ended.
+    #[derive(Debug, Clone, PartialEq, Serialize, ToSchema)]
+    #[serde(deny_unknown_fields)]
+    pub(crate) struct TestReviewResponse {} {
+        pub(crate) corrections: CorrectionsResponse,
+        /// The text up to where the user stopped.
+        pub(crate) text: Vec<MarkedRunResponse>,
+        /// In the order typed.
+        pub(crate) mistakes: Vec<ReviewedMistakeResponse>,
+    }
 }
 
 impl From<ReviewedTestValueObject> for TestReviewResponse {

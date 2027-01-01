@@ -1,13 +1,14 @@
 use super::{
-    JournalRecordEnum, PeriodEnum, StatisticsQuestionValueObject, VocabularyValueObject,
-    WeakProgressEntity, WeakProgressValueObject,
+    JournalRecordEnum, PeriodEnum, VocabularyValueObject, WeakProgressEntity,
+    WeakProgressValueObject,
 };
 use crate::WordListValueObject;
+use crate::core::domain::statistics::mod_test::question_of;
 use crate::core::domain::statistics::slot_enum::SlotEnum;
 use crate::core::domain::statistics::statistics_kind_enum::StatisticsKindEnum;
 use crate::core::domain::weakprogress::weak_kind_value_object::WeakKindValueObject;
 use crate::core::domain::weakprogress::weak_state_enum::WeakStateEnum;
-use crate::lib_test::{WHOLE, facts_of, presses, question, start_of_text};
+use crate::lib_test::{WHOLE, facts_of, presses, start_of_text};
 
 /// A day and what was typed on it: letters, each so often right and so often wrong.
 type Typing<'a> = (&'a str, &'a [(&'a str, usize, usize)]);
@@ -40,10 +41,7 @@ fn letters((id, &(day, letters)): (usize, &Typing<'_>)) -> Vec<JournalRecordEnum
 fn progress_of(period: PeriodEnum, facts: Vec<JournalRecordEnum>) -> WeakProgressValueObject {
     let list = WordListValueObject::from_entries(["zebra"]).unwrap();
     let vocabulary = VocabularyValueObject::from_list(&list);
-    let question = StatisticsQuestionValueObject {
-        of: StatisticsKindEnum::Both,
-        ..question(period)
-    };
+    let question = question_of(period, StatisticsKindEnum::Both);
     let mut counted = WeakProgressEntity::new(question, &vocabulary);
     for fact in facts {
         counted.apply(fact);
@@ -74,12 +72,15 @@ fn points(kind: &WeakKindValueObject) -> Vec<(&str, usize)> {
 
 /// Letters that are right in 80 %.
 fn weak(names: &[&'static str]) -> Vec<(&'static str, usize, usize)> {
-    names.iter().map(|&name| (name, 40, 10)).collect()
+    const RIGHT: usize = 40;
+    const WRONG: usize = 10;
+    names.iter().map(|&name| (name, RIGHT, WRONG)).collect()
 }
 
 /// Letters without a mistake.
 fn right(names: &[&'static str]) -> Vec<(&'static str, usize, usize)> {
-    names.iter().map(|&name| (name, 30, 0)).collect()
+    const ENOUGH: usize = 30;
+    names.iter().map(|&name| (name, ENOUGH, 0)).collect()
 }
 
 const NINE: [&str; 9] = ["a", "b", "c", "d", "e", "f", "g", "h", "i"];

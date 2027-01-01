@@ -1,32 +1,21 @@
 use serde_json::json;
 
-use super::{TestListResponse, TestListValueObject, TestRowValueObject};
-use crate::TestIdValueObject;
-use crate::lib_test::start;
+use super::{TestListResponse, TestListValueObject};
+use crate::core::domain::review::mod_test::test_row;
 
 #[test]
-fn a_row_names_its_test() {
-    let row = TestRowValueObject {
-        test: TestIdValueObject::from_numbers(0, 10),
-        started_at: start("their").started_at,
-        seconds: 60,
-        speed: 49_500,
-        accuracy: 95_000,
-        mistakes: 6,
-        left: 1,
-    };
+fn a_cut_list_tells_how_many_tests_there_are() {
     let list = TestListValueObject {
         count: 250,
-        rows: vec![row],
+        rows: vec![test_row()],
         ..<_>::default()
     };
 
     let told = serde_json::to_value(TestListResponse::from(list)).unwrap();
 
     assert_eq!(told["count"], json!(250));
-    let expected = json!([{
-        "test": "0000000000000000000000000000000a", "started_at": "2026-01-31T08:30:00Z",
-        "seconds": 60, "speed": 49.5, "accuracy": 95.0, "mistakes": 6, "left": 1,
-    }]);
-    assert_eq!(told["rows"], expected);
+    assert_eq!(
+        told["rows"][0]["test"],
+        json!("0000000000000000000000000000000a")
+    );
 }

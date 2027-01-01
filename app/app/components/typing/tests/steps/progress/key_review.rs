@@ -11,6 +11,7 @@ use typing::{
 use crate::TypingWorld;
 use crate::steps::key_journal::OLD_TEST;
 use crate::steps::period_typing::TODAY;
+use crate::steps::progress_statistics::blames_the_journal;
 use crate::steps::typed_text::{GAP_MS, Part, SECONDS, finish_on, open_trainer, read, show_text};
 use crate::steps::typing_test::{DAY, call, end_test_of, morning, send_keys_of};
 use crate::steps::word_list::start_trainer;
@@ -267,10 +268,7 @@ async fn opens_a_review(world: &mut TypingWorld) {
 
 #[then("the trainer answers that the test could not be read")]
 fn not_read(world: &mut TypingWorld) {
-    let status = StatusCode::INTERNAL_SERVER_ERROR.as_u16();
-    assert_eq!(world.results[0], json!(status));
-    let message = world.results[1]["message"].as_str().unwrap();
-    assert!(message.contains("journal"), "{message}");
+    blames_the_journal(world);
 }
 
 #[when("the trainer starts and the user opens the review of that test")]

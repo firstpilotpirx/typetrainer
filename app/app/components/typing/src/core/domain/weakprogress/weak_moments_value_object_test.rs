@@ -1,4 +1,9 @@
+use std::ops::Range;
+
 use super::{SamplesValueObject, StartTimeValueObject, WeakMomentsValueObject};
+
+/// Where the day of the month and the hour stand in a start time.
+const DAY_AND_HOUR: Range<usize> = 8..13;
 
 /// The starts of the moments of each day after three tests, and how many samples each has.
 fn days(each_test: bool) -> Vec<Vec<(String, u32)>> {
@@ -16,7 +21,7 @@ fn days(each_test: bool) -> Vec<Vec<(String, u32)>> {
         let held = held.iter();
         held.map(|moment| {
             (
-                moment.start.as_str()[8..13].to_owned(),
+                moment.start.as_str()[DAY_AND_HOUR].to_owned(),
                 moment.samples[&0].all(),
             )
         })

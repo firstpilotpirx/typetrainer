@@ -9,13 +9,13 @@ fn the_first_rows_still_tell_how_many_there_are() {
         now: 80_000,
         state: WeakStateEnum::Same,
     };
-    let kind = WeakKindValueObject {
+    let mut kind = WeakKindValueObject {
         count: 2,
         rows: vec![row("a"), row("b")],
         ..WeakKindValueObject::default()
     };
 
-    let first = kind.first(1);
+    kind.cut(1);
 
-    assert_eq!((first.count, first.rows), (2, vec![row("a")]));
+    assert_eq!((kind.count, kind.rows), (2, vec![row("a")]));
 }

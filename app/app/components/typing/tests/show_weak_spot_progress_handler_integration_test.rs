@@ -4,17 +4,16 @@
 #[path = "support/refusal.rs"]
 mod refusal;
 
-use axum::http::StatusCode;
-use refusal::{first_answer, is_refused};
+use refusal::{is_refused, right_answer};
 use serde_json::json;
 
 const MONTH: &str = "/api/statistics/weak/spot?period=month";
 
 #[tokio::test]
 async fn a_spot_nobody_typed_has_no_points() {
-    let (status, answer) = first_answer(&format!("{MONTH}&what=letters&name=r")).await;
+    let answer = right_answer(&format!("{MONTH}&what=letters&name=r")).await;
 
-    assert_eq!((status, answer), (StatusCode::OK, json!({ "points": [] })));
+    assert_eq!(answer, json!({ "points": [] }));
 }
 
 #[tokio::test]

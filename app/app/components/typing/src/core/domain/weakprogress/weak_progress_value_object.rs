@@ -12,12 +12,11 @@ pub(crate) struct WeakProgressValueObject {
 
 impl WeakProgressValueObject {
     /// The same progress with the first rows of each kind only.
-    pub(crate) fn first(self, rows: usize) -> Self {
-        Self {
-            letters: self.letters.first(rows),
-            combinations: self.combinations.first(rows),
-            words: self.words.first(rows),
+    pub(crate) fn first(mut self, rows: usize) -> Self {
+        for kind in [&mut self.letters, &mut self.combinations, &mut self.words] {
+            kind.cut(rows);
         }
+        self
     }
 }
 

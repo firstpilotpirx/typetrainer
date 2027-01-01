@@ -29,38 +29,47 @@ impl StatsCommand {
     ///
     /// Fails when the journal cannot be read or the line cannot be written.
     pub fn run(&self, request: &StatsRequest, out: &mut dyn Write) -> Result<(), StatsError> {
+        let line = self.line(request)?;
+        Ok(print(out, &line)?)
+    }
+
+    /// The JSON the call of the same wish answers with.
+    fn line(&self, request: &StatsRequest) -> Result<String, StatsError> {
         let (period, limit) = (request.period.into(), request.limit);
         let StatisticsUseCases {
             typing,
             weak,
             tests,
         } = &self.statistics;
-        let printed = match &request.wish {
+        let line = match &request.wish {
             StatsWishRequest::Typing(of) => {
                 let statistics = typing.execute(period, (*of).into(), limit)?;
-                print(out, &StatisticsResponse::from(statistics))
+                json(&StatisticsResponse::from(statistics))
             }
             StatsWishRequest::Spot(of, spot) => {
                 let progress = typing.execute_for_spot(period, (*of).into(), spot)?;
-                print(out, &SpotStatisticsResponse::from(progress))
+                json(&SpotStatisticsResponse::from(progress))
             }
             StatsWishRequest::Weak => {
                 let progress = weak.execute(period, limit)?;
-                print(out, &WeakProgressResponse::from(progress))
+                json(&WeakProgressResponse::from(progress))
             }
             StatsWishRequest::Tests(of) => {
                 let list = tests.execute(period, (*of).into(), limit)?;
-                print(out, &TestListResponse::from(list))
+                json(&TestListResponse::from(list))
             }
         };
-        Ok(printed?)
+        Ok(line?)
     }
 }
 
+fn json(answer: &impl Serialize) -> io::Result<String> {
+    Ok(serde_json::to_string(answer)?)
+}
+
 /// A reader that has enough and closes the stream is no failure.
-fn print(out: &mut dyn Write, answer: &impl Serialize) -> io::Result<()> {
-    let text = serde_json::to_string(answer)?;
-    match writeln!(out, "{text}").and_then(|()| out.flush()) {
+fn print(out: &mut dyn Write, line: &str) -> io::Result<()> {
+    match writeln!(out, "{line}").and_then(|()| out.flush()) {
         Err(error) if error.kind() == ErrorKind::BrokenPipe => Ok(()),
         written => written,
     }

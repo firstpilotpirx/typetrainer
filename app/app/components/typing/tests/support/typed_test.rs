@@ -50,6 +50,15 @@ pub(crate) async fn send(router: &Router, call: &str, body: Value) -> (StatusCod
     call_json(router, method, &format!("{TEST}/{call}"), body.to_string()).await
 }
 
+/// What a call about the test answers before its end, and the results of the end.
+pub(crate) async fn until_the_end(router: &Router, call: &str) -> (StatusCode, Value) {
+    send(router, "keys", first_keys(&[0, 1])).await;
+    let (before, _) = send(router, call, Value::Null).await;
+    let end = json!({ "ended": "time", "elapsed_ms": 60_000 });
+    let (_, results) = send(router, "finish", end).await;
+    (before, results)
+}
+
 /// The first batch of a test: right presses of `t`, one per number.
 pub(crate) fn first_keys(numbers: &[u32]) -> Value {
     let keys: Vec<Value> = numbers

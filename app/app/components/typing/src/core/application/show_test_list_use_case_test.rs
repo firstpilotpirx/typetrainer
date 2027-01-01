@@ -1,17 +1,16 @@
-use std::sync::Arc;
-
 use super::{PeriodEnum, ShowTestListUseCase, StatisticsKindEnum};
-use crate::lib_test::{Outside, Recorded, WHOLE, facts_of, presses, start_of_text};
+use crate::lib_test::{WHOLE, facts_of, presses, recorded, start_of_text};
+
+const GAP_MS: u32 = 100;
 
 /// The use case after "their" was mistyped once today and once long ago.
 fn show() -> ShowTestListUseCase {
     let days = [(1, "2020-01-31"), (2, "2026-06-30")];
     let facts = days.map(|(id, day)| {
-        let keys = presses("their", "txeir", 100);
+        let keys = presses("their", "txeir", GAP_MS);
         facts_of(id, &start_of_text(day, "their"), keys, WHOLE)
     });
-    let journal = Arc::new(Recorded(facts.concat()));
-    ShowTestListUseCase::new(journal, Arc::new(Outside::default()))
+    ShowTestListUseCase::new(recorded(facts.concat()))
 }
 
 #[test]

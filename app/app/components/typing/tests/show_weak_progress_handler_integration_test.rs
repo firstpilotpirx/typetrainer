@@ -4,20 +4,19 @@
 #[path = "support/refusal.rs"]
 mod refusal;
 
-use axum::http::StatusCode;
-use refusal::{first_answer, is_refused};
+use refusal::{is_refused, right_answer};
 use serde_json::json;
 
 #[tokio::test]
 async fn nothing_typed_gives_nothing_judged() {
     for period in ["day", "week", "month", "year", "all"] {
-        let (status, answer) = first_answer(&format!("/api/statistics/weak?period={period}")).await;
+        let answer = right_answer(&format!("/api/statistics/weak?period={period}")).await;
 
         let empty = json!({
             "weak": 0, "learned": 0, "new": 0, "judged": false, "points": [], "count": 0, "rows": [],
         });
         let expected = json!({ "letters": empty, "combinations": empty, "words": empty });
-        assert_eq!((status, answer), (StatusCode::OK, expected), "{period}");
+        assert_eq!(answer, expected, "{period}");
     }
 }
 

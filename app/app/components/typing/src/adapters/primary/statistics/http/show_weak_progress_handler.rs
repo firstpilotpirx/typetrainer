@@ -3,10 +3,9 @@
 use std::sync::Arc;
 
 use axum::Json;
-use axum::extract::rejection::QueryRejection;
 use axum::extract::{Query, State};
 
-use super::show_statistics_handler::in_background;
+use super::show_statistics_handler::{QueryRequest, in_background};
 use super::weak_progress_request::WeakProgressRequest;
 use super::weak_progress_response::WeakProgressResponse;
 use crate::adapters::primary::typingtest::http::error_response::ErrorResponse;
@@ -27,13 +26,12 @@ pub(crate) const MOST_ROWS: usize = 200;
     responses(
         (status = 200, description = "The weak spots", body = WeakProgressResponse),
         (status = 400, description = "There is no such period", body = ErrorResponse),
-        (status = 403, description = "The call came from another site", body = ErrorResponse),
-        (status = 500, description = "The journal cannot be read", body = ErrorResponse),
+        ErrorResponse,
     ),
 )]
 pub(crate) async fn show_weak_progress(
     State(cases): State<Arc<TypingUseCases>>,
-    request: Result<Query<WeakProgressRequest>, QueryRejection>,
+    request: QueryRequest<WeakProgressRequest>,
 ) -> Result<Json<WeakProgressResponse>, ErrorResponse> {
     let Query(WeakProgressRequest { period }) = request?;
     let count = move || {

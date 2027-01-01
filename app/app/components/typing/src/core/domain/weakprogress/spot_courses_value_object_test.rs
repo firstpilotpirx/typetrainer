@@ -14,8 +14,9 @@ fn ten(
     name: &str,
     right: bool,
 ) -> NumberedSamples {
+    const TEN: usize = 10;
     let mut samples = SamplesValueObject::default();
-    for _ in 0..10 {
+    for _ in 0..TEN {
         samples.add(SamplesValueObject::one(right, []));
     }
     courses.numbered(HashMap::from([(spot(kind, name), samples)]))

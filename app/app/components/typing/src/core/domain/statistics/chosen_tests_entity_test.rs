@@ -1,12 +1,8 @@
-use super::{
-    ChosenTestsEntity, JournalRecordEnum, PeriodPartEnum, StatisticsQuestionValueObject,
-    TestIdValueObject,
-};
+use super::{ChosenTestsEntity, JournalRecordEnum, PeriodPartEnum, TestIdValueObject};
+use crate::core::domain::statistics::mod_test::{question, question_of};
 use crate::core::domain::statistics::period_enum::PeriodEnum;
 use crate::core::domain::statistics::statistics_kind_enum::StatisticsKindEnum;
-use crate::lib_test::{
-    WHOLE, facts_of, ladder_line, presses, question, spot, start_by_steps, start_of_text,
-};
+use crate::lib_test::{WHOLE, facts_of, ladder_line, presses, spot, start_by_steps, start_of_text};
 use crate::{LadderStepEnum, PracticeKindEnum, TestStartValueObject};
 
 fn chosen() -> ChosenTestsEntity {
@@ -53,10 +49,8 @@ fn a_test_of_another_day_and_one_without_an_end_give_nothing() {
 
 #[test]
 fn a_test_is_given_back_with_the_lines_that_were_added() {
-    let mut tests = ChosenTestsEntity::new(StatisticsQuestionValueObject {
-        of: StatisticsKindEnum::Practice,
-        ..question(PeriodEnum::Day)
-    });
+    let question = question_of(PeriodEnum::Day, StatisticsKindEnum::Practice);
+    let mut tests = ChosenTestsEntity::new(question);
     let start = TestStartValueObject {
         started_at: start_of_text("2026-06-30", "").started_at,
         ..start_by_steps(&["bnbn"])

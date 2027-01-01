@@ -22,22 +22,25 @@ use crate::core::domain::test_id_value_object::TestIdValueObject;
     params(("id" = String, Path, description = "The id of the test", pattern = "^[0-9a-f]{32}$")),
     responses(
         (status = 200, description = "The review", body = TestReviewResponse),
-        (status = 403, description = "The call came from another site", body = ErrorResponse),
         (status = 404, description = "No such test was finished", body = ErrorResponse),
-        (status = 500, description = "The journal cannot be read", body = ErrorResponse),
+        ErrorResponse,
     ),
 )]
 pub(crate) async fn show_test_review(
     State(cases): State<Arc<TypingUseCases>>,
     Path(id): Path<String>,
 ) -> Result<Json<TestReviewResponse>, ErrorResponse> {
-    let unknown = || ErrorResponse::not_found(&"no such test was finished");
-    let test = TestIdValueObject::from_text(&id).ok_or_else(unknown)?;
+    let test = finished_test(&id)?;
     let review = in_background(move || cases.test_reports.review.execute(&test));
     review
         .await?
         .map(|test| Json(test.into()))
-        .ok_or_else(unknown)
+        .ok_or_else(ErrorResponse::no_finished_test)
+}
+
+/// The test an address names; text that is no id names none.
+pub(crate) fn finished_test(id: &str) -> Result<TestIdValueObject, ErrorResponse> {
+    TestIdValueObject::from_text(id).ok_or_else(ErrorResponse::no_finished_test)
 }
 
 #[cfg(test)]

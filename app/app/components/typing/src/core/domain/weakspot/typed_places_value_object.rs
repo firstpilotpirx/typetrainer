@@ -25,25 +25,11 @@ impl TypedPlacesValueObject {
     }
 
     fn add(&mut self, press: &KeyEventValueObject, did: TypedPressEnum) {
-        match did {
-            TypedPressEnum::Right => {
-                let before = self.places.get(&press.place).copied();
-                let after = TypedPlaceEnum::after_right(before, press.at_ms);
-                self.places.insert(press.place, after);
-            }
-            TypedPressEnum::Following => {
-                self.places
-                    .entry(press.place)
-                    .or_insert(TypedPlaceEnum::Uncounted);
-            }
-            TypedPressEnum::Mistake => {
-                self.places.insert(press.place, TypedPlaceEnum::Mistaken);
-                let letter = press.typed.letter();
-                self.mistakes
-                    .extend(letter.map(|letter| (press.expected, letter)));
-            }
-            TypedPressEnum::Erased | TypedPressEnum::Named => {}
+        let before = self.places.get(&press.place).copied();
+        if let Some(after) = TypedPlaceEnum::after(before, did, press.at_ms) {
+            self.places.insert(press.place, after);
         }
+        self.mistakes.extend(mixed_up(press, did));
     }
 
     pub(crate) fn at(&self, word: u32, position: u32) -> Option<TypedPlaceEnum> {
@@ -62,6 +48,12 @@ impl TypedPlacesValueObject {
     pub(crate) fn mistakes(&self) -> &[(char, char)] {
         &self.mistakes
     }
+}
+
+/// The expected and the typed letter of a mistake.
+fn mixed_up(press: &KeyEventValueObject, did: TypedPressEnum) -> Option<(char, char)> {
+    let letter = press.typed.letter()?;
+    (did == TypedPressEnum::Mistake).then_some((press.expected, letter))
 }
 
 #[cfg(test)]

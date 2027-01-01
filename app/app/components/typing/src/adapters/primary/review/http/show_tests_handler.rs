@@ -3,11 +3,12 @@
 use std::sync::Arc;
 
 use axum::Json;
-use axum::extract::rejection::QueryRejection;
 use axum::extract::{Query, State};
 
 use super::test_list_response::TestListResponse;
-use crate::adapters::primary::statistics::http::show_statistics_handler::in_background;
+use crate::adapters::primary::statistics::http::show_statistics_handler::{
+    QueryRequest, in_background,
+};
 use crate::adapters::primary::statistics::http::show_weak_progress_handler::MOST_ROWS;
 use crate::adapters::primary::statistics::http::statistics_request::StatisticsRequest;
 use crate::adapters::primary::typingtest::http::error_response::ErrorResponse;
@@ -25,13 +26,12 @@ use crate::core::application::typing_use_cases::TypingUseCases;
     responses(
         (status = 200, description = "The tests", body = TestListResponse),
         (status = 400, description = "There is no such period or kind", body = ErrorResponse),
-        (status = 403, description = "The call came from another site", body = ErrorResponse),
-        (status = 500, description = "The journal cannot be read", body = ErrorResponse),
+        ErrorResponse,
     ),
 )]
 pub(crate) async fn show_tests(
     State(cases): State<Arc<TypingUseCases>>,
-    request: Result<Query<StatisticsRequest>, QueryRejection>,
+    request: QueryRequest<StatisticsRequest>,
 ) -> Result<Json<TestListResponse>, ErrorResponse> {
     let Query(StatisticsRequest { period, of }) = request?;
     let list = move || {

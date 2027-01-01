@@ -4,10 +4,16 @@ use super::{SamplesValueObject, SpotCourseValueObject, WeakStateEnum};
 use crate::PracticeKindEnum;
 use crate::lib_test::spot;
 
+const YEAR: i16 = 2026;
+const JUNE: i8 = 6;
+
 /// Types "b" on a day of June, so often right and so often wrong.
 fn add(course: &mut SpotCourseValueObject, day: i8, right: u32, wrong: u32) {
     for at in 0..right + wrong {
-        course.add(date(2026, 6, day), SamplesValueObject::one(at < right, []));
+        course.add(
+            date(YEAR, JUNE, day),
+            SamplesValueObject::one(at < right, []),
+        );
     }
     course.judge();
 }
