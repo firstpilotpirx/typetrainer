@@ -42,12 +42,12 @@ Needs: 3
 Files: `frontend/`, `openspec/changes/add-key-review-and-weak-progress/mock/`
 Needs: 3
 
-- [ ] 5.1 Red: Vitest for the scenarios that `design.md` names
-- [ ] 5.2 Green: the three views, the review and its button in the results, as the agreed mock shows
-- [ ] 5.3 Red: Playwright for "Old test", "From the results" and "Learned letter"
-- [ ] 5.4 Green: what the browser tests still miss
-- [ ] 5.5 Add design tests, light and dark, against the agreed pictures; draw the typing view and the results with their one new part from their older mocks
-- [ ] 5.6 Commit the group
+- [x] 5.1 Red: Vitest for the scenarios that `design.md` names
+- [x] 5.2 Green: the three views, the review and its button in the results, as the agreed mock shows
+- [x] 5.3 Red: Playwright for "Old test", "From the results" and "Learned letter"
+- [x] 5.4 Green: what the browser tests still miss
+- [x] 5.5 Add design tests, light and dark, against the agreed pictures; draw the typing view and the results with their one new part from their older mocks
+- [x] 5.6 Commit the group
 
 ## 6. Version and documents
 

@@ -27,6 +27,8 @@ export const component = {
   // The sign of Enter among the letters: smaller, on a line as high as theirs.
   "text-sign": "0.75em",
   "text-sign--line-height": "2.5",
+  "text-count": "2rem",
+  "text-count--line-height": "1",
   "text-timer": "2.25rem",
   "text-timer--line-height": "1.5",
   "text-number": "2.75rem",

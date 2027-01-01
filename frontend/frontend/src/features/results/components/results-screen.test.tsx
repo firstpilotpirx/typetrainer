@@ -14,10 +14,21 @@ const results = {
   ],
 };
 
+const onReview = vi.fn();
+
 function show(onNewTest = vi.fn(), trained?: TrainedMistakeResponse[]) {
   const keyboard = { keyboard: "standard", layout: "qwerty", onChoose: vi.fn() } as const;
   const shown = trained === undefined ? results : { ...results, trained };
-  render(<ResultsScreen test="t1" results={shown} keyboard={keyboard} onNewTest={onNewTest} onPractise={vi.fn()} />);
+  render(
+    <ResultsScreen
+      test="t1"
+      results={shown}
+      keyboard={keyboard}
+      onNewTest={onNewTest}
+      onReview={onReview}
+      onPractise={vi.fn()}
+    />,
+  );
 }
 
 beforeEach(() => {
@@ -29,6 +40,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  onReview.mockClear();
 });
 
 it("shows the three figures as whole numbers", () => {
@@ -100,4 +112,12 @@ it("says when no line was finished", () => {
 
   expect(screen.getByText("No line was finished.")).toBeVisible();
   expect(screen.queryByRole("list", { name: "Trained mistakes" })).toBeNull();
+});
+
+it.each([{ trained: undefined }, { trained: [passed] }])("leads to what was typed: $trained", async ({ trained }) => {
+  show(vi.fn(), trained);
+
+  await userEvent.click(screen.getByRole("button", { name: "What you typed" }));
+
+  expect(onReview).toHaveBeenCalledOnce();
 });

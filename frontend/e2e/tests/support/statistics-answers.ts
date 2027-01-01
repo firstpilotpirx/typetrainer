@@ -46,6 +46,86 @@ function progress(now: Figures) {
   };
 }
 
+const DAYS = WAVES.map((_, at) => ({ from: `2026-06-${String(at * 2 + 1).padStart(2, "0")}`, slot: "two_days" }));
+
+/** The numbers of a kind of weak spots, how many were weak every two days, and its rows. */
+function weakKind(learned: number, fresh: number, line: readonly number[], text = "") {
+  const rows = text.split(" ").map((entry) => {
+    const [name, then, now, state] = entry.split(":");
+    return { name, then: Number(then), now: Number(now), state };
+  });
+  const points = DAYS.map((day, at) => ({ ...day, weak: line.at(at) }));
+  return { weak: line.at(-1), learned, new: fresh, judged: true, count: rows.length, points, rows };
+}
+
+const WEAK_LETTERS =
+  "b:82:88:better q:90:88:worse z:87:90:better p:86:92:better x:93:93:same v:94:93:new r:88:99:learned y:90:98:learned u:91:99:learned c:93:98:learned";
+const ONE_ROW = "th:84:98:learned";
+const WEAK = {
+  letters: weakKind(4, 1, [9, 9, 10, 9, 9, 8, 8, 9, 8, 7, 7, 7, 6, 6, 6], WEAK_LETTERS),
+  combinations: weakKind(11, 3, [31, 31, 30, 31, 29, 28, 28, 27, 27, 26, 25, 25, 24, 23, 23], ONE_ROW),
+  words: weakKind(7, 2, [18, 18, 17, 18, 17, 16, 16, 15, 15, 15, 14, 14, 14, 13, 13], ONE_ROW),
+};
+
+const TESTS = [
+  ["06-30T18:10", 60, 49, 95, 6, 1],
+  ["06-30T18:07", 60, 47, 93, 11, 2],
+  ["06-30T09:12", 180, 48, 96, 19, 0],
+  ["06-29T20:31", 60, 51, 97, 5, 0],
+  ["06-29T20:29", 60, 46, 92, 13, 4],
+  ["06-28T08:55", 300, 45, 94, 41, 3],
+  ["06-28T08:49", 60, 48, 95, 8, 1],
+  ["06-27T19:02", 30, 52, 98, 2, 0],
+] as const;
+const HISTORY = {
+  count: 168,
+  corrections: { mistakes: 1312, corrected: 1190, left: 122, erased: 2046, seconds: 840, share: 8 },
+  rows: TESTS.map(([at, seconds, speed, accuracy, mistakes, left], row) => ({
+    test: String(row).padStart(32, "0"),
+    started_at: `2026-${at}:00+02:00`,
+    seconds,
+    speed,
+    accuracy,
+    mistakes,
+    left,
+  })),
+};
+
+/** `[x]` a corrected letter, `{x}` one left wrong. */
+const TYPED =
+  "people go thr[o]ugh the old house and bring water for an[o]ther long day while the pro[b]lem of the c[o]untry would change after every small st{e}p they make t[o]gether near the river";
+const MARKS = new Map([
+  ["[", "corrected"],
+  ["{", "wrong"],
+]);
+const mistake = (word: string, at: number, typed: string, erased: number) => ({
+  word,
+  at,
+  needed: word.charAt(at),
+  typed,
+  erased,
+  corrected: erased > 0,
+});
+const REVIEW = {
+  started_at: "2026-06-30T18:10:00+02:00",
+  seconds: 60,
+  speed: 49,
+  accuracy: 95,
+  corrections: { mistakes: 6, corrected: 5, left: 1, erased: 8, seconds: 4, share: 7 },
+  text: TYPED.split(/(\[.\]|\{.\})/).map((part) => {
+    const mark = MARKS.get(part.charAt(0));
+    return mark === undefined ? { letters: part, mark: "right" } : { letters: part.charAt(1), mark };
+  }),
+  mistakes: [
+    mistake("through", 3, "p", 1),
+    mistake("another", 2, "i", 3),
+    mistake("problem", 3, "v", 1),
+    mistake("country", 1, "u", 2),
+    mistake("step", 2, "r", 0),
+    mistake("together", 1, "i", 1),
+  ],
+};
+
 /** Makes the trainer answer with the invented statistics of the design pictures. */
 export async function answerWithStatistics(page: Page): Promise<void> {
   const statistics = {
@@ -59,4 +139,7 @@ export async function answerWithStatistics(page: Page): Promise<void> {
   await answerWithKeyboard(page);
   await page.route("**/api/statistics?*", (route) => route.fulfill({ json: statistics }));
   await page.route("**/api/statistics/spot?*", (route) => route.fulfill({ json: ofSpot }));
+  await page.route("**/api/statistics/weak?*", (route) => route.fulfill({ json: WEAK }));
+  await page.route("**/api/statistics/tests?*", (route) => route.fulfill({ json: HISTORY }));
+  await page.route("**/api/tests/*/review", (route) => route.fulfill({ json: REVIEW }));
 }

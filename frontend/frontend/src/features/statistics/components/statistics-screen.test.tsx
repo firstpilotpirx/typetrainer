@@ -50,7 +50,7 @@ afterEach(() => {
 const KEYBOARD: KeyboardChoice = { keyboard: "standard", layout: "qwerty", onChoose: vi.fn() };
 
 function Opened() {
-  return <StatisticsScreen {...useStatistics(true)} keyboard={KEYBOARD} />;
+  return <StatisticsScreen {...useStatistics(true)} keyboard={KEYBOARD} onOpenTest={vi.fn()} />;
 }
 
 const show = () => render(<Opened />);
