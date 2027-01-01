@@ -12,7 +12,7 @@ use crate::core::domain::key_event_value_object::KeyEventValueObject;
 use crate::core::domain::test_start_value_object::TestStartValueObject;
 
 /// A longer pause is no typing time.
-const LONGEST_PAUSE_MS: u32 = 2_000;
+pub(crate) const LONGEST_PAUSE_MS: u32 = 2_000;
 
 /// The counting rules of weak spots.
 #[derive(Debug)]

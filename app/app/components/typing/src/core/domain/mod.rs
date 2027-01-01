@@ -15,6 +15,7 @@ pub(crate) mod page_settings_value_object;
 pub(crate) mod practice;
 pub(crate) mod random_order_domain_service;
 pub(crate) mod recent_words_value_object;
+pub(crate) mod review;
 pub(crate) mod speed_point_value_object;
 pub(crate) mod spread_value_object;
 pub(crate) mod start_time_value_object;

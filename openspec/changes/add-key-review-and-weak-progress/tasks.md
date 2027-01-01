@@ -3,9 +3,9 @@
 Files: `app/app/components/typing/src/core/domain/review/`, `app/app/components/typing/src/core/domain/mod.rs`
 Needs: none
 
-- [ ] 1.1 Red: unit tests for the scenarios of `key-review` that `design.md` names as unit
-- [ ] 1.2 Green: the marked text, the mistakes with their erased letters, the numbers of correction of a test and their sum
-- [ ] 1.3 Commit the group
+- [x] 1.1 Red: unit tests for the scenarios of `key-review` that `design.md` names as unit
+- [x] 1.2 Green: the marked text, the mistakes with their erased letters, the numbers of correction of a test and their sum
+- [x] 1.3 Commit the group
 
 ## 2. Counting of the weak spots over time
 

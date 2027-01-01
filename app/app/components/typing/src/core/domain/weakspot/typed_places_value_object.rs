@@ -3,6 +3,7 @@
 use std::collections::HashMap;
 
 use super::typed_place_enum::TypedPlaceEnum;
+use super::typed_press_enum::TypedPressEnum;
 use crate::core::domain::key_event_value_object::KeyEventValueObject;
 use crate::core::domain::key_place_value_object::KeyPlaceValueObject;
 
@@ -14,34 +15,34 @@ pub(crate) struct TypedPlacesValueObject {
 }
 
 impl TypedPlacesValueObject {
-    /// The places after these presses. Of wrong letters that follow each other only the first is
-    /// a mistake, until a right letter or a Backspace.
+    /// The places after these presses.
     pub(crate) fn after<'a>(presses: impl IntoIterator<Item = &'a KeyEventValueObject>) -> Self {
         let mut typed = Self::default();
-        let mut slipping = false;
-        for press in presses {
-            if press.typed.is_backspace() {
-                slipping = false;
-            } else if let Some(letter) = press.typed.letter() {
-                typed.add(press, letter, slipping);
-                slipping = !press.is_right_press();
-            }
+        for (press, did) in TypedPressEnum::each(presses) {
+            typed.add(press, did);
         }
         typed
     }
 
-    fn add(&mut self, press: &KeyEventValueObject, letter: char, slipping: bool) {
-        if press.is_right_press() {
-            let before = self.places.get(&press.place).copied();
-            let after = TypedPlaceEnum::after_right(before, press.at_ms);
-            self.places.insert(press.place, after);
-        } else if slipping {
-            self.places
-                .entry(press.place)
-                .or_insert(TypedPlaceEnum::Uncounted);
-        } else {
-            self.places.insert(press.place, TypedPlaceEnum::Mistaken);
-            self.mistakes.push((press.expected, letter));
+    fn add(&mut self, press: &KeyEventValueObject, did: TypedPressEnum) {
+        match did {
+            TypedPressEnum::Right => {
+                let before = self.places.get(&press.place).copied();
+                let after = TypedPlaceEnum::after_right(before, press.at_ms);
+                self.places.insert(press.place, after);
+            }
+            TypedPressEnum::Following => {
+                self.places
+                    .entry(press.place)
+                    .or_insert(TypedPlaceEnum::Uncounted);
+            }
+            TypedPressEnum::Mistake => {
+                self.places.insert(press.place, TypedPlaceEnum::Mistaken);
+                let letter = press.typed.letter();
+                self.mistakes
+                    .extend(letter.map(|letter| (press.expected, letter)));
+            }
+            TypedPressEnum::Erased | TypedPressEnum::Named => {}
         }
     }
 
