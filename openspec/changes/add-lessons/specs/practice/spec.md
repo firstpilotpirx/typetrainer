@@ -3,7 +3,8 @@
 ### Requirement: Choice of practice
 
 The program SHALL give practice of letters, of letter combinations, of words, of numbers and of symbols, each in
-groups. It SHALL take single letters, combinations, digits or symbols of a group. The page SHALL offer the same things as lessons (`lessons`), not as practice.
+groups. It SHALL take single letters, combinations, digits or symbols of a group. The page SHALL offer the same things
+as lessons (`lessons`), not as practice.
 
 #### Scenario: Group without words
 
@@ -41,8 +42,8 @@ hold small letters only and SHALL take no such wish, but for the lessons of `les
 
 Practice SHALL have the lengths, the typing screen, the keys and the results of a normal test, and SHALL say on the
 typing screen what is trained. A new text SHALL keep the choice. Practised words SHALL NOT count as words of recent
-tests. Practice by the steps of `mistake-practice` and the lessons of `lessons` SHALL have their own typing screen, length and
-results where those capabilities say so.
+tests. Practice by the steps of `mistake-practice` and the lessons of `lessons` SHALL have their own typing screen,
+length and results where those capabilities say so.
 
 #### Scenario: New practice text
 
@@ -65,9 +66,9 @@ results where those capabilities say so.
 ### Requirement: Practice by mistakes
 
 Practice of mistakes SHALL have a place of its own, Repeat. It SHALL offer all kinds together or one of them and SHALL
-go by the steps of `mistake-practice`. Each new text SHALL pick the mistakes again. The last choice SHALL be kept while the
-page is open. The up to 3 worst mistakes of a single group SHALL stay to be asked for, for a combination among every
-one of that size.
+go by the steps of `mistake-practice`. Each new text SHALL pick the mistakes again. The last choice SHALL be kept
+while the page is open. The up to 3 worst mistakes of a single group SHALL stay to be asked for, for a combination
+among every one of that size.
 
 #### Scenario: Mistakes of a group
 
