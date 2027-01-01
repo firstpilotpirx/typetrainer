@@ -3,9 +3,9 @@
 Files: `frontend/frontend/src/features/typing-test/model/`
 Needs: none
 
-- [ ] 1.1 Red: Vitest in `typing-state.test.ts` for "Wrong letter below the expected one", "Several wrong letters in a row", "Removed mistake", "Another wrong letter at the same place", "Wrong space" and "Wrong Enter"; nothing is given for right, corrected, current and coming places
-- [ ] 1.2 Green: the function that gives the letter to show at a place, and the shown test that hands it on
-- [ ] 1.3 Commit the group
+- [x] 1.1 Red: Vitest in `typing-state.test.ts` for "Wrong letter below the expected one", "Several wrong letters in a row", "Removed mistake", "Another wrong letter at the same place", "Wrong space" and "Wrong Enter"; nothing is given for right, corrected, current and coming places
+- [x] 1.2 Green: the function that gives the letter to show at a place, and the shown test that hands it on
+- [x] 1.3 Commit the group
 
 ## 2. Typed letter on the screen
 

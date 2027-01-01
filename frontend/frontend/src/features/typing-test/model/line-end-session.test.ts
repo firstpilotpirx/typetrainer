@@ -85,6 +85,8 @@ it("Enter inside a line", async () => {
   type(session, "a", "Enter");
 
   expect(looks(session, 0, 1, 2)).toEqual(["right", "wrong", "current"]);
+  const { test } = session.getView();
+  expect([0, 1, 2].map((place) => test?.wrongLetterAt(place))).toEqual([undefined, "↵", undefined]);
 });
 
 it("Switch is off", async () => {

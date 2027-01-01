@@ -8,7 +8,15 @@ import { type ShownSteps, StepsText } from "./steps-text";
 import type { TestDelivery } from "./test-delivery";
 import { type TextLine, textLines } from "./text-lines";
 import type { LetterPlace } from "./text-places";
-import { beginTyping, growText, letterLook, removeLetter, typeLetter, type TypingState } from "./typing-state";
+import {
+  beginTyping,
+  growText,
+  letterLook,
+  removeLetter,
+  typeLetter,
+  type TypingState,
+  wrongLetter,
+} from "./typing-state";
 
 const MS_PER_SECOND = 1000;
 
@@ -17,6 +25,8 @@ export interface ShownTest {
   readonly lines: readonly TextLine[];
   readonly cursor: number;
   readonly lookOf: (place: number) => LetterLookEnum;
+  /** The wrong letter to show at a place, if one stands there. */
+  readonly wrongLetterAt: (place: number) => string | undefined;
   readonly secondsLeft: number;
   readonly started: boolean;
   /** What the line under the cursor trains in practice by steps. */
@@ -52,6 +62,7 @@ export class TypedTest {
       lines: this.lines,
       cursor: state.typed.length,
       lookOf: (place) => letterLook(state, place),
+      wrongLetterAt: (place) => wrongLetter(state, place),
       secondsLeft: this.secondsLeft,
       started: this.startedAt !== undefined,
       steps: this.growing?.show(this.endedLines()),
