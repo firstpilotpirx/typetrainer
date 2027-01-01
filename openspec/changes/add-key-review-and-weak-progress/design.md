@@ -21,7 +21,7 @@ The journal holds every press and release with its expected letter, its time and
 | State of a weak spot on a day | the rule of `weak-spots` applied after the last finished test of that day, over everything typed until then | the same list as My mistakes had that day | the share of the period only: too few samples |
 | Shown spots | weak at the end of the day before the period, or at the end of a day in it | what came and went within a day is noise | after each test |
 | New | weak at the end, not weak before the period, and something was typed before the period | a new user would see only "new"; all time has no before | every spot that became weak |
-| Then and now | then: the share that made it weak, at the start of the period or on the day it became weak; now: the last 3 days typed with enough samples, else all | now must move soon after practice | averages of two periods |
+| Then and now | then: the share that made it weak, at the start of the period or on the day it became weak; now: the last 3 days typed with enough samples, else all; not typed since then: the same share as then | now must move soon after practice | averages of two periods |
 | Tests and practice | together in the view of the weak spots only. This replaces, for that view, "Progress uses normal tests only" of `docs/product/requirements.md` and "a switch, never together" of `add-progress-and-agent-access`; the user agreed to it with the mock | weak spots are judged over both, and practice is where they are learned | the switch of the other views |
 | Points of the day | the state after each test or practice, since a day has no other points; the table still follows the end of the day | a line of one point says nothing | no line for the day |
 | Slow spots | left out | slowness is relative to the average, so a spot can turn slow without a change of its own | a second list |
@@ -49,7 +49,7 @@ Only new calls.
 ### Page
 
 - The feature `statistics` gets the views; a new feature `review` holds the screen of one test, used by the history and by the results; `app/` joins the three, no feature imports another. The chart, the switch rows, the table head with sorting and the number tiles are shared with what exists.
-- The results get a plain button "What you typed"; the review then has "← Results" instead of "← All tests". The results stay as they were after going back.
+- The results get a plain button "What you typed"; the review then has "← Results" instead of "← All tests". The review opens at its top; the results stay as they were after going back.
 - Sorting covers the rows the page got, at most 200.
 - The view starts with Typing and, like the period, is kept while the page is open. An answer that comes after a newer question is dropped.
 - Limits of the page stay: 88 kB of script (81.6 in use) and 4 kB of style (3.92 in use), so the new parts reuse the classes in use. When the style cannot fit after that, the work stops and asks; the limit is not raised on its own.

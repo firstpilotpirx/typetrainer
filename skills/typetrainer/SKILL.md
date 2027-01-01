@@ -87,9 +87,10 @@ Say "the last 30 days", not "this month". With fewer than 5 tests say that it is
 | `count`, `rows` | every one that was weak at some time in the period: the weak ones first, the smallest `now` first, then the learned ones |
 
 In a row `then` is the percent of right ones when the period began, or when it became weak in it; `now` is that of the
-last 3 days it was typed. `state` sums it up: `learned`, `better`, `worse`, `same` or `new`; one that is `better` is
-still weak. A spot weak only by slowness is not here. Tell `weak`, `learned` and `new` first, then a few rows by name.
-Combinations overlap, so one slip can make several of them weak: compare the counts, do not add them up.
+last 3 days it was typed, or the same as `then` when it was not typed since. `state` sums it up: `learned`, `better`,
+`worse`, `same` or `new`; one that is `better` is still weak. A spot weak only by slowness is not here. Tell `weak`,
+`learned` and `new` first, then a few rows by name. Combinations overlap, so one slip can make several of them weak:
+compare the counts, do not add them up.
 
 ### `--view tests`: mistakes and corrections
 

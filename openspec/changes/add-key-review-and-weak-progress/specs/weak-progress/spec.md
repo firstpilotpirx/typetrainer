@@ -53,7 +53,8 @@ When nothing was typed before the period, as for all time, none SHALL be new.
 
 Every shown spot SHALL have its share of right ones then and now and its state: learned, better, worse, the same or new.
 Then is the share it was weak with when the period began, or when it became weak in it; now is that of the last 3 days it
-was typed, when they hold enough samples, else of all its samples. Both SHALL be compared as shown, in whole percent.
+was typed, when they hold enough samples, else of all its samples; a spot not typed since then SHALL keep the same share
+now. Both SHALL be compared as shown, in whole percent.
 
 #### Scenario: Better but weak
 
