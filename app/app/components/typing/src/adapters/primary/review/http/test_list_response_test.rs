@@ -1,7 +1,7 @@
 use serde_json::json;
 
 use super::{TestListResponse, TestListValueObject};
-use crate::core::domain::review::mod_test::test_row;
+use crate::adapters::primary::review::http::mod_test::test_row;
 
 #[test]
 fn a_cut_list_tells_how_many_tests_there_are() {

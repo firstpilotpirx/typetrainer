@@ -1,6 +1,7 @@
 # weak-progress Specification
 
 ## Purpose
+
 Show how the letters, combinations and words that were weak get learned over a day, a week, a month, a year and all time:
 how many are weak, learned and new, and the share of right ones of each then and now.
 

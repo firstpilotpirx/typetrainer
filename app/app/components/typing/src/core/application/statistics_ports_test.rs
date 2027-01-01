@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use super::{PeriodEnum, StatisticsKindEnum, StatisticsPorts};
-use crate::core::domain::statistics::mod_test::question;
+use crate::core::mod_test::question;
 use crate::lib_test::Outside;
 
 #[test]

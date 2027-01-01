@@ -1,6 +1,6 @@
 use super::{StatisticsEntity, StatisticsValueObject, VocabularyValueObject};
-use crate::core::domain::statistics::mod_test::question;
 use crate::core::domain::statistics::period_enum::PeriodEnum;
+use crate::core::mod_test::question;
 use crate::lib_test::{WHOLE, facts_of, length, presses, start_of_text};
 use crate::{JournalRecordEnum, TestStartValueObject, WordListValueObject};
 

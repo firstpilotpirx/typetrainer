@@ -1,7 +1,7 @@
 use super::{ProgressValueObject, SpotKeyValueObject, SpotStatisticsEntity, VocabularyValueObject};
-use crate::core::domain::statistics::mod_test::{question, question_of};
 use crate::core::domain::statistics::period_enum::PeriodEnum;
 use crate::core::domain::statistics::statistics_kind_enum::StatisticsKindEnum;
+use crate::core::mod_test::{question, question_of};
 use crate::lib_test::{WHOLE, facts_of, presses, start, start_by_steps, start_of_text};
 use crate::{PracticeKindEnum, WordListValueObject};
 

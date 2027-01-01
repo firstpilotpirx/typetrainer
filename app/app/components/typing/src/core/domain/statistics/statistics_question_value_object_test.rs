@@ -3,7 +3,7 @@ use super::{
     TestStartValueObject,
 };
 use crate::StartTimeValueObject;
-use crate::core::domain::statistics::mod_test::question;
+use crate::core::mod_test::question;
 use crate::lib_test::{start, start_of_text};
 
 fn part_of(period: PeriodEnum, day: &str) -> Option<PeriodPartEnum> {

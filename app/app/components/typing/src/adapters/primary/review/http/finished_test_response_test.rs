@@ -2,7 +2,7 @@ use serde::Serialize;
 use serde_json::json;
 use utoipa::{PartialSchema as _, ToSchema};
 
-use super::{accuracy, record_of_a_finished_test};
+use super::accuracy;
 
 record_of_a_finished_test! {
     /// A record with a field of its own on either side.

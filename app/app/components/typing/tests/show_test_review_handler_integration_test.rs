@@ -1,14 +1,15 @@
 //! `GET /api/tests/{id}/review`: before the end and after it.
 
 #[cfg(test)]
-#[path = "support/typed_test.rs"]
-mod typed_test;
+#[path = "support/ended_test.rs"]
+mod ended_test;
 
 use std::sync::Arc;
 
 use axum::http::StatusCode;
+use ended_test::typed_test::{send, trainer};
+use ended_test::until_the_end;
 use serde_json::{Value, json};
-use typed_test::{send, trainer, until_the_end};
 
 #[tokio::test]
 async fn a_review_exists_from_the_end_of_the_test_on() {

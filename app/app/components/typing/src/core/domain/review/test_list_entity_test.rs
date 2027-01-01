@@ -1,6 +1,6 @@
 use super::{TestListEntity, TestListValueObject};
-use crate::core::domain::statistics::mod_test::question;
 use crate::core::domain::statistics::period_enum::PeriodEnum;
+use crate::core::mod_test::question;
 use crate::lib_test::{WHOLE, facts_of, presses, start_of_text};
 
 const TEXT: &str = "their";

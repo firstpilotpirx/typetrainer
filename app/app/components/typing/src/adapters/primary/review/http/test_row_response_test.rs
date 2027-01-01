@@ -1,7 +1,7 @@
 use serde_json::json;
 
 use super::TestRowResponse;
-use crate::core::domain::review::mod_test::test_row;
+use crate::adapters::primary::review::http::mod_test::test_row;
 
 #[test]
 fn a_row_names_its_test() {

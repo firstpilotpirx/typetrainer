@@ -1,14 +1,15 @@
 //! `GET /api/tests/{id}/results`: before the end, after it and after a new start.
 
 #[cfg(test)]
-#[path = "support/typed_test.rs"]
-mod typed_test;
+#[path = "support/ended_test.rs"]
+mod ended_test;
 
 use std::sync::Arc;
 
 use axum::http::StatusCode;
+use ended_test::typed_test::{FakeJournalRepository, send, trainer};
+use ended_test::until_the_end;
 use serde_json::Value;
-use typed_test::{FakeJournalRepository, send, trainer, until_the_end};
 
 #[tokio::test]
 async fn results_exist_from_the_end_of_the_test_on() {

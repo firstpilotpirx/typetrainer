@@ -3,11 +3,11 @@ use super::{
     WeakProgressValueObject,
 };
 use crate::WordListValueObject;
-use crate::core::domain::statistics::mod_test::question_of;
 use crate::core::domain::statistics::slot_enum::SlotEnum;
 use crate::core::domain::statistics::statistics_kind_enum::StatisticsKindEnum;
 use crate::core::domain::weakprogress::weak_kind_value_object::WeakKindValueObject;
 use crate::core::domain::weakprogress::weak_state_enum::WeakStateEnum;
+use crate::core::mod_test::question_of;
 use crate::lib_test::{WHOLE, facts_of, presses, start_of_text};
 
 /// A day and what was typed on it: letters, each so often right and so often wrong.

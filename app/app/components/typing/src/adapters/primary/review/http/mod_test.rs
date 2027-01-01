@@ -1,7 +1,7 @@
 //! The made-up row the unit tests of the lists share.
 
-use super::test_row_value_object::TestRowValueObject;
 use crate::TestIdValueObject;
+use crate::core::domain::review::test_row_value_object::TestRowValueObject;
 use crate::lib_test::{MINUTE, start};
 
 /// The row of a test of a minute with the id `a`; one of its mistakes stayed.

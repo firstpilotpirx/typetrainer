@@ -18,7 +18,3 @@ pub(crate) mod statistics_kind_enum;
 pub(crate) mod statistics_question_value_object;
 pub(crate) mod statistics_value_object;
 pub(crate) mod weighted_result_value_object;
-
-#[cfg(test)]
-#[path = "mod_test.rs"]
-pub(crate) mod mod_test;

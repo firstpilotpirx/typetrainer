@@ -1,8 +1,8 @@
 //! The questions the unit tests of the statistics ask.
 
-use super::period_enum::PeriodEnum;
-use super::statistics_kind_enum::StatisticsKindEnum;
-use super::statistics_question_value_object::StatisticsQuestionValueObject;
+use crate::core::domain::statistics::period_enum::PeriodEnum;
+use crate::core::domain::statistics::statistics_kind_enum::StatisticsKindEnum;
+use crate::core::domain::statistics::statistics_question_value_object::StatisticsQuestionValueObject;
 use crate::lib_test::TODAY;
 
 /// The question about the tests of a period that ends on 30 June 2026.

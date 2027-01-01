@@ -2,8 +2,8 @@ use super::{
     FiguresValueObject, PeriodPartEnum, PeriodSumsValueObject, ProgressValueObject, SlotEnum,
     StartTimeValueObject,
 };
-use crate::core::domain::statistics::mod_test::question;
 use crate::core::domain::statistics::period_enum::PeriodEnum;
+use crate::core::mod_test::question;
 
 /// The progress of tests at these times; a test counts 1 and a number is how many were counted.
 fn progress(period: PeriodEnum, starts: &[&str]) -> ProgressValueObject {

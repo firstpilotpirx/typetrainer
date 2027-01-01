@@ -1,6 +1,7 @@
 # key-review Specification
 
 ## Purpose
+
 Show what the user really typed in a finished test: which letters were right, corrected or left wrong, each mistake with
 its erased letters, and what the corrections cost, for one test and for a period.
 
