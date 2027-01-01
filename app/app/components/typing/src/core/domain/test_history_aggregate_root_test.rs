@@ -3,11 +3,13 @@ use super::{
     TestStartValueObject, TypingTestEntity,
 };
 use crate::LadderStepEnum;
+use crate::core::domain::lesson::lesson_state_enum::LessonStateEnum;
 use crate::core::domain::practice::practice_kind_enum::PracticeKindEnum;
 use crate::core::domain::test_words_value_object::TestWordsValueObject;
 use crate::core::domain::word_list_value_object::WordListValueObject;
 use crate::lib_test::{
-    MINUTE, WHOLE, ladder_line, length, practice, press, presses, spot, start, start_by_steps,
+    MINUTE, WHOLE, facts_of, ladder_line, length, practice, press, presses, spot, start,
+    start_by_steps,
 };
 
 fn id(low: u64) -> TestIdValueObject {
@@ -225,4 +227,22 @@ fn practice_by_steps_keeps_the_lines_the_trainer_gave_and_grows() {
 #[test]
 fn the_words_of_practice_by_steps_are_not_recent() {
     assert!(!with_steps().recent().contains("tttt"));
+}
+
+#[test]
+fn finished_practice_by_steps_tells_how_far_its_mistakes_came() {
+    let b = spot(PracticeKindEnum::Letters, "b");
+    let practice = start_by_steps(&["bb"]);
+    let keys = presses("bb ", "bb ", 1);
+    let mut facts = facts_of(1, &practice, keys, WHOLE);
+    let end = facts.pop().unwrap();
+    let mut history = TestHistoryAggregateRoot::default();
+    let state = |history: &TestHistoryAggregateRoot| history.lessons().state_of(&b);
+
+    facts.into_iter().for_each(|fact| history.apply(fact));
+    assert_eq!(state(&history), LessonStateEnum::New);
+    history.apply(end);
+
+    let second = LessonStateEnum::Begun(LadderStepEnum::Combinations);
+    assert_eq!(state(&history), second);
 }

@@ -20,3 +20,17 @@ fn a_test_gets_five_words_per_second() {
 fn five_minutes_are_300_seconds_long() {
     assert_eq!(length(300).milliseconds(), 300_000);
 }
+
+#[test]
+fn only_a_lesson_can_last_an_hour() {
+    let taken = |seconds, is_lesson| TestLengthValueObject::of_start(seconds, is_lesson);
+
+    assert_eq!(TestLengthValueObject::of_lesson().seconds(), 3_600);
+    assert_eq!(taken(3_600, true), Some(TestLengthValueObject::of_lesson()));
+    assert_eq!(taken(3_600, false), None);
+    assert_eq!(taken(3_599, true), None);
+    assert_eq!(
+        [true, false].map(|is_lesson| taken(60, is_lesson)),
+        [Some(length(60)); 2]
+    );
+}

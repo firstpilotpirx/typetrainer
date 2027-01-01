@@ -3,13 +3,13 @@
 Files: `app/app/components/typing/src/core/`
 Needs: none
 
-- [ ] 1.1 Red: unit tests of practice by steps as a lesson: a mix begins at `mixed`, "Mix of the home row", "Long words" (6 new words of that length), "Capitals on", "No capitals in keys", the words of the whole list when the part has none for an item, and when all have passed ("Last step passed")
-- [ ] 1.2 Green: the mark of a lesson in the start, its first step, its words and capitals, its end and its length
-- [ ] 1.3 Red: unit tests of the courses: "Course of letters", "Course of combinations", "Letter in no word", "No long words", a part with one lesson only has no mix
-- [ ] 1.4 Green: the courses from the catalogue
-- [ ] 1.5 Red: unit tests of the progress: "Passed lessons of a course", "One of two passed", "Mix passed", "Passed in Repeat", "Passed lesson typed again badly", "Begun lesson", "Passed lesson goes wrong again", "Continue", "All passed"
-- [ ] 1.6 Green: the progress in the history, the state, the count and the next lesson
-- [ ] 1.7 Commit the group
+- [x] 1.1 Red: unit tests of practice by steps as a lesson: a mix begins at `mixed`, "Mix of the home row", "Long words" (6 new words of that length), "Capitals on", "No capitals in keys", the words of the whole list when the part has none for an item, and when all have passed ("Last step passed")
+- [x] 1.2 Green: the mark of a lesson in the start, its first step, its words and capitals, its end and its length
+- [x] 1.3 Red: unit tests of the courses: "Course of letters", "Course of combinations", "Letter in no word", "No long words", a part with one lesson only has no mix
+- [x] 1.4 Green: the courses from the catalogue
+- [x] 1.5 Red: unit tests of the progress: "Passed lessons of a course", "One of two passed", "Mix passed", "Passed in Repeat", "Passed lesson typed again badly", "Begun lesson", "Passed lesson goes wrong again", "Continue", "All passed"
+- [x] 1.6 Green: the progress in the history, the state, the count and the next lesson
+- [x] 1.7 Commit the group
 
 ## 2. Calls and journal
 

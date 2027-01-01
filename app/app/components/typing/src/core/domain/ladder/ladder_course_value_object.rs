@@ -18,6 +18,7 @@ pub(crate) struct LadderCourseValueObject {
     /// Whose turn the last line was.
     last_turn: Option<usize>,
     last_share: Option<SamplesValueObject>,
+    is_lesson: bool,
 }
 
 /// Where one mistake stands.
@@ -37,8 +38,14 @@ impl LadderCourseValueObject {
         keys: &[KeyEventValueObject],
         length: TestLengthValueObject,
     ) -> Self {
+        let is_mix = start.lesson.as_ref().is_some_and(|one| one.mix.is_some());
+        let first = if is_mix {
+            LadderStepEnum::Mixed
+        } else {
+            LadderStepEnum::Keys
+        };
         let spots = start.spots.iter().cloned();
-        let mut standings: Vec<Standing> = spots.map(Standing::new).collect();
+        let mut standings: Vec<Standing> = spots.map(|spot| Standing::new(spot, first)).collect();
         let shares = LineShareDomainService::count(&start.lines, keys, length);
         for (line, &share) in start.lines.iter().zip(&shares) {
             if let Some(standing) = standings.iter_mut().find(|one| one.spot == line.spot) {
@@ -50,6 +57,7 @@ impl LadderCourseValueObject {
             last_turn: last.and_then(|line| standings.iter().position(|one| one.spot == line.spot)),
             last_share: shares.last().copied(),
             standings,
+            is_lesson: start.lesson.is_some(),
         }
     }
 
@@ -62,6 +70,11 @@ impl LadderCourseValueObject {
         let first = in_turn.clone().next()?;
         let next = in_turn.find(|one| !one.passed).unwrap_or(first);
         Some((&next.spot, next.step))
+    }
+
+    /// Whether it is a lesson whose every mistake has passed.
+    pub(crate) fn is_over(&self) -> bool {
+        self.is_lesson && self.standings.iter().all(|one| one.passed)
     }
 
     /// The share of the last finished line in thousandths of a percent.
@@ -77,10 +90,10 @@ impl LadderCourseValueObject {
 }
 
 impl Standing {
-    fn new(spot: SpotKeyValueObject) -> Self {
+    fn new(spot: SpotKeyValueObject, step: LadderStepEnum) -> Self {
         Self {
             spot,
-            step: LadderStepEnum::Keys,
+            step,
             passed: false,
             shares: None,
         }

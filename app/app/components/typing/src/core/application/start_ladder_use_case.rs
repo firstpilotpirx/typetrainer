@@ -48,11 +48,13 @@ impl StartLadderUseCase {
         let mut steps = LadderStartValueObject {
             spots: LadderPickPolicy::choose(&self.catalogue, history.spots(), choice)?,
             lines: Vec::new(),
+            lesson: None,
         };
         for _ in 0..FIRST_LINES {
             let course = LadderCourseValueObject::after(&steps, &[], length);
-            let totals = history.spots();
-            let line = LadderTextDomainService::next(&self.catalogue, totals, &course, &mut order);
+            let lesson = steps.lesson.as_ref();
+            let text = LadderTextDomainService::new(&self.catalogue, history.spots(), lesson);
+            let line = text.next(&course, &mut order);
             steps.lines.extend(line);
         }
         let test = TypingTestEntity::by_steps(id, length, steps);

@@ -56,8 +56,10 @@ impl AddLineUseCase {
         if have > lines {
             return Err(AddLineError::TooMany { lines });
         }
-        let totals = history.spots();
-        let line = LadderTextDomainService::next(&self.catalogue, totals, &course, &mut order)
+        let lesson = steps.lesson.as_ref();
+        let text = LadderTextDomainService::new(&self.catalogue, history.spots(), lesson);
+        let line = text
+            .next(&course, &mut order)
             .ok_or(AddLineError::NoSteps)?;
         let record = JournalRecordEnum::LineAdded {
             test: test.clone(),

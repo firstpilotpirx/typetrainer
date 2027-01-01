@@ -106,6 +106,7 @@ impl From<LadderStartRecord> for LadderStartValueObject {
                 .map(|spot| SpotKeyValueObject::new(spot.what.into(), spot.name))
                 .collect(),
             lines: lines.map(LadderLineValueObject::from).collect(),
+            lesson: None,
         }
     }
 }

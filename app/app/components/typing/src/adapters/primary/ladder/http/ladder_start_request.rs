@@ -34,6 +34,7 @@ pub(crate) fn steps(
     let steps = LadderStartValueObject {
         spots: spots.collect(),
         lines: lines.collect(),
+        lesson: None,
     };
     if steps.words() != words {
         return Err("words are the words of the lines of steps");

@@ -4,12 +4,15 @@ use super::ladder_course_value_object::LadderCourseValueObject;
 use super::ladder_items_value_object::{ITEMS, LadderItemsValueObject};
 use super::ladder_line_value_object::LadderLineValueObject;
 use super::ladder_step_enum::LadderStepEnum;
+use super::lesson_mark_value_object::LessonMarkValueObject;
 use crate::core::domain::practice::frequent_combinations_domain_service::FrequentCombinationsDomainService;
 use crate::core::domain::practice::mistake_text_domain_service::{rounds, without};
 use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
 use crate::core::domain::practice::practice_kind_enum::PracticeKindEnum;
 use crate::core::domain::practice::practice_number_domain_service::PracticeNumberDomainService;
-use crate::core::domain::practice::practice_text_domain_service::PracticeTextDomainService;
+use crate::core::domain::practice::practice_text_domain_service::{
+    PracticeTextDomainService, capitalize,
+};
 use crate::core::domain::practice::symbol_place_domain_service::SymbolPlaceDomainService;
 use crate::core::domain::random_order_domain_service::RandomOrderDomainService;
 use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
@@ -27,36 +30,46 @@ const SHORT_WORD: usize = 4;
 const EVERY_OTHER: usize = 2;
 const EVERY_THIRD: usize = 3;
 
-/// Writes the lines of practice by steps.
+/// Writes the lines of practice by steps, for a lesson as its mark says.
 #[derive(Debug)]
-pub(crate) struct LadderTextDomainService;
+pub(crate) struct LadderTextDomainService<'a> {
+    catalogue: &'a PracticeCatalogueValueObject,
+    totals: &'a WeakSpotTotalsValueObject,
+    lesson: Option<&'a LessonMarkValueObject>,
+}
 
-impl LadderTextDomainService {
+impl<'a> LadderTextDomainService<'a> {
+    pub(crate) fn new(
+        catalogue: &'a PracticeCatalogueValueObject,
+        totals: &'a WeakSpotTotalsValueObject,
+        lesson: Option<&'a LessonMarkValueObject>,
+    ) -> Self {
+        Self {
+            catalogue,
+            totals,
+            lesson,
+        }
+    }
+
     /// The line of the mistake whose turn is next; `None` only without a mistake.
     pub(crate) fn next(
-        catalogue: &PracticeCatalogueValueObject,
-        totals: &WeakSpotTotalsValueObject,
+        &self,
         course: &LadderCourseValueObject,
         order: &mut RandomOrderDomainService,
     ) -> Option<LadderLineValueObject> {
         let (spot, step) = course.next_turn()?;
-        Some(Self::write(catalogue, totals, spot, step, order))
+        Some(self.write(spot, step, order))
     }
 
     /// A line for a mistake at a step. When the word list has nothing for the step, the line
     /// holds what the step before has.
     pub(crate) fn write(
-        catalogue: &PracticeCatalogueValueObject,
-        totals: &WeakSpotTotalsValueObject,
+        &self,
         spot: &SpotKeyValueObject,
         step: LadderStepEnum,
         order: &mut RandomOrderDomainService,
     ) -> LadderLineValueObject {
-        let words = catalogue.words().iter();
-        let list: Vec<String> = words
-            .filter(|word| LadderItemsValueObject::has_room(word))
-            .cloned()
-            .collect();
+        let list = self.words_for(spot);
         let mut made_for = step;
         let mut words = Vec::new();
         while words.is_empty() && made_for > LadderStepEnum::Keys {
@@ -64,8 +77,11 @@ impl LadderTextDomainService {
             made_for = made_for.back();
         }
         if words.is_empty() {
-            let first = first_items(catalogue, totals, &list, spot, order);
+            let first = self.first_items(&list, spot, order);
             words = LadderItemsValueObject::each(first).into_line();
+        }
+        if step >= LadderStepEnum::Words && self.lesson.is_some_and(|lesson| lesson.capitals) {
+            capitalize(&mut words, order);
         }
         LadderLineValueObject {
             spot: spot.clone(),
@@ -73,28 +89,49 @@ impl LadderTextDomainService {
             words,
         }
     }
+
+    /// The words a line can have: in a mix those of its group, when one of them trains the
+    /// mistake, otherwise the whole list.
+    fn words_for(&self, spot: &SpotKeyValueObject) -> Vec<String> {
+        let roomy = |list: &[String]| matching(list, |word| LadderItemsValueObject::has_room(word));
+        let mix = self.lesson.and_then(|lesson| lesson.mix.as_ref());
+        let lists = mix.map(|mix| self.catalogue.word_lists(spot.kind, mix));
+        let mut lists = lists.iter().flatten().map(|list| roomy(list));
+        lists
+            .find(|list| list.iter().any(|word| trains(word, spot)))
+            .unwrap_or_else(|| roomy(self.catalogue.words()))
+    }
+
+    /// The items of the first step; there always are some.
+    fn first_items(
+        &self,
+        list: &[String],
+        spot: &SpotKeyValueObject,
+        order: &mut RandomOrderDomainService,
+    ) -> Vec<String> {
+        let name = spot.name.as_str();
+        match spot.kind {
+            PracticeKindEnum::Combinations => {
+                let turned = name.chars().rev().collect();
+                rounds(&[name.to_owned(), turned], ITEMS, order)
+            }
+            PracticeKindEnum::Words => rounds(&first_pieces(name), ITEMS, order),
+            PracticeKindEnum::Letters | PracticeKindEnum::Numbers | PracticeKindEnum::Symbols => {
+                let letter = name.chars().next().unwrap_or_default();
+                let mixed_up = self.totals.mixed_up_with(letter);
+                let rival = rival_of(self.catalogue, list, spot, &mixed_up, order);
+                groups(name, rival, order)
+            }
+        }
+    }
 }
 
-/// The items of the first step; there always are some.
-fn first_items(
-    catalogue: &PracticeCatalogueValueObject,
-    totals: &WeakSpotTotalsValueObject,
-    list: &[String],
-    spot: &SpotKeyValueObject,
-    order: &mut RandomOrderDomainService,
-) -> Vec<String> {
-    let name = spot.name.as_str();
+/// Whether the word holds what is trained; a digit and a symbol need no word of their own.
+fn trains(word: &str, spot: &SpotKeyValueObject) -> bool {
     match spot.kind {
-        PracticeKindEnum::Combinations => {
-            let turned = name.chars().rev().collect();
-            rounds(&[name.to_owned(), turned], ITEMS, order)
-        }
-        PracticeKindEnum::Words => rounds(&first_pieces(name), ITEMS, order),
-        PracticeKindEnum::Letters | PracticeKindEnum::Numbers | PracticeKindEnum::Symbols => {
-            let mixed_up = totals.mixed_up_with(name.chars().next().unwrap_or_default());
-            let rival = rival_of(catalogue, list, spot, &mixed_up, order);
-            groups(name, rival, order)
-        }
+        PracticeKindEnum::Letters | PracticeKindEnum::Combinations => word.contains(&spot.name),
+        PracticeKindEnum::Words => word == spot.name,
+        PracticeKindEnum::Numbers | PracticeKindEnum::Symbols => true,
     }
 }
 

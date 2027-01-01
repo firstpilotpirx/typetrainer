@@ -14,6 +14,7 @@ fn every_step_comes_back_from_its_record() {
     let start = LadderStartValueObject {
         spots: vec![seven.clone()],
         lines: steps.map(|step| ladder_line(&seven, step, "71")).to_vec(),
+        lesson: None,
     };
 
     let text = serde_json::to_string(&LadderStartRecord::from(&start)).unwrap();

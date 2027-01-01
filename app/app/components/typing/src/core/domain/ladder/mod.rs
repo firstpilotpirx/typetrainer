@@ -12,5 +12,6 @@ pub(crate) mod ladder_step_enum;
 pub(crate) mod ladder_step_policy;
 pub(crate) mod ladder_text_domain_service;
 pub(crate) mod ladder_wish_enum;
+pub(crate) mod lesson_mark_value_object;
 pub(crate) mod line_share_domain_service;
 pub(crate) mod trained_mistake_value_object;

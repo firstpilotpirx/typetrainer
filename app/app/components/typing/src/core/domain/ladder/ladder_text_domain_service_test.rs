@@ -1,6 +1,8 @@
 use super::{
-    LadderStepEnum, LadderTextDomainService, RandomOrderDomainService, WeakSpotTotalsValueObject,
+    LadderStepEnum, LadderTextDomainService, RandomOrderDomainService, SpotKeyValueObject,
+    WeakSpotTotalsValueObject,
 };
+use crate::core::domain::ladder::lesson_mark_value_object::LessonMarkValueObject;
 use crate::core::domain::practice::practice_kind_enum::PracticeKindEnum;
 use crate::core::domain::word_list_value_object::WordListValueObject;
 use crate::lib_test::{catalogue, presses, spot, start_of_text};
@@ -52,11 +54,21 @@ fn lines_of(
     name: &str,
     seed: u64,
 ) -> [Vec<String>; STEPS.len()] {
+    lines_of_a_lesson(list, None, &spot(kind, name), seed)
+}
+
+fn lines_of_a_lesson(
+    list: &[&str],
+    lesson: Option<&LessonMarkValueObject>,
+    spot: &SpotKeyValueObject,
+    seed: u64,
+) -> [Vec<String>; STEPS.len()] {
     let mut order = RandomOrderDomainService::new(seed);
-    let (catalogue, totals, spot) = (catalogue(list), mixing_up(list), spot(kind, name));
+    let (catalogue, totals) = (catalogue(list), mixing_up(list));
+    let text = LadderTextDomainService::new(&catalogue, &totals, lesson);
     STEPS.map(|step| {
-        let line = LadderTextDomainService::write(&catalogue, &totals, &spot, step, &mut order);
-        assert_eq!((&line.spot, line.step), (&spot, step));
+        let line = text.write(spot, step, &mut order);
+        assert_eq!((&line.spot, line.step), (spot, step));
         line.words
     })
 }
@@ -260,5 +272,75 @@ fn width_of_a_line_with_any_word_list() {
                 assert!(fits(&line), "{name}: {line:?}");
             }
         }
+    }
+}
+
+fn mark(capitals: bool, mix: Option<&str>) -> LessonMarkValueObject {
+    LessonMarkValueObject {
+        capitals,
+        mix: mix.map(str::to_owned),
+    }
+}
+
+fn of_a_mix(list: &[&str], mix: &str, kind: PracticeKindEnum, name: &str) -> Vec<Vec<String>> {
+    let mark = mark(false, Some(mix));
+    let of_seed = |seed| lines_of_a_lesson(list, Some(&mark), &spot(kind, name), seed);
+    let all = (0..SEEDS).map(of_seed);
+    all.map(|[.., mixed]| mixed).collect()
+}
+
+#[test]
+fn capitals_begin_some_words_of_the_last_two_steps_only() {
+    let mark = mark(true, None);
+    let b = spot(PracticeKindEnum::Letters, "b");
+    let (mut large, mut all) = (0, 0);
+    for seed in 0..SEEDS {
+        let [keys, combinations, words, mixed] = lines_of_a_lesson(&WORDS, Some(&mark), &b, seed);
+        let early = keys.concat() + &combinations.concat();
+        assert_eq!(early, early.to_lowercase());
+        for word in words.iter().chain(&mixed) {
+            let rest: String = word.chars().skip(1).collect();
+            assert_eq!(rest, rest.to_lowercase());
+            large += usize::from(word.starts_with(char::is_uppercase));
+            all += 1;
+        }
+    }
+    assert!((all / 5..all / 2).contains(&large), "{large} of {all}");
+}
+
+#[test]
+fn the_words_of_a_mix_of_a_row_hold_its_letters_only() {
+    let list = ["ask", "flash", "had", "their", "shake", "jam", "time"];
+
+    for line in of_a_mix(&list, "home-row", PracticeKindEnum::Letters, "k") {
+        assert!(is_of(&line.concat(), "asdfghjkl"), "{line:?}");
+        assert!(every(&line, 2, |word| word.contains('k')));
+    }
+}
+
+#[test]
+fn a_letter_without_a_word_of_its_row_takes_one_of_few_other_letters() {
+    let list = ["ask", "flash", "jam"];
+
+    for line in of_a_mix(&list, "home-row", PracticeKindEnum::Letters, "j") {
+        assert!(every(&line, 2, |word| word == "jam"), "{line:?}");
+    }
+}
+
+#[test]
+fn an_item_without_a_word_in_its_part_takes_the_whole_list() {
+    let list = ["tea", "improbable", "possibly"];
+
+    for line in of_a_mix(&list, "long", PracticeKindEnum::Words, "tea") {
+        assert!(every(&line, 3, |word| word == "tea"), "{line:?}");
+        assert!(line.len() > 1);
+    }
+}
+
+#[test]
+fn every_word_of_a_mix_of_long_words_is_long() {
+    for line in of_a_mix(&WORDS, "long", PracticeKindEnum::Words, "possibly") {
+        assert!(line.iter().all(|word| word.len() >= 8), "{line:?}");
+        assert!(every(&line, 3, |word| word == "possibly"));
     }
 }
