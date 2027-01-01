@@ -1,55 +1,67 @@
 ## Why
 
-The trainer gives normal tests on real words and builds practice from weak letters, combinations and words. It has no
-way to learn or repeat every letter separately, the way usual typing trainers do, and no lessons for letter
-combinations (n-grams) of 2, 3 and 4 letters.
+A single letter can be trained in two ways today, in Full practice and in My mistakes, by different rules, and neither
+shows what is learned already or what comes next. Lessons added beside them would be a third place for the same letter.
 
-With these added there are several types of training. The user thinks they may need to be separated, perhaps into
-lessons, perhaps into courses, and is not sure which. This needs thought and research before the design.
+The user asked to think the whole trainer through, so that letters, combinations, words and repetition follow one
+consistent scheme, and picked that scheme from drawn options: learn, repeat, check.
 
 ## What Changes
 
-- Research first: how usual typing trainers organize their training (lessons, courses, modes), and which structure
-  fits all training types of this trainer, the existing ones included. The user picks the structure from the result.
-- Letter lessons: the user can learn or repeat all letters, each one separately.
-- N-gram lessons: the user can practice combinations of 2, 3 and 4 letters.
-- The training types, old and new, are arranged in the structure the user picked.
+- The menu gets one place for each purpose: Test (check), Courses (learn), Repeat (repeat what goes wrong) and
+  Statistics. Practice goes; everything it trained is in Courses or in Repeat.
+- Courses: letters, combinations, words, numbers and symbols. A course has parts, a part has lessons: one for each
+  letter, combination, digit or symbol, and mixes of the whole part.
+- A lesson goes by the steps practice of mistakes already has (keys, combinations, words, mixed) and ends when the last
+  step is passed, not when a time is over.
+- Every lesson is open at any time. The page shows which are passed, how far a begun one came, which passed ones go
+  wrong again, and offers the next one.
+- Several lessons of a course can be picked and typed together. Capital letters can be turned on.
+- Repeat is the former My mistakes, with its rules unchanged, in a place of its own.
+- A single weak spot of the report and a key of the keyboard open the lesson of it.
 
 Current stage: idea. Target stage: MVP.
-Scope: the research on the structure of training types, letter lessons, lessons for n-grams of 2, 3 and 4 letters, and
-the place where the user picks a training type.
-Acceptance bar: the user approved a structure; the user can start a lesson for any single letter and a lesson for
-n-grams of each length (2, 3 and 4), and finds every training type in the approved structure.
-Out of scope: how the existing tests and weak-spot practice choose their text; languages other than English.
+Scope: the menu, courses and lessons with what is passed, the move of My mistakes to Repeat, lessons from the report.
+Acceptance bar: the user can start a lesson for any single letter and for combinations of 2, 3 and 4 letters, finds every
+kind of training in the chosen scheme, and sees after a restart which lessons are passed.
+Out of scope: how normal tests and Repeat choose their text; lessons that follow a calendar; languages other than
+English; removing the calls that only the former Practice page used (the API check refuses a removal).
 Interface: web.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `lessons`: lessons for separate letters and for n-grams of 2, 3 and 4 letters, and how training types are arranged.
+- `lessons`: courses of lessons for letters, combinations, words, numbers and symbols, their steps, and what is passed.
+
+### Modified Capabilities
+
+- `practice`: the page no longer offers full practice; a spot of the report opens a lesson.
+- `mistake-practice`: My mistakes becomes the place Repeat.
+- `key-journal`: a lesson is told apart.
+- `keyboard-map`: a key starts the lesson of its letter.
 
 ## Impact
 
-- The page: the choice of a training type and the lesson screens.
-- The program: lesson content and its rules, the API between the program and the page.
-- Existing specs that describe how a test or a practice is started, if the new structure changes it.
+- The page: the menu, a screen of courses, the typing screen and the results of a lesson.
+- The program: the list of lessons with what is passed, the start of a lesson, its end; new optional fields of the API
+  and of the journal. Nothing is removed from either.
+- A version before this one skips lessons in the journal as it skips lines it does not know.
 
-## Open points
+## Decided
 
-- Structure of training types: modes, lessons, courses or a mix. Proposed: decide with the user after the research;
-  start from separate groups for tests, lessons and weak-spot practice.
-- Mode or lessons for letters: the user named both. Proposed: lessons.
-- Order of letters: Proposed: the home row first, then the other rows, with any letter open at any time for repeating.
-- Lesson text: pure drills of the letter or n-gram, real words that contain it, or both. Proposed: drills first, then
-  real words.
-- Which n-grams get lessons. Proposed: the most frequent English ones of each length.
-- When a lesson counts as learned, and whether progress is kept. Proposed: decide in the research.
-- Whether lesson key presses count in the general statistics and weak spots. Proposed: decide in the research.
-- Size: the research may show that the structure and the lessons are better built as separate changes. Proposed: one
-  change until then.
+| Question | Chosen | By |
+| --- | --- | --- |
+| How all training is arranged | Test, Courses, Repeat, Statistics; courses with lessons inside | the user, from drawn options |
+| Order of letters | home row, top row, bottom row; any lesson open at any time | proposed, not objected |
+| Lesson text | the four steps of practice of mistakes | the user, with the scheme |
+| Which combinations | the 12 most frequent of 2, 3, 4 and 5 letters, as in practice | the user, with the scheme |
+| When a lesson is passed | its last step is passed; that stays, and a passed lesson that goes wrong again says so | the user, with the scheme |
+| Do lessons count | as practice: in weak spots, never in the progress of tests | the rule of `progress-statistics` |
+| Several letters at once | several lessons picked and typed together | the unattended run |
+| One change or two | one: lessons without the scheme would be a third place | the unattended run |
 
 ## Release
 
-SemVer: MINOR — new lessons for the user, nothing existing is removed.
-Target version: 0.10.0.
+SemVer: MINOR — new lessons for the user; nothing that could be trained before is lost.
+Target version: 0.11.0.
