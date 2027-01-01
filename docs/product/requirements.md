@@ -62,7 +62,9 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 ## Screen
 
 1. Only the text and its letters; no keyboard on the screen while typing.
-2. The page works with the final letters it receives, so the keyboard layout does not matter; the
+2. While a wrong letter stands in the text, the typed letter is shown small below the expected one, in tests and in
+   practice; a typed space is shown as ␣, Enter as ↵. The expected letter stays readable and the text does not move.
+3. The page works with the final letters it receives, so the keyboard layout does not matter; the
    layout chosen in the statistics only places the letters on the picture.
 
 ## Platform

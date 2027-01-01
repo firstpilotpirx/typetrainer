@@ -22,7 +22,7 @@ Needs: 1
 Files: `app/app/Cargo.toml`, `app/app/Cargo.lock`, `app/e2e/Cargo.lock`, `api/openapi.yaml`, `frontend/frontend/src/shared/api/schemas.ts`, `README.md`, `docs/product/requirements.md`
 Needs: 2
 
-- [ ] 3.1 Set the version 0.9.0 and generate the API description again; describe the wrong letters in `README.md` and `docs/product/requirements.md`
-- [ ] 3.2 Commit the group
+- [x] 3.1 Set the version 0.9.0 and generate the API description again; describe the wrong letters in `README.md` and `docs/product/requirements.md`
+- [x] 3.2 Commit the group
 
 Manual checks by the user: none.
