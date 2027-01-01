@@ -130,6 +130,16 @@ The other scenarios of the changed requirements keep their tests; only the names
 | `key-journal` | No normal test | slice |
 | `keyboard-map` | Same share as the weak spot | unit, slice |
 | `keyboard-map` | Keyboard of this test | unit, slice, Vitest |
+| `key-journal` | Recorded practice | component, real folder |
+| `key-journal` | Journal of an older version | component, real folder |
+| `key-journal` | Recorded practice by mistakes | component, real folder |
+| `key-journal` | Trainer started again before practice is typed | component, real folder |
+| `mistake-practice` | Turns | unit, slice |
+| `mistake-practice` | Passed mistake | unit, slice |
+| `mistake-practice` | All passed before the end | unit, slice |
+| `typing-test` | Right and wrong letters | Vitest |
+| `typing-test` | Corrected letter | Vitest |
+| `typing-test` | Time left in a long test | Vitest |
 
 ## Interface mock
 

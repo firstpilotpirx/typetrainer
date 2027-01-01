@@ -41,8 +41,8 @@ hold small letters only and SHALL take no such wish, but for the lessons of `les
 
 Practice SHALL have the lengths, the typing screen, the keys and the results of a normal test, and SHALL say on the
 typing screen what is trained. A new text SHALL keep the choice. Practised words SHALL NOT count as words of recent
-tests. Practice by the steps of `mistake-practice` SHALL have its own typing screen, length and results where that
-capability says so.
+tests. Practice by the steps of `mistake-practice` and the lessons of `lessons` SHALL have their own typing screen, length and
+results where those capabilities say so.
 
 #### Scenario: New practice text
 

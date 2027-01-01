@@ -40,7 +40,14 @@ by the unattended run after the user picked the scheme from drawn options and as
 - `practice`: the page no longer offers full practice; a spot of the report opens a lesson.
 - `mistake-practice`: My mistakes becomes the place Repeat.
 - `key-journal`: a lesson is told apart.
+- `typing-test`: the typing screen shows the time passed in a lesson.
 - `keyboard-map`: a key starts the lesson of its letter.
+
+## Replaced decisions
+
+The user's pick of 2027-01-02 replaces items 4 and 5 of `docs/product/requirements.md` § Words and modes (chosen practice
+and the two modes), items 2 and 6 of its § Reports and statistics where they name practice, and the decision "Modes" of
+the archived change `add-mistake-ladder`.
 
 ## Impact
 
@@ -64,5 +71,6 @@ by the unattended run after the user picked the scheme from drawn options and as
 
 ## Release
 
-SemVer: MINOR — new lessons for the user; nothing that could be trained before is lost.
+SemVer: MINOR — new lessons for the user; every letter, combination, digit and symbol can still be trained; practice of a
+chosen length for one group gives way to its mix.
 Target version: 0.11.0.
