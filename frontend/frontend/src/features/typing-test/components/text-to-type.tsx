@@ -1,12 +1,11 @@
 import { ENTER_SIGN } from "../../../shared/enter-sign";
 import { type LetterLookEnum, type TextLine, visibleLines } from "../model";
 
-// The current letter is `relative` too: its line is drawn over the wrong letter before it.
 const LOOKS: ReadonlyMap<LetterLookEnum, string> = new Map([
   ["right", "text-text"],
   ["wrong", "typed-below relative rounded-letter bg-danger-soft text-danger"],
   ["corrected", "text-text underline decoration-warning decoration-2 underline-offset-8"],
-  ["current", "relative -ml-0.5 border-l-2 border-accent text-text-muted"],
+  ["current", "rounded-letter bg-accent text-on-accent"],
   ["coming", "text-text-muted"],
 ]);
 
