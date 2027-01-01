@@ -53,6 +53,11 @@ async fn opens(world: &mut TypingWorld) {
 
 #[then("the trainer answers that the statistics could not be read")]
 fn not_read(world: &mut TypingWorld) {
+    blames_the_journal(world);
+}
+
+/// The last call failed since the journal could not be read, and its message says so.
+pub(super) fn blames_the_journal(world: &TypingWorld) {
     let status = StatusCode::INTERNAL_SERVER_ERROR.as_u16();
     assert_eq!(world.results[0], json!(status));
     let message = world.results[1]["message"].as_str().unwrap();

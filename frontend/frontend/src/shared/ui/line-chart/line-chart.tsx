@@ -69,7 +69,8 @@ export function LineChart({ label, unit, points, ...size }: LineChartProps) {
         role="img"
         aria-label={[label, ...told].join(", ")}
         viewBox={`0 0 ${String(PLOT.width)} ${String(size.height)}`}
-        className="w-full min-w-2xl fill-none text-small"
+        fill="none"
+        className="w-full min-w-2xl text-small"
       >
         <ValueAxis marks={marks} />
         <path
@@ -77,7 +78,7 @@ export function LineChart({ label, unit, points, ...size }: LineChartProps) {
           d={`M${String(PLOT.left)},${String(PLOT.top)}V${String(bottom)}H${String(PLOT.right)}`}
         />
         <PointAxis labels={labels} bottom={bottom} />
-        <path className="stroke-accent stroke-2" d={curve} />
+        <path className="stroke-accent" strokeWidth="2" d={curve} />
         {dots.map(({ x, y }) => (
           <circle key={x} className="fill-accent" cx={x} cy={y} r={DOT_RADIUS} />
         ))}

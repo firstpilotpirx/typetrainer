@@ -1,5 +1,7 @@
 //! What happened at one place of the text.
 
+use super::typed_press_enum::TypedPressEnum;
+
 /// How the letter of a place was typed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum TypedPlaceEnum {
@@ -14,8 +16,18 @@ pub(crate) enum TypedPlaceEnum {
 }
 
 impl TypedPlaceEnum {
+    /// The place after a press at that millisecond; only a letter changes it.
+    pub(crate) fn after(before: Option<Self>, did: TypedPressEnum, at_ms: u32) -> Option<Self> {
+        match did {
+            TypedPressEnum::Right => Some(Self::after_right(before, at_ms)),
+            TypedPressEnum::Following => before.or(Some(Self::Uncounted)),
+            TypedPressEnum::Mistake => Some(Self::Mistaken),
+            TypedPressEnum::Erased | TypedPressEnum::Named => before,
+        }
+    }
+
     /// The place after a right letter.
-    pub(crate) fn after_right(before: Option<Self>, at_ms: u32) -> Self {
+    fn after_right(before: Option<Self>, at_ms: u32) -> Self {
         match before {
             None => Self::FirstTry(at_ms),
             Some(Self::Mistaken) => Self::Mistaken,

@@ -15,8 +15,10 @@ use crate::adapters::secondary::pagesettings::filesystem::filesystem_page_settin
 use crate::adapters::secondary::randomness::os::os_random_service::OsRandomService;
 use crate::adapters::secondary::wordlist::embedded::embedded_word_list_repository::EmbeddedWordListRepository;
 use crate::adapters::secondary::wordlist::filesystem::filesystem_word_list_repository::FilesystemWordListRepository;
-use crate::core::application::show_statistics_use_case::ShowStatisticsUseCase;
+use crate::core::application::journal_repository::JournalRepository;
 use crate::core::application::start_typing_error::StartTypingError;
+use crate::core::application::statistics_use_cases::StatisticsUseCases;
+use crate::core::application::today_service::TodayService;
 use crate::core::application::typing_ports::TypingPorts;
 use crate::core::application::typing_use_cases::TypingUseCases;
 use crate::core::application::word_list_repository::WordListRepository;
@@ -57,11 +59,11 @@ impl TypingConfig {
     /// Fails when the word list cannot be used.
     pub async fn stats_command(self) -> Result<StatsCommand, StartTypingError> {
         let list = word_list(self.words_file).load().await?;
-        Ok(StatsCommand::new(ShowStatisticsUseCase::new(
-            &list,
-            Arc::new(FilesystemJournalRepository::new(self.journal_folder)),
-            Arc::new(OsTodayService),
-        )))
+        let journal: Arc<dyn JournalRepository> =
+            Arc::new(FilesystemJournalRepository::new(self.journal_folder));
+        let today: Arc<dyn TodayService> = Arc::new(OsTodayService);
+        let statistics = StatisticsUseCases::new(&list, &journal, &today);
+        Ok(StatsCommand::new(statistics))
     }
 
     /// The calls of the component behind the given ports.

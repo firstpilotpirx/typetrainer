@@ -17,12 +17,22 @@ interface ResultsScreenProps {
   readonly keyboard: KeyboardChoice;
   /** Starts another test like this one. */
   readonly onNewTest: () => void;
+  /** Shows what was typed in the test. */
+  readonly onReview: () => void;
   /** Starts practice of weak spots. */
   readonly onPractise: OnPractise;
 }
 
+function ReviewButton({ onReview }: Pick<ResultsScreenProps, "onReview">) {
+  return (
+    <Button look="plain" onClick={onReview}>
+      What you typed
+    </Button>
+  );
+}
+
 /** The numbers of a test and the weak spots under them. */
-function TestResults({ test, results, keyboard, onNewTest, onPractise }: ResultsScreenProps) {
+function TestResults({ test, results, keyboard, onNewTest, onReview, onPractise }: ResultsScreenProps) {
   const { setScope, ...shown } = useWeakSpots(test);
   const spots = shown.report === undefined ? [] : worstSpots(shown.report);
   return (
@@ -31,6 +41,7 @@ function TestResults({ test, results, keyboard, onNewTest, onPractise }: Results
         <Button look="plain" onClick={onNewTest}>
           New test <Kbd>Tab</Kbd>
         </Button>
+        <ReviewButton onReview={onReview} />
         {spots.length > 0 && (
           <Button
             look="main"
@@ -50,7 +61,7 @@ function TestResults({ test, results, keyboard, onNewTest, onPractise }: Results
 
 /** The results of a test, or of practice by steps with what each mistake reached. */
 export function ResultsScreen(props: ResultsScreenProps) {
-  const { results, onNewTest } = props;
+  const { results, onNewTest, onReview } = props;
   const { trained } = results;
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8 py-8">
@@ -59,6 +70,7 @@ export function ResultsScreen(props: ResultsScreenProps) {
       ) : (
         <>
           <Figures results={results}>
+            <ReviewButton onReview={onReview} />
             <Button look="main" onClick={onNewTest}>
               Practise again <Kbd>Tab</Kbd>
             </Button>

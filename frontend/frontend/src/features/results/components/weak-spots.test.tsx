@@ -64,7 +64,16 @@ function answerWith(report: WeakSpotReportResponse) {
 
 function show() {
   const onPractise = vi.fn<(spots: readonly LadderSpotRequest[]) => void>();
-  render(<ResultsScreen test="t1" results={results} keyboard={keyboard} onNewTest={vi.fn()} onPractise={onPractise} />);
+  render(
+    <ResultsScreen
+      test="t1"
+      results={results}
+      keyboard={keyboard}
+      onNewTest={vi.fn()}
+      onReview={vi.fn()}
+      onPractise={onPractise}
+    />,
+  );
   return onPractise;
 }
 

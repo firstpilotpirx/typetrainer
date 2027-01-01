@@ -20,7 +20,8 @@ pub(crate) fn consistency() -> Object {
     percent("Percent, 100 for an even speed; left out for a spot with fewer than 2 measured times.")
 }
 
-fn percent(description: &str) -> Object {
+/// How the API describes a share.
+pub(crate) fn percent(description: &str) -> Object {
     ObjectBuilder::new()
         .schema_type(Type::Number)
         .format(Some(SchemaFormat::KnownFormat(KnownFormat::Double)))

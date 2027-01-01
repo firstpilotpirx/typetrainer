@@ -1,14 +1,15 @@
 export { changeText, countText, type Measure, MEASURES } from "./measure";
 export { pointLabel } from "./point-label";
-export { type Counted, FIRST_QUESTION, KINDS, PERIODS, type PickedSpot, type Question } from "./question";
 export {
-  ACCURACY_FIRST,
-  isWeak,
-  LENGTHS,
-  moreText,
-  nextSort,
-  ofLength,
-  rowCount,
-  type Sort,
-  sortRows,
-} from "./spot-rows";
+  type Counted,
+  type CountedTests,
+  FIRST_QUESTION,
+  KINDS,
+  PERIODS,
+  type PickedSpot,
+  type Question,
+  type View,
+  VIEWS,
+} from "./question";
+export { cutText, isWeak, LENGTHS, moreText, ofLength, rowCount } from "./spot-rows";
+export { stateText, thenText, WEAK_KINDS, WEAK_STATES, type WeakKind, type WeakLine } from "./weak-kinds";

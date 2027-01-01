@@ -3,7 +3,7 @@ use super::{
     StartTimeValueObject,
 };
 use crate::core::domain::statistics::period_enum::PeriodEnum;
-use crate::lib_test::question;
+use crate::core::mod_test::question;
 
 /// The progress of tests at these times; a test counts 1 and a number is how many were counted.
 fn progress(period: PeriodEnum, starts: &[&str]) -> ProgressValueObject {
@@ -91,6 +91,24 @@ fn a_day_has_a_point_for_each_test_in_the_order_typed() {
             ("2026-06-30T08:00:00+01:00", 1),
         ]
     );
+}
+
+#[test]
+fn a_point_can_hold_the_last_sum_of_its_days() {
+    let mut sums = PeriodSumsValueObject::default();
+    for (start, number) in [
+        ("2026-06-02T09:00:00Z", 2),
+        ("2026-06-02T08:00:00Z", 1),
+        ("2026-06-03T08:00:00Z", 3),
+    ] {
+        let start = StartTimeValueObject::from_text(start).unwrap();
+        sums.add(PeriodPartEnum::Now, &start, number);
+    }
+
+    let points = sums.points(question(PeriodEnum::Month), |held| held.last().copied());
+
+    let last: Vec<u32> = points.iter().map(|point| point.figures).collect();
+    assert_eq!(last, [2, 3]);
 }
 
 #[test]

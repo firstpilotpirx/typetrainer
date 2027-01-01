@@ -26,6 +26,22 @@ export class StatisticsPage {
     await this.page.getByRole("radiogroup").getByText(name, { exact: true }).click();
   }
 
+  /** Opens one of the views and waits for its table. */
+  async openView(name: "Weak spots" | "History"): Promise<void> {
+    await this.choose(name);
+    await expect(this.page.getByRole("table")).toBeVisible();
+  }
+
+  /** The row of a weak letter, combination or word. */
+  weakSpot(name: string): Locator {
+    return this.page.getByRole("row").filter({ has: this.spot(name) });
+  }
+
+  /** The tests of the history, the newest first. */
+  get tests(): Locator {
+    return this.page.getByRole("table", { name: "Tests" }).getByRole("button", { name: /, \d\d:\d\d$/ });
+  }
+
   /** One of the three numbers. */
   figure(name: "Speed" | "Accuracy" | "Consistency"): Locator {
     return this.page.locator("button[aria-pressed]").filter({ hasText: name });

@@ -4,6 +4,7 @@ import { Trainer } from "./trainer";
 export { expect } from "@playwright/test";
 export { KeyboardMap } from "./keyboard-map";
 export { PracticePage } from "./practice-page";
+export { ReviewPage } from "./review-page";
 export { StatisticsPage } from "./statistics-page";
 export { StepsPage } from "./steps-page";
 export type { JournalLine, Trainer } from "./trainer";

@@ -3,13 +3,13 @@
 use super::figures_value_object::FiguresValueObject;
 use super::slot_enum::SlotEnum;
 
-/// The numbers of one slot in which something was typed.
+/// What is known about one slot in which something was typed: the three numbers, or another one.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct ProgressPointValueObject {
+pub(crate) struct ProgressPointValueObject<F = FiguresValueObject> {
     /// The start time of the test, or the first day of the slot.
     pub(crate) from: String,
     pub(crate) slot: SlotEnum,
-    pub(crate) figures: FiguresValueObject,
+    pub(crate) figures: F,
 }
 
 #[cfg(test)]

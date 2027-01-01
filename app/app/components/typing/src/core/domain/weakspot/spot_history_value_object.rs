@@ -52,6 +52,11 @@ impl SpotHistoryValueObject {
             .unwrap_or(self.all)
     }
 
+    /// How it goes now: the samples of the last days when they are enough, else all.
+    pub(crate) fn now(&self, fewest: u32) -> SamplesValueObject {
+        self.recent(fewest).unwrap_or(self.all)
+    }
+
     /// Whether mistakes make the spot weak and it is not learned since.
     pub(crate) fn is_mistyped(&self, fewest: u32) -> bool {
         let learned = self

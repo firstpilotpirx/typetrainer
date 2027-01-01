@@ -78,17 +78,6 @@ test.describe("Wrong letters in sight", () => {
     expect(await typing.letterEnds(text.length)).toEqual(ends);
   });
 
-  test("the cursor stays in sight right after a wrong letter", async ({ page }) => {
-    const typing = new TypingPage(page);
-    await typing.open();
-    await typing.type("th");
-    expect(await typing.seesCursor()).toBe(true);
-
-    await typing.type("r");
-
-    expect(await typing.seesCursor()).toBe(true);
-  });
-
   test("Removed mistake", async ({ page }) => {
     const typing = new TypingPage(page);
     await typing.open();
@@ -98,6 +87,41 @@ test.describe("Wrong letters in sight", () => {
     await page.keyboard.press("Backspace");
 
     expect(await typing.lettersBelow(4)).toEqual(["", "", "", ""]);
+  });
+});
+
+test.describe("Place to type in sight", () => {
+  test.use({ words: ["their"] });
+
+  test("Next letter on the block", async ({ page }) => {
+    const typing = new TypingPage(page);
+    await typing.open();
+    expect(await typing.placesOnBlocks(6)).toEqual([0]);
+    const ends = await typing.letterEnds(6);
+
+    await typing.type("th");
+
+    expect(await typing.placesOnBlocks(6)).toEqual([2]);
+    expect(await typing.letterEnds(6)).toEqual(ends);
+  });
+
+  test("Next place is a space", async ({ page }) => {
+    const typing = new TypingPage(page);
+    await typing.open();
+
+    await typing.type("their");
+
+    expect((await typing.letters()).charAt(5)).toBe(" ");
+    expect(await typing.placesOnBlocks(7)).toEqual([5]);
+  });
+
+  test("Block after a wrong letter", async ({ page }) => {
+    const typing = new TypingPage(page);
+    await typing.open();
+
+    await typing.type("thx");
+
+    expect(await typing.placesOnBlocks(6)).toEqual([2, 3]);
   });
 });
 
