@@ -101,9 +101,9 @@ SHALL be able to stop it before.
 ### Requirement: Mixes
 
 A part with at least 2 lessons SHALL have a mix of all its items; letters and numbers SHALL have one of each hand, and
-letters, numbers and symbols one of all. In a mix the items SHALL take turns from the step "Mixed" on; the words SHALL be those of the part, for
-a row or a hand of its letters only as far as the list has such words. A mix SHALL be passed when every item passed in
-one go.
+letters, numbers and symbols one of all. In a mix the items SHALL take turns from the step "Mixed" on; the words SHALL
+be those of the part, for a row or a hand of its letters only as far as the list has such words. A mix SHALL be passed
+when every item passed in one go.
 
 #### Scenario: Mix of the home row
 

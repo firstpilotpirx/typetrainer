@@ -9,7 +9,8 @@ consistent scheme, and picked that scheme from drawn options: learn, repeat, che
 ## What Changes
 
 - The menu gets one place for each purpose: Test (check), Courses (learn), Repeat (repeat what goes wrong) and
-  Statistics. Practice goes; everything it trained is in Courses or in Repeat.
+  Statistics. Practice goes; every letter, combination, digit and symbol it trained
+  is in Courses or in Repeat.
 - Courses: letters, combinations, words, numbers and symbols. A course has parts, a part has lessons: one for each
   letter, combination, digit or symbol, and mixes of the whole part.
 - A lesson goes by the steps practice of mistakes already has (keys, combinations, words, mixed) and ends when the last
