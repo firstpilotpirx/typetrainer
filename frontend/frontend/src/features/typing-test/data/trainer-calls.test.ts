@@ -99,6 +99,12 @@ it("finds the version of the running trainer", async () => {
   await expect(trainerCalls.checkTrainer()).resolves.toEqual({ kind: "done", value: "0.1.0" });
 });
 
+it("finds the version also when a newer trainer says more", async () => {
+  answerWith(() => Promise.resolve(Response.json({ name: "typetrainer", version: "9.0.0", mood: "good" })));
+
+  await expect(trainerCalls.checkTrainer()).resolves.toEqual({ kind: "done", value: "9.0.0" });
+});
+
 it.each([
   { status: 400, again: false },
   { status: 500, again: true },

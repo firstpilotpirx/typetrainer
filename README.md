@@ -7,11 +7,12 @@ It runs on your own computer: one program serves the page in the browser and kee
 your disk. No account, no cloud.
 
 **Status:** version 0.12 runs all the time if you want it, on macOS, and gives the normal test, courses of lessons for
-letters, combinations, words, numbers and symbols with what you passed, the repetition of your mistakes, both step by step from keys to words, each wrong letter in sight
-below the right one, Enter at the end of a line if you want it, the results with your weak spots, the review of every
-typed test, the statistics over time and how your weak spots get learned, on the page and for an agent, your letters on
-a picture of your keyboard, and the full record of keys. The requirements are in
-[docs/product/requirements.md](docs/product/requirements.md), the planned work in `openspec/changes/`.
+letters, combinations, words, numbers and symbols with what you passed, the repetition of your mistakes, both step by
+step from keys to words, each wrong letter in sight below the right one, Enter at the end of a line if you want it, the
+results with your weak spots, the review of every typed test, the statistics over time and how your weak spots get
+learned, on the page and for an agent, your letters on a picture of your keyboard, and the full record of keys. The
+requirements are in [docs/product/requirements.md](docs/product/requirements.md), the planned work in
+`openspec/changes/`.
 
 ## Install
 

@@ -64,10 +64,11 @@ Component `launcher`, a second feature `permanentrun` beside `serving`:
 
 ### API
 
-`StatusResponse` gets the required field `typing` (boolean). A page of an older version ignores a status it does not understand; its tests go on.
+`StatusResponse` gets the required field `typing` (boolean). A page of 0.11 or older ignores a status it does not understand; its tests go on.
 
 ### Page
 
+- The page reads only the version of the status and skips what else a later version says, so it always notices one.
 - `TypingSession` takes the version out of the status, keeps the first one and tells in its view `outdated`; it also tells whether a test is begun and not over, or a delivery still holds keys or an end.
 - `app/use-new-version.ts` decides by the rules above, each time the status was asked, writes what is kept and reloads.
 - `app/kept-place.ts` writes and reads what is kept; `usePage` starts from it: the session begins with that lesson, practice or length, or rests at that place, and the hooks of the places take their kept choices as first values.
