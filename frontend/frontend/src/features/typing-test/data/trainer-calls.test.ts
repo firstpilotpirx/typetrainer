@@ -93,10 +93,11 @@ it("tells a silent trainer", async () => {
   await expect(trainerCalls.recordKeys(id, { keys: [] }, false)).resolves.toEqual({ kind: "silent" });
 });
 
-it("finds the trainer running", async () => {
-  answerWith(() => Promise.resolve(Response.json({ name: "typetrainer", version: "0.1.0" })));
+it("finds the version of the running trainer", async () => {
+  const fetching = answerWith(() => Promise.resolve(Response.json({ version: "0.1.0" })));
 
-  await expect(trainerCalls.checkTrainer()).resolves.toEqual({ kind: "done", value: undefined });
+  await expect(trainerCalls.checkTrainer()).resolves.toEqual({ kind: "done", value: "0.1.0" });
+  expect(fetching).toHaveBeenCalledWith("/api/version", expect.objectContaining({ method: "GET" }));
 });
 
 it.each([

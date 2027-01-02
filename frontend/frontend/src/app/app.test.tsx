@@ -58,7 +58,7 @@ function trainer(url: string, request?: RequestInit): Response {
   if (url.endsWith("/weak-spots")) return Response.json(weakSpots);
   if (url.endsWith("/finish")) return Response.json(url.includes("111") ? { ...results, trained: [] } : results);
   if (url.endsWith("/keys")) return new Response(null, { status: 204 });
-  return Response.json({ name: "typetrainer", version: "0.1.0" });
+  return Response.json({ version: "0.1.0" });
 }
 
 const fetching = vi.fn<(url: string, request?: RequestInit) => Promise<Response>>((url, request) =>

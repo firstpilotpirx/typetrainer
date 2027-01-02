@@ -1,7 +1,10 @@
 pub(crate) mod device_access_enum;
+pub(crate) mod failed_update_value_object;
 pub(crate) mod page_link_value_object;
+pub(crate) mod permanent_run_state_enum;
 pub(crate) mod port_use_enum;
 pub(crate) mod port_value_object;
+pub(crate) mod running_trainer_value_object;
 pub(crate) mod setting_name_enum;
 pub(crate) mod source_place_value_object;
 pub(crate) mod start_plan_enum;

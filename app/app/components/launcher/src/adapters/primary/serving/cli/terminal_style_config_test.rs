@@ -39,6 +39,7 @@ fn colors_every_piece_or_none() {
         [
             style.success("x"),
             style.info("x"),
+            style.warning("x"),
             style.failure("x"),
             style.path("x"),
             style.fault("x"),
@@ -48,13 +49,14 @@ fn colors_every_piece_or_none() {
 
     assert_eq!(
         pieces(TerminalStyleConfig::new(false)),
-        ["✓ x", "● x", "✗ x", "x", "x", "x"]
+        ["✓ x", "● x", "⚠ x", "✗ x", "x", "x", "x"]
     );
     assert_eq!(
         pieces(TerminalStyleConfig::new(true)),
         [
             format!("{} x", "✓".green().bold()),
             format!("{} x", "●".cyan().bold()),
+            format!("{} x", "⚠".yellow().bold()),
             format!("{} {}", "✗".red().bold(), "x".bold()),
             "x".cyan().to_string(),
             "x".red().to_string(),

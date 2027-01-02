@@ -6,17 +6,15 @@ use std::sync::Arc;
 use axum::Router;
 
 use super::{ServeCommand, reach};
-use crate::adapters::primary::serving::cli::load_settings_command::LoadSettingsCommand;
-use crate::adapters::primary::serving::cli::settings_error_to_text_mapper::SettingsErrorToTextMapper;
 use crate::adapters::primary::serving::cli::start_to_text_mapper::StartToTextMapper;
 use crate::adapters::primary::serving::cli::terminal_style_config::TerminalStyleConfig;
 use crate::core::application::computer_address_service::MockComputerAddressService;
-use crate::core::application::load_settings_use_case::LoadSettingsUseCase;
 use crate::core::application::plan_start_use_case::PlanStartUseCase;
 use crate::core::application::port_probe_service::MockPortProbeService;
 use crate::core::application::settings_repository::MockSettingsRepository;
 use crate::core::domain::port_use_enum::PortUseEnum;
 use crate::core::domain::trainer_settings_value_object::TrainerSettingsValueObject;
+use crate::lib_test::settings_from;
 
 fn command(used: PortUseEnum) -> ServeCommand {
     let home = PathBuf::from("/h");
@@ -30,14 +28,7 @@ fn command(used: PortUseEnum) -> ServeCommand {
     ServeCommand {
         config_file: None,
         version: "1.2.3".to_owned(),
-        settings: LoadSettingsCommand::new(
-            LoadSettingsUseCase::new(
-                Arc::new(settings),
-                home.join("s.yaml"),
-                TrainerSettingsValueObject::defaults(&home),
-            ),
-            SettingsErrorToTextMapper::new(home.clone(), style),
-        ),
+        settings: settings_from(settings),
         plan: PlanStartUseCase::new(Arc::new(ports), Arc::new(addresses)),
         texts: StartToTextMapper::new(home, style),
     }

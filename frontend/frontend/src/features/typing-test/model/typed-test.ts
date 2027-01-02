@@ -58,6 +58,11 @@ export class TypedTest {
     this.secondsLeft = test.seconds;
   }
 
+  /** The first letter was typed and the test is not over. */
+  get underWay(): boolean {
+    return this.startedAt !== undefined && !this.ended;
+  }
+
   show(): ShownTest {
     const { state } = this;
     return {

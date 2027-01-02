@@ -6,12 +6,13 @@ real English words.
 It runs on your own computer: one program serves the page in the browser and keeps every result in plain files on
 your disk. No account, no cloud.
 
-**Status:** version 0.11 gives the normal test, courses of lessons for letters, combinations, words, numbers and symbols
-with what you passed, the repetition of your mistakes, both step by step from keys to words, each wrong letter in sight
-below the right one, Enter at the end of a line if you want it, the results with your weak spots, the review of every
-typed test, the statistics over time and how your weak spots get learned, on the page and for an agent, your letters on
-a picture of your keyboard, and the full record of keys. The requirements are in
-[docs/product/requirements.md](docs/product/requirements.md), the planned work in `openspec/changes/`.
+**Status:** version 0.12 runs all the time if you want it, on macOS, and gives the normal test, courses of lessons for
+letters, combinations, words, numbers and symbols with what you passed, the repetition of your mistakes, both step by
+step from keys to words, each wrong letter in sight below the right one, Enter at the end of a line if you want it, the
+results with your weak spots, the review of every typed test, the statistics over time and how your weak spots get
+learned, on the page and for an agent, your letters on a picture of your keyboard, and the full record of keys. The
+requirements are in [docs/product/requirements.md](docs/product/requirements.md), the planned work in
+`openspec/changes/`.
 
 ## Install
 
@@ -40,6 +41,30 @@ Enter. It goes when you remove the mistake with Backspace.
 
 Enter at the end of a line, the switch under the text, makes each line end with ↵: there you press Enter, and a space is
 a mistake. It works in tests, in lessons and in Repeat and stays as you set it for the next start.
+
+### Permanent run
+
+On macOS the trainer can run all the time, so its link always opens, without a terminal:
+
+```bash
+typetrainer service on                             # start it now, after every login and after a crash
+typetrainer service status                         # its version, its link and the last failed update
+typetrainer service off                            # stop it; the journal and the settings stay
+```
+
+It runs a copy of the program with your usual settings, in `~/.local/share/typetrainer/service/`, beside what the
+trainer prints, `log.txt`; `off` deletes that folder. So a build or another checkout never touches the running trainer.
+macOS tells you once that a background item was added. Stop a trainer you started by hand before `on`.
+
+Run `typetrainer service on` again after a change of `config.yaml`, or to take over the program you just built.
+
+A release made on this computer with `just release` moves the permanent run to the new version by itself, at the same
+link, after the end of a test under way; it waits at most 10 minutes. A version that does not start is taken back, and
+`status` tells why.
+
+An open page loads the new version by itself and stays at the same place with your choices. It waits for the end of a
+test, and for results until you leave them or touch nothing for a minute. Load a page opened with version 0.11 or older
+again once yourself.
 
 ### Courses
 

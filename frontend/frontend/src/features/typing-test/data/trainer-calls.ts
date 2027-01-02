@@ -3,7 +3,7 @@ import {
   ChangePageSettingsResponse,
   RecordKeysResponse,
   ShowPageSettingsResponse,
-  ShowStatusResponse,
+  ShowVersionResponse,
   FinishTestResponse,
   StartLessonResponse,
   StartMistakePracticeResponse,
@@ -36,8 +36,8 @@ export const trainerCalls: TrainerCalls = {
   finishTest: (test, body) =>
     outcomeOf({ method: "POST", path: `/api/tests/${test}/finish`, body, answer: FinishTestResponse }),
   checkTrainer: async () => {
-    const outcome = await outcomeOf({ method: "GET", path: "/api/status", answer: ShowStatusResponse });
-    return outcome.kind === "done" ? { kind: "done", value: undefined } : outcome;
+    const outcome = await outcomeOf({ method: "GET", path: "/api/version", answer: ShowVersionResponse });
+    return outcome.kind === "done" ? { kind: "done", value: outcome.value.version } : outcome;
   },
   loadPageSettings: () => outcomeOf({ method: "GET", path: PAGE_SETTINGS, answer: ShowPageSettingsResponse }),
   keepPageSettings: async (body) => {

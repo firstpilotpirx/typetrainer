@@ -5,7 +5,9 @@ import { useStatistics } from "../features/statistics";
 import { useTyping } from "../features/typing-test";
 import { systemClock } from "../shared/clock";
 import type { KeyboardChoice } from "../shared/keyboard";
+import { keepPlace, takeKeptPlace } from "./kept-place";
 import type { Reviewed } from "./reviewable";
+import { useNewVersion } from "./use-new-version";
 
 /** The places of the menu. */
 export const PLACES = [
@@ -52,17 +54,28 @@ function keyboardOf({ view: { keyboard, layout }, session }: Typing): KeyboardCh
   };
 }
 
-/** What is typed, the place of the menu it belongs to, and what every place needs. */
-export function usePage(): Page {
-  const typing = useTyping(systemClock);
+/** What is typed, the place of the menu it belongs to, and what every place needs; `reload` loads the page again. */
+export function usePage(reload: () => void): Page {
+  const [kept] = useState(takeKeptPlace);
+  const typing = useTyping(systemClock, kept?.typing);
   const { view, session } = typing;
   const { results, resting } = view;
-  const [opened, setOpened] = useState<Place>("test");
+  const [opened, setOpened] = useState<Place>(kept?.place ?? "test");
   const [reviewed, onReview] = useState<string>();
   const place = placeOf(view, opened);
-  const courses = useCourses(place === "courses" && (resting || results !== undefined));
-  const repeat = useRepeat(resting && place === "repeat");
-  const statistics = useStatistics(place === "statistics");
+  const courses = useCourses(place === "courses" && (resting || results !== undefined), kept?.courses);
+  const repeat = useRepeat(resting && place === "repeat", kept?.repeat);
+  const statistics = useStatistics(place === "statistics", kept?.statistics);
+  useNewVersion({
+    typing,
+    reading: results !== undefined || (resting && reviewed !== undefined),
+    clock: systemClock,
+    keep: () => {
+      const choices = { courses: courses.choice, repeat: repeat.of, statistics: statistics.choice };
+      keepPlace({ place, typing: session.toStart(), ...choices });
+    },
+    reload,
+  });
   const onOpen = (next: Place) => {
     setOpened(next);
     onReview(undefined);

@@ -39,7 +39,7 @@ fn who_uses(port: u16) -> PortUseEnum {
         Err(error) if error.kind() == ErrorKind::ConnectionRefused => return PortUseEnum::Free,
         Ok(_) | Err(_) => {}
     }
-    match status(address) {
+    match status(port) {
         Ok(text) if is_trainer(&text) => PortUseEnum::Trainer,
         Ok(_) | Err(_) => PortUseEnum::OtherProgram,
     }
@@ -50,7 +50,9 @@ fn is_trainer(status: &str) -> bool {
     serde_json::from_str::<Value>(status).is_ok_and(|status| status["name"] == TRAINER_NAME)
 }
 
-fn status(address: SocketAddr) -> Result<String, ureq::Error> {
+/// What the program at a port of this computer answers to the status call.
+pub(crate) fn status(port: u16) -> Result<String, ureq::Error> {
+    let address = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
     // WHY: A proxy of the user's environment would answer for another computer.
     let agent: Agent = Agent::config_builder()
         .timeout_global(Some(PATIENCE))

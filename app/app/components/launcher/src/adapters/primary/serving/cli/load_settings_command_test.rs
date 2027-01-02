@@ -1,25 +1,13 @@
-use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::path::Path;
 
 use super::LoadSettingsCommand;
-use crate::adapters::primary::serving::cli::settings_error_to_text_mapper::SettingsErrorToTextMapper;
-use crate::adapters::primary::serving::cli::terminal_style_config::TerminalStyleConfig;
-use crate::core::application::load_settings_use_case::LoadSettingsUseCase;
 use crate::core::application::settings_repository::MockSettingsRepository;
-use crate::core::domain::trainer_settings_value_object::TrainerSettingsValueObject;
+use crate::lib_test::settings_from;
 
 fn command() -> LoadSettingsCommand {
     let mut repository = MockSettingsRepository::new();
     repository.expect_find().returning(|_| Ok(None));
-    let home = PathBuf::from("/h");
-    LoadSettingsCommand::new(
-        LoadSettingsUseCase::new(
-            Arc::new(repository),
-            home.join("s.yaml"),
-            TrainerSettingsValueObject::defaults(&home),
-        ),
-        SettingsErrorToTextMapper::new(home, TerminalStyleConfig::new(false)),
-    )
+    settings_from(repository)
 }
 
 #[test]

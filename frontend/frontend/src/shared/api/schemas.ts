@@ -3,7 +3,7 @@
  * Do not edit manually.
  * typetrainer
  * The calls between the page and the program of the touch-typing trainer.
- * OpenAPI spec version: 0.11.0
+ * OpenAPI spec version: 0.12.0
  */
 import * as zod from 'zod/mini';
 
@@ -839,6 +839,7 @@ export type StatisticsResponseOutput = zod.output<typeof StatisticsResponse>;
 
 export const StatusResponse = /*#__PURE__*/ zod.strictObject({
   "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Always `typetrainer`.')),
+  "typing": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Whether someone typed in the last 30 seconds.')),
   "version": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The version of the program.'))
 }).check(/*#__PURE__*/ zod.describe('The program that answers.'));
 
@@ -905,6 +906,13 @@ export const TestReviewResponse = /*#__PURE__*/ zod.strictObject({
 
 export type TestReviewResponse = zod.input<typeof TestReviewResponse>;
 export type TestReviewResponseOutput = zod.output<typeof TestReviewResponse>;
+
+export const VersionResponse = /*#__PURE__*/ zod.strictObject({
+  "version": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The version of the program.'))
+}).check(/*#__PURE__*/ zod.describe('The version that answers. Pages of every earlier version read it, so it never gets another field.'));
+
+export type VersionResponse = zod.input<typeof VersionResponse>;
+export type VersionResponseOutput = zod.output<typeof VersionResponse>;
 
 export const weakPointResponseWeakMin = 0;
 
@@ -1200,7 +1208,7 @@ export type ShowWeakSpotProgressResponseOutput = zod.output<typeof ShowWeakSpotP
 
 
 /**
- * Tells that the trainer runs, and its version.
+ * Tells that the trainer runs, its version, and whether someone is typing.
  * @summary Show the status
  */
 export const ShowStatusResponse = StatusResponse
@@ -1372,6 +1380,16 @@ export const StartTimedTestResponseSchema = StartTimedTestResponse
 
 export type StartTimedTestResponseSchema = zod.input<typeof StartTimedTestResponseSchema>;
 export type StartTimedTestResponseSchemaOutput = zod.output<typeof StartTimedTestResponseSchema>;
+
+
+/**
+ * Tells an open page which version runs. The answer keeps its form in every later version.
+ * @summary Show the version
+ */
+export const ShowVersionResponse = VersionResponse
+
+export type ShowVersionResponse = zod.input<typeof ShowVersionResponse>;
+export type ShowVersionResponseOutput = zod.output<typeof ShowVersionResponse>;
 
 
 /**

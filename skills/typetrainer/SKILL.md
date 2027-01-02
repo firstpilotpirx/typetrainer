@@ -15,17 +15,25 @@ Nothing is sent anywhere, so keep it that way: the statistics stay in the conver
 ## Find the program
 
 1. `command -v typetrainer`: when it prints a path, use `typetrainer`.
-2. Else look for a clone of the typetrainer repository and use `app/app/target/release/typetrainer` in it. When that
+2. Else `~/.local/share/typetrainer/service/typetrainer`: it is there while the trainer runs all the time.
+3. Else look for a clone of the typetrainer repository and use `app/app/target/release/typetrainer` in it. When that
    file is missing, run `just build` in the clone first; its `README.md` names the tools this needs.
-3. Neither is there: tell the user and ask where the program is.
+4. None is there: tell the user and ask where the program is.
 
 ## Open the trainer
 
-1. Start `typetrainer serve` in the background; it runs until it is stopped. Keep its output.
-2. Within a second or two it prints a line with the link of the page:
+1. Run `typetrainer service status`. When it prints `✓ typetrainer <version> always runs: http://127.0.0.1:<port>`, the
+   trainer runs all the time: go to step 4 with that link and start nothing. When it ends with an error, show the user
+   its text.
+2. When it prints `● the trainer does not run by itself`, or the program does not know `service`, start
+   `typetrainer serve` in the background; it runs until it is stopped. Keep its output.
+3. Within a second or two it prints a line with the link of the page:
    - `✓ typetrainer <version> is running: http://127.0.0.1:<port>` for a new start;
    - `● already running: http://127.0.0.1:<port>` when a trainer runs already; that start ends at once with success.
-3. Open the printed link in the browser and tell it to the user. Never guess the port: the settings can change it.
+4. Open the printed link in the browser and tell it to the user. Never guess the port: the settings can change it.
+
+`typetrainer service on` and `service off` turn the permanent run on and off, on macOS only. Run them only when the user
+asks for it. After a change of the settings `service on` starts it with the new ones.
 
 A start that fails prints the reason and what to do on the error output and ends with code 1. Show the user that reason.
 To stop a trainer you started, end that background command. Never stop a trainer you did not start.

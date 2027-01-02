@@ -15,6 +15,9 @@ use tokio::signal::unix::{SignalKind, signal};
 use typing::{StatsRequest, TypingConfig};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
+/// The name of the permanent run in the system; the end-to-end tests give their runs others.
+const SERVICE_NAME: &str = "typetrainer";
+const SERVICE_NAME_VARIABLE: &str = "TYPETRAINER_SERVICE_NAME";
 
 /// The built page: its scripts, styles and fonts. A test build works without it.
 #[derive(Debug, RustEmbed)]
@@ -49,6 +52,23 @@ enum Command {
         #[arg(long, value_name = "FILE")]
         config: Option<PathBuf>,
     },
+    /// Let the trainer run all the time, without a terminal; macOS only.
+    Service {
+        #[command(subcommand)]
+        command: ServiceCommand,
+    },
+}
+
+#[derive(Debug, Clone, Copy, Subcommand)]
+enum ServiceCommand {
+    /// Run this version now, after every login and after a crash.
+    On,
+    /// End the permanent run; the journal and the settings stay.
+    Off,
+    /// Show the version, the link and the last failed update.
+    Status,
+    /// Replace the running version by this one, after the test under way.
+    Update,
 }
 
 fn page(file: &str) -> Option<Cow<'static, [u8]>> {
@@ -115,12 +135,40 @@ async fn print_statistics(typing: TypingConfig, request: &StatsRequest) -> Resul
         .map_err(|error| error.to_string())
 }
 
-/// Runs the command and gives its exit code.
-async fn run(launcher: &LauncherConfig, command: Command) -> io::Result<u8> {
-    match command {
-        Command::Serve { config } => serve(launcher, config).await,
-        Command::Stats { request, config } => {
-            Ok(stats(launcher, &request, config.as_deref()).await)
+async fn service(launcher: &LauncherConfig, command: ServiceCommand) -> io::Result<u8> {
+    let name = std::env::var(SERVICE_NAME_VARIABLE).unwrap_or_else(|_| SERVICE_NAME.to_owned());
+    let ports = launcher.permanent_run_ports(&name, std::env::current_exe()?);
+    let (mut out, mut err) = (stdout(), stderr());
+    let code = match command {
+        ServiceCommand::On => {
+            let command = launcher.turn_on_command(VERSION, &ports);
+            command.run(&mut out, &mut err).await
+        }
+        ServiceCommand::Off => {
+            let command = launcher.turn_off_command(VERSION, &ports);
+            command.run(&mut out, &mut err).await
+        }
+        ServiceCommand::Status => {
+            let command = launcher.show_permanent_run_command(VERSION, &ports);
+            command.run(&mut out, &mut err).await
+        }
+        ServiceCommand::Update => {
+            let command = launcher.update_permanent_run_command(VERSION, &ports);
+            command.run(&mut out, &mut err).await
+        }
+    };
+    Ok(code)
+}
+
+impl Command {
+    /// Runs the command and gives its exit code.
+    async fn run(self, launcher: &LauncherConfig) -> io::Result<u8> {
+        match self {
+            Self::Serve { config } => serve(launcher, config).await,
+            Self::Stats { request, config } => {
+                Ok(stats(launcher, &request, config.as_deref()).await)
+            }
+            Self::Service { command } => service(launcher, command).await,
         }
     }
 }
@@ -134,5 +182,5 @@ async fn main() -> io::Result<ExitCode> {
     let terminal = stdout().is_terminal() && stderr().is_terminal();
     let launcher =
         LauncherConfig::new(home).styled(cli.no_color, terminal, |name| std::env::var(name).ok());
-    run(&launcher, cli.command).await.map(ExitCode::from)
+    cli.command.run(&launcher).await.map(ExitCode::from)
 }

@@ -6,7 +6,7 @@ use super::path_to_text_mapper::short_path;
 use super::terminal_style_config::TerminalStyleConfig;
 use crate::core::domain::device_access_enum::DeviceAccessEnum;
 use crate::core::domain::page_link_value_object::PageLinkValueObject;
-use crate::core::domain::trainer_name::TRAINER_NAME;
+use crate::core::domain::trainer_name::{RUNNING, TRAINER_NAME};
 
 /// Prints the links of a start, or why it failed; every text ends its last line.
 #[derive(Debug)]
@@ -29,7 +29,7 @@ impl StartToTextMapper {
     ) -> String {
         let style = self.style;
         let own = style.path(&link.to_string());
-        let started = style.success(&format!("{TRAINER_NAME} {version} is running: {own}"));
+        let started = style.success(&format!("{TRAINER_NAME} {version} {RUNNING} {own}"));
         let devices = match devices {
             DeviceAccessEnum::Closed => String::new(),
             DeviceAccessEnum::Open(link) => {

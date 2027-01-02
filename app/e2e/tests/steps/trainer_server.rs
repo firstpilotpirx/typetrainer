@@ -1,5 +1,7 @@
 //! Steps of the `trainer-server` capability.
 
+mod permanent_run;
+
 use std::net::{SocketAddr, TcpListener};
 
 use cucumber::{given, then, when};

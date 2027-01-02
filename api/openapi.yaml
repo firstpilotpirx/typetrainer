@@ -7,7 +7,7 @@ info:
   license:
     name: MIT OR Apache-2.0
     identifier: MIT OR Apache-2.0
-  version: 0.11.0
+  version: 0.12.0
 servers:
 - url: /
   description: The running trainer
@@ -461,7 +461,7 @@ paths:
       tags:
       - trainer
       summary: Show the status
-      description: Tells that the trainer runs, and its version.
+      description: Tells that the trainer runs, its version, and whether someone is typing.
       operationId: showStatus
       responses:
         '200':
@@ -808,6 +808,26 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '500':
           description: There are no random numbers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/version:
+    get:
+      tags:
+      - trainer
+      summary: Show the version
+      description: Tells an open page which version runs. The answer keeps its form in every later version.
+      operationId: showVersion
+      responses:
+        '200':
+          description: The trainer runs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionResponse'
+        '403':
+          description: The call came from another site
           content:
             application/json:
               schema:
@@ -2094,10 +2114,14 @@ components:
       required:
       - name
       - version
+      - typing
       properties:
         name:
           type: string
           description: Always `typetrainer`.
+        typing:
+          type: boolean
+          description: Whether someone typed in the last 30 seconds.
         version:
           type: string
           description: The version of the program.
@@ -2252,6 +2276,16 @@ components:
           description: The step it is at.
         what:
           $ref: '#/components/schemas/PracticeKindResponse'
+      additionalProperties: false
+    VersionResponse:
+      type: object
+      description: The version that answers. Pages of every earlier version read it, so it never gets another field.
+      required:
+      - version
+      properties:
+        version:
+          type: string
+          description: The version of the program.
       additionalProperties: false
     WeakKindResponse:
       type: object

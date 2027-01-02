@@ -24,7 +24,8 @@ export interface TrainerCalls {
   /** `closing` when the page may be gone before the answer. */
   readonly recordKeys: (test: string, keys: RecordKeysRequest, closing: boolean) => Promise<CallOutcome<undefined>>;
   readonly finishTest: (test: string, ending: FinishTestRequest) => Promise<CallOutcome<ResultsResponse>>;
-  readonly checkTrainer: () => Promise<CallOutcome<undefined>>;
+  /** The version of the trainer. */
+  readonly checkTrainer: () => Promise<CallOutcome<string>>;
   /** The choices made on the page, also before the last start. */
   readonly loadPageSettings: () => Promise<CallOutcome<PageSettingsResponse>>;
   readonly keepPageSettings: (settings: ChangePageSettingsRequest) => Promise<CallOutcome<undefined>>;
