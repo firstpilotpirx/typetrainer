@@ -48,9 +48,10 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
    how many were learned in it and how many are new, their number over time, and each one with its share of right ones
    then and now.
 6. **On the keyboard:** the page of statistics and the report show the letters on a picture of the user's keyboard, the
-   weaker the redder, by accuracy or speed. The user chooses a standard keyboard or a Dactyl 3×5, 3×6 or 4×6, and QWERTY,
-   Colemak, Colemak-DH or Dvorak; both choices are kept. A click on a letter shows its progress or, after a test, starts
-   its lesson.
+   weaker the redder, by accuracy or speed. The user chooses a standard keyboard, a Dactyl 3×5, 3×6 or 4×6,
+   another split one (Totem, Corne 3×5 or 3×6, Ferris Sweep, Lily58, Sofle, Kyria, ErgoDox, Moonlander) or the Planck,
+   and QWERTY, Colemak, Colemak-DH or Dvorak; both choices are kept. A click on a letter shows its progress or, after a
+   test, starts its lesson.
 7. **For an agent:** a command prints the same statistics as JSON, the progress of the weak spots and the tests too, and
    a skill tells an agent how to open the trainer and how to answer a question about progress.
 
@@ -77,7 +78,9 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 
 ## Screen
 
-1. Only the text and its letters; no keyboard on the screen while typing.
+1. Only the text and its letters, until the user turns the keyboard on: then the chosen keyboard stands below the text,
+   without numbers, and marks the next key and the pressed ones, right or wrong. It is off at first; lessons and Repeat
+   share one kept choice, tests have their own.
 2. While a wrong letter stands in the text, the typed letter is shown small below the expected one, in tests and in
    practice; a typed space is shown as ␣, Enter as ↵. The expected letter stays readable and the text does not move.
 3. What is typed is judged by the final letters the page receives, whatever the keyboard layout; the chosen layout
@@ -105,7 +108,7 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 
 ## Out of scope for version 1
 
-Languages other than English, code, a keyboard on the typing screen, games, rankings.
+Languages other than English, code, games, rankings.
 
 ## Version 1 is done when
 

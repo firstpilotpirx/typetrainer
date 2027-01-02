@@ -167,9 +167,25 @@ Statistics and the report after a test show your letters on a picture of your ke
 letter. By accuracy a key is plain from 98 % of right ones on and fully red from 86 % down; Speed measures each letter
 against the average of the shown ones, fully red from half of it down. A letter with too few samples has no number.
 
-Choose a standard keyboard or a Dactyl 3×5, 3×6 or 4×6, and QWERTY, Colemak, Colemak-DH or Dvorak. Both stay
-for the next start. They change no number, since the trainer knows the letters you type, not the keys; the layout also
-arranges the course of letters.
+Choose your keyboard and QWERTY, Colemak, Colemak-DH or Dvorak:
+
+| Group | Keyboards |
+| --- | --- |
+| Standard | the usual one, with its row of digits |
+| Dactyl | 3×5, 3×6, 4×6 |
+| Split | Totem, Corne 3×5 and 3×6, Ferris Sweep, Lily58, Sofle, Kyria, ErgoDox, Moonlander |
+| Ortholinear | Planck |
+
+Both stay for the next start. They change no number, since the trainer knows the letters you type, not the keys; the
+layout also arranges the course of letters. On a split keyboard space, Enter, Shift and the signs beside the letters
+stand at their usual places; yours may be programmed another way.
+
+The switch Keyboard under the text shows the same picture, without numbers, while you type. It is off at first and works
+at any time. Lessons and Repeat share one choice, tests have their own, and both stay for the next start. The next key is
+blue, with Shift where it is needed; a key you hold is green, a wrong one red. The mark follows the letter that arrives:
+when your computer types another layout than the chosen one, another key than the one you pressed is marked. A sign
+without a key on the chosen keyboard is named below the picture. Before the first letter you can choose the keyboard and
+the layout there too; a lesson or Repeat with letters then begins anew in that layout.
 
 A click on a letter shows its progress in Statistics and starts its lesson after a test. After a test the picture
 covers the same tests as the weak spots; for This test it shows every letter typed in it.
@@ -210,7 +226,8 @@ words_file: ~/words.txt                     # your own list, one word per line; 
 With `network: true` anyone in the same network can open the page and type tests into your journal.
 
 What you choose on the page for later starts is kept in `page-settings.yaml` in the journal's folder. The trainer writes
-that file itself and never changes your `config.yaml`; without it the page begins with its normal choices.
+that file itself and never changes your `config.yaml`; without it the page begins with its normal choices. A version
+before 0.15 does not read the choices a newer one wrote and begins with its normal ones.
 
 ### Journal
 

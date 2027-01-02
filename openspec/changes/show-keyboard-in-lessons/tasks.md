@@ -46,8 +46,8 @@ Needs: 1, 2, 3
 Files: README.md, docs/product/requirements.md, app/app/Cargo.toml, app/app/Cargo.lock, api/openapi.yaml
 Needs: 1, 2, 3, 4
 
-- [ ] 5.1 README (§ Keyboard, tests and lessons) and `docs/product/requirements.md`: item 1 of § Screen, item 6 of § Reports and statistics, § Out of scope for version 1
-- [ ] 5.2 Run `kit version-bump show-keyboard-in-lessons` (0.15.0)
-- [ ] 5.3 Commit the group
+- [x] 5.1 README (§ Keyboard, tests and lessons) and `docs/product/requirements.md`: item 1 of § Screen, item 6 of § Reports and statistics, § Out of scope for version 1
+- [x] 5.2 Run `kit version-bump show-keyboard-in-lessons` (0.15.0)
+- [x] 5.3 Commit the group
 
 Manual checks by the user: none.
