@@ -46,9 +46,9 @@ Needs: 1
 Files: `scripts/release.sh`, `justfile`, `.claude/kit.yaml`, `CLAUDE.md`, `app/app/Cargo.toml`, `app/app/Cargo.lock`, `app/e2e/Cargo.lock`, `api/openapi.yaml`, `README.md`, `skills/typetrainer/SKILL.md`, `docs/product/requirements.md`
 Needs: 2, 3, 4
 
-- [ ] 5.1 `scripts/release.sh`, its recipe `just release`, `release.command` in `.claude/kit.yaml`, § Release of `CLAUDE.md` and its sentence on who starts the trainer
-- [ ] 5.2 Set the version 0.12.0 and generate the API description again
-- [ ] 5.3 Describe the permanent run in `README.md` (turn on and off, state, files, after changed settings), in the skill (the link is always there; where the program is) and in `docs/product/requirements.md`
-- [ ] 5.4 Commit the group
+- [x] 5.1 `scripts/release.sh`, its recipe `just release`, `release.command` in `.claude/kit.yaml`, § Release of `CLAUDE.md` and its sentence on who starts the trainer
+- [x] 5.2 Set the version 0.12.0 and generate the API description again
+- [x] 5.3 Describe the permanent run in `README.md` (turn on and off, state, files, after changed settings), in the skill (the link is always there; where the program is) and in `docs/product/requirements.md`
+- [x] 5.4 Commit the group
 
 Manual checks by the user: none. After the release the agent turns the permanent run on, on this computer, as the user agreed, and looks at the page.

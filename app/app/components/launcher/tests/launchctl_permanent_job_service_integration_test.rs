@@ -72,7 +72,7 @@ async fn asks_for_a_start_after_a_login_and_after_a_crash() {
     let text = std::fs::read_to_string(home.folder.path().join(job_file)).unwrap();
 
     for key in ["RunAtLoad", "KeepAlive"] {
-        let on = format!("<key>{key}</key>\n  <true/>");
+        let on = format!("<key>{key}</key>\n    <true/>");
         assert!(text.contains(&on), "{text}");
     }
 }

@@ -84,6 +84,10 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 ## Platform
 
 - Works in the browser, offline, with no account; macOS first.
+- On macOS the released version can run all the time at one link: it starts after a login and after a crash, and moves to
+  each new release by itself. A test under way is not broken off, and a version that does not start is taken back. Three
+  commands turn it on, turn it off and show its state.
+- An open page loads a new version by itself and stays at the same place with the same choices.
 
 ## Decisions
 
@@ -95,6 +99,7 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 | Storage | journal in JSONL, settings in YAML, outside the repository; choices made on the page in a YAML file of the program beside the journal | easy to append, to read and to back up | SQLite: needs a schema and migrations |
 | Statistics | computed from the journal by the Rust program, never stored | one set of counting rules for the page and for agents | an agent reading the raw journal: its numbers may differ from the report |
 | Agent access | the agent starts the server and reads statistics as JSON through a command of the same program | works with any agent that can run a command | a separate statistics tool |
+| Permanent run | the service manager of macOS starts a copy of the released program; the release on this computer replaces it | the link always opens, and work in a checkout never touches the running trainer | the user or an agent starts each version; a regular check for new versions over the network |
 
 ## Out of scope for version 1
 

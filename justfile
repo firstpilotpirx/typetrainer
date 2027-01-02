@@ -48,6 +48,10 @@ page: _page-packages
 build: page
     cargo build --release --manifest-path {{ app }}/Cargo.toml --workspace
 
+# Release the version of this commit of main and move the permanent run to it; `kit release` runs it.
+release:
+    scripts/release.sh
+
 # Run every unit, integration, slice and component test of the program.
 test: _require-cargo-nextest
     cd {{ app }} && cargo nextest run --workspace --no-tests=pass

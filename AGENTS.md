@@ -23,7 +23,8 @@ when their trigger fires.
 
 A local touch-typing trainer for one person on their own computer. It gives normal tests on real English words,
 finds weak letters, letter combinations and words, and builds practice from them. One Rust program serves the page
-and records every key press; an agent starts it on request and reads the statistics through a command.
+and records every key press. On macOS the released version can run all the time (`typetrainer service on`); else the
+user or an agent starts it on request. An agent reads the statistics through a command.
 Requirements and settled decisions: `docs/product/requirements.md`.
 
 Layout:
@@ -118,5 +119,9 @@ The version is `version` in `[workspace.package]` of `app/app/Cargo.toml` (SemVe
 - Every change with behavior change states its bump and target version in the proposal and bumps the version in its
   last task group; `kit version-check <name>` checks both.
 - A change without behavior change states "no release" and leaves the version alone.
-- After `kit land`, when `kit release-needed` names a version, run `kit release` (or the project's own release
-  command named here).
+- After `kit land`, when `kit release-needed` names a version, run `kit release`. It runs `just release`
+  (`scripts/release.sh`) in a clean checkout of the released commit: build, tag, GitHub release, then the permanent run
+  on this computer moves to the new version.
+- A failed update of the permanent run does not fail the release: the previous version goes on running, and
+  `typetrainer service status` tells why.
+- Never replace the program of the permanent run in another way, and never turn it on or off unless the user asks.
