@@ -36,9 +36,8 @@ unless it is a lesson of `lessons`, which names its capital letters itself.
 
 For practice of mistakes the journal SHALL name every picked mistake at its start, also one without a line yet, and
 the mistake and the step of every line, also of those added while the user types, before a key of that line is
-recorded. Such practice SHALL count as practice everywhere, never as a normal test, and its words SHALL be counted
-like those of any practice. For a lesson the journal SHALL also name that it is one, whether capital letters were on,
-and for a mix its part.
+recorded. Such practice SHALL count as practice everywhere, never as a normal test, its words counted like those of
+any practice. A lesson SHALL also be named as one, with its capital letters and the part of a mix.
 
 #### Scenario: Recorded lines
 

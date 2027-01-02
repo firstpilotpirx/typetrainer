@@ -17,7 +17,7 @@ either. The choice SHALL show each picked mistake with its share of right ones.
 #### Scenario: All kinds
 
 - **GIVEN** the user has three weak letters, three weak combinations and three weak words
-- **WHEN** the user opens My mistakes
+- **WHEN** the user opens Repeat
 - **THEN** the 2 worst of each are shown with their shares, the worse one first
 
 #### Scenario: One kind
@@ -29,7 +29,7 @@ either. The choice SHALL show each picked mistake with its share of right ones.
 #### Scenario: Overlapping combinations
 
 - **GIVEN** the worst combinations are "robab", "roba" and "ght"
-- **WHEN** the user opens My mistakes
+- **WHEN** the user opens Repeat
 - **THEN** "robab" and "ght" are shown
 
 ### Requirement: Nothing to train
@@ -40,8 +40,8 @@ NOT start.
 #### Scenario: No samples yet
 
 - **GIVEN** the user has typed nothing yet
-- **WHEN** the user opens My mistakes
-- **THEN** the trainer says that there are too few samples and advises full practice or a test first
+- **WHEN** the user opens Repeat
+- **THEN** the trainer says that there are too few samples and advises a lesson or a test first
 - **AND** practice cannot be started
 
 #### Scenario: No mistakes now
@@ -159,7 +159,7 @@ SHALL NOT take a mistake back from a step it opened meanwhile.
 
 The lines SHALL go round the mistakes that have not passed all steps, the kinds in turn. A mistake whose line of the
 last step was typed well has passed and SHALL leave the round. When every mistake has passed, lines of the last step
-SHALL follow for all of them until the time is over.
+SHALL follow for all of them until the time is over; a lesson ends then (`lessons`).
 
 #### Scenario: Turns
 
@@ -244,6 +244,6 @@ The user SHALL be able to start again with mistakes picked anew.
 
 #### Scenario: Practise again
 
-- **GIVEN** the results of My mistakes are shown and "b" is no longer among the worst
+- **GIVEN** the results of Repeat are shown and "b" is no longer among the worst
 - **WHEN** the user practises again
 - **THEN** the mistakes are picked anew and "b" is not among them

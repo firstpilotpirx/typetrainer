@@ -52,9 +52,10 @@ seconds from 10 to 300 that the user enters; 1 minute by default. The clock SHAL
 
 ### Requirement: Typing screen
 
-The typing screen SHALL show the time left and the text, and SHALL tell apart right, wrong, corrected, current and
-coming letters. It SHALL show the time left in seconds below one minute, and in minutes and seconds from one minute
-up. It SHALL show no keyboard. It SHALL judge the letter it receives, whatever the keyboard layout.
+The typing screen SHALL show the time left, or in a lesson the time passed, and the text, and SHALL tell apart right,
+wrong, corrected, current and coming letters. It SHALL show that time in seconds below one minute, and in minutes and
+seconds from one minute up. It SHALL show no keyboard. It SHALL judge the letter it receives, whatever the keyboard
+layout.
 
 #### Scenario: Right and wrong letters
 
