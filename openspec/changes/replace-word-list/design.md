@@ -23,6 +23,8 @@ new letter is first typed with. `just check` refuses floating-point numbers in t
 | Form of the file | `word<TAB>frequency`, in alphabetical order; the frequency is a whole number, uses per billion words, at least 1 | no floating-point numbers; a diff shows one word per line | a second file with frequencies: the two could differ |
 | Frequency in the core | the word list holds a frequency for each word; a word without one counts 1; a repeated word, also one that differs only in capitals, counts once, with the highest of its frequencies | the user's own list gives exactly the order it gives today | a separate port for frequencies |
 | A combination twice in one word | counts once for the word | the order of the user's own list stays as it is | every place |
+| Number offered | 48 of each length; the longer pieces of a step stay at most 12 | see the proposal; a step is one line and needs no more | 12 for both; every combination of the list |
+| Mix of a length | takes all 48, one line each, as every mix does | one rule for all mixes; the mix of all symbols has 32 already | a mix of a random part |
 | Who ranks | the one service, now given the frequencies; all three callers use it | the steps of "th" bring "the" and "tha" first, as in text | ranking only the courses by frequency |
 | User's own file with a tab | as today: an entry with a space or tab inside is no word | a plain file of words stays the one form | reading frequencies from it |
 
@@ -48,9 +50,12 @@ The choice stays random with equal chances. About one word in ten is a term.
 | Missing or empty list | component, integration of the file adapter |
 | Groups of combinations | slice |
 | Combinations of the user's own list | slice |
+| Course of combinations | unit |
+| Course of letters | unit (unchanged) |
+| Passed lessons of a course | unit (unchanged) |
 
 Unit tests: the ranking by frequency and its ties, the frequencies of the word list, the courses from the built-in list
-(52 lessons of combinations), every offered combination has words for all its steps, the form and size of the built-in
+(196 lessons of combinations), every offered combination has words for all its steps, the form and size of the built-in
 file, and that it holds no blocked word.
 
 ## Risks / Trade-offs
@@ -59,5 +64,6 @@ file, and that it holds no blocked word.
 - [Lessons passed for combinations that are no longer offered vanish from the courses] → they stay in the journal and come
   back if the combination does.
 - [Pieces such as "peopl" are offered for 5 letters] → they are what frequent words hold, as before with other pieces.
+- [A mix of 48 takes about ten minutes] → it can be stopped; the single lessons are short.
 - [Three times as many words to search at start] → the start is measured in the component tests' time; no cache is added.
 - [Share-alike licence of one data file] → named beside the file and in the README; the code does not derive from it.

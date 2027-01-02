@@ -19,6 +19,7 @@ use crate::core::domain::random_order_domain_service::RandomOrderDomainService;
 use crate::core::domain::test_length_value_object::TestLengthValueObject;
 use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
 use crate::core::domain::weakspot::weak_spot_totals_value_object::WeakSpotTotalsValueObject;
+use crate::core::domain::word_frequencies_value_object::WordFrequenciesValueObject;
 
 /// The lines the user sees at once.
 const FIRST_LINES: usize = 3;
@@ -92,7 +93,7 @@ impl<'a> LadderTextDomainService<'a> {
         let mut made_for = step;
         let mut words = Vec::new();
         while words.is_empty() && made_for > LadderStepEnum::Keys {
-            words = later_items(&list, spot, made_for, order).into_line();
+            words = self.later_items(&list, spot, made_for, order).into_line();
             made_for = made_for.back();
         }
         if words.is_empty() {
@@ -121,6 +122,25 @@ impl<'a> LadderTextDomainService<'a> {
             .find(|list| list.iter().any(|word| trains(word, spot)))
             .unwrap_or_else(|| roomy(self.catalogue.words()))
     }
+
+    /// The items of a step after the first one; none when the list has nothing for it.
+    fn later_items(
+        &self,
+        list: &[String],
+        spot: &SpotKeyValueObject,
+        step: LadderStepEnum,
+        order: &mut RandomOrderDomainService,
+    ) -> LadderItemsValueObject {
+        let name = spot.name.as_str();
+        match spot.kind {
+            PracticeKindEnum::Letters | PracticeKindEnum::Combinations => {
+                of_letters(list, self.catalogue.frequencies(), name, step, order)
+            }
+            PracticeKindEnum::Words => of_a_word(list, name, step, order),
+            PracticeKindEnum::Numbers => of_a_digit(name, step, order),
+            PracticeKindEnum::Symbols => of_a_symbol(list, name, step, order),
+        }
+    }
 }
 
 /// Whether the word holds what is trained; a digit and a symbol need no word of their own.
@@ -132,26 +152,9 @@ fn trains(word: &str, spot: &SpotKeyValueObject) -> bool {
     }
 }
 
-/// The items of a step after the first one; none when the list has nothing for it.
-fn later_items(
-    list: &[String],
-    spot: &SpotKeyValueObject,
-    step: LadderStepEnum,
-    order: &mut RandomOrderDomainService,
-) -> LadderItemsValueObject {
-    let name = spot.name.as_str();
-    match spot.kind {
-        PracticeKindEnum::Letters | PracticeKindEnum::Combinations => {
-            of_letters(list, name, step, order)
-        }
-        PracticeKindEnum::Words => of_a_word(list, name, step, order),
-        PracticeKindEnum::Numbers => of_a_digit(name, step, order),
-        PracticeKindEnum::Symbols => of_a_symbol(list, name, step, order),
-    }
-}
-
 fn of_letters(
     list: &[String],
+    frequencies: &WordFrequenciesValueObject,
     name: &str,
     step: LadderStepEnum,
     order: &mut RandomOrderDomainService,
@@ -161,7 +164,8 @@ fn of_letters(
     match step {
         LadderStepEnum::Keys | LadderStepEnum::Combinations => {
             let longer = name.chars().count() + 1;
-            let found = FrequentCombinationsDomainService::holding(&holding, longer, name);
+            let found =
+                FrequentCombinationsDomainService::holding(&holding, frequencies, longer, name);
             LadderItemsValueObject::each(rounds(&found, ITEMS, order))
         }
         LadderStepEnum::Words => LadderItemsValueObject::each(rounds(&holding, ITEMS, order)),

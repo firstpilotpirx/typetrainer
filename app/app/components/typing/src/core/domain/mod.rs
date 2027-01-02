@@ -36,4 +36,5 @@ pub(crate) mod unfinished_test_entity;
 pub(crate) mod weakprogress;
 pub(crate) mod weakspot;
 pub(crate) mod word_choice_policy;
+pub(crate) mod word_frequencies_value_object;
 pub(crate) mod word_list_value_object;

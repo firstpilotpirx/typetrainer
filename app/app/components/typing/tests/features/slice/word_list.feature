@@ -8,6 +8,11 @@ Feature: Word list
       When the user starts a test
       Then every word of the test is in the built-in list
 
+    Scenario: Words of today and terms
+      Given the settings name no word list
+      When the user starts a lesson of the words "internet", "compiler" and "torque"
+      Then the lesson trains these three words
+
   Rule: Varied words
 
     Scenario: Recent words are avoided

@@ -27,6 +27,7 @@ impl FromStr for NamedChoice {
         let (what, group_id, chosen): (_, _, &[&str]) = match group.unwrap_or(name) {
             "words" => ("words", "all", &[]),
             "long words" => ("words", "long", &[]),
+            "combinations of 2 letters" => ("combinations", "2", &[]),
             "combinations of 3 letters" => ("combinations", "3", &[]),
             "combinations of 4 letters" => ("combinations", "4", &[]),
             "numbers" => ("numbers", "all", &[]),

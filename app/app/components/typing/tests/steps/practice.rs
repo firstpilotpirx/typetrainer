@@ -84,11 +84,6 @@ fn capitals_on(world: &mut TypingWorld) {
     world.practice.capitals = true;
 }
 
-#[given("the user opens practice")]
-async fn opens(world: &mut TypingWorld) {
-    open(world).await;
-}
-
 #[given(regex = "^the user chose (.+)$")]
 fn chose(world: &mut TypingWorld, named: NamedChoice) {
     world.practice.choose(named);
@@ -159,6 +154,16 @@ fn most_frequent(world: &mut TypingWorld) {
     assert_eq!(counts.len(), 12);
     assert!(counts.is_sorted_by(|one, next| one >= next), "{counts:?}");
     assert!(holders.values().all(|others| *others <= counts[11]));
+}
+
+#[then(
+    expr = "12 combinations of 2 letters are shown and the first three are {string}, {string} and {string}"
+)]
+fn first_three(world: &mut TypingWorld, first: String, second: String, third: String) {
+    let shown = world.practice.items();
+    assert_eq!(shown.len(), 12);
+    assert!(shown.iter().all(|item| item.len() == 2), "{shown:?}");
+    assert_eq!(shown[..3], [first, second, third]);
 }
 
 #[then("the text holds only numbers of the digits 1 to 5")]

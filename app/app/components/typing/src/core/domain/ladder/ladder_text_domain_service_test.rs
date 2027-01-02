@@ -3,9 +3,10 @@ use super::{
     WeakSpotTotalsValueObject,
 };
 use crate::core::domain::ladder::lesson_mark_value_object::LessonMarkValueObject;
+use crate::core::domain::practice::practice_group_value_object::PracticeGroupValueObject;
 use crate::core::domain::practice::practice_kind_enum::PracticeKindEnum;
 use crate::core::domain::word_list_value_object::WordListValueObject;
-use crate::lib_test::{catalogue, presses, spot, start_of_text};
+use crate::lib_test::{built_in, catalogue, catalogue_by_frequency, presses, spot, start_of_text};
 
 const STEPS: [LadderStepEnum; 4] = [
     LadderStepEnum::Keys,
@@ -135,6 +136,62 @@ fn steps_of_a_combination() {
         assert!(combinations.iter().all(|part| part.len() == 3));
         assert!(all_hold(&words, "ob") && are_words(&words));
         assert!(every(&mixed, 2, |word| word.contains("ob")) && are_words(&mixed));
+    }
+}
+
+#[test]
+fn the_longer_pieces_of_a_combination_are_the_frequent_ones_in_text() {
+    let rare: Vec<String> = ('a'..='m').map(|letter| format!("ob{letter}")).collect();
+    let mut words: Vec<(&str, u64)> = rare.iter().map(|word| (word.as_str(), 1)).collect();
+    words.push(("zob", 90));
+    let catalogue = catalogue_by_frequency(&words);
+    let totals = mixing_up(&["zob"]);
+    let text = LadderTextDomainService::new(&catalogue, &totals, None);
+    let ob = spot(PracticeKindEnum::Combinations, "ob");
+
+    let lines = (0..SEEDS).flat_map(|seed| {
+        let mut order = RandomOrderDomainService::new(seed);
+        text.write(&ob, LadderStepEnum::Combinations, &mut order)
+            .words
+    });
+    let pieces: Vec<String> = lines.collect();
+
+    assert!(pieces.iter().any(|piece| piece == "zob"), "{pieces:?}");
+    assert!(!pieces.iter().any(|piece| piece == "obm"), "{pieces:?}");
+}
+
+#[test]
+fn every_offered_combination_of_the_built_in_list_has_words_for_every_step() {
+    let catalogue = built_in();
+    let totals = mixing_up(&["zob"]);
+    let text = LadderTextDomainService::new(&catalogue, &totals, None);
+    let mut order = RandomOrderDomainService::new(1);
+    let groups = catalogue.groups().iter();
+    let offered = groups
+        .filter(|group| group.kind() == PracticeKindEnum::Combinations)
+        .flat_map(PracticeGroupValueObject::items);
+
+    for name in offered {
+        let spot = spot(PracticeKindEnum::Combinations, name);
+        let [keys, longer, words, mixed] =
+            STEPS.map(|step| text.write(&spot, step, &mut order).words);
+
+        let has_longer = catalogue
+            .words()
+            .iter()
+            .any(|word| word.len() > name.len() && word.contains(name.as_str()));
+        if has_longer {
+            assert!(all_hold(&longer, name), "{name}: {longer:?}");
+            assert!(longer.iter().all(|part| part.len() == name.len() + 1));
+        }
+        assert!(all_hold(&words, name), "{name}: {words:?}");
+        assert!(words.iter().all(|word| catalogue.words().contains(word)));
+        assert!(every(&mixed, 2, |word| word.contains(name.as_str())));
+        assert!(
+            [&keys, &longer, &words, &mixed]
+                .into_iter()
+                .all(|line| fits(line))
+        );
     }
 }
 

@@ -21,7 +21,7 @@ impl VocabularyValueObject {
             .iter()
             .map(|word| word.to_lowercase())
             .collect();
-        let combinations = words
+        let combinations: HashSet<&str> = words
             .iter()
             .flat_map(|word| {
                 COMBINATION_SIZES
@@ -29,6 +29,7 @@ impl VocabularyValueObject {
                     .flat_map(|size| FrequentCombinationsDomainService::in_word(word, size))
             })
             .collect();
+        let combinations = combinations.into_iter().map(str::to_owned).collect();
         Self {
             words,
             combinations,

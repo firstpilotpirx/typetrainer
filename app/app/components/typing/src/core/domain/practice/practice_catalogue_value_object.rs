@@ -10,6 +10,7 @@ use super::practice_error::PracticeError;
 use super::practice_group_value_object::PracticeGroupValueObject;
 use super::practice_kind_enum::PracticeKindEnum;
 use super::practice_word_rule_enum::PracticeWordRuleEnum;
+use crate::core::domain::word_frequencies_value_object::WordFrequenciesValueObject;
 use crate::core::domain::word_list_value_object::WordListValueObject;
 
 /// The name of a group, its items one by one, and the rule for its words.
@@ -52,10 +53,11 @@ const SYMBOLS: [GroupRow; 4] = [
     ("signs", "@#$%&*_+=/\\|~^`", PracticeWordRuleEnum::Every),
 ];
 
-/// The groups of every kind and the words of the list in small letters.
+/// The groups of every kind and the words of the list in small letters with their frequencies.
 #[derive(Debug)]
 pub(crate) struct PracticeCatalogueValueObject {
     words: Vec<String>,
+    frequencies: WordFrequenciesValueObject,
     groups: Vec<PracticeGroupValueObject>,
 }
 
@@ -67,12 +69,13 @@ impl PracticeCatalogueValueObject {
             .map(|word| word.to_lowercase())
             .collect();
         let words: Vec<String> = small.into_iter().collect();
+        let frequencies = list.frequencies().clone();
         let mut groups = groups_of(PracticeKindEnum::Letters, &LETTERS, &words);
         groups.extend(COMBINATION_SIZES.map(|letters| {
             PracticeGroupValueObject::new(
                 PracticeKindEnum::Combinations,
                 &letters.to_string(),
-                FrequentCombinationsDomainService::find(&words, letters),
+                FrequentCombinationsDomainService::find(&words, &frequencies, letters),
                 PracticeWordRuleEnum::Holding,
                 &words,
             )
@@ -80,12 +83,20 @@ impl PracticeCatalogueValueObject {
         groups.extend(groups_of(PracticeKindEnum::Words, &WORDS, &words));
         groups.extend(groups_of(PracticeKindEnum::Numbers, &NUMBERS, &words));
         groups.extend(groups_of(PracticeKindEnum::Symbols, &SYMBOLS, &words));
-        Self { words, groups }
+        Self {
+            words,
+            frequencies,
+            groups,
+        }
     }
 
     /// The words of the list in small letters.
     pub(crate) fn words(&self) -> &[String] {
         &self.words
+    }
+
+    pub(crate) fn frequencies(&self) -> &WordFrequenciesValueObject {
+        &self.frequencies
     }
 
     pub(crate) fn groups(&self) -> &[PracticeGroupValueObject] {

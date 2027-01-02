@@ -19,7 +19,12 @@ Feature: Practice
   Rule: Groups of combinations
 
     Scenario: Groups of combinations
-      Given the user opens practice
+      Given the settings name no word list
+      When the user chooses combinations of 2 letters
+      Then 12 combinations of 2 letters are shown and the first three are "th", "he" and "in"
+
+    Scenario: Combinations of the user's own list
+      Given the user's own word list
       When the user chooses combinations of 4 letters
       Then the 12 combinations of 4 letters held by the most words are shown, the most frequent first
 

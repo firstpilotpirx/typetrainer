@@ -1,7 +1,13 @@
 use super::{LessonCatalogueDomainService, LessonCourseValueObject, PracticeKindEnum};
-use crate::lib_test::{KINDS, catalogue};
+use crate::lib_test::{self, KINDS, catalogue};
 
-const WORD_LIST: &str = include_str!("../../../../words/words.txt");
+/// The offered combinations in the order of the course.
+const OFFERED: [&str; 4] = [
+    "th he in an er re on at nd ou to en",
+    "the and ing for ion you hat ent tha her thi tio",
+    "tion that with ther this atio have thin here ment from ould",
+    "ation thing other about there tions their ction which would eople peopl",
+];
 
 fn courses(words: &[&str]) -> Vec<LessonCourseValueObject> {
     LessonCatalogueDomainService::courses(&catalogue(words))
@@ -29,7 +35,7 @@ fn shown(course: &LessonCourseValueObject) -> Vec<String> {
 }
 
 fn built_in() -> Vec<LessonCourseValueObject> {
-    courses(&WORD_LIST.lines().collect::<Vec<_>>())
+    LessonCatalogueDomainService::courses(&lib_test::built_in())
 }
 
 #[test]
@@ -59,15 +65,11 @@ fn course_of_letters() {
 fn course_of_combinations() {
     let course = &built_in()[1];
 
-    let parts = course.parts.iter().map(|part| {
-        let single = part.lessons.iter().filter(|one| !one.mix).count();
-        (part.id.as_str(), single, part.lessons.len())
-    });
-    let parts: Vec<_> = parts.collect();
-    assert_eq!(
-        parts,
-        [("2", 12, 13), ("3", 12, 13), ("4", 12, 13), ("5", 12, 13)]
-    );
+    let parts = ["2", "3", "4", "5"].into_iter().zip(OFFERED);
+    let parts: Vec<String> = parts
+        .map(|(size, names)| format!("{size}: {names} [{size}]"))
+        .collect();
+    assert_eq!(shown(course), parts);
 }
 
 #[test]

@@ -3,53 +3,68 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::core::domain::word_frequencies_value_object::WordFrequenciesValueObject;
+
 /// How many combinations of one size are offered.
 const OFFERED: usize = 12;
 /// How many letters a combination can have.
 pub(crate) const COMBINATION_SIZES: [usize; 4] = [2, 3, 4, 5];
 
-/// Finds the combinations most words hold.
+/// Finds the combinations that stand in text most often.
 #[derive(Debug)]
 pub(crate) struct FrequentCombinationsDomainService;
 
 impl FrequentCombinationsDomainService {
-    /// The most frequent combinations of so many letters, by the number of words that hold them.
-    /// Equally frequent ones stand by the alphabet.
-    pub(crate) fn find(list: &[String], letters: usize) -> Vec<String> {
-        Self::holding(list, letters, "")
+    /// The most frequent combinations of so many letters, by the frequencies of all words that hold
+    /// them together. Equally frequent ones stand by the alphabet.
+    pub(crate) fn find(
+        list: &[String],
+        frequencies: &WordFrequenciesValueObject,
+        letters: usize,
+    ) -> Vec<String> {
+        Self::holding(list, frequencies, letters, "")
     }
 
     /// The same of those that hold the part.
-    pub(crate) fn holding(list: &[String], letters: usize, part: &str) -> Vec<String> {
-        let mut holders: BTreeMap<String, usize> = BTreeMap::new();
+    pub(crate) fn holding(
+        list: &[String],
+        frequencies: &WordFrequenciesValueObject,
+        letters: usize,
+        part: &str,
+    ) -> Vec<String> {
+        let mut totals: BTreeMap<&str, u64> = BTreeMap::new();
         for word in list.iter().filter(|word| word.contains(part)) {
-            let mut held = Self::in_word(word, letters);
-            held.retain(|combination| combination.contains(part));
+            let frequency = frequencies.of(word);
+            let held: BTreeSet<&str> = Self::in_word(word, letters)
+                .filter(|combination| combination.contains(part))
+                .collect();
             for combination in held {
-                *holders.entry(combination).or_default() += 1;
+                *totals.entry(combination).or_default() += frequency;
             }
         }
-        let mut ranked: Vec<(String, usize)> = holders.into_iter().collect();
-        ranked.sort_by_key(|&(_, words)| Reverse(words));
+        let mut ranked: Vec<(&str, u64)> = totals.into_iter().collect();
+        ranked.sort_by_key(|&(_, total)| Reverse(total));
         ranked
             .into_iter()
             .take(OFFERED)
-            .map(|(combination, _)| combination)
+            .map(|(combination, _)| combination.to_owned())
             .collect()
     }
 
-    /// The different combinations of one word.
-    pub(crate) fn in_word(word: &str, letters: usize) -> BTreeSet<String> {
-        let held: Vec<char> = word.chars().collect();
-        held.windows(letters)
-            .filter(|part| is_of_letters(part))
-            .map(|part| part.iter().collect())
-            .collect()
+    /// The combinations of one word; one that stands in it twice comes twice.
+    pub(crate) fn in_word(word: &str, letters: usize) -> impl Iterator<Item = &str> {
+        word.split(|sign: char| !sign.is_alphabetic())
+            .flat_map(move |run| pieces(run, letters))
     }
 }
 
-fn is_of_letters(part: &[char]) -> bool {
-    part.iter().all(|letter| letter.is_alphabetic())
+/// Every row of so many letters.
+fn pieces(run: &str, letters: usize) -> Vec<&str> {
+    let places = run.char_indices().map(|(at, _)| at);
+    let cuts: Vec<usize> = places.chain([run.len()]).collect();
+    cuts.windows(letters + 1)
+        .map(|cut| &run[cut[0]..cut[letters]])
+        .collect()
 }
 
 #[cfg(test)]
