@@ -3,11 +3,17 @@
 #![forbid(unsafe_code)]
 
 #[cfg(test)]
+#[path = "support/fake_computer.rs"]
+mod fake_computer;
+#[cfg(test)]
 mod steps;
+
+use std::sync::Arc;
 
 use axum::Router;
 use axum::http::StatusCode;
 use cucumber::World as _;
+use fake_computer::FakeComputer;
 use tempfile::TempDir;
 
 /// The state one scenario builds up.
@@ -19,6 +25,7 @@ struct LauncherWorld {
     fault_line: usize,
     exit_code: Option<u8>,
     printed: String,
+    computer: Arc<FakeComputer>,
 }
 
 #[tokio::main]

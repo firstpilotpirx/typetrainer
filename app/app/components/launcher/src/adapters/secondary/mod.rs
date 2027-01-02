@@ -1,4 +1,9 @@
 pub(crate) mod clock;
 pub(crate) mod computeraddress;
+pub(crate) mod failedupdate;
+pub(crate) mod permanentjob;
 pub(crate) mod portprobe;
+pub(crate) mod runlog;
+pub(crate) mod runningtrainer;
+pub(crate) mod serviceprogram;
 pub(crate) mod settings;

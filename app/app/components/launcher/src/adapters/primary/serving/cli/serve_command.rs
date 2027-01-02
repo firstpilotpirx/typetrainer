@@ -15,7 +15,7 @@ use crate::core::application::plan_start_use_case::PlanStartUseCase;
 use crate::core::domain::start_plan_enum::StartPlanEnum;
 use crate::core::domain::trainer_settings_value_object::TrainerSettingsValueObject;
 
-const DONE: u8 = 0;
+pub(crate) const DONE: u8 = 0;
 pub(crate) const FAILED: u8 = 1;
 
 /// Starts the trainer, or shows the one that runs already.

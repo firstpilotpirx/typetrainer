@@ -12,15 +12,15 @@ Needs: none
 Files: `app/app/components/launcher/`, `app/app/apps/typetrainer/`, `app/app/Cargo.toml`
 Needs: 1
 
-- [ ] 2.1 Red: unit tests of the four use cases and slice scenarios for "Turned on", "Turned off", "A trainer started by hand runs", "Another program holds the port at turning on", "Changed settings" and "Another system"
-- [ ] 2.2 Green: domain, ports, `TurnOnUseCase`, `TurnOffUseCase`, their commands and texts as in the mock
-- [ ] 2.3 Red: slice scenarios for "New version released", "Released while the user types", "New version does not start" and "Released while the permanent run is off"
-- [ ] 2.4 Green: `UpdatePermanentRunUseCase` and its command
-- [ ] 2.5 Red: slice scenarios for "On", "Off", "After a failed update", "After a later update that worked" and "On but silent"
-- [ ] 2.6 Green: `ShowPermanentRunUseCase` and its command
-- [ ] 2.7 Red: integration tests of the secondary adapters, the real launchd with a name of its own among them; the job file asks for a start at login ("After a login") and after an end ("After a crash"), and the installed program is a copy of its own ("Work on a branch")
-- [ ] 2.8 Green: the adapters, the wiring and `typetrainer service` in the program
-- [ ] 2.9 Commit the group
+- [x] 2.1 Red: unit tests of the four use cases and slice scenarios for "Turned on", "Turned off", "A trainer started by hand runs", "Another program holds the port at turning on", "Changed settings" and "Another system"
+- [x] 2.2 Green: domain, ports, `TurnOnUseCase`, `TurnOffUseCase`, their commands and texts as in the mock
+- [x] 2.3 Red: slice scenarios for "New version released", "Released while the user types", "New version does not start" and "Released while the permanent run is off"
+- [x] 2.4 Green: `UpdatePermanentRunUseCase` and its command
+- [x] 2.5 Red: slice scenarios for "On", "Off", "After a failed update", "After a later update that worked" and "On but silent"
+- [x] 2.6 Green: `ShowPermanentRunUseCase` and its command
+- [x] 2.7 Red: integration tests of the secondary adapters, the real launchd with a name of its own among them; the job file asks for a start at login ("After a login") and after an end ("After a crash"), and the installed program is a copy of its own ("Work on a branch")
+- [x] 2.8 Green: the adapters, the wiring and `typetrainer service` in the program
+- [x] 2.9 Commit the group
 
 ## 3. Built program with the real launchd
 

@@ -2,7 +2,7 @@
 
 /// What answers at a port of this computer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum PortUseEnum {
+pub enum PortUseEnum {
     Free,
     Trainer,
     OtherProgram,

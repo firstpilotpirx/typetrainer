@@ -1,8 +1,5 @@
-use std::future::Future;
 use std::path::Path;
-use std::pin::pin;
 use std::sync::Arc;
-use std::task::{Context, Poll, Waker};
 
 use super::{
     DeviceAccessEnum, PageLinkValueObject, PlanStartUseCase, PortUseEnum, StartPlanEnum,
@@ -10,16 +7,9 @@ use super::{
 };
 use crate::core::application::computer_address_service::MockComputerAddressService;
 use crate::core::application::port_probe_service::MockPortProbeService;
+use crate::lib_test::now;
 
 const PORT: u16 = 4747;
-
-/// The answer of a future whose ports answer at once.
-fn now<T>(future: impl Future<Output = T>) -> T {
-    match pin!(future).poll(&mut Context::from_waker(Waker::noop())) {
-        Poll::Ready(answer) => answer,
-        Poll::Pending => panic!("the ports answer at once"),
-    }
-}
 
 fn plan(used: PortUseEnum, network: bool, device: Option<&'static str>) -> StartPlanEnum {
     let mut ports = MockPortProbeService::new();

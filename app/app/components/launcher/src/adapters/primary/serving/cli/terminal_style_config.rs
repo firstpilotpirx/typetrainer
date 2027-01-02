@@ -47,6 +47,15 @@ impl TerminalStyleConfig {
         }
     }
 
+    /// `⚠ text`: something that went wrong before.
+    pub(crate) fn warning(self, text: &str) -> String {
+        if self.color {
+            format!("{} {text}", "⚠".yellow().bold())
+        } else {
+            format!("⚠ {text}")
+        }
+    }
+
     /// `✗ text`: a failure.
     pub(crate) fn failure(self, text: &str) -> String {
         if self.color {
