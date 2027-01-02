@@ -15,7 +15,7 @@ words: "i always have current page in browser so it must auto reload when new ve
   new `vX.Y.Z` tag, not every commit on `main`; a version that does not build is never released.
 - The replacement waits for the end of a test under way, at most 10 minutes. No typed key is lost either way.
 - An open page loads the new version by itself. It waits for the end of a test under way, and for results being read; it
-  stays at the same place with the same choices.
+  stays at the same place with the same lesson or practice and length.
 - Work on a branch never touches it: the running program is a copy outside every checkout, and only a release or the
   command that turns it on replaces that copy.
 - A new version that does not start is taken back: the previous one runs again, and the reason is kept for the state
@@ -31,7 +31,8 @@ restart of the computer the link opens the trainer; a failed update leaves the o
 Out of scope: access from other devices, a remote host or remote build, installation on other people's computers, a
 permanent run on Linux or Windows, a check for new versions over the network, a change of the typing tests or the
 statistics.
-Interface: CLI/TUI (the commands of the permanent run); the page shows nothing new, it only reloads.
+Interface: CLI/TUI (the commands of the permanent run); the page shows nothing new, it only reloads;
+mock agreed: [mock](mock/index.tsx), pictures [dark](mock/accepted-dark.png), [light](mock/accepted-light.png).
 
 ## Capabilities
 
@@ -54,4 +55,4 @@ None.
 ## Release
 
 SemVer: MINOR — a new way to run the trainer, and the existing commands keep working.
-Target version: 0.10.0.
+Target version: 0.12.0.

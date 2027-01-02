@@ -132,7 +132,7 @@ It SHALL change nothing.
 ### Requirement: Open page follows the version
 
 An open page SHALL load itself again when another version of the trainer answers, and SHALL open at the same place with
-the same choices. It SHALL wait while a test is under way, while typed keys are not yet with the trainer, and while
+the same lesson or practice and the same length. It SHALL wait while a test is under way, while typed keys are not yet with the trainer, and while
 results are shown that the user touched in the last minute.
 
 #### Scenario: Nothing under way
@@ -143,9 +143,9 @@ results are shown that the user touched in the last minute.
 
 #### Scenario: Same place after the reload
 
-- **GIVEN** the page shows the statistics, or a practice with a length of the user's own
+- **GIVEN** the page shows a place of the menu, or a lesson, practice or test that is not begun
 - **WHEN** the page loads the new version
-- **THEN** it shows the same place with the same practice and length
+- **THEN** it shows the same place, lesson or practice, with the length the user chose
 
 #### Scenario: Test under way
 
