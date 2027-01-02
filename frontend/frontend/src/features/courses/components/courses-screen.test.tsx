@@ -1,0 +1,111 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useState } from "react";
+import { expect, it, vi } from "vitest";
+import { COURSES } from "../model/fake-courses";
+import { FIRST_COURSE, type LessonChoice } from "../model";
+import { CoursesScreen } from "./courses-screen";
+
+function show(courses = COURSES) {
+  const onStart = vi.fn<(lesson: LessonChoice) => void>();
+  function Choosing() {
+    const [choice, setChoice] = useState(FIRST_COURSE);
+    return <CoursesScreen choice={choice} courses={courses.courses} onChange={setChoice} onStart={onStart} />;
+  }
+  render(<Choosing />);
+  return onStart;
+}
+
+const click = (name: string) => userEvent.click(screen.getByRole("button", { name }));
+const flip = (name: string) => userEvent.click(screen.getByRole("switch", { name }));
+const part = (name: string) =>
+  within(screen.getByRole("group", { name }))
+    .getAllByRole("button")
+    .map(({ textContent }) => textContent);
+
+it("Passed lessons of a course", () => {
+  show();
+
+  expect(part("Courses")).toEqual([
+    "Letters2 of 9 passed",
+    "Combinations0 of 3 passed",
+    "Words0 of 2 passed",
+    "Numbers0 of 3 passed",
+    "Symbols0 of 2 passed",
+  ]);
+  expect(screen.getByRole("button", { name: "Letters, 2 of 9 passed" })).toHaveAttribute("aria-pressed", "true");
+});
+
+it("Course of letters, a begun lesson and a passed one that goes wrong again", () => {
+  show();
+
+  expect(part("Home row")).toEqual(["f✓ passed", "drepeat", "astep 3/4", "mixnew"]);
+  expect(part("Bottom row")).toEqual(["znew", "bnew", "mixnew"]);
+  expect(part("Together")).toEqual(["left handnew", "all lettersnew"]);
+});
+
+it("Continue", async () => {
+  const onStart = show();
+
+  await click("Continue: a");
+
+  expect(onStart).toHaveBeenCalledExactlyOnceWith({ what: "letters", items: ["a"] });
+});
+
+it("Any lesson is open", async () => {
+  const onStart = show();
+  await click("z, new");
+  await click("home row mix, new");
+
+  expect(onStart.mock.calls).toEqual([[{ what: "letters", items: ["z"] }], [{ what: "letters", mix: "home-row" }]]);
+});
+
+it("Two letters together", async () => {
+  const onStart = show();
+  await flip("Pick several");
+  expect(screen.getByRole("button", { name: "Start 0 lessons" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "home row mix, new" })).toBeDisabled();
+  await click("z, new");
+  expect(screen.getByRole("button", { name: "Start 1 lesson" })).toBeEnabled();
+  await click("b, new");
+  expect(screen.getByRole("button", { name: "b, new" })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByText("They take turns, line by line")).toBeVisible();
+  expect(onStart).not.toHaveBeenCalled();
+
+  await click("Start 2 lessons");
+
+  expect(onStart).toHaveBeenCalledExactlyOnceWith({ what: "letters", items: ["z", "b"] });
+});
+
+it.each(["Numbers, 0 of 3 passed", "Symbols, 0 of 2 passed"])("No switch for numbers: %s", async (course) => {
+  show();
+  await flip("Capitals");
+
+  await click(course);
+
+  expect(screen.queryByRole("switch", { name: "Capitals" })).toBeNull();
+  await click("Letters, 2 of 9 passed");
+  expect(screen.getByRole("switch", { name: "Capitals" })).toBeChecked();
+});
+
+it("words have no single lessons to pick", async () => {
+  show();
+  await click("Words, 0 of 2 passed");
+
+  expect(screen.queryByRole("switch", { name: "Pick several" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Continue: short words" })).toBeVisible();
+});
+
+it("All passed: without a next lesson there is no button for it", async () => {
+  show();
+  await click("Numbers, 0 of 3 passed");
+
+  expect(screen.queryByRole("button", { name: /^Continue/u })).toBeNull();
+  expect(screen.getByText("Click any lesson")).toBeVisible();
+});
+
+it("waits for the courses", () => {
+  render(<CoursesScreen choice={FIRST_COURSE} courses={undefined} onChange={vi.fn()} onStart={vi.fn()} />);
+
+  expect(screen.queryByRole("button")).toBeNull();
+});

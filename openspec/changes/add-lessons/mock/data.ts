@@ -26,7 +26,7 @@ export const letters: readonly Part[] = [
 export const combinations: readonly Part[] = [
   part("2 letters", ["in", "er", "es", "re", "ed", "te", "ti", "on", "at", "en", "ng", "st"]),
   part("3 letters", ["ing", "ion", "ive", "ate", "ent", "ter", "ers", "ess", "ted", "con", "pro", "est"]),
-  part("4 letters", ["tion", "ting", "atio", "able", "ions", "ther", "ated", "ring", "ence", "ight", "cont", "ally"]),
+  part("4 letters", ["tion", "ting", "atio", "able", "ions", "with", "ated", "ring", "ence", "ight", "cont", "ally"]),
   part("5 letters", ["ation", "tions", "ating", "ction", "ement", "ments", "ition", "ology", "ional", "ously", "press", "ility"]),
 ];
 export const courses = [

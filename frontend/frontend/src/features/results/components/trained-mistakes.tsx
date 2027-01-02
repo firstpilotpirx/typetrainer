@@ -25,25 +25,38 @@ function TrainedMistake({
   );
 }
 
-const TITLE = "Trained mistakes";
+/** As wide as its picture, and narrower where a lesson does not fit. */
+const LESSON_COLUMNS = { gridTemplateColumns: "repeat(auto-fill, minmax(min(20rem, 100%), 20rem))" };
 
-/** How far every mistake came in practice by steps. */
-export function TrainedMistakes({ trained }: { readonly trained: readonly TrainedMistakeResponse[] }) {
+interface TrainedMistakesProps {
+  readonly trained: readonly TrainedMistakeResponse[];
+  readonly isLesson: boolean;
+}
+
+/** How far every mistake came in practice by steps, or every item of a lesson. */
+export function TrainedMistakes({ trained, isLesson }: TrainedMistakesProps) {
+  const title = isLesson ? "Lesson" : "Trained mistakes";
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-tile font-semibold">{TITLE}</h2>
+      <h2 className="text-tile font-semibold">{title}</h2>
       {trained.length === 0 ? (
         <p className="text-text-muted">No line was finished.</p>
       ) : (
         <>
-          <ul aria-label={TITLE} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul
+            aria-label={title}
+            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            style={isLesson ? LESSON_COLUMNS : undefined}
+          >
             {trained.map((mistake) => (
               <TrainedMistake key={`${mistake.what} ${mistake.name}`} {...mistake} />
             ))}
           </ul>
-          <p className="text-small text-text-muted">
-            From the first line to the last one. A mistake leaves the list when it stays right in the next days.
-          </p>
+          {!isLesson && (
+            <p className="text-small text-text-muted">
+              From the first line to the last one. A mistake leaves the list when it stays right in the next days.
+            </p>
+          )}
         </>
       )}
     </section>

@@ -10,6 +10,8 @@ export const ENTER = "↵";
 export class TypingPage {
   readonly text: Locator;
   readonly timeLeft: Locator;
+  /** The time of a lesson. */
+  readonly timePassed: Locator;
   readonly lengths: Locator;
   readonly silent: Locator;
   /** Whether a line ends with Enter. */
@@ -26,6 +28,7 @@ export class TypingPage {
     this.hint = page.getByRole("paragraph").filter({ hasText: "new text" });
     this.text = page.getByRole("group", { name: "Text to type" });
     this.timeLeft = page.getByRole("timer", { name: "Time left" });
+    this.timePassed = page.getByRole("timer", { name: "Time passed" });
     this.lengths = page.getByRole("radiogroup", { name: "Length of the test" });
     this.silent = page.getByRole("alert").filter({ hasText: "does not answer" });
   }

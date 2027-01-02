@@ -15,9 +15,11 @@ export interface TypingScreenProps {
   /** The wrong letter that stands at a place, if any. */
   readonly wrongLetterAt: (place: number) => string | undefined;
   readonly secondsLeft: number;
+  /** The time of a lesson: it is shown in place of the time left, and no length can be chosen. */
+  readonly secondsPassed?: number | undefined;
   /** The clock runs: the first letter was typed. */
   readonly started: boolean;
-  /** What the present line trains in practice by steps. */
+  /** What the present line trains in practice by steps or a lesson. */
   readonly steps?: ShownSteps | undefined;
   readonly seconds: number;
   readonly onSecondsChange: (seconds: number) => void;
@@ -45,6 +47,22 @@ function LineEndSwitch({ isOn, onChange }: LineEndSwitchProps) {
           }}
         />
       </div>
+    </div>
+  );
+}
+
+/** What the present line trains. The place under the steps is that of the lengths: the text does not move. */
+function StepsAndTitle({
+  title,
+  started,
+  steps,
+}: Pick<TypingScreenProps, "title" | "started"> & { readonly steps: ShownSteps }) {
+  return (
+    <div className="flex flex-col items-end gap-3.25">
+      <Steps {...steps} />
+      <p title={title} className="h-7 max-w-60 truncate text-small text-text-muted">
+        {!started && title}
+      </p>
     </div>
   );
 }
@@ -86,26 +104,23 @@ function Hint({ started, steps }: Pick<TypingScreenProps, "started" | "steps">) 
   );
 }
 
-/** The typing screen: nothing but the time left and the text. */
+/** The typing screen: nothing but the time and the text. */
 export function TypingScreen(props: TypingScreenProps) {
-  const { lines, cursor, lookOf, wrongLetterAt, secondsLeft, started, steps } = props;
+  const { title, lines, cursor, lookOf, wrongLetterAt, secondsLeft, secondsPassed, started, steps } = props;
+  const isLesson = secondsPassed !== undefined;
   return (
     <div className="flex min-h-155 flex-col justify-center">
       <div className="mx-auto flex w-fit flex-col">
         <div className="mb-1.25 flex flex-wrap justify-between">
           <span
             role="timer"
-            aria-label="Time left"
+            aria-label={isLesson ? "Time passed" : "Time left"}
             className={`flex h-10 items-center font-code text-timer tabular-nums ${started ? "text-accent" : "text-text-muted"}`}
           >
-            {timeText(secondsLeft)}
+            {timeText(secondsPassed ?? secondsLeft)}
           </span>
-          {started && steps !== undefined ? (
-            // As high as the lengths, whose place it takes: the text does not move.
-            <div className="flex flex-col items-end gap-3.25">
-              <Steps {...steps} />
-              <div className="h-7" />
-            </div>
+          {steps !== undefined && (started || isLesson) ? (
+            <StepsAndTitle title={title} started={started} steps={steps} />
           ) : (
             <LengthAndTitle {...props} />
           )}

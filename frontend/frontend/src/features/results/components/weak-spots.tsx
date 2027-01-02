@@ -2,7 +2,7 @@ import type { WeakSpotReportResponse } from "../../../shared/api";
 import { type KeyboardChoice, KeyboardMap } from "../../../shared/keyboard";
 import { OptionRow } from "../../../shared/ui/choice-group";
 import { MixedUp } from "./mixed-up";
-import { type OnPractise, SpotCard } from "./spot-card";
+import { type OnLearn, SpotCard } from "./spot-card";
 import type { ShownReport, TestScope } from "./use-weak-spots";
 
 const SCOPES = [
@@ -13,10 +13,10 @@ const SCOPES = [
 interface SpotCardsProps {
   readonly report: WeakSpotReportResponse;
   readonly scope: TestScope;
-  readonly onPractise: OnPractise;
+  readonly onLearn: OnLearn;
 }
 
-function SpotCards({ report, scope, onPractise }: SpotCardsProps) {
+function SpotCards({ report, scope, onLearn }: SpotCardsProps) {
   const cards = [
     ["Letters", report.letters],
     ["Combinations", report.combinations],
@@ -26,7 +26,7 @@ function SpotCards({ report, scope, onPractise }: SpotCardsProps) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {cards.map(([title, list]) => (
-        <SpotCard key={title} title={title} list={list} scope={scope} onPractise={onPractise} />
+        <SpotCard key={title} title={title} list={list} scope={scope} onLearn={onLearn} />
       ))}
     </div>
   );
@@ -35,11 +35,11 @@ function SpotCards({ report, scope, onPractise }: SpotCardsProps) {
 interface WeakSpotsProps extends ShownReport {
   readonly keyboard: KeyboardChoice;
   readonly onScopeChange: (scope: TestScope) => void;
-  readonly onPractise: OnPractise;
+  readonly onLearn: OnLearn;
 }
 
 /** The report under the results: what the user mistypes or types slowly. */
-export function WeakSpots({ scope, report, hasFailed, keyboard, onScopeChange, onPractise }: WeakSpotsProps) {
+export function WeakSpots({ scope, report, hasFailed, keyboard, onScopeChange, onLearn }: WeakSpotsProps) {
   return (
     <>
       <section aria-label="Weak spots" className="flex flex-col gap-4">
@@ -48,14 +48,14 @@ export function WeakSpots({ scope, report, hasFailed, keyboard, onScopeChange, o
           <OptionRow label="Which tests" options={SCOPES} chosen={scope} onChoose={onScopeChange} />
         </div>
         {hasFailed && <p role="status">The weak spots could not be loaded.</p>}
-        {report !== undefined && <SpotCards report={report} scope={scope} onPractise={onPractise} />}
+        {report !== undefined && <SpotCards report={report} scope={scope} onLearn={onLearn} />}
       </section>
       <KeyboardMap
         letters={report?.keyboard_letters ?? []}
         choice={keyboard}
         hint="Click a letter to practise it."
         onPick={(name) => {
-          onPractise([{ what: "letters", name }]);
+          onLearn({ what: "letters", name });
         }}
       />
       {report !== undefined && report.mixed_up.length > 0 && <MixedUp pairs={report.mixed_up} />}

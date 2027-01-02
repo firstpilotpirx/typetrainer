@@ -1,8 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { AddLineResponse } from "../../../shared/api";
 import type { CallOutcome } from "../../../shared/call-outcome";
-import { open, press, settle, spots, STEP_LINE, stepLine } from "./fake-trainer";
-import type { TypingSession } from "./typing-session";
+import { open, press, settle, spots, STEP_LINE, stepLine, type, typeLine } from "./fake-trainer";
 
 const silent = { kind: "silent" } as const;
 /** The places of a line, its end among them. */
@@ -26,15 +25,6 @@ async function practise() {
   await settle();
   return opened;
 }
-
-function type(session: TypingSession, letters: string) {
-  for (const letter of letters) session.press(press(letter));
-}
-
-const typeLine = (session: TypingSession, end = " ") => {
-  type(session, STEP_LINE);
-  session.press(press(end));
-};
 
 /** Holds the answer to the next wish for a line until the returned function is called. */
 function holdLine({ calls }: Awaited<ReturnType<typeof open>>) {
@@ -226,13 +216,6 @@ it("Length of practice", async () => {
     [120, ofAll],
     [120, { of: "letters" }],
   ]);
-});
-
-it("full practice has the length of a test", async () => {
-  const { session } = await practise();
-  session.start({ what: "letters", group: "all", chosen: [], capitals: false });
-
-  expect(session.getView()).toMatchObject({ seconds: 60, steps: undefined });
 });
 
 it.each([ofAll, { spots: [spots[0]] }])("Practise again: asks with the same wish %o", async (wish) => {

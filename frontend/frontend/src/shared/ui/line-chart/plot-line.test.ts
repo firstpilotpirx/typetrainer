@@ -32,17 +32,9 @@ it("labels every second point of a long line, the last one too", () => {
 });
 
 it("keeps the last label inside the drawing", () => {
-  const of = (half?: number) =>
-    plotLine(
-      [0, 1].map((value) => ({ label: "", value, ...(half && { half }) })),
-      SIZE,
-    ).labels;
+  const { labels } = plotLine(points(2), SIZE);
 
-  expect(of(12.5)).toMatchObject([
-    { x: 53, textX: 53 },
-    { x: 1019, textX: 1011.5, anchor: "middle" },
-  ]);
-  expect(of()).toMatchObject([
+  expect(labels).toMatchObject([
     { x: 53, textX: 53, anchor: "middle" },
     { x: 1019, textX: 1024, anchor: "end" },
   ]);

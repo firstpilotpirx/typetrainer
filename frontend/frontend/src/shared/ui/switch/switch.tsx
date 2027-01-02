@@ -14,7 +14,7 @@ export function Switch({ label, isOn, onChange }: SwitchProps) {
       <input type="checkbox" role="switch" className="peer sr-only" checked={isOn} onChange={onChange} />
       <span
         aria-hidden="true"
-        className="flex h-5 w-9 rounded-pill bg-border py-0.5 pr-0.25 pl-0.75 peer-checked:justify-end peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
+        className="flex h-5 w-9 items-center rounded-pill border border-border bg-border pl-0.5 peer-checked:justify-end peer-checked:border-accent peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
       >
         <span className="size-4 rounded-pill bg-surface shadow-option" />
       </span>

@@ -2,8 +2,9 @@ import { test as base } from "@playwright/test";
 import { Trainer } from "./trainer";
 
 export { expect } from "@playwright/test";
+export { CoursesPage } from "./courses-page";
 export { KeyboardMap } from "./keyboard-map";
-export { PracticePage } from "./practice-page";
+export { openPlace } from "./menu";
 export { ReviewPage } from "./review-page";
 export { StatisticsPage } from "./statistics-page";
 export { StepsPage } from "./steps-page";

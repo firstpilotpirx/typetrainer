@@ -9,7 +9,7 @@ export interface ShownSteps extends Pick<LadderLineResponse, "name" | "step"> {
   readonly lastRight: number | undefined;
 }
 
-/** The text of practice by steps: the trainer adds a line for every one that ends. */
+/** The text of practice by steps or of a lesson: the trainer adds a line for every one that ends. */
 export class StepsText {
   private lines: readonly LadderLineResponse[];
   /** The most lines that had ended; one that is ended again counts once. */

@@ -11,7 +11,7 @@ import type { TrainerCalls } from "./trainer-calls";
 export interface DeliveryListener {
   readonly onOutcome: (outcome: CallOutcome<unknown>) => void;
   readonly onResults: (results: ResultsResponse) => void;
-  /** The next line of a text that grows. */
+  /** The next line of a text that grows, or the end of a lesson. */
   readonly onLine: (line: AddLineResponse) => void;
 }
 
@@ -106,7 +106,8 @@ export class TestDelivery {
     // The keys still count when the trainer has no line for them.
     if (outcome.kind === "refused" && !outcome.again) this.needed = this.lines;
     if (outcome.kind !== "done") return false;
-    this.lines += 1;
+    if (outcome.value.done === true) this.needed = this.lines;
+    else this.lines += 1;
     this.listener.onLine(outcome.value);
     return true;
   }

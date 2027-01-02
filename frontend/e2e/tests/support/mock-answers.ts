@@ -7,22 +7,6 @@ const TEXT =
   "matters when the water runs under the bridge";
 const SPEEDS = [48, 47, 45, 46, 41, 38, 42, 44, 43, 36, 40, 43];
 
-const group = (id: string, items = "") => ({ id, items: Array.from(items), available: true });
-const PRACTICE = {
-  letters: [
-    group("all", "qwertyuiopasdfghjklzxcvbnm"),
-    group("top-row", "qwertyuiop"),
-    group("home-row", "asdfghjkl"),
-    group("bottom-row", "zxcvbnm"),
-    group("left-hand", "qwertasdfgzxcvb"),
-    group("right-hand", "yuiophjklnm"),
-  ],
-  combinations: ["2", "3", "4", "5"].map((id) => group(id)),
-  words: [],
-  numbers: [],
-  symbols: [group("all", ".()"), group("punctuation", "."), group("brackets", "()[]{}<>"), group("signs", "@")],
-};
-
 type Spot = readonly [name: string, percent: number, delay?: number];
 
 const spots = (what: string, id: string, ...found: readonly Spot[]) => ({
@@ -85,7 +69,6 @@ export async function answerAsInTheDesign(page: Page, hasWeakSpots = false): Pro
   await page.route("**/api/timed-tests", (route) =>
     route.fulfill({ json: { id: "0".repeat(32), seconds: 60, words: TEXT.split(" ") } }),
   );
-  await page.route("**/api/practice", (route) => route.fulfill({ json: PRACTICE }));
   await page.route("**/api/weak-spots", (route) => route.fulfill({ json: weakSpots }));
   await page.route("**/api/tests/*/keys", (route) => route.fulfill({ status: 204 }));
   await page.route("**/api/tests/*/finish", (route) =>

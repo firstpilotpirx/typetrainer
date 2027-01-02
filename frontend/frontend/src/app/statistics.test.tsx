@@ -44,8 +44,8 @@ it("Opened without a test before", async () => {
 
   expect(await screen.findByText("3 tests")).toBeVisible();
   expect(screen.getByRole("button", { name: "Statistics" })).toHaveAttribute("aria-current", "page");
-  expect(screen.getByRole("button", { name: "Practice" })).not.toHaveAttribute("aria-current");
-  expect(asked("/api/practice")).toBe(0);
+  expect(screen.getByRole("button", { name: "Courses" })).not.toHaveAttribute("aria-current");
+  expect(asked("/api/lessons")).toBe(0);
 });
 
 it("leaves the running test and shows a new text on the way back", async () => {
@@ -71,7 +71,7 @@ it("keeps the choice and counts anew each time it opens", async () => {
   await userEvent.click(await screen.findByRole("button", { name: /^Accuracy ?94/u }));
   expect(asked(YEAR)).toBe(1);
 
-  await openPlace("Practice");
+  await openPlace("Courses");
   expect(screen.queryByRole("radio", { name: "Year" })).toBeNull();
   await openPlace("Statistics");
 

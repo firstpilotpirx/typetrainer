@@ -27,14 +27,14 @@ Needs: 1
 Files: `frontend/`
 Needs: 2
 
-- [ ] 3.1 Red: Vitest for the typing session: a lesson starts, grows, ends by `done` at the time of its last key, "Time of a lesson", "Again", a lesson sent again after the trainer was restarted
-- [ ] 3.2 Green: the wish for a lesson in the session
-- [ ] 3.3 Red: Vitest for the screens: "Places", "Place of a lesson", "Course of letters", "Passed lessons of a course", "Two letters together", "Begun lesson", "Passed lesson goes wrong again", "Continue", "Any lesson is open", "No switch for numbers", "No length", "Stopped lesson", "Next lesson from the results", "Back to the courses", "One spot of the report", "Practice from the keyboard", "Back to the choice", "Two modes", "No samples yet"
-- [ ] 3.4 Green: Courses, Repeat, the menu, the typing screen and the results of a lesson; delete what only full practice used
-- [ ] 3.5 Red: Playwright for "Places", "Last step passed", "Back to the courses", "Two modes" and "Practice from the keyboard" on the built program; the check of the page's width takes in Courses and Repeat
-- [ ] 3.6 Green: what the browser tests still miss
-- [ ] 3.7 Replace the pictures of the Practice page by design tests of the six screens of the mock, light and dark
-- [ ] 3.8 Commit the group
+- [x] 3.1 Red: Vitest for the typing session: a lesson starts, grows, ends by `done` at the time of its last key, "Time of a lesson", "Again", a lesson sent again after the trainer was restarted
+- [x] 3.2 Green: the wish for a lesson in the session
+- [x] 3.3 Red: Vitest for the screens: "Places", "Place of a lesson", "Course of letters", "Passed lessons of a course", "Two letters together", "Begun lesson", "Passed lesson goes wrong again", "Continue", "Any lesson is open", "No switch for numbers", "No length", "Stopped lesson", "Next lesson from the results", "Back to the courses", "One spot of the report", "Practice from the keyboard", "Back to the choice", "Two modes", "No samples yet"
+- [x] 3.4 Green: Courses, Repeat, the menu, the typing screen and the results of a lesson; delete what only full practice used
+- [x] 3.5 Red: Playwright for "Places", "Last step passed", "Back to the courses", "Two modes" and "Practice from the keyboard" on the built program; the check of the page's width takes in Courses and Repeat
+- [x] 3.6 Green: what the browser tests still miss
+- [x] 3.7 Replace the pictures of the Practice page by design tests of the six screens of the mock, light and dark
+- [x] 3.8 Commit the group
 
 ## 4. Version and documents
 

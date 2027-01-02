@@ -203,11 +203,7 @@ it("the chosen length holds for the next tests", async () => {
   session.press(press("Tab"));
   await settle();
 
-  expect(calls.startTest.mock.calls).toEqual([
-    [60, undefined],
-    [120, undefined],
-    [120, undefined],
-  ]);
+  expect(calls.startTest.mock.calls).toEqual([[60], [120], [120]]);
   expect(session.getView()).toMatchObject({ seconds: 120, test: { secondsLeft: 120 } });
 });
 
