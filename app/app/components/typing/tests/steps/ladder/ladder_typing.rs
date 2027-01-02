@@ -55,7 +55,8 @@ impl Typed {
     }
 }
 
-fn kind_of(name: &str) -> &'static str {
+/// The kind of an item in the calls.
+pub(super) fn kind_of(name: &str) -> &'static str {
     match name.chars().next() {
         Some(digit) if digit.is_ascii_digit() => "numbers",
         Some(symbol) if symbol.is_ascii_punctuation() => "symbols",

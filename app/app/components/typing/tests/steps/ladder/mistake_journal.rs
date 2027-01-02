@@ -3,11 +3,13 @@
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
 use typing::{
-    JournalRecordEnum, LadderLineValueObject, LessonMarkValueObject, TestLengthValueObject,
+    JournalRecordEnum, LadderLineValueObject, LayoutEnum, LessonMarkValueObject,
+    TestLengthValueObject,
 };
 
 use super::ladder_typing::{
-    LESSON_SECONDS, Typed, begin_ladder, begin_lesson, end_ladder, mix_of, named_spots, type_line,
+    LESSON_SECONDS, Typed, begin_ladder, begin_lesson, end_ladder, lesson_of, mix_of, named_spots,
+    type_line,
 };
 use crate::TypingWorld;
 use crate::steps::key_journal::{lines, recorded_keys};
@@ -160,6 +162,36 @@ fn names_the_mix(world: &mut TypingWorld) {
     };
     assert_eq!(start.steps.as_ref().unwrap().lesson, Some(mark));
     assert_eq!(start.length, TestLengthValueObject::of_lesson());
+}
+
+#[given(expr = "the user started the lesson of {string}")]
+async fn started(world: &mut TypingWorld, name: String) {
+    begin_lesson(world, &lesson_of(&[name.as_str()])).await;
+}
+
+#[given(expr = "the user started the lesson of {string} with a journal in a folder")]
+async fn started_in_a_folder(world: &mut TypingWorld, name: String) {
+    start_trainer(world).await;
+    started(world, name).await;
+}
+
+#[then("the journal names Colemak with that lesson")]
+fn names_colemak(world: &mut TypingWorld) {
+    if world.storage.folder.is_some() {
+        let mut begun = lines(world);
+        begun.retain(|line| line["type"] == "test_started");
+        assert_eq!(begun.len(), 1);
+        assert_eq!(begun[0]["steps"]["spots"][0]["name"], json!("t"));
+        assert_eq!(begun[0]["steps"]["layout"], json!("colemak"));
+        return;
+    }
+    let records = world.storage.journal.records.lock().unwrap();
+    let Some(JournalRecordEnum::TestStarted { start, .. }) = records.first() else {
+        panic!("no start: {records:?}");
+    };
+    let steps = start.steps.as_ref().unwrap();
+    assert_eq!(steps.spots[0].name, "t");
+    assert_eq!(steps.layout, Some(LayoutEnum::Colemak));
 }
 
 #[given("the user finished only practice of mistakes today")]

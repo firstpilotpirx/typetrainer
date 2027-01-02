@@ -15,11 +15,11 @@ Needs: none
 Files: app/app/components/typing/src/core/domain/lesson/, app/app/components/typing/src/adapters/secondary/journal/, app/app/components/typing/tests/, app/e2e/
 Needs: 1
 
-- [ ] 2.1 Red: slice and component tests for "Recorded layout", "Recorded lesson", "Recorded lines", "Counted after a restart", "No normal test"; a start that trains no letter is written without `layout`
-- [ ] 2.2 Green: the optional `layout` in the journal's `steps`
-- [ ] 2.3 Red: unit, slice and component tests for "Passed in one layout", "Letter typed before layouts were kept", "Combination in another layout", "Passed after a restart", "Passed in Repeat", "Passed lesson typed again badly", "Passed lessons of a course"
-- [ ] 2.4 Green: the progress of letters and of mixes of letters by layout
-- [ ] 2.5 Commit the group
+- [x] 2.1 Red: slice and component tests for "Recorded layout", "Recorded lesson", "Recorded lines", "Counted after a restart", "No normal test"; a start that trains no letter is written without `layout`
+- [x] 2.2 Green: the optional `layout` in the journal's `steps`
+- [x] 2.3 Red: unit, slice and component tests for "Passed in one layout", "Letter typed before layouts were kept", "Combination in another layout", "Passed after a restart", "Passed in Repeat", "Passed lesson typed again badly", "Passed lessons of a course"
+- [x] 2.4 Green: the progress of letters and of mixes of letters by layout
+- [x] 2.5 Commit the group
 
 ## 3. Page
 

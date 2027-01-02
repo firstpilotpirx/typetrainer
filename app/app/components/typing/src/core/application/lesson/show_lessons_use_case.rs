@@ -37,7 +37,7 @@ impl ShowLessonsUseCase {
             .filter(|&&(of, _)| of == layout)
             .flat_map(|(_, courses)| courses.iter().cloned());
         courses
-            .map(|course| history.lessons().shown(course, history.spots()))
+            .map(|course| history.lessons().shown(course, layout, history.spots()))
             .collect()
     }
 }

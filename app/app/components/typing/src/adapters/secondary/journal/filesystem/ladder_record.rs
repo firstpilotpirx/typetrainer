@@ -7,6 +7,7 @@ use crate::core::domain::ladder::ladder_line_value_object::LadderLineValueObject
 use crate::core::domain::ladder::ladder_start_value_object::LadderStartValueObject;
 use crate::core::domain::ladder::ladder_step_enum::LadderStepEnum;
 use crate::core::domain::ladder::lesson_mark_value_object::LessonMarkValueObject;
+use crate::core::domain::layout_enum::LayoutEnum;
 use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -34,6 +35,38 @@ impl From<LadderStepRecord> for LadderStepEnum {
             LadderStepRecord::Combinations => Self::Combinations,
             LadderStepRecord::Words => Self::Words,
             LadderStepRecord::Mixed => Self::Mixed,
+        }
+    }
+}
+
+/// Where the letters were.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum LayoutRecord {
+    Qwerty,
+    Colemak,
+    ColemakDh,
+    Dvorak,
+}
+
+impl From<LayoutEnum> for LayoutRecord {
+    fn from(layout: LayoutEnum) -> Self {
+        match layout {
+            LayoutEnum::Qwerty => Self::Qwerty,
+            LayoutEnum::Colemak => Self::Colemak,
+            LayoutEnum::ColemakDh => Self::ColemakDh,
+            LayoutEnum::Dvorak => Self::Dvorak,
+        }
+    }
+}
+
+impl From<LayoutRecord> for LayoutEnum {
+    fn from(layout: LayoutRecord) -> Self {
+        match layout {
+            LayoutRecord::Qwerty => Self::Qwerty,
+            LayoutRecord::Colemak => Self::Colemak,
+            LayoutRecord::ColemakDh => Self::ColemakDh,
+            LayoutRecord::Dvorak => Self::Dvorak,
         }
     }
 }
@@ -75,6 +108,9 @@ pub(crate) struct LadderStartRecord {
     /// Left out of the line when it is no lesson, as in the lines of older versions.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     lesson: Option<LessonMarkRecord>,
+    /// Left out of the line when no letter is trained, and in the lines of older versions.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    layout: Option<LayoutRecord>,
 }
 
 impl From<&LessonMarkValueObject> for LessonMarkRecord {
@@ -126,6 +162,7 @@ impl From<&LadderStartValueObject> for LadderStartRecord {
             spots: spots.collect(),
             lines: steps.lines.iter().map(LadderLineRecord::from).collect(),
             lesson: steps.lesson.as_ref().map(LessonMarkRecord::from),
+            layout: steps.layout.map(LayoutRecord::from),
         }
     }
 }
@@ -140,7 +177,7 @@ impl From<LadderStartRecord> for LadderStartValueObject {
                 .collect(),
             lines: lines.map(LadderLineValueObject::from).collect(),
             lesson: record.lesson.map(LessonMarkValueObject::from),
-            layout: None,
+            layout: record.layout.map(LayoutEnum::from),
         }
     }
 }

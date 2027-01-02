@@ -5,10 +5,17 @@ use std::collections::BTreeSet;
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
 
-use super::ladder_typing::{begin_lesson, mix_of};
-use super::lesson_courses::course;
+use super::ladder_typing::{
+    Typed, begin_lesson, lesson_of, mix_of, send_ladder_keys, type_letters, type_line,
+};
+use super::lesson_courses::{course, letter, pass, passed_in_a_folder};
 use crate::TypingWorld;
+use crate::steps::key_journal::journal_file;
 use crate::steps::typed_text::open_trainer;
+use crate::steps::word_list::start_trainer;
+
+/// What an older version left out of the start of a practice.
+const LAYOUT_FIELD: &str = r#","layout":"qwerty""#;
 
 /// The id of a layout by its name on the screen.
 fn id_of(layout: &str) -> String {
@@ -84,4 +91,70 @@ fn each_another(world: &mut TypingWorld, letters: String) {
     let typed = letters.split(' ').count();
     let trained: BTreeSet<&str> = (0..typed).map(|at| ladder.line(at).0).collect();
     assert_eq!(trained, letters.split(' ').collect());
+}
+
+#[given(expr = "the user passed the lesson of {string} in {word}")]
+async fn passed_in(world: &mut TypingWorld, name: String, layout: String) {
+    layout_is(world, layout);
+    pass(world, &lesson_of(&[name.as_str()])).await;
+}
+
+/// The same journal without what came later.
+#[given(expr = "the journal of an older version holds a passed lesson of {string}")]
+async fn passed_before_layouts(world: &mut TypingWorld, name: String) {
+    passed_in_a_folder(world, name).await;
+    let file = journal_file(world);
+    let journal = std::fs::read_to_string(&file).unwrap();
+    let old = journal.replace(LAYOUT_FIELD, "");
+    assert!(old.contains("\"lesson\"") && !old.contains("\"layout\""));
+    std::fs::write(file, old).unwrap();
+    start_trainer(world).await;
+}
+
+#[given("the user types a line of the mix of the home row with a journal in a folder")]
+async fn types_in_the_mix(world: &mut TypingWorld) {
+    start_trainer(world).await;
+    begin_lesson(world, &mix_of("letters", "home-row")).await;
+    type_letters(world, Typed::Well);
+    send_ladder_keys(world).await;
+}
+
+#[when("the user picks Dvorak and opens the course of combinations")]
+async fn combinations_in_dvorak(world: &mut TypingWorld) {
+    layout_is(world, "Dvorak".to_owned());
+    world.results = course(world, "combinations").await;
+}
+
+#[then(expr = "the lesson of {string} is new")]
+async fn is_new(world: &mut TypingWorld, name: String) {
+    assert_eq!(letter(world, &name).await["state"], "new");
+}
+
+#[then("it is passed again once QWERTY is picked")]
+async fn passed_again(world: &mut TypingWorld) {
+    layout_is(world, "QWERTY".to_owned());
+    assert_eq!(letter(world, "t").await["state"], "passed");
+}
+
+#[then(expr = "the lesson of {string} is passed in {word} and new in {word}")]
+async fn passed_only_in(world: &mut TypingWorld, name: String, passed: String, new: String) {
+    for (layout, state) in [(passed, "passed"), (new, "new")] {
+        layout_is(world, layout);
+        let lesson = letter(world, &name).await;
+        assert_eq!(lesson["state"], state, "{:?}", world.practice.layout);
+    }
+}
+
+/// The first three lines were made before the trainer stopped.
+#[then(expr = "the lines made from then on hold letters of {string} only")]
+async fn later_lines_hold(world: &mut TypingWorld, letters: String) {
+    let before = 3;
+    for _ in 0..letters.split(' ').count() {
+        type_line(world, Typed::Well).await;
+    }
+    let ladder = &world.practice.ladder;
+    for at in before..ladder.lines.len() {
+        let words = ladder.words(at).concat();
+        assert!(words.chars().all(|one| letters.contains(one)), "{words}");
+    }
 }

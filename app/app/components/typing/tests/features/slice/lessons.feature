@@ -126,14 +126,26 @@ Feature: Lessons
   Rule: What is passed
 
     Scenario: Passed in Repeat
-      Given "b" passed all steps in Repeat
+      Given the layout is Colemak
+      And "b" passed all steps in Repeat
       When the user opens the course of letters
-      Then the lesson of "b" is passed
+      Then the lesson of "b" is passed in Colemak and new in QWERTY
 
     Scenario: Passed lesson typed again badly
       Given the user passed the lesson of "b"
       When the user types it again and stops at "keys"
       Then the lesson of "b" is passed
+
+    Scenario: Passed in one layout
+      Given the user passed the lesson of "t" in QWERTY
+      When the user picks Colemak
+      Then the lesson of "t" is new
+      And it is passed again once QWERTY is picked
+
+    Scenario: Combination in another layout
+      Given the user passed the lesson of "th" in QWERTY
+      When the user picks Dvorak and opens the course of combinations
+      Then the lesson of "th" is passed
 
   Rule: State of a lesson
 

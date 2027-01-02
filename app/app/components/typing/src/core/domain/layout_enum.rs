@@ -12,7 +12,7 @@ const LESSON_ORDER: [[usize; KEYS]; 3] = [
 ];
 
 /// The layout of the letters.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
 pub enum LayoutEnum {
     #[default]
     Qwerty,
