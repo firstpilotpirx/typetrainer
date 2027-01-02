@@ -17,7 +17,9 @@ export function OpenedPlace({ place, view, session, learning, repeat, statistics
   }
   if (place === "courses") {
     const { choice, courses, setChoice, onLearn } = learning;
-    return <CoursesScreen choice={choice} courses={courses} onChange={setChoice} onStart={onLearn} />;
+    return (
+      <CoursesScreen choice={choice} courses={courses} keyboard={keyboard} onChange={setChoice} onStart={onLearn} />
+    );
   }
   return (
     <RepeatScreen

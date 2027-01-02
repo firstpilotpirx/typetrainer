@@ -19,6 +19,21 @@ const courses = (b: LessonResponse["state"]): LessonListResponse => ({
     { what: "combinations", passed: 0, total: 1, parts: [{ id: "2", lessons: [lesson("th")] }], next: lesson("th") },
   ],
 });
+/** The letters of a user who passed "t" in Colemak. */
+const COLEMAK: LessonListResponse = {
+  courses: [
+    {
+      what: "letters",
+      passed: 1,
+      total: 4,
+      parts: [
+        { id: "home-row", lessons: [lesson("t", "passed"), lesson("n")] },
+        { id: "bottom-row", lessons: [lesson("x"), lesson("b")] },
+      ],
+      next: lesson("n"),
+    },
+  ],
+};
 const spot = (name: string, what: string) => ({ name, what, group: "all", right: 84_000 });
 const none = { state: "none", spots: [] };
 const weakSpots = {
@@ -39,7 +54,7 @@ function trainer(url: string, method?: string): Response {
     const spots = [{ what: "letters", name: "b" }];
     return Response.json({ id: ID, seconds: 3600, spots, lines: [line, line, line], lesson: { capitals: false } });
   }
-  if (url === LESSONS) return Response.json(listed);
+  if (url.startsWith(`${LESSONS}?`)) return Response.json(url.endsWith("=colemak") ? COLEMAK : listed);
   if (url === "/api/timed-tests") return Response.json({ id: "0".repeat(32), seconds: 60, words: ["their", "house"] });
   if (url === "/api/page-settings")
     return Response.json({ enter_at_line_end: false, keyboard: "standard", layout: "qwerty" });
@@ -122,8 +137,8 @@ it("Next lesson from the results", async () => {
   await click("Next lesson: x");
   expect(await screen.findByText("Lesson: x")).toBeVisible();
   expect(started()).toEqual([
-    '{"what":"letters","items":["b"],"capitals":false}',
-    '{"what":"letters","items":["x"],"capitals":false}',
+    '{"what":"letters","items":["b"],"capitals":false,"layout":"qwerty"}',
+    '{"what":"letters","items":["x"],"capitals":false,"layout":"qwerty"}',
   ]);
 });
 
@@ -137,7 +152,7 @@ it("Again: the capitals stay as they were chosen", async () => {
   await click(/^Again/u);
 
   expect(await screen.findByText("Lesson: b")).toBeVisible();
-  const withCapitals = '{"what":"letters","items":["b"],"capitals":true}';
+  const withCapitals = '{"what":"letters","items":["b"],"capitals":true,"layout":"qwerty"}';
   expect(started()).toEqual([withCapitals, withCapitals]);
 });
 
@@ -160,9 +175,17 @@ it("Back to the courses: the course of the lesson with its new state", async () 
 });
 
 it.each([
-  ["One spot of the report", "Practise th", '{"what":"combinations","items":["th"],"capitals":false}'],
-  ["a word of the report", "Practise through", '{"what":"words","items":["through"],"capitals":false}'],
-  ["Practice from the keyboard", /^B\b/iu, '{"what":"letters","items":["b"],"capitals":false}'],
+  [
+    "One spot of the report",
+    "Practise th",
+    '{"what":"combinations","items":["th"],"capitals":false,"layout":"qwerty"}',
+  ],
+  [
+    "a word of the report",
+    "Practise through",
+    '{"what":"words","items":["through"],"capitals":false,"layout":"qwerty"}',
+  ],
+  ["Practice from the keyboard", /^B\b/iu, '{"what":"letters","items":["b"],"capitals":false,"layout":"qwerty"}'],
 ])("%s", async (_, name, wish) => {
   await openReport();
   await screen.findByRole("heading", { name: "Keyboard" });
@@ -186,4 +209,38 @@ it("the picked lessons go when they are started", async () => {
   await click("Courses");
 
   expect(await screen.findByRole("switch", { name: "Pick several" })).not.toBeChecked();
+});
+
+const pickColemak = async () => {
+  await userEvent.click(await screen.findByRole("radio", { name: "Colemak" }));
+  await screen.findByRole("group", { name: "Home row" });
+};
+
+it("Colemak picked: its rows, its count and a lesson in it", async () => {
+  await openCourses();
+  expect(await screen.findByRole("radio", { name: "QWERTY" })).toBeChecked();
+  expect(screen.queryByRole("group", { name: "Home row" })).toBeNull();
+
+  await pickColemak();
+
+  expect(screen.getByRole("button", { name: "Letters, 1 of 4 passed" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "t, ✓ passed" })).toBeVisible();
+  await click("Continue: n");
+  await screen.findByText("Lesson: n");
+  expect(started()).toEqual(['{"what":"letters","items":["n"],"capitals":false,"layout":"colemak"}']);
+});
+
+it("Several picked before the layout changes", async () => {
+  await openCourses();
+  await userEvent.click(await screen.findByRole("switch", { name: "Pick several" }));
+  await click("x, new");
+  await click("b, new");
+
+  await pickColemak();
+
+  for (const name of ["x, new", "b, new"])
+    expect(screen.getByRole("button", { name })).toHaveAttribute("aria-pressed", "true");
+  await click("Start 2 lessons");
+  await screen.findByText("Lesson: x b");
+  expect(started()).toEqual(['{"what":"letters","items":["x","b"],"capitals":false,"layout":"colemak"}']);
 });

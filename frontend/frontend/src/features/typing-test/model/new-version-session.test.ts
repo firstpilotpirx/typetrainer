@@ -94,17 +94,17 @@ async function openFrom(start: TypingStart) {
 }
 
 it("begins with the kept lesson", async () => {
-  const { calls, session } = await openFrom({ lesson, resting: false, lengths });
+  const { calls, session } = await openFrom({ lesson, resting: false, lengths, layout: "colemak" });
 
-  expect(calls.startLesson).toHaveBeenCalledExactlyOnceWith(lesson);
+  expect(calls.startLesson).toHaveBeenCalledExactlyOnceWith({ ...lesson, layout: "colemak" });
   expect(calls.startTest).not.toHaveBeenCalled();
-  expect(session.toStart()).toEqual({ lesson, resting: false, lengths });
+  expect(session.toStart()).toEqual({ lesson, resting: false, lengths, layout: "qwerty" });
 });
 
 it("begins with the kept practice and its length", async () => {
   const { calls, session } = await openFrom({ steps, resting: false, lengths });
 
-  expect(calls.startSteps).toHaveBeenCalledExactlyOnceWith(90, steps);
+  expect(calls.startSteps).toHaveBeenCalledExactlyOnceWith(90, { ...steps, layout: "qwerty" });
   expect(session.getView().seconds).toBe(90);
 });
 
@@ -125,5 +125,5 @@ it("tells what to begin with the next time", async () => {
   session.practise(steps);
   session.chooseLength(90);
 
-  expect(session.toStart()).toEqual({ steps, resting: false, lengths: { test: 30, steps: 90 } });
+  expect(session.toStart()).toEqual({ steps, resting: false, lengths: { test: 30, steps: 90 }, layout: "qwerty" });
 });

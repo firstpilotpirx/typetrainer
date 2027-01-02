@@ -2,15 +2,19 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { expect, it, vi } from "vitest";
+import type { KeyboardChoice } from "../../../shared/keyboard";
 import { COURSES } from "../model/fake-courses";
 import { FIRST_COURSE, type LessonChoice } from "../model";
 import { CoursesScreen } from "./courses-screen";
+
+const onChoose = vi.fn<KeyboardChoice["onChoose"]>();
+const keyboard: KeyboardChoice = { keyboard: "standard", layout: "colemak", onChoose };
 
 function show(courses = COURSES) {
   const onStart = vi.fn<(lesson: LessonChoice) => void>();
   function Choosing() {
     const [choice, setChoice] = useState(FIRST_COURSE);
-    return <CoursesScreen choice={choice} courses={courses.courses} onChange={setChoice} onStart={onStart} />;
+    return <CoursesScreen {...{ choice, onStart, keyboard }} courses={courses.courses} onChange={setChoice} />;
   }
   render(<Choosing />);
   return onStart;
@@ -105,9 +109,12 @@ it("All passed: without a next lesson there is no button for it", async () => {
 });
 
 it("waits for the courses", () => {
-  render(<CoursesScreen choice={FIRST_COURSE} courses={undefined} onChange={vi.fn()} onStart={vi.fn()} />);
+  render(
+    <CoursesScreen {...{ keyboard }} choice={FIRST_COURSE} courses={undefined} onChange={vi.fn()} onStart={vi.fn()} />,
+  );
 
   expect(screen.queryByRole("button")).toBeNull();
+  expect(screen.queryByRole("radiogroup")).toBeNull();
 });
 
 it("The lessons of words are equally wide", async () => {
@@ -118,3 +125,29 @@ it("The lessons of words are equally wide", async () => {
 
   expect(tiles.map((tile) => tile.style.gridColumn)).toEqual(["", ""]);
 });
+
+it("The letters have a choice of the layout", async () => {
+  show();
+  const layouts = within(screen.getByRole("radiogroup", { name: "Layout" })).getAllByRole("radio");
+
+  expect(layouts.map((layout) => layout.parentElement?.textContent)).toEqual([
+    "QWERTY",
+    "Colemak",
+    "Colemak-DH",
+    "Dvorak",
+  ]);
+  expect(screen.getByRole("radio", { name: "Colemak" })).toBeChecked();
+  await userEvent.click(screen.getByRole("radio", { name: "Dvorak" }));
+  expect(onChoose).toHaveBeenCalledExactlyOnceWith({ layout: "dvorak" });
+});
+
+it.each(["N-grams, 0 of 3", "Words, 0 of 2", "Numbers, 0 of 3", "Symbols, 0 of 2"])(
+  "No layout for other courses: %s",
+  async (course) => {
+    show();
+
+    await click(`${course} passed`);
+
+    expect(screen.queryByRole("radiogroup", { name: "Layout" })).toBeNull();
+  },
+);

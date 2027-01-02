@@ -52,7 +52,7 @@ function trainer(url: string, request?: RequestInit): Response {
       : Response.json({ enter_at_line_end: false, keyboard: "standard", layout: "qwerty" });
   }
   if (url === "/api/timed-tests") return Response.json({ id: "0".repeat(32), seconds: 60, words: ["their", "house"] });
-  if (url === "/api/lessons") return Response.json({ courses: [] });
+  if (url.startsWith("/api/lessons")) return Response.json({ courses: [] });
   if (url === "/api/mistake-practice")
     return Response.json(request?.method === "POST" ? stepsOf(request.body) : mistakes);
   if (url.endsWith("/weak-spots")) return Response.json(weakSpots);
@@ -224,7 +224,7 @@ it("All listed spots: one click starts practice of them and the keyboard belongs
   expect(screen.getByRole("timer")).toHaveTextContent("5:00");
   expect(screen.getByRole("button", { name: "Repeat" })).toHaveAttribute("aria-current", "page");
   expect(stepBodies()).toEqual([
-    '{"seconds":300,"spots":[{"what":"combinations","name":"th"},{"what":"combinations","name":"ou"}]}',
+    '{"seconds":300,"spots":[{"what":"combinations","name":"th"},{"what":"combinations","name":"ou"}],"layout":"qwerty"}',
   ]);
   expect(document.body).toHaveFocus();
   await userEvent.keyboard("t");
@@ -241,7 +241,10 @@ it("The next text follows new mistakes, and Back to the choice: they are picked 
   await userEvent.click(await screen.findByRole("button", { name: /Practise again/u }));
 
   expect(await screen.findByRole("timer")).toHaveTextContent("5:00");
-  expect(stepBodies()).toEqual(['{"seconds":300,"of":"letters"}', '{"seconds":300,"of":"letters"}']);
+  expect(stepBodies()).toEqual([
+    '{"seconds":300,"of":"letters","layout":"qwerty"}',
+    '{"seconds":300,"of":"letters","layout":"qwerty"}',
+  ]);
   await openPlace("Repeat");
   expect(screen.getByRole("radio", { name: "Letters" })).toBeChecked();
   const asked = fetching.mock.calls.filter(

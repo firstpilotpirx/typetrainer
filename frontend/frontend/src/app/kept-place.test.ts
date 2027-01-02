@@ -4,7 +4,12 @@ import { type KeptPlace, keepPlace, takeKeptPlace } from "./kept-place";
 const KEY = "typetrainer.kept-place.1";
 const place: KeptPlace = {
   place: "courses",
-  typing: { lesson: { what: "words", mix: "top", capitals: true }, resting: false, lengths: { test: 30, steps: 90 } },
+  typing: {
+    lesson: { what: "words", mix: "top", capitals: true },
+    resting: false,
+    lengths: { test: 30, steps: 90 },
+    layout: "dvorak",
+  },
   courses: { what: "words", capitals: true },
   repeat: "symbols",
   statistics: { view: "weak", period: "year", of: "practice", measure: "Accuracy", weakKind: "words" },
@@ -61,4 +66,11 @@ it("goes on when the browser keeps nothing", () => {
     keepPlace(place);
   }).not.toThrow();
   expect(takeKeptPlace()).toBeUndefined();
+});
+
+it("gives back a place that was kept before it named a layout", () => {
+  const older: KeptPlace = { ...place, typing: { ...place.typing, layout: undefined } };
+  keepPlace(older);
+
+  expect(takeKeptPlace()).toEqual(older);
 });

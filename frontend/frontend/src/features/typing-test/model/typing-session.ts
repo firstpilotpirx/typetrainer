@@ -35,7 +35,7 @@ export interface TypingView extends Pick<PageSettingsResponse, "keyboard" | "lay
   readonly trouble: string | undefined;
 }
 
-function firstView({ lesson, steps, resting, lengths }: TypingStart): TypingView {
+function firstView({ lesson, steps, resting, lengths, layout = "qwerty" }: TypingStart): TypingView {
   return {
     test: undefined,
     results: undefined,
@@ -43,7 +43,7 @@ function firstView({ lesson, steps, resting, lengths }: TypingStart): TypingView
     seconds: steps === undefined ? lengths.test : lengths.steps,
     enterAtLineEnd: false,
     keyboard: "standard",
-    layout: "qwerty",
+    layout,
     lesson,
     steps,
     resting,
@@ -117,8 +117,8 @@ export class TypingSession {
 
   /** With this start another session goes on where this one is, with a new text. */
   toStart(): TypingStart {
-    const { lesson, steps, resting } = this.view;
-    return { lesson, steps, resting, lengths: { ...this.lengths } };
+    const { lesson, steps, resting, layout } = this.view;
+    return { lesson, steps, resting, lengths: { ...this.lengths }, layout };
   }
 
   /** Whether something the user typed or chose would be lost with the page. */

@@ -1,4 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
+import { untilKept } from "./kept-choice";
 
 /** The picture of the keyboard on the statistics page and under the results. */
 export class KeyboardMap {
@@ -12,16 +13,13 @@ export class KeyboardMap {
 
   /** Chooses the shape by its name and waits until the trainer kept it. */
   async chooseShape(name: string): Promise<void> {
-    await this.kept(async () => {
-      await this.shape.selectOption(name);
-    });
+    await untilKept(this.page, () => this.shape.selectOption(name));
   }
 
   /** Chooses the layout by its name and waits until the trainer kept it. */
   async chooseLayout(name: string): Promise<void> {
-    await this.kept(async () => {
-      await this.picture.getByRole("radiogroup").getByText(name, { exact: true }).click();
-    });
+    const layouts = this.picture.getByRole("radiogroup");
+    await untilKept(this.page, () => layouts.getByText(name, { exact: true }).click());
   }
 
   layout(name: string): Locator {
@@ -33,9 +31,10 @@ export class KeyboardMap {
     return this.picture.getByRole("button", { name: `${letter}: ` });
   }
 
-  private async kept(choose: () => Promise<void>): Promise<void> {
-    const answer = this.page.waitForResponse((response) => response.request().method() === "PUT");
-    await choose();
-    if (!(await answer).ok()) throw new Error("the trainer did not keep the choice");
+  /** The letters of the home row of a standard keyboard, from left to right. */
+  async homeRow(): Promise<string> {
+    const keys = this.picture.getByRole("group", { name: "Rows" }).locator("> div").nth(1).locator("> *");
+    const signs = (await keys.allTextContents()).map((text) => text.slice(0, 1));
+    return signs.filter((sign) => /[a-z]/.test(sign)).join("");
   }
 }

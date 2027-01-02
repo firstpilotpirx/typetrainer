@@ -26,13 +26,13 @@ Needs: 1
 Files: frontend/frontend/src/, frontend/e2e/
 Needs: 1, 2
 
-- [ ] 3.1 Red: Vitest for "Dvorak", "Dactyl with Colemak", "Colemak-DH", "Same keyboard on both pages" and for the signs at the row ends of Dvorak on the standard keyboard
-- [ ] 3.2 Green: Dvorak in `shared/keyboard`
-- [ ] 3.3 Red: Vitest for "Colemak picked", "No layout for other courses", "Same layout on the keyboard", "Several picked before the layout changes", "Course of letters", "Passed lessons of a course"; the session sends the layout with a lesson and Repeat and gives back what the trainer gave
-- [ ] 3.4 Green: the choice of the layout in the course of letters as in the accepted mock; the courses asked for by layout; the layout in the typing session
-- [ ] 3.5 Red: Playwright: pick Colemak in the course of letters, the home row matches the keyboard picture in Statistics, also after a restart ("Keyboard kept after a restart")
-- [ ] 3.6 Green: make it pass
-- [ ] 3.7 Commit the group
+- [x] 3.1 Red: Vitest for "Dvorak", "Dactyl with Colemak", "Colemak-DH", "Same keyboard on both pages" and for the signs at the row ends of Dvorak on the standard keyboard
+- [x] 3.2 Green: Dvorak in `shared/keyboard`
+- [x] 3.3 Red: Vitest for "Colemak picked", "No layout for other courses", "Same layout on the keyboard", "Several picked before the layout changes", "Course of letters", "Passed lessons of a course"; the session sends the layout with a lesson and Repeat and gives back what the trainer gave
+- [x] 3.4 Green: the choice of the layout in the course of letters as in the accepted mock; the courses asked for by layout; the layout in the typing session
+- [x] 3.5 Red: Playwright: pick Colemak in the course of letters, the home row matches the keyboard picture in Statistics, also after a restart ("Keyboard kept after a restart")
+- [x] 3.6 Green: make it pass
+- [x] 3.7 Commit the group
 
 ## 4. Documents and release
 

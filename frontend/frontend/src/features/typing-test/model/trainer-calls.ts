@@ -10,15 +10,18 @@ import type {
   StartTimedTestResponse,
 } from "../../../shared/api";
 import type { CallOutcome } from "../../../shared/call-outcome";
-import type { LessonWish, StepsWish } from "./new-test";
+import type { InLayout, LessonWish, StepsWish } from "./new-test";
 
 /** What the trainer does for the page. */
 export interface TrainerCalls {
   /** A normal test of this length. */
   readonly startTest: (seconds: number) => Promise<CallOutcome<StartTimedTestResponse>>;
   /** Practice of mistakes by steps. */
-  readonly startSteps: (seconds: number, wish: StepsWish) => Promise<CallOutcome<StartMistakePracticeResponse>>;
-  readonly startLesson: (wish: LessonWish) => Promise<CallOutcome<StartLessonResponse>>;
+  readonly startSteps: (
+    seconds: number,
+    wish: StepsWish & InLayout,
+  ) => Promise<CallOutcome<StartMistakePracticeResponse>>;
+  readonly startLesson: (wish: LessonWish & InLayout) => Promise<CallOutcome<StartLessonResponse>>;
   /** The line after the `have` lines of the page. */
   readonly addLine: (test: string, have: number) => Promise<CallOutcome<AddLineResponse>>;
   /** `closing` when the page may be gone before the answer. */

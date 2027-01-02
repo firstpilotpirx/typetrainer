@@ -2,6 +2,7 @@ import * as zod from "zod/mini";
 import { takeText, keepText } from "../features/tab-memory";
 import {
   LadderSpotRequest,
+  LayoutRequest,
   MistakeWishRequest,
   PeriodRequest,
   PracticeKindRequest,
@@ -33,6 +34,7 @@ const KeptPlace = zod.strictObject({
     ),
     resting: zod.boolean(),
     lengths: zod.strictObject({ test: zod.number(), steps: zod.number() }),
+    layout: zod.optional(LayoutRequest),
   }),
   courses: zod.strictObject({ ...lessonWish, picked: zod.optional(zod.array(zod.string())) }),
   repeat: MistakeWishRequest,

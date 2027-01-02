@@ -63,7 +63,7 @@ export function usePage(reload: () => void): Page {
   const [opened, setOpened] = useState<Place>(kept?.place ?? "test");
   const [reviewed, onReview] = useState<string>();
   const place = placeOf(view, opened);
-  const courses = useCourses(place === "courses" && (resting || results !== undefined), kept?.courses);
+  const courses = useCourses(place === "courses" && (resting || results !== undefined), view.layout, kept?.courses);
   const repeat = useRepeat(resting && place === "repeat", kept?.repeat);
   const statistics = useStatistics(place === "statistics", kept?.statistics);
   useNewVersion({
