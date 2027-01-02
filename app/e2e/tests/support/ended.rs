@@ -19,8 +19,12 @@ pub(crate) struct Ended {
 impl Ended {
     /// Runs a command of the program for the user of this home folder.
     pub(crate) async fn of(home: &Path, command: &str, arguments: &[&str]) -> Self {
-        let output = program(home, command, arguments).output();
-        let output = timeout(PATIENCE, output)
+        Self::of_call(program(home, command, arguments)).await
+    }
+
+    /// Runs a prepared call of the program.
+    pub(super) async fn of_call(mut call: Command) -> Self {
+        let output = timeout(PATIENCE, call.output())
             .await
             .expect("the command ends in time")
             .unwrap();

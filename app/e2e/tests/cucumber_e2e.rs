@@ -11,16 +11,23 @@ use std::net::{SocketAddr, TcpListener};
 use std::path::PathBuf;
 
 use cucumber::World as _;
+use cucumber::gherkin::Rule;
 use serde_json::Value;
 use support::answer::Answer;
 use support::ended::Ended;
+use support::permanent_run::PermanentRun;
 use support::start::Start;
 use tempfile::TempDir;
 use tokio::net::TcpStream;
 
+/// The permanent run needs the service manager of macOS.
+const MACOS: &str = "macos";
+
 /// The state one scenario builds up. The trainers it started end with it.
 #[derive(Debug, Default, cucumber::World)]
 struct E2eWorld {
+    /// The permanent run; it stops before the home folder goes.
+    permanent_run: Option<PermanentRun>,
     /// The home folder of the user.
     home: Option<TempDir>,
     /// The port the settings name.
@@ -45,11 +52,19 @@ struct E2eWorld {
     results: Vec<Value>,
 }
 
+/// Whether this system can run the scenarios of a rule.
+fn is_for_this_system(rule: Option<&Rule>) -> bool {
+    cfg!(target_os = "macos") || !rule.is_some_and(|rule| rule.tags.iter().any(|tag| tag == MACOS))
+}
+
 #[tokio::main]
 async fn main() {
     E2eWorld::cucumber()
         .max_concurrent_scenarios(4)
         .fail_on_skipped()
-        .run_and_exit(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/features"))
+        .filter_run_and_exit(
+            concat!(env!("CARGO_MANIFEST_DIR"), "/tests/features"),
+            |_, rule, _| is_for_this_system(rule),
+        )
         .await;
 }

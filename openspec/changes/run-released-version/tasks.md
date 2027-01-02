@@ -27,9 +27,9 @@ Needs: 1
 Files: `app/e2e/`
 Needs: 2
 
-- [ ] 3.1 E2E scenarios for "Turned on", "After a crash", "Turned off", "A trainer started by hand runs", "Changed settings", "New version released", "Released while the permanent run is off", "Work on a branch", "On" and "Off"; every job is unloaded at the end, also after a failure
-- [ ] 3.2 Fix what they find in the program; compare the printed texts with the mock
-- [ ] 3.3 Commit the group
+- [x] 3.1 E2E scenarios for "Turned on", "After a crash", "Turned off", "A trainer started by hand runs", "Changed settings", "New version released", "Released while the permanent run is off", "Work on a branch", "On" and "Off"; every job is unloaded at the end, also after a failure
+- [x] 3.2 Fix what they find in the program; compare the printed texts with the mock
+- [x] 3.3 Commit the group
 
 ## 4. Page follows the version
 

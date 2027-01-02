@@ -49,3 +49,66 @@ Feature: Trainer server
       When the user interrupts the trainer
       Then the trainer ends with success
       And a new start works at once
+
+  @macos
+  Rule: Permanent run
+
+    Scenario: Turned on
+      Given the permanent run is off and no trainer runs
+      When the user turns the permanent run on
+      Then the command prints the version and the link, and ends
+      And the page opens at that link
+
+    Scenario: After a crash
+      Given the permanent run is on
+      When the running trainer crashes
+      Then the trainer answers at the same link again, with no command of the user
+
+    Scenario: Turned off
+      Given the permanent run is on
+      And a test was typed
+      When the user turns it off
+      Then nothing answers at the link and the trainer does not come back
+      And the journal and the settings stay as they are
+
+    Scenario: A trainer started by hand runs
+      Given the permanent run is off and a trainer started by hand runs
+      When the user turns the permanent run on
+      Then the command fails and says to stop that trainer first
+
+    Scenario: Changed settings
+      Given the permanent run is on and the user changed the port in the settings
+      When the user turns the permanent run on again
+      Then the trainer answers at the new link
+
+  @macos
+  Rule: Replacement after a release
+
+    Scenario: New version released
+      Given the permanent run is on
+      When a new version is released
+      Then the trainer answers at the same link with the new version
+
+    Scenario: Released while the permanent run is off
+      Given the permanent run is off
+      When a new version is released
+      Then the release succeeds
+      And no trainer starts
+
+    Scenario: Work on a branch
+      Given the permanent run is on
+      When unreleased code is started on another port
+      Then the running trainer keeps its version and its port
+
+  @macos
+  Rule: State of the permanent run
+
+    Scenario: On
+      Given the permanent run is on
+      When the user asks for its state
+      Then the command prints the version and the link
+
+    Scenario: Off
+      Given the permanent run is off
+      When the user asks for its state
+      Then the command says so and how to turn it on
