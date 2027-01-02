@@ -141,13 +141,13 @@ SHALL NOT take a mistake back from a step it opened meanwhile.
 
 - **GIVEN** the line of the step "Keys" of "b" was typed with 97 % right
 - **WHEN** the next line of "b" is made
-- **THEN** it is of the step "Combinations"
+- **THEN** it is of the step "N-grams"
 
 #### Scenario: Line typed badly
 
 - **GIVEN** the line of the step "Words" of "b" was typed with 85 % right
 - **WHEN** the next line of "b" is made
-- **THEN** it is of the step "Combinations"
+- **THEN** it is of the step "N-grams"
 
 #### Scenario: Line typed fairly
 
@@ -207,7 +207,7 @@ another length before typing. Everything else SHALL be as in a normal test.
 
 - **GIVEN** the user types a line of the step "Words" of "b"
 - **WHEN** the user looks at the screen
-- **THEN** "b" is shown, "Keys" and "Combinations" are marked as done and "Words" as the current step
+- **THEN** "b" is shown, "Keys" and "N-grams" are marked as done and "Words" as the current step
 
 #### Scenario: Last line
 

@@ -91,7 +91,7 @@ it("Report after a test", async () => {
   expect(await spotButton("r")).toHaveTextContent("r86 % · 340 ms");
   expect(screen.getByRole("heading", { name: "Weak spots" })).toBeVisible();
   expect(screen.getByRole("radio", { name: "All tests" })).toBeChecked();
-  const names = ["Letters", "Combinations", "Words", "Numbers and symbols"].map((kind) =>
+  const names = ["Letters", "N-grams", "Words", "Numbers and symbols"].map((kind) =>
     within(card(kind))
       .getAllByRole("button")
       .map((button) => button.getAttribute("aria-label")),
@@ -151,7 +151,7 @@ it("Too few samples in the report", async () => {
 
   expect(await screen.findByText("No weak spots.")).toBeVisible();
   expect(card("Letters")).toHaveTextContent("No weak spots.");
-  for (const kind of ["Combinations", "Words", "Numbers and symbols"]) {
+  for (const kind of ["N-grams", "Words", "Numbers and symbols"]) {
     expect(card(kind)).toHaveTextContent("Too few samples yet. Type more tests.");
   }
   expect(practiseAll()).toBeNull();

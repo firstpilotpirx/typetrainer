@@ -174,15 +174,15 @@ it("Sorted by speed", async () => {
   expect(letters.getByRole("columnheader", { name: "Speed" })).toHaveAttribute("aria-sort", "descending");
 });
 
-it("Combinations of three letters", async () => {
+it("N-grams of three letters", async () => {
   show();
   await figure("Speed");
 
   await choose("3");
 
-  expect(rowsOf("Combinations")).toEqual(["the82 %28 wpm", "ing88 %36 wpm"]);
+  expect(rowsOf("N-grams")).toEqual(["the82 %28 wpm", "ing88 %36 wpm"]);
   await choose("5");
-  expect(within(screen.getByRole("region", { name: "Combinations" })).getByText("Too few samples yet.")).toBeVisible();
+  expect(within(screen.getByRole("region", { name: "N-grams" })).getByText("Too few samples yet.")).toBeVisible();
   expect(rowsOf("Letters")).toHaveLength(3);
 });
 
@@ -190,13 +190,13 @@ it("More rows than fit", async () => {
   answers.set(allTests("month"), { ...MONTH, combinations: manyCombinations(300) });
   show();
   await figure("Speed");
-  expect(rowsOf("Combinations")).toHaveLength(8);
+  expect(rowsOf("N-grams")).toHaveLength(8);
 
   await press("Show 200 of 300");
 
-  expect(rowsOf("Combinations")).toHaveLength(200);
+  expect(rowsOf("N-grams")).toHaveLength(200);
   await press("Show fewer (200 of 300 shown)");
-  expect(rowsOf("Combinations")).toHaveLength(8);
+  expect(rowsOf("N-grams")).toHaveLength(8);
 });
 
 it("One combination, then back to the whole typing", async () => {

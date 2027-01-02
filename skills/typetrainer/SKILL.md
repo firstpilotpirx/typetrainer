@@ -119,7 +119,7 @@ the page: **Statistics**, **History**, a click on the test.
 3. Name a letter that is right but far slower than the others, such as 34 against about 55 words per minute, as slow.
    The worst rows are sorted by accuracy, so look for slow ones with `--rows 0`.
 4. Say where to train it. The user starts it on the page:
-   - the worst mistakes: **Repeat** in the menu, **All** or one kind such as **Combinations**, **Start**. The trainer
+   - the worst mistakes: **Repeat** in the menu, **All** or one kind such as **N-grams**, **Start**. The trainer
      picks them and leads each from single keys to words; the page shows which ones before the start;
    - one letter, frequent combination, digit or symbol: **Courses** in the menu, its course, a click on its lesson. A
      few together: **Pick several**, a click on each, **Start**. A lesson ends when its last step is passed.

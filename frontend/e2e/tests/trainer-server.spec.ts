@@ -153,7 +153,7 @@ test("Same place after the reload", async ({ page }) => {
   await statistics.open();
   await statistics.choose("Year");
   await courses.openAgain();
-  await courses.course("Combinations").click();
+  await courses.course("N-grams").click();
   await page.getByText("Capitals", { exact: true }).click();
   await courses.start("er");
   const loads = countLoads(page);
@@ -164,7 +164,7 @@ test("Same place after the reload", async ({ page }) => {
   await expect(page.getByText("Lesson: er")).toBeVisible();
   await expect(typing.timePassed).toHaveText("0");
   await openPlace(page, "Courses");
-  await expect(courses.course("Combinations")).toHaveAttribute("aria-pressed", "true");
+  await expect(courses.course("N-grams")).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("switch", { name: "Capitals" })).toBeChecked();
   await openPlace(page, "Statistics");
   await expect(page.getByRole("radio", { name: "Year" })).toBeChecked();

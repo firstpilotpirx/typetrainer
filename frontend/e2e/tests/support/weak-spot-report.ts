@@ -13,7 +13,7 @@ export class WeakSpotReport {
   }
 
   /** The card of a kind. */
-  kind(name: "Letters" | "Combinations" | "Words" | "Numbers and symbols"): Locator {
+  kind(name: "Letters" | "N-grams" | "Words" | "Numbers and symbols"): Locator {
     return this.report.getByRole("group", { name, exact: true });
   }
 
@@ -24,7 +24,7 @@ export class WeakSpotReport {
 
   /** The combinations listed now, the weakest first. */
   async combinations(): Promise<string[]> {
-    const buttons = await this.kind("Combinations").getByRole("button").all();
+    const buttons = await this.kind("N-grams").getByRole("button").all();
     const labels = await Promise.all(buttons.map((button) => button.getAttribute("aria-label")));
     return labels.map((label) => (label ?? "").slice(PRACTISE.length));
   }

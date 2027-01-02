@@ -58,15 +58,15 @@ for (const width of [375, 768]) {
     await expect(courses.startButton).toHaveText("Start 2 lessons");
     expect(await contentWidth()).toBeLessThanOrEqual(width);
 
-    await courses.course("Combinations").click();
-    await expect(courses.lesson("5 letters mix")).toBeVisible();
-    expect(await isCut(courses.lessonsOf("5 letters"))).toBe(false);
+    await courses.course("N-grams").click();
+    await expect(courses.lesson("5-grams mix")).toBeVisible();
+    expect(await isCut(courses.lessonsOf("5-grams"))).toBe(false);
     expect(await contentWidth()).toBeLessThanOrEqual(width);
 
     await courses.severalSwitch.click();
-    await courses.start("5 letters mix");
+    await courses.start("5-grams mix");
     expect(await contentWidth()).toBeLessThanOrEqual(width);
-    await expect(page.getByText("Lesson: 5 letters mix")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText("Lesson: 5-grams mix")).toBeInViewport({ ratio: 1 });
     await new StepsPage(page).typeLine();
 
     await page.keyboard.press("Escape");

@@ -20,7 +20,7 @@ const CURSOR = 16;
  */
 const PICTURED = {
   time: { x: 244.375, y: 107.5, width: 89, height: 40 },
-  steps: { x: 656.5, y: 107.5, width: 379, height: 40 },
+  steps: { x: 685.5, y: 107.5, width: 350, height: 40 },
   text: { x: 244.375, y: 186.5, width: 791.25, height: 180 },
   hint: { x: 234.484375, y: 390.5, width: 811.03125, height: 19.5 },
 };

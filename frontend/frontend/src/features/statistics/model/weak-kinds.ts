@@ -11,7 +11,7 @@ export interface WeakKind {
 
 export const WEAK_KINDS = [
   { what: "letters", label: "Letters", one: "letter", column: "Letter" },
-  { what: "combinations", label: "Combinations", one: "combination", column: "Letters" },
+  { what: "combinations", label: "N-grams", one: "n-gram", column: "Letters" },
   { what: "words", label: "Words", one: "word", column: "Word" },
 ] as const satisfies readonly WeakKind[];
 

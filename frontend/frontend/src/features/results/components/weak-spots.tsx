@@ -19,7 +19,7 @@ interface SpotCardsProps {
 function SpotCards({ report, scope, onLearn }: SpotCardsProps) {
   const cards = [
     ["Letters", report.letters],
-    ["Combinations", report.combinations],
+    ["N-grams", report.combinations],
     ["Words", report.words],
     ["Numbers and symbols", report.symbols],
   ] as const;

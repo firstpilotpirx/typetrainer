@@ -27,7 +27,7 @@ test("Opened without a test before", async ({ page, trainer }) => {
     /^Speed, [A-Z][a-z]{2} \d+: 60 wpm, [A-Z][a-z]{2} \d+: 60 wpm$/,
   );
   await expect(statistics.table("Letters")).toContainText("h100 %");
-  await expect(statistics.table("Combinations")).toContainText("th100 %");
+  await expect(statistics.table("N-grams")).toContainText("th100 %");
   await expect(statistics.table("Words")).toContainText("their100 %");
 });
 
