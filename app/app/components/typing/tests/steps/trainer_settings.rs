@@ -176,8 +176,9 @@ fn keyboard_is_totem(world: &mut TypingWorld) {
 #[then(regex = "^the keyboard is (on|off) for lessons and (on|off) for tests$")]
 fn keyboard_is_shown(world: &mut TypingWorld, lessons: String, tests: String) {
     let answer = &world.results[1];
-    assert_eq!(answer["keyboard_in_lessons"], json!(lessons == "on"));
-    assert_eq!(answer["keyboard_in_tests"], json!(tests == "on"));
+    let shown = [&answer["keyboard_in_lessons"], &answer["keyboard_in_tests"]];
+    let expected = [lessons, tests].map(|state| json!(state == "on"));
+    assert_eq!(shown, expected.each_ref());
 }
 
 #[then("Enter at the end of a line is off")]

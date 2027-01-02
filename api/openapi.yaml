@@ -1102,12 +1102,8 @@ components:
       - dactyl_4x6
     KeyboardShapeResponse:
       type: string
-      description: The shape of the keyboard; a Dactyl and a Corne are split and named by their rows and columns.
+      description: The shape of a keyboard the trainer learned after the Dactyls; a Corne is named by its rows and columns.
       enum:
-      - standard
-      - dactyl_3x5
-      - dactyl_3x6
-      - dactyl_4x6
       - totem
       - corne_3x5
       - corne_3x6

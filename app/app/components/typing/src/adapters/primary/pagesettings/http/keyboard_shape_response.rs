@@ -1,21 +1,14 @@
-//! The shape of the keyboard, every one the trainer knows.
+//! The keyboards that the older field of the answer has no name for.
 
 use serde::Serialize;
 use utoipa::ToSchema;
 
 use crate::core::domain::keyboard_enum::KeyboardEnum;
 
-/// The shape of the keyboard; a Dactyl and a Corne are split and named by their rows and columns.
+/// The shape of a keyboard the trainer learned after the Dactyls; a Corne is named by its rows and columns.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum KeyboardShapeResponse {
-    Standard,
-    #[serde(rename = "dactyl_3x5")]
-    Dactyl3x5,
-    #[serde(rename = "dactyl_3x6")]
-    Dactyl3x6,
-    #[serde(rename = "dactyl_4x6")]
-    Dactyl4x6,
     Totem,
     #[serde(rename = "corne_3x5")]
     Corne3x5,
@@ -30,24 +23,27 @@ pub(crate) enum KeyboardShapeResponse {
     Planck,
 }
 
-impl From<KeyboardEnum> for KeyboardShapeResponse {
-    fn from(keyboard: KeyboardEnum) -> Self {
-        match keyboard {
-            KeyboardEnum::Standard => Self::Standard,
-            KeyboardEnum::Dactyl3x5 => Self::Dactyl3x5,
-            KeyboardEnum::Dactyl3x6 => Self::Dactyl3x6,
-            KeyboardEnum::Dactyl4x6 => Self::Dactyl4x6,
-            KeyboardEnum::Totem => Self::Totem,
-            KeyboardEnum::Corne3x5 => Self::Corne3x5,
-            KeyboardEnum::Corne3x6 => Self::Corne3x6,
-            KeyboardEnum::FerrisSweep => Self::FerrisSweep,
-            KeyboardEnum::Lily58 => Self::Lily58,
-            KeyboardEnum::Sofle => Self::Sofle,
-            KeyboardEnum::Kyria => Self::Kyria,
-            KeyboardEnum::Ergodox => Self::Ergodox,
-            KeyboardEnum::Moonlander => Self::Moonlander,
-            KeyboardEnum::Planck => Self::Planck,
-        }
+const SHAPES: [(KeyboardEnum, KeyboardShapeResponse); 10] = [
+    (KeyboardEnum::Totem, KeyboardShapeResponse::Totem),
+    (KeyboardEnum::Corne3x5, KeyboardShapeResponse::Corne3x5),
+    (KeyboardEnum::Corne3x6, KeyboardShapeResponse::Corne3x6),
+    (
+        KeyboardEnum::FerrisSweep,
+        KeyboardShapeResponse::FerrisSweep,
+    ),
+    (KeyboardEnum::Lily58, KeyboardShapeResponse::Lily58),
+    (KeyboardEnum::Sofle, KeyboardShapeResponse::Sofle),
+    (KeyboardEnum::Kyria, KeyboardShapeResponse::Kyria),
+    (KeyboardEnum::Ergodox, KeyboardShapeResponse::Ergodox),
+    (KeyboardEnum::Moonlander, KeyboardShapeResponse::Moonlander),
+    (KeyboardEnum::Planck, KeyboardShapeResponse::Planck),
+];
+
+impl KeyboardShapeResponse {
+    /// The shape of this keyboard, or nothing when the older field names it.
+    pub(crate) fn of(keyboard: KeyboardEnum) -> Option<Self> {
+        let told = SHAPES.iter().find(|(known, _)| *known == keyboard);
+        told.map(|(_, shape)| *shape)
     }
 }
 

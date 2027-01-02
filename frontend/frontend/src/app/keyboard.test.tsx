@@ -2,19 +2,13 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { App } from "./app";
+import { otherAnswer } from "./fake-answers";
 import { PAGE_SETTINGS } from "./fake-page-settings";
+import { statisticsOf } from "./fake-statistics";
 
-const noRows = { count: 0, rows: [] };
 const letters = [{ name: "r", right: 88, speed: 57 }];
 const none = { state: "none", spots: [] };
-const statistics = {
-  tests: 3,
-  now: { speed: 47, accuracy: 94, consistency: 72 },
-  points: [],
-  letters: { count: 1, rows: letters },
-  combinations: noRows,
-  words: noRows,
-};
+const statistics = statisticsOf(letters);
 const weakSpots = {
   letters: none,
   combinations: none,
@@ -36,8 +30,7 @@ function trainer(url: string): Response {
   if (url === SETTINGS) return Response.json({ ...PAGE_SETTINGS, enter_at_line_end: true });
   if (url.endsWith("/weak-spots")) return Response.json(weakSpots);
   if (url.endsWith("/finish")) return Response.json({ speed: 41, accuracy: 90, consistency: 70, speed_by_time: [] });
-  if (url === "/api/version") return Response.json({ version: "0.1.0" });
-  return new Response(null, { status: 204 });
+  return otherAnswer(url);
 }
 
 const fetching = vi.fn((url: string, request?: RequestInit) =>

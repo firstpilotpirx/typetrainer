@@ -67,11 +67,10 @@ pub(crate) struct PageSettingsResponse {
 
 impl From<PageSettingsValueObject> for PageSettingsResponse {
     fn from(settings: PageSettingsValueObject) -> Self {
-        let (keyboard, keyboard_shape) = told(settings.keyboard);
         Self {
             enter_at_line_end: settings.enter_at_line_end,
-            keyboard,
-            keyboard_shape,
+            keyboard: older(settings.keyboard),
+            keyboard_shape: KeyboardShapeResponse::of(settings.keyboard),
             layout: settings.layout.into(),
             letter_layout: newer(settings.layout),
             keyboard_in_lessons: settings.keyboard_in_lessons,
@@ -80,14 +79,14 @@ impl From<PageSettingsValueObject> for PageSettingsResponse {
     }
 }
 
-/// The keyboard in the older field, and beside it when that field has no name for it.
-fn told(keyboard: KeyboardEnum) -> (KeyboardResponse, Option<KeyboardShapeResponse>) {
+/// The name of the keyboard in the older field: the standard one for a keyboard it does not know.
+fn older(keyboard: KeyboardEnum) -> KeyboardResponse {
     match keyboard {
-        KeyboardEnum::Standard => (KeyboardResponse::Standard, None),
-        KeyboardEnum::Dactyl3x5 => (KeyboardResponse::Dactyl3x5, None),
-        KeyboardEnum::Dactyl3x6 => (KeyboardResponse::Dactyl3x6, None),
-        KeyboardEnum::Dactyl4x6 => (KeyboardResponse::Dactyl4x6, None),
-        KeyboardEnum::Totem
+        KeyboardEnum::Dactyl3x5 => KeyboardResponse::Dactyl3x5,
+        KeyboardEnum::Dactyl3x6 => KeyboardResponse::Dactyl3x6,
+        KeyboardEnum::Dactyl4x6 => KeyboardResponse::Dactyl4x6,
+        KeyboardEnum::Standard
+        | KeyboardEnum::Totem
         | KeyboardEnum::Corne3x5
         | KeyboardEnum::Corne3x6
         | KeyboardEnum::FerrisSweep
@@ -96,7 +95,7 @@ fn told(keyboard: KeyboardEnum) -> (KeyboardResponse, Option<KeyboardShapeRespon
         | KeyboardEnum::Kyria
         | KeyboardEnum::Ergodox
         | KeyboardEnum::Moonlander
-        | KeyboardEnum::Planck => (KeyboardResponse::Standard, Some(keyboard.into())),
+        | KeyboardEnum::Planck => KeyboardResponse::Standard,
     }
 }
 

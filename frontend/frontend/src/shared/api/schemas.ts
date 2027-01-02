@@ -231,7 +231,7 @@ export const KeyboardResponse = /*#__PURE__*/ zod.enum(['standard', 'dactyl_3x5'
 export type KeyboardResponse = zod.input<typeof KeyboardResponse>;
 export type KeyboardResponseOutput = zod.output<typeof KeyboardResponse>;
 
-export const KeyboardShapeResponse = /*#__PURE__*/ zod.enum(['standard', 'dactyl_3x5', 'dactyl_3x6', 'dactyl_4x6', 'totem', 'corne_3x5', 'corne_3x6', 'ferris_sweep', 'lily58', 'sofle', 'kyria', 'ergodox', 'moonlander', 'planck']);
+export const KeyboardShapeResponse = /*#__PURE__*/ zod.enum(['totem', 'corne_3x5', 'corne_3x6', 'ferris_sweep', 'lily58', 'sofle', 'kyria', 'ergodox', 'moonlander', 'planck']);
 
 export type KeyboardShapeResponse = zod.input<typeof KeyboardShapeResponse>;
 export type KeyboardShapeResponseOutput = zod.output<typeof KeyboardShapeResponse>;

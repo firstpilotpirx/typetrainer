@@ -20,6 +20,26 @@ pub enum KeyboardEnum {
     Planck,
 }
 
+const NORMAL: &str = "standard";
+
+/// The names in the kept choices.
+const NAMES: [(KeyboardEnum, &str); 14] = [
+    (KeyboardEnum::Standard, NORMAL),
+    (KeyboardEnum::Dactyl3x5, "dactyl_3x5"),
+    (KeyboardEnum::Dactyl3x6, "dactyl_3x6"),
+    (KeyboardEnum::Dactyl4x6, "dactyl_4x6"),
+    (KeyboardEnum::Totem, "totem"),
+    (KeyboardEnum::Corne3x5, "corne_3x5"),
+    (KeyboardEnum::Corne3x6, "corne_3x6"),
+    (KeyboardEnum::FerrisSweep, "ferris_sweep"),
+    (KeyboardEnum::Lily58, "lily58"),
+    (KeyboardEnum::Sofle, "sofle"),
+    (KeyboardEnum::Kyria, "kyria"),
+    (KeyboardEnum::Ergodox, "ergodox"),
+    (KeyboardEnum::Moonlander, "moonlander"),
+    (KeyboardEnum::Planck, "planck"),
+];
+
 impl KeyboardEnum {
     pub(crate) const ALL: [Self; 14] = [
         Self::Standard,
@@ -40,22 +60,8 @@ impl KeyboardEnum {
 
     /// How the kept choices name the keyboard.
     pub(crate) fn name(self) -> &'static str {
-        match self {
-            Self::Standard => "standard",
-            Self::Dactyl3x5 => "dactyl_3x5",
-            Self::Dactyl3x6 => "dactyl_3x6",
-            Self::Dactyl4x6 => "dactyl_4x6",
-            Self::Totem => "totem",
-            Self::Corne3x5 => "corne_3x5",
-            Self::Corne3x6 => "corne_3x6",
-            Self::FerrisSweep => "ferris_sweep",
-            Self::Lily58 => "lily58",
-            Self::Sofle => "sofle",
-            Self::Kyria => "kyria",
-            Self::Ergodox => "ergodox",
-            Self::Moonlander => "moonlander",
-            Self::Planck => "planck",
-        }
+        let named = NAMES.iter().find(|(keyboard, _)| *keyboard == self);
+        named.map_or(NORMAL, |(_, name)| name)
     }
 }
 

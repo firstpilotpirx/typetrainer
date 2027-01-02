@@ -3,7 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { StartLessonRequest } from "../shared/api";
 import { App } from "./app";
+import { otherAnswer } from "./fake-answers";
 import { PAGE_SETTINGS } from "./fake-page-settings";
+import { statisticsOf } from "./fake-statistics";
 
 const SETTINGS = "/api/page-settings";
 const LESSONS = "/api/lessons";
@@ -12,15 +14,7 @@ const course = { what: "letters", passed: 0, total: 1, parts: [{ id: "home-row",
 const none = { state: "none", mistakes: [] };
 const found = { state: "found", mistakes: [{ what: "letters", name: "t", right: 84_000 }] };
 const mistakes = { all: found, letters: found, combinations: none, words: none, numbers: none, symbols: none };
-const noRows = { count: 0, rows: [] };
-const statistics = {
-  tests: 3,
-  now: { speed: 47, accuracy: 94, consistency: 72 },
-  points: [],
-  letters: { count: 1, rows: [{ name: "r", right: 88, speed: 57 }] },
-  combinations: noRows,
-  words: noRows,
-};
+const statistics = statisticsOf([{ name: "r", right: 88, speed: 57 }]);
 
 let settings: Record<string, unknown>;
 let words: readonly string[];
@@ -42,8 +36,7 @@ function trainer(url: string, request?: RequestInit): Response {
   if (url.startsWith(LESSONS)) return Response.json({ courses: [course] });
   if (url === "/api/mistake-practice") return Response.json(isStart ? stepsIn() : mistakes);
   if (url.startsWith("/api/statistics")) return Response.json(statistics);
-  if (url === "/api/version") return Response.json({ version: "0.1.0" });
-  return new Response(null, { status: 204 });
+  return otherAnswer(url);
 }
 
 const fetching = vi.fn((url: string, request?: RequestInit) => Promise.resolve(trainer(url, request)));
