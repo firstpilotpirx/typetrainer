@@ -10,18 +10,16 @@ function countLoads(page: Page): () => number {
   return () => loads;
 }
 
-/** Waits until the page heard the status and had the time to act on it: it asks again. */
-async function hearStatus(page: Page): Promise<void> {
-  await page.waitForResponse("**/api/status");
-  await page.waitForResponse("**/api/status");
+/** Waits until the page heard the version and had the time to act on it: it asks again. */
+async function hearVersion(page: Page): Promise<void> {
+  await page.waitForResponse("**/api/version");
+  await page.waitForResponse("**/api/version");
 }
 
-/** Waits until the page knows its version, then lets the status tell another one, as after a release. */
+/** Waits until the page knows its version, then lets the trainer tell another one, as after a release. */
 async function release(page: Page): Promise<void> {
-  await page.waitForResponse("**/api/status");
-  await page.route("**/api/status", (route) =>
-    route.fulfill({ json: { name: "typetrainer", version: "999.0.0", typing: false } }),
-  );
+  await page.waitForResponse("**/api/version");
+  await page.route("**/api/version", (route) => route.fulfill({ json: { version: "999.0.0" } }));
 }
 
 test("Page opened", async ({ page }) => {
@@ -143,7 +141,7 @@ test("Nothing under way", async ({ page }) => {
 
   await expect.poll(loads).toBe(1);
   await expect(typing.text).toBeVisible();
-  await hearStatus(page);
+  await hearVersion(page);
   expect(loads()).toBe(1);
 });
 
@@ -179,7 +177,7 @@ test("Test under way", async ({ page, trainer }) => {
   let typed = await typing.typeRight(3);
 
   await release(page);
-  await hearStatus(page);
+  await hearVersion(page);
   typed += await typing.typeRight(3);
   await page.keyboard.press("Escape");
 
@@ -194,7 +192,7 @@ test("Test under way", async ({ page, trainer }) => {
 test("Same version again", async ({ page, trainer }) => {
   const typing = new TypingPage(page);
   await typing.open();
-  await page.waitForResponse("**/api/status");
+  await page.waitForResponse("**/api/version");
   const text = await typing.letters();
   const loads = countLoads(page);
   await trainer.stop();
@@ -203,7 +201,7 @@ test("Same version again", async ({ page, trainer }) => {
   await trainer.start();
 
   await expect(typing.silent).toHaveCount(0);
-  await hearStatus(page);
+  await hearVersion(page);
   expect(loads()).toBe(0);
   expect(await typing.letters()).toBe(text);
 });

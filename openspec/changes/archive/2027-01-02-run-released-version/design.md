@@ -36,7 +36,7 @@ Tried on macOS 27 with a throwaway job: a job killed 9 s after its start is back
 | `service on` while it is on | installs this program and starts it anew, without a wait | takes over changed settings; one rule | refuse |
 | `service on` beside a trainer started by hand | refuse and name what to do | two trainers would fight for the port | stop a process the command did not start |
 | Another name of the job | the variable `TYPETRAINER_SERVICE_NAME`, for tests only; the job file also carries the `HOME` of the command | the end-to-end tests use the real launchd beside the user's own job | a fake `launchctl` in the end-to-end tests |
-| When the page loads itself again | the version of the status differs from the first one it got | works for any restart with another version, also by hand | a push channel |
+| When the page loads itself again | the version that `GET /api/version` tells differs from the first one it got | works for any restart with another version, also by hand | a push channel |
 | What the page keeps over the reload | place, lesson or practice, both lengths, and what the places keep while the page is open: the course with its capitals, the kind in Repeat, the period, kind and number in Statistics; in `sessionStorage` under a name with the number of its form; read once and deleted | no typing data; ends with the tab; an unknown form is skipped | the address of the page; the settings file of the page: they would outlive the reload |
 | Results or a review on the screen | wait until they are left or nothing was touched for a minute | the user may still read them; they stay in Statistics | never reload over them: a page left open would stay old |
 
@@ -66,11 +66,13 @@ Component `launcher`, a second feature `permanentrun` beside `serving`:
 
 `StatusResponse` gets the required field `typing` (boolean). A page of 0.11 or older ignores a status it does not understand; its tests go on.
 
+A new call `GET /api/version` answers `VersionResponse`: the required field `version` and nothing else, in every later version. The open page asks this call, not the status: a page refuses an answer with a field it does not know, and the status may grow.
+
 ### Page
 
-- The page reads only the version of the status and skips what else a later version says, so it always notices one.
-- `TypingSession` takes the version out of the status, keeps the first one and tells in its view `outdated`; it also tells whether a test is begun and not over, or a delivery still holds keys or an end, or a choice made on the page is not yet with the trainer.
-- `app/use-new-version.ts` decides by the rules above, each time the status was asked, writes what is kept and reloads.
+- The page asks `GET /api/version` every 2 seconds, so it notices every later version, whatever the status says by then.
+- `TypingSession` keeps the first version it heard and tells in its view `outdated`; it also tells whether a test is begun and not over, or a delivery still holds keys or an end, or a choice made on the page is not yet with the trainer.
+- `app/use-new-version.ts` decides by the rules above, each time the version was asked, writes what is kept and reloads.
 - `app/kept-place.ts` writes and reads what is kept; `usePage` starts from it: the session begins with that lesson, practice or length, or rests at that place, and the hooks of the places take their kept choices as first values.
 
 ### Release

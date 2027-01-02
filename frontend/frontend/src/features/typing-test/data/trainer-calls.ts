@@ -1,9 +1,9 @@
-import * as zod from "zod/mini";
 import {
   AddLineResponse,
   ChangePageSettingsResponse,
   RecordKeysResponse,
   ShowPageSettingsResponse,
+  ShowVersionResponse,
   FinishTestResponse,
   StartLessonResponse,
   StartMistakePracticeResponse,
@@ -13,8 +13,6 @@ import { outcomeOf } from "../../../shared/api/client";
 import type { TrainerCalls } from "../model";
 
 const PAGE_SETTINGS = "/api/page-settings";
-/** What an open page must understand of every later version, whatever else that one says. */
-const AnyStatus = zod.object({ version: zod.string() });
 
 /** The calls to the program that serves the page. */
 export const trainerCalls: TrainerCalls = {
@@ -38,7 +36,7 @@ export const trainerCalls: TrainerCalls = {
   finishTest: (test, body) =>
     outcomeOf({ method: "POST", path: `/api/tests/${test}/finish`, body, answer: FinishTestResponse }),
   checkTrainer: async () => {
-    const outcome = await outcomeOf({ method: "GET", path: "/api/status", answer: AnyStatus });
+    const outcome = await outcomeOf({ method: "GET", path: "/api/version", answer: ShowVersionResponse });
     return outcome.kind === "done" ? { kind: "done", value: outcome.value.version } : outcome;
   },
   loadPageSettings: () => outcomeOf({ method: "GET", path: PAGE_SETTINGS, answer: ShowPageSettingsResponse }),

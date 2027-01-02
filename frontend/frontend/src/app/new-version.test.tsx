@@ -41,7 +41,7 @@ const practice = { id: PRACTICE, seconds: 300, spots: lesson.spots, lines: lesso
 let version: string | undefined;
 
 const answers: readonly (readonly [RegExp, () => unknown])[] = [
-  [/^GET .*status$/u, () => ({ name: "typetrainer", version, typing: false })],
+  [/^GET .*version$/u, () => ({ version })],
   [/review$/u, () => ({ ...numbers, corrections, text: [{ letters: "the", mark: "right" }], mistakes: [] })],
   [/statistics\/tests/u, () => ({ count: 1, corrections, rows: [{ ...numbers, test: TEST, mistakes: 0, left: 0 }] })],
   [/api\/statistics/u, () => statistics],

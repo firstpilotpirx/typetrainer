@@ -907,6 +907,13 @@ export const TestReviewResponse = /*#__PURE__*/ zod.strictObject({
 export type TestReviewResponse = zod.input<typeof TestReviewResponse>;
 export type TestReviewResponseOutput = zod.output<typeof TestReviewResponse>;
 
+export const VersionResponse = /*#__PURE__*/ zod.strictObject({
+  "version": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The version of the program.'))
+}).check(/*#__PURE__*/ zod.describe('The version that answers. Pages of every earlier version read it, so it never gets another field.'));
+
+export type VersionResponse = zod.input<typeof VersionResponse>;
+export type VersionResponseOutput = zod.output<typeof VersionResponse>;
+
 export const weakPointResponseWeakMin = 0;
 
 
@@ -1373,6 +1380,16 @@ export const StartTimedTestResponseSchema = StartTimedTestResponse
 
 export type StartTimedTestResponseSchema = zod.input<typeof StartTimedTestResponseSchema>;
 export type StartTimedTestResponseSchemaOutput = zod.output<typeof StartTimedTestResponseSchema>;
+
+
+/**
+ * Tells an open page which version runs. The answer keeps its form in every later version.
+ * @summary Show the version
+ */
+export const ShowVersionResponse = VersionResponse
+
+export type ShowVersionResponse = zod.input<typeof ShowVersionResponse>;
+export type ShowVersionResponseOutput = zod.output<typeof ShowVersionResponse>;
 
 
 /**

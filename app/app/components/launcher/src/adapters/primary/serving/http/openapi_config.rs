@@ -2,7 +2,7 @@
 
 use utoipa::OpenApi;
 
-/// Describes the trainer and its status call.
+/// Describes the trainer and its own calls.
 #[derive(Debug, OpenApi)]
 #[openapi(
     info(
@@ -12,7 +12,10 @@ use utoipa::OpenApi;
         license(name = "MIT OR Apache-2.0", identifier = "MIT OR Apache-2.0"),
     ),
     servers((url = "/", description = "The running trainer")),
-    paths(super::show_status_handler::show_status),
+    paths(
+        super::show_status_handler::show_status,
+        super::show_version_handler::show_version
+    ),
     tags((name = "trainer", description = "The program itself"))
 )]
 pub(crate) struct OpenapiConfig;

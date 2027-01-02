@@ -23,8 +23,14 @@ async fn status(address: &str) -> StatusCode {
 }
 
 #[tokio::test]
-async fn serves_the_status_the_calls_and_the_page() {
-    for address in ["/api/status", "/api/other", "/", "/assets/a.js"] {
+async fn serves_the_status_the_version_the_calls_and_the_page() {
+    for address in [
+        "/api/status",
+        "/api/version",
+        "/api/other",
+        "/",
+        "/assets/a.js",
+    ] {
         assert_eq!(status(address).await, StatusCode::OK, "{address}");
     }
     assert_eq!(status("/api/none").await, StatusCode::NOT_FOUND);

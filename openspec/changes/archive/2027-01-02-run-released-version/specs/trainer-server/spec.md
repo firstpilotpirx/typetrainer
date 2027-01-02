@@ -132,8 +132,8 @@ It SHALL change nothing.
 ### Requirement: Open page follows the version
 
 An open page SHALL load itself again when another version of the trainer answers, and SHALL open at the same place with
-the lesson or practice, the lengths and the other choices the user made on it. It SHALL wait while a test is under way, while typed keys are not yet with the trainer, and while
-results are shown that the user touched in the last minute.
+the lesson or practice, the lengths and the other choices the user made on it. It SHALL wait while a test is under way,
+while typed keys are not yet with the trainer, and while results are shown that the user touched in the last minute.
 
 #### Scenario: Nothing under way
 

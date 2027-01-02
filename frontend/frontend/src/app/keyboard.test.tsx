@@ -32,7 +32,7 @@ function trainer(url: string): Response {
   if (url === SETTINGS) return Response.json({ enter_at_line_end: true, keyboard: "standard", layout: "qwerty" });
   if (url.endsWith("/weak-spots")) return Response.json(weakSpots);
   if (url.endsWith("/finish")) return Response.json({ speed: 41, accuracy: 90, consistency: 70, speed_by_time: [] });
-  if (url === "/api/status") return Response.json({ name: "typetrainer", version: "0.1.0", typing: false });
+  if (url === "/api/version") return Response.json({ version: "0.1.0" });
   return new Response(null, { status: 204 });
 }
 

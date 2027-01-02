@@ -812,6 +812,26 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /api/version:
+    get:
+      tags:
+      - trainer
+      summary: Show the version
+      description: Tells an open page which version runs. The answer keeps its form in every later version.
+      operationId: showVersion
+      responses:
+        '200':
+          description: The trainer runs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionResponse'
+        '403':
+          description: The call came from another site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/weak-spots:
     get:
       tags:
@@ -2256,6 +2276,16 @@ components:
           description: The step it is at.
         what:
           $ref: '#/components/schemas/PracticeKindResponse'
+      additionalProperties: false
+    VersionResponse:
+      type: object
+      description: The version that answers. Pages of every earlier version read it, so it never gets another field.
+      required:
+      - version
+      properties:
+        version:
+          type: string
+          description: The version of the program.
       additionalProperties: false
     WeakKindResponse:
       type: object
