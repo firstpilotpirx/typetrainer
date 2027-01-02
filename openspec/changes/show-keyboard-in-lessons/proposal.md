@@ -1,0 +1,56 @@
+## Why
+
+In a lesson the user sees only the text. Someone who learns a layout that differs from the letters printed on the keys,
+such as Colemak-DH on a split keyboard, has no help on the screen to find a key and has to look it up elsewhere.
+
+The user asked for a switch in all lessons that shows and hides a keyboard below the letters or symbols of the lesson.
+
+## What Changes
+
+- Every lesson gets a switch that shows or hides a picture of the keyboard: letters, N-grams, words, numbers and symbols.
+- The picture stands below the text of the lesson.
+- The picture shows the keyboard and the layout the user chose, the same choice as everywhere else.
+- The switch works before and while the lesson is typed, and does not disturb what is typed.
+
+Current stage: idea. Target stage: MVP.
+Scope: the typing screen of lessons, the switch and the picture under the text.
+Acceptance bar: in a lesson of each of the 5 courses the user turns the keyboard on and off, and sees it below the text
+in the chosen keyboard and layout.
+Out of scope: normal tests; the keyboard picture in Statistics and in the report; changing what the computer types.
+Interface: web (the typing screen of a lesson).
+
+## Capabilities
+
+### Modified Capabilities
+
+- `lessons`: the switch and the keyboard on the screen of a lesson.
+- `typing-test`: the typing screen shows no keyboard, except in a lesson with the switch on.
+- `keyboard-map`: the picture is also shown in a lesson.
+- `trainer-settings`: the choice of the switch is kept, if the open point below is settled so.
+
+## Replaced decisions
+
+The user's request replaces, for lessons only, item 1 of § Screen in `docs/product/requirements.md`: "Only the text and
+its letters; no keyboard on the screen while typing."
+
+## Impact
+
+- The page: the typing screen of lessons and the shared keyboard picture.
+- The program: one more kept choice of the page, if it is kept.
+- The change `add-lessons-by-layout`, running when this was filed, adds Dvorak to the picture and the choice of the
+  layout to the course of letters; this change uses both as they are on `main` when it starts.
+
+## Open points
+
+- Is the switch on or off at first? Proposed: off, so the screen stays as it is until the user wants the keyboard.
+- Is the choice kept for the next start, and is it one for all lessons? Proposed: yes, one choice, kept like Enter at
+  the end of a line.
+- Does the picture mark the key to press next? Proposed: yes, as that is what helps to find a key.
+- Does it show the signs that need Shift, for the lessons of symbols and for capital letters? Proposed: yes, with Shift
+  marked too.
+- Does Repeat get the switch as well? Proposed: no, the user named lessons only.
+
+## Release
+
+SemVer: MINOR — a new switch; nothing changes for a user who leaves it off.
+Target version: 0.15.0.
