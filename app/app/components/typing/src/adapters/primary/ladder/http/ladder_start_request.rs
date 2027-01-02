@@ -6,8 +6,10 @@ use utoipa::ToSchema;
 use super::ladder_line_request::LadderLineRequest;
 use super::ladder_spot_request::LadderSpotRequest;
 use super::lesson_mark_request::LessonMarkRequest;
+use crate::adapters::primary::pagesettings::http::layout_request::LayoutRequest;
 use crate::core::domain::ladder::ladder_line_value_object::LadderLineValueObject;
 use crate::core::domain::ladder::ladder_start_value_object::LadderStartValueObject;
+use crate::core::domain::layout::layout_enum::LayoutEnum;
 use crate::core::domain::practice::practice_error::PracticeError;
 use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
 
@@ -22,6 +24,9 @@ pub(crate) struct LadderStartRequest {
     pub(crate) lines: Vec<LadderLineRequest>,
     /// Only for a lesson.
     pub(crate) lesson: Option<LessonMarkRequest>,
+    /// The layout the trainer gave.
+    #[schema(nullable = false)]
+    pub(crate) layout: Option<LayoutRequest>,
 }
 
 /// The steps of a text of these words, nothing for any other test; an error is the reason for the
@@ -39,7 +44,9 @@ pub(crate) fn steps(
         spots: spots.collect(),
         lines: lines.collect(),
         lesson: request.lesson.map(Into::into),
+        layout: None,
     };
+    let steps = steps.in_layout(request.layout.map(LayoutEnum::from));
     if steps.words() != words {
         return Err("words are the words of the lines of steps".to_owned());
     }

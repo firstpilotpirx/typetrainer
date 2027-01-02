@@ -35,7 +35,7 @@ function holdLine({ addLine }: Awaited<ReturnType<typeof open>>["calls"]) {
 
 it("Lesson of a letter: it is asked for and grows line by line", async () => {
   const { calls, session } = await learn();
-  expect(calls.startLesson.mock.calls).toEqual([[ofB]]);
+  expect(calls.startLesson.mock.calls).toEqual([[{ ...ofB, layout: "qwerty" }]]);
   expect(session.getView()).toMatchObject({ lesson: ofB, steps: undefined, resting: false });
   expect(session.getView().test).toMatchObject({
     secondsPassed: 0,
@@ -116,7 +116,8 @@ it.each([ofB, homeRow])("Again: the same lesson %o from its first step", async (
   session.press(press("Tab"));
   await settle();
 
-  expect(calls.startLesson.mock.calls).toEqual([[wish], [wish], [wish]]);
+  const asked = [{ ...wish, layout: "qwerty" }];
+  expect(calls.startLesson.mock.calls).toEqual([asked, asked, asked]);
   expect(calls.startSteps).not.toHaveBeenCalled();
 });
 
@@ -126,7 +127,8 @@ it("Trainer started again before a lesson is typed: it learns that it is one", a
   type(session, STEP_LINE);
   await vi.advanceTimersByTimeAsync(2000);
 
-  const steps = { spots: [...spots], lines: [0, 1, 2].map(stepLine), lesson: { capitals: true, mix: "home-row" } };
+  const lesson = { capitals: true, mix: "home-row" };
+  const steps = { spots: [...spots], lines: [0, 1, 2].map(stepLine), lesson, layout: "qwerty" };
   const start: unknown = expect.objectContaining({ seconds: 3600, steps });
   expect(calls.recordKeys).toHaveBeenCalledTimes(2);
   expect(calls.recordKeys).toHaveBeenLastCalledWith("t2", expect.objectContaining({ start }), false);
@@ -140,4 +142,19 @@ it("practice of mistakes after a lesson is no lesson", async () => {
   expect(session.getView().lesson).toBeUndefined();
   expect(session.getView().test).toMatchObject({ secondsLeft: 300, secondsPassed: undefined });
   expect(calls.startSteps).toHaveBeenCalledOnce();
+});
+
+it("Recorded layout: a lesson is asked for in the chosen layout and sent back with it", async () => {
+  const { calls, session } = await open();
+  session.chooseKeyboard({ layout: "colemak" });
+  session.learn(ofB);
+  await settle();
+  type(session, "b");
+  session.press(press("Escape"));
+  await settle();
+
+  expect(calls.startLesson).toHaveBeenCalledExactlyOnceWith({ ...ofB, layout: "colemak" });
+  const steps: unknown = expect.objectContaining({ layout: "colemak" });
+  const start: unknown = expect.objectContaining({ steps });
+  expect(calls.recordKeys).toHaveBeenLastCalledWith("t2", expect.objectContaining({ start }), false);
 });

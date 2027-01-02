@@ -51,7 +51,7 @@ const answers: readonly (readonly [RegExp, () => unknown])[] = [
   [/weak-spots$/u, () => weakSpots],
   [/^GET .*mistake-practice$/u, () => mistakes],
   [/^POST .*mistake-practice$/u, () => practice],
-  [/^GET .*lessons$/u, () => ({ courses: [course, pairs] })],
+  [/^GET .*lessons\?/u, () => ({ courses: [course, pairs] })],
   [/^POST .*lessons$/u, () => lesson],
 ];
 
@@ -237,7 +237,7 @@ it("Same place after the reload: a lesson that is not begun", async () => {
   expect(screen.getByText("Lesson: b")).toBeVisible();
   expect(marked("Courses")).toBe("page");
   expect(bodies("/lessons").map((body) => StartLessonRequest.parse(JSON.parse(body)))).toEqual([
-    { what: "letters", items: ["b"], capitals: true },
+    { what: "letters", items: ["b"], capitals: true, layout: "qwerty" },
   ]);
   expect(bodies("/timed-tests")).toEqual([]);
 });
@@ -254,7 +254,7 @@ it("Same place after the reload: a practice with the chosen length", async () =>
 
   expect(screen.getByText("Practice: b")).toBeVisible();
   expect(marked("Repeat")).toBe("page");
-  expect(bodies("/mistake-practice")).toEqual(['{"seconds":120,"of":"letters"}']);
+  expect(bodies("/mistake-practice")).toEqual(['{"seconds":120,"of":"letters","layout":"qwerty"}']);
   expect(bodies("/timed-tests")).toEqual([]);
 });
 

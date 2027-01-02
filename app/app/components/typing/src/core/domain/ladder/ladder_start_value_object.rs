@@ -2,6 +2,7 @@
 
 use super::ladder_line_value_object::LadderLineValueObject;
 use super::lesson_mark_value_object::LessonMarkValueObject;
+use crate::core::domain::layout::layout_enum::LayoutEnum;
 use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
 
 /// Every picked mistake in the order of the turns, and the lines made so far.
@@ -11,9 +12,18 @@ pub struct LadderStartValueObject {
     pub lines: Vec<LadderLineValueObject>,
     /// Only a lesson has it.
     pub lesson: Option<LessonMarkValueObject>,
+    /// The layout it was started in; only practice with a letter has it.
+    pub layout: Option<LayoutEnum>,
 }
 
 impl LadderStartValueObject {
+    /// The same practice started in that layout, which is kept only when a letter is trained.
+    pub(crate) fn in_layout(mut self, layout: Option<LayoutEnum>) -> Self {
+        let has_letter = self.spots.iter().any(SpotKeyValueObject::is_letter);
+        self.layout = layout.filter(|_| has_letter);
+        self
+    }
+
     /// The text: the words of every line.
     #[must_use]
     pub fn words(&self) -> Vec<String> {

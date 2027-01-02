@@ -115,7 +115,7 @@ async fn stops(world: &mut TypingWorld) {
 
 #[when("the user types a line of every letter of it")]
 async fn types_the_row(world: &mut TypingWorld) {
-    for _ in 0..LETTERS_OF_THE_ROW - 1 {
+    for _ in 1..world.practice.ladder.names().len() {
         type_line(world, Typed::Well).await;
     }
 }

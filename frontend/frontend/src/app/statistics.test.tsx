@@ -45,7 +45,7 @@ it("Opened without a test before", async () => {
   expect(await screen.findByText("3 tests")).toBeVisible();
   expect(screen.getByRole("button", { name: "Statistics" })).toHaveAttribute("aria-current", "page");
   expect(screen.getByRole("button", { name: "Courses" })).not.toHaveAttribute("aria-current");
-  expect(asked("/api/lessons")).toBe(0);
+  expect(fetching.mock.calls.filter(([url]) => url.startsWith("/api/lessons"))).toEqual([]);
 });
 
 it("leaves the running test and shows a new text on the way back", async () => {

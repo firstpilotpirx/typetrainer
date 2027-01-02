@@ -1,7 +1,7 @@
 //! What the user chose on the page for all later tests.
 
 use super::keyboard_enum::KeyboardEnum;
-use super::layout_enum::LayoutEnum;
+use super::layout::layout_enum::LayoutEnum;
 
 /// The choices that outlast a start of the trainer; without any choice each has its normal value.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]

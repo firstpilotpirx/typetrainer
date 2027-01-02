@@ -55,7 +55,8 @@ impl Typed {
     }
 }
 
-fn kind_of(name: &str) -> &'static str {
+/// The kind of an item in the calls.
+pub(super) fn kind_of(name: &str) -> &'static str {
     match name.chars().next() {
         Some(digit) if digit.is_ascii_digit() => "numbers",
         Some(symbol) if symbol.is_ascii_punctuation() => "symbols",
@@ -73,9 +74,17 @@ pub(in crate::steps) fn named_spots(names: &[&str]) -> Value {
     json!({ "spots": spots.collect::<Vec<_>>() })
 }
 
+/// The wish with the layout the user picked, as the page sends it.
+fn name_layout(world: &TypingWorld, wish: &mut Value) {
+    if let Some(layout) = &world.practice.layout {
+        wish["layout"] = json!(layout);
+    }
+}
+
 async fn ask(world: &TypingWorld, wish: &Value) -> (StatusCode, Value) {
     let mut wish = wish.clone();
     wish["seconds"] = json!(SECONDS);
+    name_layout(world, &mut wish);
     call(world, Method::POST, MISTAKE_PRACTICE, &wish).await
 }
 
@@ -106,7 +115,9 @@ pub(super) fn mix_of(what: &str, group: &str) -> Value {
 /// Shows the user a new lesson.
 pub(in crate::steps) async fn begin_lesson(world: &mut TypingWorld, wish: &Value) {
     open_trainer(world).await;
-    let (status, lesson) = call(world, Method::POST, LESSONS, wish).await;
+    let mut wish = wish.clone();
+    name_layout(world, &mut wish);
+    let (status, lesson) = call(world, Method::POST, LESSONS, &wish).await;
     assert_eq!(status, StatusCode::OK, "{lesson}");
     assert_eq!(lesson["seconds"], json!(LESSON_SECONDS));
     show(world, &lesson);
@@ -119,6 +130,7 @@ fn show(world: &mut TypingWorld, practice: &Value) {
     ladder.leave();
     ladder.spots = serde_json::from_value(practice["spots"].clone()).unwrap();
     ladder.lines = serde_json::from_value(practice["lines"].clone()).unwrap();
+    ladder.layout = practice["layout"].clone();
     world.test = (0..ladder.lines.len())
         .flat_map(|at| ladder.words(at))
         .collect();

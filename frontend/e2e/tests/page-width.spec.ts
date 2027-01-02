@@ -50,6 +50,8 @@ for (const width of [375, 768]) {
     await courses.open();
     expect(await contentWidth()).toBeLessThanOrEqual(width);
     expect(await isCut(courses.courses)).toBe(false);
+    for (const layout of ["QWERTY", "Dvorak"])
+      await expect(page.getByText(layout, { exact: true })).toBeInViewport({ ratio: 1 });
     for (const part of ["Home row", "Together"]) expect(await isCut(courses.lessonsOf(part))).toBe(false);
 
     await courses.severalSwitch.click();

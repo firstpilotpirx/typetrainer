@@ -22,12 +22,15 @@ const weakSpots = {
   mixed_up: [],
   keyboard_letters: letters,
 };
+const lesson = { name: "r", mix: false, state: "new" };
+const course = { what: "letters", passed: 0, total: 1, parts: [{ id: "top-row", lessons: [lesson] }], next: lesson };
 const SETTINGS = "/api/page-settings";
 
 let keep: () => Promise<Response>;
 
 function trainer(url: string): Response {
   if (url.startsWith("/api/statistics")) return Response.json(statistics);
+  if (url.startsWith("/api/lessons")) return Response.json({ courses: [course] });
   if (url === "/api/timed-tests") return Response.json({ id: "0".repeat(32), seconds: 60, words: ["their", "house"] });
   if (url === SETTINGS) return Response.json({ enter_at_line_end: true, keyboard: "standard", layout: "qwerty" });
   if (url.endsWith("/weak-spots")) return Response.json(weakSpots);
@@ -104,4 +107,17 @@ it("a choice is sent again when a silent trainer answers", async () => {
   await vi.waitFor(() => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
+});
+
+it("Same layout on the keyboard", async () => {
+  render(<App />);
+  await screen.findByRole("timer");
+  await openPlace("Courses");
+  await userEvent.click(await screen.findByRole("radio", { name: "Dvorak" }));
+  expect(sent()).toEqual(['{"layout":"dvorak"}']);
+
+  await openPlace("Statistics");
+
+  expect(await screen.findByRole("group", { name: "Rows" })).toHaveTextContent(/^',\.pyfgc/u);
+  expect(screen.getByRole("radio", { name: "Dvorak" })).toBeChecked();
 });

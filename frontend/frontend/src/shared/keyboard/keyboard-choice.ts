@@ -1,7 +1,13 @@
-import type { ChangePageSettingsRequest, PageSettingsResponse } from "../api";
+import type { ChangePageSettingsRequest, KeyboardResponse, LayoutRequest } from "../api";
 
-/** The keyboard of the user and what happens when they choose another one. */
-export interface KeyboardChoice extends Pick<PageSettingsResponse, "keyboard" | "layout"> {
+/** The keyboard and the layout of the user. */
+export interface ChosenKeyboard {
+  readonly keyboard: KeyboardResponse;
+  readonly layout: LayoutRequest;
+}
+
+/** The same and what happens when they choose another one. */
+export interface KeyboardChoice extends ChosenKeyboard {
   /** Takes only what the user changed. */
   readonly onChoose: (change: Pick<ChangePageSettingsRequest, "keyboard" | "layout">) => void;
 }

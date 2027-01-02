@@ -3,16 +3,11 @@
 use super::lesson_course_value_object::LessonCourseValueObject;
 use super::lesson_part_value_object::LessonPartValueObject;
 use super::lesson_value_object::LessonValueObject;
+use crate::core::domain::layout::layout_enum::LayoutEnum;
 use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
 use crate::core::domain::practice::practice_group_value_object::PracticeGroupValueObject;
 use crate::core::domain::practice::practice_kind_enum::PracticeKindEnum;
 
-/// The rows from the strong fingers outwards.
-const ROWS: [(&str, &str); 3] = [
-    ("home-row", "fjdksalgh"),
-    ("top-row", "rueiwotyqp"),
-    ("bottom-row", "vmcnbxz"),
-];
 const EVERY: &str = "all";
 const HANDS_AND_ALL: [&str; 3] = ["left-hand", "right-hand", EVERY];
 /// The part of the mixes that take in more than one part.
@@ -23,9 +18,10 @@ const TOGETHER: &str = "together";
 pub(crate) struct LessonCatalogueDomainService;
 
 impl LessonCatalogueDomainService {
-    /// Every course in the order to show, its lessons all new.
+    /// Every course in the order to show, its lessons all new; only letters follow the layout.
     pub(crate) fn courses(
         catalogue: &PracticeCatalogueValueObject,
+        layout: LayoutEnum,
     ) -> Vec<LessonCourseValueObject> {
         let course = |(kind, parts): (_, Vec<LessonPartValueObject>)| {
             let mut parts = parts;
@@ -33,7 +29,7 @@ impl LessonCatalogueDomainService {
             LessonCourseValueObject { kind, parts }
         };
         [
-            (PracticeKindEnum::Letters, letters(catalogue)),
+            (PracticeKindEnum::Letters, letters(catalogue, layout)),
             (PracticeKindEnum::Combinations, combinations(catalogue)),
             (PracticeKindEnum::Words, words(catalogue)),
             (PracticeKindEnum::Numbers, numbers(catalogue)),
@@ -44,10 +40,16 @@ impl LessonCatalogueDomainService {
     }
 }
 
-fn letters(catalogue: &PracticeCatalogueValueObject) -> Vec<LessonPartValueObject> {
+/// The rows from the home row on, each from the strong fingers outwards, and all together.
+fn letters(
+    catalogue: &PracticeCatalogueValueObject,
+    layout: LayoutEnum,
+) -> Vec<LessonPartValueObject> {
     let kind = PracticeKindEnum::Letters;
     let held = |letter: &String| catalogue.check(kind, letter).is_ok();
-    let rows = ROWS.map(|(id, row)| {
+    let [top, home, bottom] = layout.lesson_rows();
+    let rows = [("home-row", home), ("top-row", top), ("bottom-row", bottom)];
+    let rows = rows.map(|(id, row)| {
         let letters: Vec<String> = row.chars().map(String::from).filter(held).collect();
         (id, letters)
     });
@@ -57,7 +59,8 @@ fn letters(catalogue: &PracticeCatalogueValueObject) -> Vec<LessonPartValueObjec
         .map(|(id, row)| LessonPartValueObject::with_mix(id, row))
         .collect();
     let together = LessonPartValueObject::of_items(TOGETHER, Vec::new());
-    parts.push(with_hands(catalogue, kind, together, &all));
+    let groups = (catalogue, kind, layout);
+    parts.push(with_hands(groups, together, &all));
     parts
 }
 
@@ -82,7 +85,8 @@ fn numbers(catalogue: &PracticeCatalogueValueObject) -> Vec<LessonPartValueObjec
     let kind = PracticeKindEnum::Numbers;
     let digits = catalogue.signs(kind);
     let part = LessonPartValueObject::of_items("numbers", digits.to_vec());
-    vec![with_hands(catalogue, kind, part, digits)]
+    let groups = (catalogue, kind, LayoutEnum::default());
+    vec![with_hands(groups, part, digits)]
 }
 
 fn symbols(catalogue: &PracticeCatalogueValueObject) -> Vec<LessonPartValueObject> {
@@ -98,14 +102,13 @@ fn symbols(catalogue: &PracticeCatalogueValueObject) -> Vec<LessonPartValueObjec
 
 /// The part with a mix of each hand and one of everything.
 fn with_hands(
-    catalogue: &PracticeCatalogueValueObject,
-    kind: PracticeKindEnum,
+    (catalogue, kind, layout): (&PracticeCatalogueValueObject, PracticeKindEnum, LayoutEnum),
     part: LessonPartValueObject,
     items: &[String],
 ) -> LessonPartValueObject {
     let groups = HANDS_AND_ALL.iter();
     groups
-        .filter_map(|id| catalogue.named(kind, id))
+        .filter_map(|id| catalogue.named(kind, id, layout))
         .fold(part, |part, group| {
             let of_group = items.iter().filter(|item| group.takes(item));
             part.and_mix(group.id(), of_group.cloned().collect())

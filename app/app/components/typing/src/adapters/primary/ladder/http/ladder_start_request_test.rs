@@ -1,6 +1,7 @@
 use serde_json::{Value, json};
 
 use super::{LadderStartValueObject, steps};
+use crate::LayoutEnum;
 use crate::lib_test::start_by_steps;
 
 /// The steps of one line for "b" when the page names that mistake and shows that text.
@@ -45,4 +46,21 @@ fn a_lesson_is_of_one_kind_and_only_some_kinds_have_capitals() {
     let two_kinds = read(both, json!({ "capitals": false }));
     assert!(two_kinds.unwrap_err().contains("one kind"));
     assert!(read(both, Value::Null).is_ok());
+}
+
+#[test]
+fn only_steps_of_a_letter_take_the_layout() {
+    let layout_of = |what: &str| {
+        let line = json!({ "what": what, "name": "b", "step": "keys", "words": ["bn"] });
+        let body = json!({
+            "spots": [{ "what": what, "name": "b" }],
+            "lines": [line],
+            "layout": "dvorak",
+        });
+        let read = steps(serde_json::from_value(body).unwrap(), &["bn".to_owned()]);
+        read.unwrap().unwrap().layout
+    };
+
+    assert_eq!(layout_of("letters"), Some(LayoutEnum::Dvorak));
+    assert_eq!(layout_of("words"), None);
 }

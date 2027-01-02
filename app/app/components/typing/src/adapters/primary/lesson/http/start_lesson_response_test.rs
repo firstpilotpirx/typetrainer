@@ -2,7 +2,7 @@ use serde_json::json;
 
 use super::{StartLessonResponse, TypingTestEntity};
 use crate::lib_test::start_by_steps;
-use crate::{LessonMarkValueObject, TestIdValueObject, TestLengthValueObject};
+use crate::{LayoutEnum, LessonMarkValueObject, TestIdValueObject, TestLengthValueObject};
 
 #[test]
 fn the_answer_holds_the_lines_and_the_mark() {
@@ -11,6 +11,7 @@ fn the_answer_holds_the_lines_and_the_mark() {
         capitals: true,
         mix: None,
     });
+    steps.layout = Some(LayoutEnum::Colemak);
     let id = TestIdValueObject::from_numbers(0, 1);
     let test = TypingTestEntity::by_steps(id, TestLengthValueObject::of_lesson(), steps);
 
@@ -21,6 +22,7 @@ fn the_answer_holds_the_lines_and_the_mark() {
         "seconds": 3_600,
         "spots": [{ "what": "letters", "name": "b" }],
         "lines": [{ "what": "letters", "name": "b", "step": "keys", "words": ["bnbn", "nbnb"] }],
+        "layout": "colemak",
         "lesson": { "capitals": true },
     });
     assert_eq!(answer, expected);

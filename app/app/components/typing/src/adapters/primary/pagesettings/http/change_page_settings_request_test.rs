@@ -32,11 +32,12 @@ fn every_keyboard_and_layout_is_read() {
         .map(Some)
     );
     assert_eq!(
-        ["qwerty", "colemak", "colemak_dh"].map(layout),
+        ["qwerty", "colemak", "colemak_dh", "dvorak"].map(layout),
         [
             LayoutEnum::Qwerty,
             LayoutEnum::Colemak,
-            LayoutEnum::ColemakDh
+            LayoutEnum::ColemakDh,
+            LayoutEnum::Dvorak,
         ]
         .map(Some)
     );

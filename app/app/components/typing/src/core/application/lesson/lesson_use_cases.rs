@@ -22,7 +22,7 @@ impl LessonUseCases {
         random: &Arc<dyn RandomService>,
     ) -> Self {
         Self {
-            show: ShowLessonsUseCase::new(catalogue, Arc::clone(history)),
+            show: ShowLessonsUseCase::new(Arc::clone(catalogue), Arc::clone(history)),
             start: StartLessonUseCase::new(catalogue, history, random),
         }
     }

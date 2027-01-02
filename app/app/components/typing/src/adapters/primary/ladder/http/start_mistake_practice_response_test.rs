@@ -1,12 +1,13 @@
 use serde_json::json;
 
 use super::{StartMistakePracticeResponse, TypingTestEntity};
-use crate::TestIdValueObject;
 use crate::lib_test::{length, start_by_steps};
+use crate::{LayoutEnum, TestIdValueObject};
 
 #[test]
 fn the_answer_holds_the_mistakes_and_the_lines() {
-    let steps = start_by_steps(&["bnbn nbnb"]).steps.unwrap();
+    let mut steps = start_by_steps(&["bnbn nbnb"]).steps.unwrap();
+    steps.layout = Some(LayoutEnum::Colemak);
     let id = TestIdValueObject::from_numbers(0, 1);
     let test = TypingTestEntity::by_steps(id, length(300), steps);
 
@@ -17,6 +18,7 @@ fn the_answer_holds_the_mistakes_and_the_lines() {
         "seconds": 300,
         "spots": [{ "what": "letters", "name": "b" }],
         "lines": [{ "what": "letters", "name": "b", "step": "keys", "words": ["bnbn", "nbnb"] }],
+        "layout": "colemak",
     });
     assert_eq!(answer, expected);
 }

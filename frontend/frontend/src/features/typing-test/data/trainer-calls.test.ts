@@ -26,25 +26,25 @@ it.each([{ items: ["b"] }, { mix: "home-row" }])("gets a lesson of %o", async (t
   const spots = [{ what: "letters", name: "b" }];
   const given = { id, seconds: 3600, spots, lines: [line], lesson: { capitals: true } };
   const fetching = answerWith(() => Promise.resolve(Response.json(given)));
-  const wish = { what: "letters", ...trained, capitals: true } as const;
+  const wish = { what: "letters", ...trained, capitals: true, layout: "dvorak" } as const;
 
   await expect(trainerCalls.startLesson(wish)).resolves.toEqual({ kind: "done", value: given });
   const body = JSON.stringify(wish);
   expect(fetching).toHaveBeenCalledWith("/api/lessons", expect.objectContaining({ method: "POST", body }));
 });
 
-it.each([{ of: "all" }, { spots: [{ what: "letters", name: "b" }] }] as const)(
-  "gets practice by steps of %o",
-  async (wish) => {
-    const line = { what: "letters", name: "b", step: "keys", words: ["bbnn"] };
-    const practice = { id, seconds: 300, spots: [{ what: "letters", name: "b" }], lines: [line] };
-    const fetching = answerWith(() => Promise.resolve(Response.json(practice)));
+it.each([
+  { of: "all", layout: "colemak" },
+  { spots: [{ what: "letters", name: "b" }], layout: "colemak" },
+] as const)("gets practice by steps of %o", async (wish) => {
+  const line = { what: "letters", name: "b", step: "keys", words: ["bbnn"] };
+  const practice = { id, seconds: 300, spots: [{ what: "letters", name: "b" }], lines: [line] };
+  const fetching = answerWith(() => Promise.resolve(Response.json(practice)));
 
-    await expect(trainerCalls.startSteps(300, wish)).resolves.toEqual({ kind: "done", value: practice });
-    const body = JSON.stringify({ seconds: 300, ...wish });
-    expect(fetching).toHaveBeenCalledWith("/api/mistake-practice", expect.objectContaining({ method: "POST", body }));
-  },
-);
+  await expect(trainerCalls.startSteps(300, wish)).resolves.toEqual({ kind: "done", value: practice });
+  const body = JSON.stringify({ seconds: 300, ...wish });
+  expect(fetching).toHaveBeenCalledWith("/api/mistake-practice", expect.objectContaining({ method: "POST", body }));
+});
 
 it("gets the next line", async () => {
   const answer = { last_right: 97_000, line: { what: "letters", name: "b", step: "words", words: ["best"] } };
@@ -76,6 +76,15 @@ it("loads the choices made on the page", async () => {
 
   await expect(trainerCalls.loadPageSettings()).resolves.toEqual({ kind: "done", value: kept });
   expect(fetching).toHaveBeenCalledWith("/api/page-settings", expect.objectContaining({ method: "GET" }));
+});
+
+it("loads a layout only the newer field names", async () => {
+  const kept = { enter_at_line_end: false, keyboard: "standard" };
+  answerWith(() => Promise.resolve(Response.json({ ...kept, layout: "qwerty", letter_layout: "dvorak" })));
+
+  const outcome = await trainerCalls.loadPageSettings();
+
+  expect(outcome).toEqual({ kind: "done", value: { ...kept, layout: "dvorak" } });
 });
 
 it("keeps the choices made on the page", async () => {

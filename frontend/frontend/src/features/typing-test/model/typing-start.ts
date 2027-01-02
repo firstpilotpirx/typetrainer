@@ -1,3 +1,4 @@
+import type { LayoutRequest } from "../../../shared/api";
 import type { LessonWish, StepsWish } from "./new-test";
 import { STEPS_LENGTH, USUAL_LENGTH } from "./test-length";
 
@@ -9,6 +10,8 @@ export interface TypingStart {
   readonly resting: boolean;
   /** The chosen lengths of normal tests and of practice by steps, in seconds. */
   readonly lengths: { readonly test: number; readonly steps: number };
+  /** The layout chosen last, until the trainer tells the kept one. */
+  readonly layout?: LayoutRequest | undefined;
 }
 
 /** A normal test of the usual length. */

@@ -10,16 +10,30 @@ const KNOWN = new Map<string, object>([
   ["es", { state: "begun", step: "combinations" }],
 ]);
 
-const lesson = (name: string, mix = false) => ({ name, mix, state: "new", ...(!mix && KNOWN.get(name)) });
-const part = ([id, names, mixes = [id]]: Row) => ({
+/** The same for the letters in Colemak. */
+const KNOWN_IN_COLEMAK = new Map<string, object>(["t", "n"].map((name) => [name, { state: "passed" }]));
+
+const lesson = (name: string, mix = false, known = KNOWN) => ({
+  name,
+  mix,
+  state: "new",
+  ...(!mix && known.get(name)),
+});
+const part = ([id, names, mixes = [id]]: Row, known = KNOWN) => ({
   id,
-  lessons: [...names.map((name) => lesson(name)), ...mixes.map((name) => lesson(name, true))],
+  lessons: [...names.map((name) => lesson(name, false, known)), ...mixes.map((name) => lesson(name, true))],
 });
 
 const LETTERS: readonly Row[] = [
   ["home-row", Array.from("fjdksalgh")],
   ["top-row", Array.from("rueiwotyqp")],
   ["bottom-row", Array.from("vmcnbxz")],
+  ["together", [], ["left-hand", "right-hand", "all"]],
+];
+const COLEMAK_LETTERS: readonly Row[] = [
+  ["home-row", Array.from("tnseraiodh")],
+  ["top-row", Array.from("plfuwygjq")],
+  ["bottom-row", Array.from("vmckbxz")],
   ["together", [], ["left-hand", "right-hand", "all"]],
 ];
 const COMBINATIONS: readonly Row[] = [
@@ -29,23 +43,34 @@ const COMBINATIONS: readonly Row[] = [
   ["5", "ation tions ating ction ement ments ition ology ional ously press ility".split(" ")],
 ];
 
-const course = (what: string, passed: number, total: number, rows: readonly Row[] = []) => ({
+const course = (what: string, passed: number, total: number, rows: readonly Row[] = [], known = KNOWN) => ({
   what,
   passed,
   total,
-  parts: rows.map((row) => part(row)),
+  parts: rows.map((row) => part(row, known)),
 });
+
+/** The courses that do not go by rows and that the pictures do not open. */
+const CLOSED = [course("words", 0, 3), course("numbers", 0, 13), course("symbols", 0, 36)];
 
 /** The courses; `next` is the lesson of letters they offer. */
 const coursesWith = (next: string) => ({
   courses: [
     { ...course("letters", 6, 32, LETTERS), next: lesson(next) },
     { ...course("combinations", 2, 52, COMBINATIONS), next: lesson("es") },
-    course("words", 0, 3),
-    course("numbers", 0, 13),
-    course("symbols", 0, 36),
+    ...CLOSED,
   ],
 });
+const COLEMAK_COURSES = {
+  courses: [
+    {
+      ...course("letters", 2, 32, COLEMAK_LETTERS, KNOWN_IN_COLEMAK),
+      next: lesson("s", false, KNOWN_IN_COLEMAK),
+    },
+    course("combinations", 2, 196),
+    ...CLOSED,
+  ],
+};
 
 const LINES = [
   "last small data area camera alarm salad",
@@ -70,12 +95,14 @@ const RESULTS = {
   trained: [{ what: "letters", name: "a", first_right: 91_000, last_right: 98_000, step: "mixed", passed: true }],
 };
 
-/** Makes the trainer answer with the courses, the lesson of "a" and its results as the pictures show them. */
+/** Makes the trainer answer with the courses of the layout, the lesson of "a" and its results as the pictures show them. */
 export async function answerWithLessons(page: Page): Promise<void> {
   let next = "a";
-  await page.route("**/api/lessons", (route) =>
-    route.fulfill({ json: route.request().method() === "POST" ? START : coursesWith(next) }),
-  );
+  await page.route("**/api/lessons", (route) => route.fulfill({ json: START }));
+  await page.route("**/api/lessons?*", (route) => {
+    const layout = new URL(route.request().url()).searchParams.get("layout");
+    return route.fulfill({ json: layout === "colemak" ? COLEMAK_COURSES : coursesWith(next) });
+  });
   await page.route("**/api/tests/*/lines", (route) => route.fulfill({ json: { line: LINES[0], last_right: 97_000 } }));
   await page.route("**/api/tests/*/finish", (route) => {
     next = "l";

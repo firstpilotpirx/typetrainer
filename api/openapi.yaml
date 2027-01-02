@@ -7,7 +7,7 @@ info:
   license:
     name: MIT OR Apache-2.0
     identifier: MIT OR Apache-2.0
-  version: 0.13.0
+  version: 0.14.0
 servers:
 - url: /
   description: The running trainer
@@ -17,8 +17,15 @@ paths:
       tags:
       - lessons
       summary: Show the courses
-      description: Gives the lessons of letters, combinations, words, numbers and symbols for the word list in use, and how far each one came.
+      description: Gives the lessons of letters, combinations, words, numbers and symbols for the word list in use, and how far each one came. The letters stand by the rows of the layout.
       operationId: showLessons
+      parameters:
+      - name: layout
+        in: query
+        description: The layout the letters are taught by; QWERTY when it is left out.
+        required: false
+        schema:
+          $ref: '#/components/schemas/LayoutRequest'
       responses:
         '200':
           description: The courses
@@ -26,6 +33,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LessonListResponse'
+        '400':
+          description: There is no such layout
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '403':
           description: The call came from another site
           content:
@@ -1154,6 +1167,9 @@ components:
       - spots
       - lines
       properties:
+        layout:
+          $ref: '#/components/schemas/LayoutRequest'
+          description: The layout the trainer gave.
         lesson:
           oneOf:
           - $ref: '#/components/schemas/LessonMarkRequest'
@@ -1194,9 +1210,10 @@ components:
       - qwerty
       - colemak
       - colemak_dh
+      - dvorak
     LayoutResponse:
       type: string
-      description: The places of the letters.
+      description: The places of the letters, as the versions before Dvorak know them.
       enum:
       - qwerty
       - colemak
@@ -1313,6 +1330,14 @@ components:
       - begun
       - passed
       - repeat
+    LetterLayoutResponse:
+      type: string
+      description: The places of the letters.
+      enum:
+      - qwerty
+      - colemak
+      - colemak_dh
+      - dvorak
     MarkedRunResponse:
       type: object
       description: Letters of the text that follow each other and have the same mark.
@@ -1466,6 +1491,10 @@ components:
           $ref: '#/components/schemas/KeyboardResponse'
         layout:
           $ref: '#/components/schemas/LayoutResponse'
+          description: The chosen layout; QWERTY when `letter_layout` is given.
+        letter_layout:
+          $ref: '#/components/schemas/LetterLayoutResponse'
+          description: The chosen layout when `layout` has no name for it.
       additionalProperties: false
     PeriodRequest:
       type: string
@@ -1844,6 +1873,9 @@ components:
             type: string
           description: The single letters, combinations, words, digits or symbols to type together, each once.
           minItems: 1
+        layout:
+          $ref: '#/components/schemas/LayoutRequest'
+          description: The layout the user chose; QWERTY when it is left out. It matters for letters only.
         mix:
           type:
           - string
@@ -1866,6 +1898,9 @@ components:
           type: string
           description: 32 hexadecimal digits.
           pattern: ^[0-9a-f]{32}$
+        layout:
+          $ref: '#/components/schemas/LetterLayoutResponse'
+          description: The layout it was started in; given when a letter is trained.
         lesson:
           $ref: '#/components/schemas/LessonMarkResponse'
         lines:
@@ -1893,6 +1928,9 @@ components:
       required:
       - seconds
       properties:
+        layout:
+          $ref: '#/components/schemas/LayoutRequest'
+          description: The layout the user chose; QWERTY when it is left out. It matters for letters only.
         of:
           oneOf:
           - $ref: '#/components/schemas/MistakeWishRequest'
@@ -1926,6 +1964,9 @@ components:
           type: string
           description: 32 hexadecimal digits.
           pattern: ^[0-9a-f]{32}$
+        layout:
+          $ref: '#/components/schemas/LetterLayoutResponse'
+          description: The layout it was started in; given when a letter is trained.
         lines:
           type: array
           items:

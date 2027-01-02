@@ -1,4 +1,4 @@
-use super::{PracticeError, PracticeKindEnum};
+use super::{LayoutEnum, PracticeError, PracticeKindEnum};
 use crate::lib_test::{catalogue, practice};
 
 fn trained(kind: PracticeKindEnum, group: &str) -> String {
@@ -100,8 +100,23 @@ fn the_signs_of_a_kind_and_the_words() {
 #[test]
 fn the_whole_list_follows_the_words_of_a_group() {
     let catalogue = crate::lib_test::catalogue(&["tea", "eighteen"]);
-    let lists = |id| catalogue.word_lists(PracticeKindEnum::Words, id);
+    let lists = |id| catalogue.word_lists(PracticeKindEnum::Words, id, LayoutEnum::Qwerty);
 
     assert_eq!(lists("long"), [vec!["eighteen"], vec!["eighteen", "tea"]]);
     assert_eq!(lists("other"), [vec!["eighteen", "tea"]]);
+}
+
+#[test]
+fn the_groups_of_letters_follow_the_layout_and_the_others_do_not() {
+    let catalogue = crate::lib_test::catalogue(&["tea", "ten", "sad"]);
+    let items = |kind, id, layout| catalogue.named(kind, id, layout).unwrap().items().concat();
+
+    let home_row = |layout| items(PracticeKindEnum::Letters, "home-row", layout);
+    assert_eq!(home_row(LayoutEnum::Qwerty), "asdfghjkl");
+    assert_eq!(home_row(LayoutEnum::Dvorak), "aoeuidhtns");
+    let left_hand = |layout| items(PracticeKindEnum::Numbers, "left-hand", layout);
+    assert_eq!(left_hand(LayoutEnum::Dvorak), "12345");
+
+    let words = catalogue.word_lists(PracticeKindEnum::Letters, "home-row", LayoutEnum::Dvorak);
+    assert_eq!(words[0], ["sad", "tea", "ten"]);
 }

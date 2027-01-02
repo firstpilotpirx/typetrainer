@@ -32,10 +32,11 @@ pub(crate) async fn start_mistake_practice(
     request: Result<Json<StartMistakePracticeRequest>, JsonRejection>,
 ) -> Result<Json<StartMistakePracticeResponse>, ErrorResponse> {
     let Json(request) = request?;
+    let layout = request.meant_layout();
     let (length, choice) = request
         .wish()
         .map_err(|reason| ErrorResponse::bad_request(&reason))?;
-    let started = cases.ladder.start.execute(length, choice);
+    let started = cases.ladder.start.execute(length, choice, layout);
     let test = started.map_err(|error| ErrorResponse::no_new_test(&error))?;
     Ok(Json(StartMistakePracticeResponse::from(&test)))
 }

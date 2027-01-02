@@ -55,7 +55,7 @@ it("Trainer started again before practice is typed", async () => {
   session.press(press("b"));
   await vi.advanceTimersByTimeAsync(1000);
 
-  const steps = { spots: [...spots], lines: [stepLine(0), stepLine(1), stepLine(2)] };
+  const steps = { spots: [...spots], lines: [stepLine(0), stepLine(1), stepLine(2)], layout: "qwerty" };
   const start: unknown = expect.objectContaining({ steps });
   expect(calls.recordKeys).toHaveBeenCalledWith("t2", expect.objectContaining({ start }), false);
 });

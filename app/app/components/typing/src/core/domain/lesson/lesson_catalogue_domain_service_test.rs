@@ -1,4 +1,4 @@
-use super::{LessonCatalogueDomainService, LessonCourseValueObject, PracticeKindEnum};
+use super::{LayoutEnum, LessonCatalogueDomainService, LessonCourseValueObject, PracticeKindEnum};
 use crate::core::domain::ladder::ladder_step_enum::LadderStepEnum;
 use crate::core::domain::ladder::ladder_text_domain_service::LadderTextDomainService;
 use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
@@ -19,7 +19,7 @@ const FIRST: [&str; 4] = [
 ];
 
 fn courses(words: &[&str]) -> Vec<LessonCourseValueObject> {
-    LessonCatalogueDomainService::courses(&catalogue(words))
+    LessonCatalogueDomainService::courses(&catalogue(words), LayoutEnum::Qwerty)
 }
 
 fn course(words: &[&str], kind: PracticeKindEnum) -> LessonCourseValueObject {
@@ -52,8 +52,13 @@ fn built_in_list() -> WordListValueObject {
 }
 
 fn built_in() -> Vec<LessonCourseValueObject> {
+    built_in_for(LayoutEnum::Qwerty)
+}
+
+fn built_in_for(layout: LayoutEnum) -> Vec<LessonCourseValueObject> {
     LessonCatalogueDomainService::courses(
         &PracticeCatalogueValueObject::from_list(&built_in_list()),
+        layout,
     )
 }
 
@@ -78,6 +83,50 @@ fn course_of_letters() {
             "together: [left-hand] [right-hand] [all]",
         ]
     );
+}
+
+#[test]
+fn course_of_letters_by_layout() {
+    for (layout, rows) in [
+        (
+            LayoutEnum::Colemak,
+            ["t n s e r a i o d h", "p l f u w y g j q", "v m c k b x z"],
+        ),
+        (
+            LayoutEnum::ColemakDh,
+            ["t n s e r a i o g m", "p l f u w y b j q", "d h c k v x z"],
+        ),
+        (
+            LayoutEnum::Dvorak,
+            ["u h e t o a n s i d", "p g c r y f l", "k m j b x q w v z"],
+        ),
+    ] {
+        let courses = built_in_for(layout);
+
+        let [home, top, bottom] = rows;
+        let expected = [
+            format!("home-row: {home} [home-row]"),
+            format!("top-row: {top} [top-row]"),
+            format!("bottom-row: {bottom} [bottom-row]"),
+            "together: [left-hand] [right-hand] [all]".to_owned(),
+        ];
+        assert_eq!(shown(&courses[0]), expected, "{layout:?}");
+        assert_eq!(courses[1..], built_in()[1..], "{layout:?}");
+    }
+}
+
+#[test]
+fn the_hands_of_dvorak() {
+    let letters = built_in_for(LayoutEnum::Dvorak).remove(0);
+
+    let hand = |id| {
+        let mut letters = letters.mix(id).unwrap().items.clone();
+        letters.sort_unstable();
+        letters.concat()
+    };
+
+    assert_eq!(hand("left-hand"), "aeijkopquxy");
+    assert_eq!(hand("right-hand"), "bcdfghlmnrstvwz");
 }
 
 #[test]
@@ -151,7 +200,7 @@ fn every_offered_combination_of_the_built_in_list_has_words_for_every_step() {
     let list = built_in_list();
     let catalogue = PracticeCatalogueValueObject::from_list(&list);
     let totals = WeakSpotTotalsValueObject::new(&list);
-    let text = LadderTextDomainService::new(&catalogue, &totals, None);
+    let text = LadderTextDomainService::new(&catalogue, &totals, None, None);
     let mut order = RandomOrderDomainService::new(1);
     let groups = catalogue.groups().iter();
     let offered = groups

@@ -4,13 +4,13 @@ use super::{
     LessonChoiceEnum, RandomService, StartLessonUseCase, StartTestError, TypingTestEntity,
 };
 use crate::lib_test::{Outside, catalogue};
-use crate::{LadderStepEnum, LessonMarkValueObject, PracticeError, PracticeKindEnum};
+use crate::{LadderStepEnum, LayoutEnum, LessonMarkValueObject, PracticeError, PracticeKindEnum};
 
 fn start(choice: LessonChoiceEnum) -> Result<TypingTestEntity, StartTestError> {
     let catalogue = Arc::new(catalogue(&["river", "their", "best"]));
     let random: Arc<dyn RandomService> = Arc::new(Outside::default());
     let start = StartLessonUseCase::new(&catalogue, &Arc::new(Mutex::default()), &random);
-    start.execute(PracticeKindEnum::Letters, choice, true)
+    start.execute(PracticeKindEnum::Letters, choice, true, LayoutEnum::Colemak)
 }
 
 #[test]
@@ -35,6 +35,7 @@ fn a_lesson_of_two_letters_gives_them_lines_in_turn() {
         mix: None,
     };
     assert_eq!(steps.lesson, Some(mark));
+    assert_eq!(steps.layout, Some(LayoutEnum::Colemak));
 }
 
 #[test]

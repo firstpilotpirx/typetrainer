@@ -2,11 +2,12 @@ import { useState } from "react";
 import type { SpotRowResponse } from "../api";
 import { OptionRow } from "../ui/choice-group";
 import { Select } from "../ui/select";
-import { BOARDS, halvesOf, LAYOUTS, LETTERS, rowsOf } from "./boards";
+import { BOARDS, halvesOf, LETTERS, wholeRowsOf } from "./boards";
 import { DactylBoard } from "./dactyl-board";
 import type { Keys } from "./key-cap";
 import { type Shown, tintsOf } from "./key-tint";
 import type { KeyboardChoice } from "./keyboard-choice";
+import { LayoutChoice } from "./layout-choice";
 import { StandardBoard } from "./standard-board";
 
 const SHOWN = [
@@ -21,18 +22,11 @@ interface ChoicesProps {
 }
 
 function Choices({ choice, shown, onShow }: ChoicesProps) {
-  const { keyboard, layout, onChoose } = choice;
+  const { keyboard, onChoose } = choice;
   return (
     <div className="flex flex-wrap items-center gap-3">
       <OptionRow label="What the colour shows" options={SHOWN} chosen={shown} onChoose={onShow} />
-      <OptionRow
-        label="Layout"
-        options={LAYOUTS}
-        chosen={layout}
-        onChoose={(chosen) => {
-          onChoose({ layout: chosen });
-        }}
-      />
+      <LayoutChoice choice={choice} />
       <Select
         label="Keyboard"
         options={BOARDS}
@@ -73,7 +67,7 @@ export function KeyboardMap({ letters, choice, hint, picked, onPick }: KeyboardM
       <div className="overflow-x-auto rounded-card border border-border">
         <div className="mx-auto" style={{ width: "max-content", padding: "1.75rem 1.5rem 1.5rem" }}>
           {keyboard === "standard" ? (
-            <StandardBoard rows={rowsOf(layout)} keys={keys} />
+            <StandardBoard rows={wholeRowsOf(layout)} keys={keys} />
           ) : (
             <DactylBoard halves={halvesOf(keyboard, layout)} keys={keys} />
           )}
