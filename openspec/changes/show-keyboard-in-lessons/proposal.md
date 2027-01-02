@@ -5,19 +5,26 @@ such as Colemak-DH on a split keyboard, has no help on the screen to find a key 
 
 The user asked for a switch in all lessons that shows and hides a keyboard below the letters or symbols of the lesson.
 
+The picture helps only when it looks like the keyboard under the hands. Today there are a standard keyboard and three
+Dactyls; the user asked for several more popular ones, such as the Totem.
+
 ## What Changes
 
 - Every lesson gets a switch that shows or hides a picture of the keyboard: letters, N-grams, words, numbers and symbols.
 - The picture stands below the text of the lesson.
 - The picture shows the keyboard and the layout the user chose, the same choice as everywhere else.
 - The switch works before and while the lesson is typed, and does not disturb what is typed.
+- More popular keyboards can be chosen beside the standard one and the Dactyls 3×5, 3×6 and 4×6: the Totem, and others
+  listed in the open points. Each is drawn in its own shape, with its columns and thumb keys, in every layout.
+- The new keyboards can be chosen wherever the keyboard is chosen today, so Statistics and the report show them too.
 
 Current stage: idea. Target stage: MVP.
-Scope: the typing screen of lessons, the switch and the picture under the text.
+Scope: the typing screen of lessons, the switch and the picture under the text; more keyboards to choose from.
 Acceptance bar: in a lesson of each of the 5 courses the user turns the keyboard on and off, and sees it below the text
-in the chosen keyboard and layout.
-Out of scope: normal tests; the keyboard picture in Statistics and in the report; changing what the computer types.
-Interface: web (the typing screen of a lesson).
+in the chosen keyboard and layout; the Totem and every other keyboard agreed can be chosen and looks like the real one.
+Out of scope: normal tests; what the picture in Statistics and in the report counts and how it is coloured; keyboards
+drawn by the user; reading the keyboard or its layout from the device; changing what the computer types.
+Interface: web (the typing screen of a lesson; the choice of the keyboard and its picture in Statistics and the report).
 
 ## Capabilities
 
@@ -25,8 +32,9 @@ Interface: web (the typing screen of a lesson).
 
 - `lessons`: the switch and the keyboard on the screen of a lesson.
 - `typing-test`: the typing screen shows no keyboard, except in a lesson with the switch on.
-- `keyboard-map`: the picture is also shown in a lesson.
-- `trainer-settings`: the choice of the switch is kept, if the open point below is settled so.
+- `keyboard-map`: the picture is also shown in a lesson; more keyboards.
+- `trainer-settings`: the new keyboards are kept values; the choice of the switch is kept, if the open point below is
+  settled so.
 
 ## Replaced decisions
 
@@ -36,7 +44,7 @@ its letters; no keyboard on the screen while typing."
 ## Impact
 
 - The page: the typing screen of lessons and the shared keyboard picture.
-- The program: one more kept choice of the page, if it is kept.
+- The program: new values of the kept keyboard, and one more kept choice of the page, if it is kept.
 - The change `add-lessons-by-layout`, running when this was filed, adds Dvorak to the picture and the choice of the
   layout to the course of letters; this change uses both as they are on `main` when it starts.
 
@@ -49,8 +57,12 @@ its letters; no keyboard on the screen while typing."
 - Does it show the signs that need Shift, for the lessons of symbols and for capital letters? Proposed: yes, with Shift
   marked too.
 - Does Repeat get the switch as well? Proposed: no, the user named lessons only.
+- Which keyboards besides the Totem? Proposed: Corne (3×6 and 3×5), Ferris Sweep, Lily58, Sofle, Kyria, ErgoDox and
+  Moonlander, and the ortholinear Planck.
+- How are they chosen when there are so many? Proposed: the list of today, in groups: standard, Dactyl, other split ones,
+  ortholinear.
 
 ## Release
 
-SemVer: MINOR — a new switch; nothing changes for a user who leaves it off.
+SemVer: MINOR — a new switch and new keyboards; nothing changes for a user who leaves it off.
 Target version: 0.15.0.
