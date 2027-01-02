@@ -41,8 +41,9 @@ function Results({ view, session, keyboard, learning, reviewed, onReview }: Page
 
 /** The present test, or the results of the last one. */
 export function TestOrResults(page: Page) {
-  const { view, session } = page;
-  const { test, seconds } = view;
+  const { view, session, keyboard } = page;
+  const { test, seconds, lesson, steps } = view;
+  const isTest = lesson === undefined && steps === undefined;
   return (
     <>
       <Results {...page} />
@@ -53,6 +54,12 @@ export function TestOrResults(page: Page) {
           seconds={seconds}
           onSecondsChange={(chosen) => {
             session.chooseLength(chosen);
+          }}
+          held={view.held}
+          choice={keyboard}
+          isKeyboardShown={isTest ? view.keyboardInTests : view.keyboardInLessons}
+          onKeyboardShownChange={(isShown) => {
+            session.showKeyboard(isShown);
           }}
           enterAtLineEnd={view.enterAtLineEnd}
           onEnterAtLineEndChange={(chosen) => {

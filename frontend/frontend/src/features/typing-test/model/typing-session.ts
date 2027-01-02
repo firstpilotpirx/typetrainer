@@ -3,6 +3,7 @@ import type { Clock } from "../../../shared/clock";
 import type { CallOutcome } from "../../../shared/call-outcome";
 import type { ChosenKeyboard } from "../../../shared/keyboard";
 import { askForTest } from "./ask-for-test";
+import { HeldKeys } from "./held-keys";
 import { isLetterName, isShortcut, type KeyPress } from "./key-name";
 import type { LessonWish, NewTest, StepsWish, Wish } from "./new-test";
 import { PageChoices } from "./page-choices";
@@ -26,6 +27,12 @@ export interface TypingView extends ChosenKeyboard, Wish {
   readonly seconds: number;
   /** The next texts need Enter at the end of a line. */
   readonly enterAtLineEnd: boolean;
+  /** The keyboard is shown in lessons and practice by steps. */
+  readonly keyboardInLessons: boolean;
+  /** The keyboard is shown in normal tests. */
+  readonly keyboardInTests: boolean;
+  /** What each held key gave, and whether it is right. */
+  readonly held: ReadonlyMap<string, boolean>;
   /** There is no test until one is started: the user chooses what to train. */
   readonly resting: boolean;
   /** The trainer does not answer. */
@@ -43,6 +50,9 @@ function firstView({ lesson, steps, resting, lengths, layout = "qwerty" }: Typin
     finished: undefined,
     seconds: steps === undefined ? lengths.test : lengths.steps,
     enterAtLineEnd: false,
+    keyboardInLessons: false,
+    keyboardInTests: false,
+    held: new Map(),
     keyboard: "standard",
     layout,
     lesson,
@@ -69,6 +79,7 @@ export class TypingSession {
   private wanted = false;
   private loading = false;
   private readonly choices: PageChoices;
+  private readonly held = new HeldKeys();
 
   constructor(
     private readonly calls: TrainerCalls,
@@ -148,6 +159,7 @@ export class TypingSession {
   /** Leaves the test and gives no other one until the next start. */
   rest(): void {
     this.test?.leave();
+    this.letGo();
     this.test = undefined;
     this.wish += 1;
     this.wanted = false;
@@ -158,6 +170,7 @@ export class TypingSession {
   /** Another test of the same kind instead of this one. */
   newTest(): void {
     this.test?.leave();
+    this.letGo();
     this.wish += 1;
     this.wanted = true;
     void this.load();
@@ -179,6 +192,13 @@ export class TypingSession {
     this.choices.choose(change);
   }
 
+  /** Shows the keyboard below this kind of text, or hides it. */
+  showKeyboard(isShown: boolean): void {
+    const { lesson, steps } = this.view;
+    const isTest = lesson === undefined && steps === undefined;
+    this.choices.choose(isTest ? { keyboard_in_tests: isShown } : { keyboard_in_lessons: isShown });
+  }
+
   /** Takes a key; whether the browser must leave it alone. */
   press(key: KeyPress): boolean {
     if (this.view.resting) return false;
@@ -188,6 +208,7 @@ export class TypingSession {
     }
     if (this.test === undefined) return false;
     const name = this.test.nameOf(key);
+    this.held.press(key, name, this.test.next);
     if (key.key === "Escape" && !isShortcut(key)) this.test.stop();
     else this.test.press(key);
     this.showTest();
@@ -196,10 +217,19 @@ export class TypingSession {
 
   release(key: KeyPress): void {
     this.test?.release(key);
+    this.held.release(key);
+    this.change({ held: this.held.show() });
+  }
+
+  /** The releases of the held keys may not arrive any more. */
+  letGo(): void {
+    this.held.clear();
+    this.change({ held: this.held.show() });
   }
 
   /** The page is hidden and may be closed. */
   hide(): void {
+    this.letGo();
     for (const delivery of this.deliveries) void delivery.sendBeforeClosing();
   }
 
@@ -241,12 +271,25 @@ export class TypingSession {
 
   private takeChoices(change: ChangePageSettingsRequest): void {
     const { keyboard = this.view.keyboard, layout = this.view.layout } = change;
-    const { enter_at_line_end: enterAtLineEnd = this.view.enterAtLineEnd } = change;
+    const {
+      enter_at_line_end: enterAtLineEnd = this.view.enterAtLineEnd,
+      keyboard_in_lessons: keyboardInLessons = this.view.keyboardInLessons,
+      keyboard_in_tests: keyboardInTests = this.view.keyboardInTests,
+    } = change;
     const isNewLineEnd = enterAtLineEnd !== this.view.enterAtLineEnd;
-    this.change({ keyboard, layout, enterAtLineEnd });
+    const isNewLayout = layout !== this.view.layout;
+    this.change({ keyboard, layout, enterAtLineEnd, keyboardInLessons, keyboardInTests });
+    if (isNewLayout && this.awaitsLetters()) this.newTest();
     if (!isNewLineEnd) return;
     this.test?.endLinesWith(enterAtLineEnd);
     this.showTest();
+  }
+
+  /** A text of letters waits for its first key or is on its way: it goes by the layout. */
+  private awaitsLetters(): boolean {
+    const { lesson, steps } = this.view;
+    if (!this.wanted) return this.test?.waitsWithLetters === true;
+    return lesson === undefined ? steps !== undefined : lesson.what === "letters";
   }
 
   private deliver(): void {
@@ -272,7 +315,7 @@ export class TypingSession {
   }
 
   private showTest(): void {
-    if (this.test !== undefined) this.change({ test: this.test.show() });
+    if (this.test !== undefined) this.change({ test: this.test.show(), held: this.held.show() });
   }
 
   private change(change: Partial<TypingView>): void {

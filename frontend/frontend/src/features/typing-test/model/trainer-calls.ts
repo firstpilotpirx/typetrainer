@@ -15,6 +15,8 @@ import type { InLayout, LessonWish, StepsWish } from "./new-test";
 /** The choices made on the page that outlast a start. */
 export interface KeptChoices extends ChosenKeyboard {
   readonly enter_at_line_end: boolean;
+  readonly keyboard_in_lessons: boolean;
+  readonly keyboard_in_tests: boolean;
 }
 
 /** What the trainer does for the page. */

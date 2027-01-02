@@ -115,7 +115,7 @@ it("Enter at the end of a line: the switch changes the text, is kept and gives t
   expect(kept).toEqual([["/api/page-settings", expect.objectContaining({ body: '{"enter_at_line_end":true}' })]]);
   await userEvent.keyboard("their house{Enter}");
   expect(screen.getByText("↵")).toHaveAttribute("data-look", "right");
-  expect(screen.queryByRole("switch")).toBeNull();
+  expect(screen.queryByRole("switch", { name: "Enter at the end of a line" })).toBeNull();
   expect(startBodies()).toHaveLength(1);
 });
 

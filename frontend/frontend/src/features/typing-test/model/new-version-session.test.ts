@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { clock, fakeCalls, open, press, settle } from "./fake-trainer";
+import { clock, fakeCalls, NO_CHOICES, open, press, settle } from "./fake-trainer";
 import type { TypingStart } from "./typing-start";
 import { TypingSession } from "./typing-session";
 
@@ -87,6 +87,8 @@ const steps = { of: "letters" } as const;
 /** A session that goes on from `start`. */
 async function openFrom(start: TypingStart) {
   const calls = fakeCalls();
+  const { layout = "qwerty" } = start;
+  calls.loadPageSettings.mockResolvedValueOnce({ kind: "done", value: { ...NO_CHOICES, layout } });
   const session = new TypingSession(calls, clock, start);
   session.open();
   await settle();
@@ -98,7 +100,7 @@ it("begins with the kept lesson", async () => {
 
   expect(calls.startLesson).toHaveBeenCalledExactlyOnceWith({ ...lesson, layout: "colemak" });
   expect(calls.startTest).not.toHaveBeenCalled();
-  expect(session.toStart()).toEqual({ lesson, resting: false, lengths, layout: "qwerty" });
+  expect(session.toStart()).toEqual({ lesson, resting: false, lengths, layout: "colemak" });
 });
 
 it("begins with the kept practice and its length", async () => {

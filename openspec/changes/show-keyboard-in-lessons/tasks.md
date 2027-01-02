@@ -24,11 +24,11 @@ Needs: 1
 Files: frontend/frontend/src/features/typing-test/, frontend/frontend/src/app/
 Needs: 1, 2
 
-- [ ] 3.1 Red: Vitest of the session for "Right key held", "Key released", "Wrong key", "Another layout on the computer", "Two keys at once", "Page left with a key held"; the journal gets the same events as before
-- [ ] 3.2 Green: the held keys in the typing session
-- [ ] 3.3 Red: Vitest for "Keyboard turned on in a lesson", "Keyboard off at first", "Turned on while typing", "One choice for lessons and Repeat", "Tests have their own choice", "Chosen in a lesson", "Layout picked in a mix of letters", "Layout picked in a test", "Typing right after a choice", "No choice while typing", "Next letter", "Capital letter", "Symbol with Shift", "Space is next", "Sign without a key"
-- [ ] 3.4 Green: the switch, the choices and the picture below the text as in the accepted mock; the two kept choices in the session; the lesson asked for anew when its layout changes
-- [ ] 3.5 Commit the group
+- [x] 3.1 Red: Vitest of the session for "Right key held", "Key released", "Wrong key", "Another layout on the computer", "Two keys at once", "Page left with a key held"; the journal gets the same events as before
+- [x] 3.2 Green: the held keys in the typing session
+- [x] 3.3 Red: Vitest for "Keyboard turned on in a lesson", "Keyboard off at first", "Turned on while typing", "One choice for lessons and Repeat", "Tests have their own choice", "Chosen in a lesson", "Layout picked in a mix of letters", "Layout picked in a test", "Typing right after a choice", "No choice while typing", "Next letter", "Capital letter", "Symbol with Shift", "Space is next", "Sign without a key"
+- [x] 3.4 Green: the switch, the choices and the picture below the text as in the accepted mock; the two kept choices in the session; the lesson asked for anew when its layout changes
+- [x] 3.5 Commit the group
 
 ## 4. Browser tests and pictures
 
