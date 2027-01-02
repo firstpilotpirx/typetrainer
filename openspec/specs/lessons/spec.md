@@ -41,7 +41,7 @@ are passed.
 
 - **GIVEN** the user opens Courses
 - **WHEN** the user chooses combinations
-- **THEN** the 12 most frequent combinations of 2, of 3, of 4 and of 5 letters have a lesson each
+- **THEN** the 48 most frequent combinations of 2, of 3, of 4 and of 5 letters have a lesson each
 
 #### Scenario: Passed lessons of a course
 
