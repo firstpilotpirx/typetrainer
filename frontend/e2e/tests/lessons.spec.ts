@@ -127,6 +127,9 @@ for (const { layout, homeRow, pressed } of [
 
     await trainer.stop();
     await trainer.start();
+    await new StatisticsPage(page).open();
+    await expect(keyboard.layout(layout)).toBeChecked();
+    expect(sorted(await keyboard.homeRow())).toBe(sorted(homeRow));
     await courses.open();
     await expect(courses.layout(layout)).toBeChecked();
     await expect(courses.namesOf("Home row")).toHaveText([...homeRow, "mix"]);
