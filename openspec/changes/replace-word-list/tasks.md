@@ -16,8 +16,8 @@ Needs: none
 Files: `README.md`, `docs/product/requirements.md`
 Needs: 1
 
-- [ ] 2.1 `README.md`: the word list section with the new sources and the licence of the list, the row of combinations; `docs/product/requirements.md`: about 15,000 words with terms
-- [ ] 2.2 Commit the group
+- [x] 2.1 `README.md`: the word list section with the new sources and the licence of the list, the row of combinations; `docs/product/requirements.md`: about 15,000 words with terms
+- [x] 2.2 Commit the group
 
 ## 3. More combinations and the version
 
