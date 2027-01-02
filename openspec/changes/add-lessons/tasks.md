@@ -41,8 +41,8 @@ Needs: 2
 Files: `app/app/Cargo.toml`, `app/app/Cargo.lock`, `app/e2e/Cargo.lock`, `api/openapi.yaml`, `frontend/frontend/src/shared/api/schemas.ts`, `README.md`, `docs/product/requirements.md`, `skills/typetrainer/SKILL.md`, `openspec/changes/add-lessons/design.md`
 Needs: 3
 
-- [ ] 4.1 Set the version 0.11.0 and generate the API description again; describe Courses, lessons and Repeat in `README.md`; in `docs/product/requirements.md` replace the items the proposal names under Replaced decisions; and in the skill where it names practice
-- [ ] 4.2 Run the released 0.10.0 on a made-up journal with a lesson and write into the design what it does with these lines
-- [ ] 4.3 Commit the group
+- [x] 4.1 Set the version 0.11.0 and generate the API description again; describe Courses, lessons and Repeat in `README.md`; in `docs/product/requirements.md` replace the items the proposal names under Replaced decisions; and in the skill where it names practice
+- [x] 4.2 Run the released 0.10.0 on a made-up journal with a lesson and write into the design what it does with these lines
+- [x] 4.3 Commit the group
 
 Manual checks by the user: none.

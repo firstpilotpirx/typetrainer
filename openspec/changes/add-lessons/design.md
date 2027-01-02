@@ -45,7 +45,15 @@ The journal: `steps` of `test_started` gets an optional `lesson` with `capitals`
 
 ### Older version
 
-0.10.0 refuses a start with a field it does not know, as 0.7.0 did with `steps`. A task of the last group runs the released 0.10.0 on a made-up journal with a lesson and writes the result here.
+The released 0.10.0 was run on a made-up journal with one normal test and one passed lesson of "b" with 9 added lines:
+
+| What | 0.10.0 |
+| --- | --- |
+| The start with `lesson` | skipped; a warning at every start and `stats` counts it ("1 lines of the journal cannot be read and are skipped") |
+| The added lines, the keys and the end of the lesson | read and left out without a warning: they belong to no test it knows; practice statistics lack the lesson, its results answer 404 |
+| Normal tests | counted as before |
+| The file | stays byte for byte; new tests are added after it |
+| 0.11.0 started again afterwards | sees the lesson, its results, that "b" is passed, and the test typed in 0.10.0 |
 
 ### Core
 

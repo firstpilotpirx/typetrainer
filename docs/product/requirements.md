@@ -9,14 +9,16 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 2. **Language:** English only. The word list is replaceable, so another language can come later.
 3. **Normal test:** random words for 30 seconds, 1, 2, 3, 4 or 5 minutes, or a length of the user's own from
    10 to 300 seconds.
-4. **Chosen practice:** letters by row or hand, frequent combinations of 2, 3, 4 and 5 letters, words by length,
-   numbers, or symbols; a whole group or single ones of it. Letters, combinations and symbols begin with a short
-   isolated warm-up, then come real words that contain them. Capital letters can be turned on.
-5. **Weak-spot practice:** one button under the report trains the listed weak combinations; without any, the letters,
-   then the words, the symbols, the numbers. My mistakes, the second mode of practice, trains the worst mistakes the
-   program picks: 2 letters, 2 combinations and 2 words, or 3 of one kind. Every mistake goes from keys over
-   combinations and words to mixed text; the mistakes take turns, and each typed line decides the next step of its
-   mistake. The results show how far every mistake came.
+4. **Courses (learn):** letters by row, frequent combinations of 2, 3, 4 and 5 letters, words by length, numbers and
+   symbols, each a course of short lessons: one for every letter, combination, digit and symbol, and mixes of a row, a
+   hand, a group or all. A lesson goes from keys over combinations and words to mixed text, each typed line decides the
+   next step, and it ends when everything in it passed the last step. Every lesson is open at any time; the page shows
+   which are passed, how far a begun one came and which passed ones go wrong again, and offers the next one. Several
+   lessons can be typed together. Capital letters can be turned on.
+5. **Repeat:** a place of its own trains the worst mistakes the program picks: 2 letters, 2 combinations and 2 words, or
+   3 of one kind, by the steps of a lesson, for a chosen time. The mistakes take turns; the results show how far every
+   mistake came. One button under the report trains the listed weak combinations so; without any, the letters, then the
+   words, the symbols, the numbers.
 6. **Enter at the end of a line:** a switch under the text, off at first, for tests and practice: the last place of each
    line needs Enter instead of the space. Enter counts like that space, can be among the confusion pairs and is no weak
    spot. The choice is kept for the next start.
@@ -32,7 +34,7 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 
 1. **After a test:** speed, accuracy and consistency; up to 3 weak letters, combinations, words, and numbers and
    symbols, over all tests or only this one; up to 4 confusion pairs ("expected `e`, typed `i`, 6 times").
-2. **From the report:** a click on a weak spot starts practice for it alone.
+2. **From the report:** a click on a weak spot starts its lesson.
 3. **Over time:** a page of its own for a day, a week, a month, a year or all time: speed, accuracy and consistency with
    their difference to the period before, and the progress of one of them; overall, per letter, per combination and per
    word. Three tables list the letters, combinations and words with their accuracy and speed, the worst first.
@@ -46,7 +48,7 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 6. **On the keyboard:** the page of statistics and the report show the letters on a picture of the user's keyboard, the
    weaker the redder, by accuracy or speed. The user chooses a standard keyboard or a Dactyl 3×5, 3×6 or 4×6, and QWERTY,
    Colemak or Colemak-DH; both choices are kept. A click on a letter shows its progress or, after a test, starts its
-   practice.
+   lesson.
 7. **For an agent:** a command prints the same statistics as JSON, the progress of the weak spots and the tests too, and
    a skill tells an agent how to open the trainer and how to answer a question about progress.
 
@@ -60,7 +62,7 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 - A spot is weak when less than 95 % of its samples are right, over all of them or over the last 3 days it was typed, or
   when it takes at least one and a half times the average time of its kind; mistakes come before slowness.
 - A spot weak by mistakes is learned when at least 98 % of enough samples of the last 3 days it was typed are right.
-- In practice of mistakes the share of a line is the share of its places right at the first try: at least 96 % opens the
+- In a lesson and in Repeat the share of a line is the share of its places right at the first try: at least 96 % opens the
   next step, under 90 % leads one step back.
 - Weak spots are counted from normal tests and practice alike.
 - Progress uses normal tests only; practice statistics are kept apart, since practice is harder. The progress of the
@@ -87,6 +89,7 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 
 | Question | Chosen | Why | Rejected |
 | --- | --- | --- | --- |
+| Places of the page | Test (check), Courses (learn), Repeat (repeat what goes wrong), Statistics | one place for each purpose: a letter is not trained in two places by different rules | Practice with two modes; courses beside Practice; one button that decides all |
 | Shape of the program | one Rust program that serves a React page built into it | the page is faster to build well in React; Node.js is needed only to build | everything in Rust, the page included: charts and reports take longer |
 | Where it lives | its own repository | a typing trainer has its own releases and checks | a package of a larger toolkit |
 | Storage | journal in JSONL, settings in YAML, outside the repository; choices made on the page in a YAML file of the program beside the journal | easy to append, to read and to back up | SQLite: needs a schema and migrations |
