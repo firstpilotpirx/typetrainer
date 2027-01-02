@@ -3,7 +3,7 @@
 Files: `app/app/components/typing/`, `scripts/make-word-list.sh`, `.editorconfig`
 Needs: none
 
-- [ ] 1.1 Red: unit tests of the word list: a word has the frequency it came with, a word without one counts 1, the same word twice adds up, an entry with a tab in the user's own file is no word (`just test-one`)
+- [ ] 1.1 Red: unit tests of the word list: a word has the frequency it came with, a word without one counts 1, the same word twice, also with other capitals, counts once, an entry with a tab in the user's own file is no word (`just test-one`)
 - [ ] 1.2 Green: the frequencies in the word list; the user's own list gives 1 for each word
 - [ ] 1.3 Red: unit tests of the ranking: a combination of one frequent word comes before one of two rare words, equal ones stand by the alphabet, a combination twice in a word counts once, equal frequencies give the order by number of words; the longer pieces of a step and the letter for a new letter follow the same order
 - [ ] 1.4 Green: the ranking by frequency in all three places
