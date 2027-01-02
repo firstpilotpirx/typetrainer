@@ -9,7 +9,7 @@ use axum::extract::{Path, State};
 use super::add_line_request::AddLineRequest;
 use super::add_line_response::AddLineResponse;
 use crate::adapters::primary::typingtest::http::error_response::ErrorResponse;
-use crate::core::application::add_line_error::AddLineError;
+use crate::core::application::ladder::add_line_error::AddLineError;
 use crate::core::application::typing_use_cases::TypingUseCases;
 use crate::core::domain::test_id_value_object::TestIdValueObject;
 

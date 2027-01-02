@@ -127,14 +127,6 @@ fn steps_of_a_letter() {
 }
 
 #[test]
-fn a_letter_never_mixed_up_comes_with_a_frequent_one() {
-    let [keys, ..] = lines_of(&WORDS, PracticeKindEnum::Letters, "v", 1);
-
-    assert!(keys.iter().all(|group| is_of(group, "ve")), "{keys:?}");
-    assert!(all_hold(&keys, "e"));
-}
-
-#[test]
 fn steps_of_a_combination() {
     for [keys, combinations, words, mixed] in all_lines(PracticeKindEnum::Combinations, "ob") {
         assert!(keys.iter().all(|part| part == "ob" || part == "bo"));
@@ -215,18 +207,6 @@ fn steps_of_a_symbol() {
         assert!(short.iter().all(carried) && words.iter().all(carried));
         assert!(short.iter().all(|word| word.len() <= 6));
         assert!(every(&mixed, 2, carried));
-    }
-}
-
-#[test]
-fn both_halves_of_a_bracket_come_as_one_pair() {
-    for name in ["}", "\"", "-"] {
-        for seed in 0..SEEDS {
-            let [keys, ..] = lines_of(&WORDS, PracticeKindEnum::Symbols, name, seed);
-            let text = keys.concat();
-            assert_eq!(text.matches('{').count(), text.matches("{}").count());
-            assert!(all_hold(&keys, name));
-        }
     }
 }
 

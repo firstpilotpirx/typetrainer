@@ -3,10 +3,10 @@
 use std::sync::{Arc, Mutex};
 
 use super::add_line_use_case::AddLineUseCase;
-use super::journal_repository::JournalRepository;
-use super::random_service::RandomService;
 use super::show_ladder_use_case::ShowLadderUseCase;
 use super::start_ladder_use_case::StartLadderUseCase;
+use crate::core::application::journal_repository::JournalRepository;
+use crate::core::application::random_service::RandomService;
 use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
 use crate::core::domain::test_history_aggregate_root::TestHistoryAggregateRoot;
 

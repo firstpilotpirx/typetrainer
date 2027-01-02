@@ -4,6 +4,7 @@
 pub(crate) mod added_line_value_object;
 pub(crate) mod ladder_choice_enum;
 pub(crate) mod ladder_course_value_object;
+pub(crate) mod ladder_first_step_domain_service;
 pub(crate) mod ladder_items_value_object;
 pub(crate) mod ladder_line_value_object;
 pub(crate) mod ladder_pick_policy;

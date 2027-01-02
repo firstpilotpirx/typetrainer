@@ -54,9 +54,10 @@ Courses in the menu leads you through everything there is to learn, in short les
 | Symbols | one for each symbol; a mix of punctuation, of brackets, of signs and of all symbols |
 
 Every lesson is open at any time. Each shows whether it is new, how far you came, whether it is passed, or whether you
-should repeat it: it is passed and goes wrong again. Continue starts the first lesson that is not passed. Pick several
-takes single letters, combinations, digits or symbols together; they take turns, line by line. Capitals makes about every
-third word of the steps Words and Mixed begin with a capital letter. Rows and hands are those of a US keyboard.
+should repeat it: it is passed and goes wrong again. A mix and a lesson of words are only new or passed. Continue starts
+the first lesson that is not passed. Pick several takes single letters, combinations, digits or symbols together; they
+take turns, line by line. Capitals makes about every third word of the steps Words and Mixed begin with a capital
+letter. Rows and hands are those of a US keyboard.
 
 A lesson goes through four steps:
 
@@ -100,10 +101,10 @@ or the letters, words, symbols or numbers when there is none.
 ### Review of a test
 
 What you typed, beside the results of a test, a lesson or Repeat, shows its text with every mistake: blue where you
-corrected it, red where you left it wrong. Under the text stands each mistake with its word, what was needed, what you typed, how many
-letters you erased for it and how it ended. Several wrong letters in a row are one mistake. Over the text stand the
-mistakes, those corrected and left wrong, the erased letters and the time the corrections took, without pauses of more
-than 2 seconds.
+corrected it, red where you left it wrong. Under the text stands each mistake with its word, what was needed, what you
+typed, how many letters you erased for it and how it ended. Several wrong letters in a row are one mistake. Over the
+text stand the mistakes, those corrected and left wrong, the erased letters and the time the corrections took, without
+pauses of more than 2 seconds.
 
 ### Statistics
 

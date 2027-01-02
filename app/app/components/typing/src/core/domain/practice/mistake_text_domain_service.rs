@@ -147,6 +147,11 @@ fn weave(
     }
 }
 
+/// The items that match.
+pub(crate) fn matching(items: &[String], matches: impl Fn(&String) -> bool) -> Vec<String> {
+    items.iter().filter(|item| matches(item)).cloned().collect()
+}
+
 #[cfg(test)]
 #[path = "mistake_text_domain_service_test.rs"]
 mod mistake_text_domain_service_test;

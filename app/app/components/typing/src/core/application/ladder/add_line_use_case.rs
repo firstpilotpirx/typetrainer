@@ -3,8 +3,8 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
 use super::add_line_error::AddLineError;
-use super::journal_repository::JournalRepository;
-use super::random_service::RandomService;
+use crate::core::application::journal_repository::JournalRepository;
+use crate::core::application::random_service::RandomService;
 use crate::core::domain::journal_record_enum::JournalRecordEnum;
 use crate::core::domain::ladder::added_line_value_object::AddedLineValueObject;
 use crate::core::domain::ladder::ladder_text_domain_service::LadderTextDomainService;

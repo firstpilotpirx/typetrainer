@@ -1,7 +1,7 @@
 //! Why practice got no further line.
 
-use super::journal_error::JournalError;
-use super::random_error::RandomError;
+use crate::core::application::journal_error::JournalError;
+use crate::core::application::random_error::RandomError;
 
 /// There is no next line.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]

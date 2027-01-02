@@ -4,8 +4,8 @@ import { lessonLabel, lessonName, partTitle, stateText } from "../model";
 /** On a wide screen eleven letters stand in a row, or seven longer names; fewer on a narrow one. */
 const LETTER_COLUMNS = { gridTemplateColumns: "repeat(auto-fill, minmax(4rem, 1fr))" };
 const COLUMNS = { gridTemplateColumns: "repeat(auto-fill, minmax(6.5rem, 1fr))" };
-/** The longest name that fits one column. */
-const SHORT_NAME = 5;
+/** The longest name that fits one column, such as "medium". */
+const SHORT_NAME = 6;
 const WIDE = { gridColumn: "span 2" };
 
 const TONES: Readonly<Record<LessonResponse["state"], string>> = {

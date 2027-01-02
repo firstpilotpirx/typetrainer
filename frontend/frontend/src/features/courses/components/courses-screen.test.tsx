@@ -109,3 +109,12 @@ it("waits for the courses", () => {
 
   expect(screen.queryByRole("button")).toBeNull();
 });
+
+it("The lessons of words are equally wide", async () => {
+  show();
+  await click("Words, 0 of 2 passed");
+
+  const tiles = within(screen.getByRole("group", { name: "Words" })).getAllByRole("button");
+
+  expect(tiles.map((tile) => tile.style.gridColumn)).toEqual(["", ""]);
+});

@@ -160,7 +160,6 @@ fn only_trained(world: &TypingWorld) -> &Value {
 #[then(expr = "the lesson is over and its results show {string} as passed")]
 async fn over_and_passed(world: &mut TypingWorld, name: String) {
     assert!(world.practice.ladder.over);
-    // Asked again, the trainer still says so.
     get_line(world).await;
     assert!(world.practice.ladder.over);
     end_ladder(world).await;

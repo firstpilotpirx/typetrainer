@@ -1,20 +1,20 @@
 //! The words of a line.
 
 use super::ladder_course_value_object::LadderCourseValueObject;
+use super::ladder_first_step_domain_service::{LadderFirstStepDomainService, PIECE_LENGTH, pieces};
 use super::ladder_items_value_object::{ITEMS, LadderItemsValueObject};
 use super::ladder_line_value_object::LadderLineValueObject;
 use super::ladder_start_value_object::LadderStartValueObject;
 use super::ladder_step_enum::LadderStepEnum;
 use super::lesson_mark_value_object::LessonMarkValueObject;
 use crate::core::domain::practice::frequent_combinations_domain_service::FrequentCombinationsDomainService;
-use crate::core::domain::practice::mistake_text_domain_service::{rounds, without};
+use crate::core::domain::practice::mistake_text_domain_service::{matching, rounds, without};
 use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
 use crate::core::domain::practice::practice_kind_enum::PracticeKindEnum;
 use crate::core::domain::practice::practice_number_domain_service::PracticeNumberDomainService;
 use crate::core::domain::practice::practice_text_domain_service::{
     PracticeTextDomainService, capitalize,
 };
-use crate::core::domain::practice::symbol_place_domain_service::SymbolPlaceDomainService;
 use crate::core::domain::random_order_domain_service::RandomOrderDomainService;
 use crate::core::domain::test_length_value_object::TestLengthValueObject;
 use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
@@ -22,11 +22,8 @@ use crate::core::domain::weakspot::weak_spot_totals_value_object::WeakSpotTotals
 
 /// The lines the user sees at once.
 const FIRST_LINES: usize = 3;
-/// The letters, digits or symbols of one group.
-const GROUP_LENGTH: usize = 4;
 const PAIR_LENGTH: usize = 2;
-/// The letters of the first pieces of a word, and the fewest of the longer ones.
-const PIECE_LENGTH: usize = 3;
+/// The fewest letters of the longer pieces of a word.
 const LONGER_PIECE: usize = 4;
 const SHORT_NUMBERS: [usize; 1] = [2];
 const LONG_NUMBERS: [usize; 2] = [3, 4];
@@ -99,7 +96,8 @@ impl<'a> LadderTextDomainService<'a> {
             made_for = made_for.back();
         }
         if words.is_empty() {
-            let first = self.first_items(&list, spot, order);
+            let first = LadderFirstStepDomainService::new(self.catalogue, self.totals)
+                .items(&list, spot, order);
             words = LadderItemsValueObject::each(first).into_line();
         }
         if step >= LadderStepEnum::Words && self.lesson.is_some_and(|lesson| lesson.capitals) {
@@ -122,29 +120,6 @@ impl<'a> LadderTextDomainService<'a> {
         lists
             .find(|list| list.iter().any(|word| trains(word, spot)))
             .unwrap_or_else(|| roomy(self.catalogue.words()))
-    }
-
-    /// The items of the first step; there always are some.
-    fn first_items(
-        &self,
-        list: &[String],
-        spot: &SpotKeyValueObject,
-        order: &mut RandomOrderDomainService,
-    ) -> Vec<String> {
-        let name = spot.name.as_str();
-        match spot.kind {
-            PracticeKindEnum::Combinations => {
-                let turned = name.chars().rev().collect();
-                rounds(&[name.to_owned(), turned], ITEMS, order)
-            }
-            PracticeKindEnum::Words => rounds(&first_pieces(name), ITEMS, order),
-            PracticeKindEnum::Letters | PracticeKindEnum::Numbers | PracticeKindEnum::Symbols => {
-                let letter = name.chars().next().unwrap_or_default();
-                let mixed_up = self.totals.mixed_up_with(letter);
-                let rival = rival_of(self.catalogue, list, spot, &mixed_up, order);
-                groups(name, rival, order)
-            }
-        }
     }
 }
 
@@ -278,74 +253,6 @@ fn of_a_symbol(
             LadderItemsValueObject::mixed(&carried, &plain, EVERY_OTHER, order)
         }
     }
-}
-
-/// Groups that each hold the letter, digit or symbol and its rival, a bracket as a whole pair.
-fn groups(name: &str, rival: Option<String>, order: &mut RandomOrderDomainService) -> Vec<String> {
-    let of_a_group = [name.to_owned()].into_iter().chain(rival);
-    let both: Vec<String> = of_a_group
-        .map(|sign| SymbolPlaceDomainService::whole(&sign))
-        .collect();
-    let mut group = || {
-        let mut signs = both.clone();
-        while signs.concat().chars().count() < GROUP_LENGTH {
-            signs.extend(order.pick(&both).cloned());
-        }
-        order.shuffle(&mut signs);
-        signs.concat()
-    };
-    (0..ITEMS).map(|_| group()).collect()
-}
-
-/// What stands beside the mistake in its groups: the one it is most often mixed up with, or else
-/// a frequent letter, or any other digit or symbol.
-fn rival_of(
-    catalogue: &PracticeCatalogueValueObject,
-    list: &[String],
-    spot: &SpotKeyValueObject,
-    mixed_up: &[char],
-    order: &mut RandomOrderDomainService,
-) -> Option<String> {
-    let is_letter = spot.kind == PracticeKindEnum::Letters;
-    let own = SymbolPlaceDomainService::whole(&spot.name);
-    let is_other = |sign: &String| SymbolPlaceDomainService::whole(sign) != own;
-    let is_held =
-        |sign: &String| !is_letter || list.iter().any(|word| word.contains(sign.as_str()));
-    let known = matching(catalogue.signs(spot.kind), |sign| {
-        is_other(sign) && is_held(sign)
-    });
-    let mut mixed_up = mixed_up.iter().map(char::to_string);
-    let frequent = || {
-        let letters = FrequentCombinationsDomainService::find(list, 1);
-        letters.into_iter().filter(|_| is_letter).find(is_other)
-    };
-    mixed_up
-        .find(|sign| known.contains(sign))
-        .or_else(frequent)
-        .or_else(|| order.pick(&known).cloned())
-}
-
-fn matching(items: &[String], matches: impl Fn(&String) -> bool) -> Vec<String> {
-    items.iter().filter(|item| matches(item)).cloned().collect()
-}
-
-/// The pieces of 3 letters; a shorter word is its own piece.
-fn first_pieces(word: &str) -> Vec<String> {
-    let found = pieces(word, PIECE_LENGTH);
-    if found.is_empty() {
-        vec![word.to_owned()]
-    } else {
-        found
-    }
-}
-
-/// Every row of so many letters in the word.
-fn pieces(word: &str, size: usize) -> Vec<String> {
-    let letters: Vec<char> = word.chars().collect();
-    letters
-        .windows(size)
-        .map(|piece| piece.iter().collect())
-        .collect()
 }
 
 #[cfg(test)]

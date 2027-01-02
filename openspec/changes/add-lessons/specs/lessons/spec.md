@@ -103,14 +103,14 @@ SHALL be able to stop it before.
 A part with at least 2 lessons SHALL have a mix of all its items; letters and numbers SHALL have one of each hand, and
 letters, numbers and symbols one of all. In a mix the items SHALL take turns from the step "Mixed" on; the words SHALL
 be those of the part, for a row or a hand of its letters only as far as the list has such words. A mix SHALL be passed
-when every item passed in one go.
+when every item passed in one go. The lessons of words SHALL have no mix.
 
 #### Scenario: Mix of the home row
 
 - **GIVEN** the user starts the mix of the home row
 - **WHEN** the lines are made
 - **THEN** each line trains another letter of the home row at the step "Mixed"
-- **AND** the words hold letters of the home row only
+- **AND** the words hold letters of the home row only, where the list has such words
 
 #### Scenario: Mix passed
 
@@ -175,7 +175,8 @@ or from the report alike, also in one typed before this version. It SHALL stay p
 ### Requirement: State of a lesson
 
 Each lesson SHALL show whether it is new, how far it came when it was begun and not passed, whether it is passed, or
-whether it needs repeating: it is passed and its item is weak by mistakes now, by the rules of `weak-spots`.
+whether it needs repeating: it is passed and its item is weak by mistakes now, by the rules of `weak-spots`. A mix and
+a lesson of words SHALL only be new or passed.
 
 #### Scenario: Begun lesson
 
