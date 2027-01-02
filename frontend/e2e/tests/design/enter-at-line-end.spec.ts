@@ -2,17 +2,18 @@
 // time than in the older agreed pictures, which hold, so only the parts with Enter are compared.
 // They are drawn with the system fonts of macOS, so these tests hold on macOS only.
 import type { Locator, Page, TestInfo } from "@playwright/test";
-import { expect, test, TypingPage } from "../support";
-import { type Area, expectDesignPart, type Rows } from "../support/expect-design";
+import { expect, test, TypingKeyboard, TypingPage } from "../support";
+import { type Area, expectDesign, expectDesignPart, type Rows } from "../support/expect-design";
 import { boxOf } from "../support/expect-part";
 import { answerWithEnter } from "../support/mock-answers";
 
 const PAGE = { width: 1280, height: 720 };
 /** The pictures have two pixels for one of the page. */
 const PICTURE_DENSITY = 2;
-/** Where the three lines and the switch stand in the pictures, in CSS pixels. */
+/** Where the three lines stand in the pictures, in CSS pixels. */
 const LINES_IN_PICTURE = { top: 184, height: 189 };
-const SWITCH_IN_PICTURE = { top: 437, height: 20 };
+/** The switches have a picture of their own: the one of the keyboard stands beside that of Enter now. */
+const SWITCH_HEIGHT = 20;
 /**
  * Where the cursor or the sign stands after the 42 letters of the first line. The comparison reads a line as text and
  * takes the sign after it for another letter each time, so both sides of this place are compared on their own.
@@ -75,7 +76,9 @@ for (const theme of ["light", "dark"] as const) {
 
     test("the switch looks as agreed", async ({ page }, info) => {
       const { typing } = await openWithEnter(page);
-      await expectPart(typing.enterLabel, info, before, SWITCH_IN_PICTURE);
+      const { y } = await boxOf(typing.enterLabel);
+      const row = { x: 0, y: y - EDGE, width: PAGE.width, height: SWITCH_HEIGHT + 2 * EDGE };
+      await expectDesign(page, info, `typing-screen/switches-${theme}.design.png`, row);
     });
 
     test("the text looks as agreed while typing", async ({ page }, info) => {
@@ -86,8 +89,9 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
-test("the switch stands under the hint, and nothing moves when it goes", async ({ page }) => {
+test("the switches stand under the hint, and nothing moves when that of Enter goes", async ({ page }) => {
   const { typing } = await openWithEnter(page);
+  const first = await boxOf(new TypingKeyboard(page).label);
   const text = await boxOf(typing.text);
   const hint = await boxOf(typing.hint);
   const label = await boxOf(typing.enterLabel);
@@ -96,7 +100,9 @@ test("the switch stands under the hint, and nothing moves when it goes", async (
   await expect(typing.enterSwitch).toHaveCount(0);
 
   expect(label.y - (hint.y + hint.height)).toBeCloseTo(SWITCH_UNDER_HINT, 1);
-  expect(middleOf(label)).toBeCloseTo(middleOf(hint), 0);
+  expect(first.y).toBe(label.y);
+  const row = { ...first, width: label.x + label.width - first.x };
+  expect(middleOf(row)).toBeCloseTo(middleOf(hint), 0);
   expect(await boxOf(typing.text)).toEqual(text);
   expect((await boxOf(typing.hint)).y).toBe(hint.y);
 });

@@ -10,6 +10,7 @@ export { StatisticsPage } from "./statistics-page";
 export { StepsPage } from "./steps-page";
 export type { JournalLine, Trainer } from "./trainer";
 export { typedEarlier } from "./typed-earlier";
+export { TypingKeyboard } from "./typing-keyboard";
 export { ENTER, TypingPage } from "./typing-page";
 export { WeakSpotReport } from "./weak-spot-report";
 

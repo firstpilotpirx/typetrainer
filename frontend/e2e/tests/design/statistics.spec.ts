@@ -5,10 +5,10 @@ import { realScreen } from "../support/real-screen";
 import { answerWithStatistics } from "../support/statistics-answers";
 
 /** High enough for the keyboard and the first rows of the tables. */
-const PAGE = { width: 1280, height: 1620 };
+const PAGE = { width: 1280, height: 1660 };
 const DENSITY = 2;
 /** The whole picture, in its own pixels. */
-const ROWS = { top: 0, height: 3176 };
+const ROWS = { top: 0, height: 3262 };
 
 test.use(realScreen(PAGE, DENSITY));
 

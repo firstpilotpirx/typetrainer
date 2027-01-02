@@ -1,6 +1,9 @@
 import type { Locator, Page } from "@playwright/test";
 import { untilKept } from "./kept-choice";
 
+/** The place of the home row on a standard keyboard: under the digits and the upper row. */
+const HOME_ROW = 2;
+
 /** The picture of the keyboard on the statistics page and under the results. */
 export class KeyboardMap {
   readonly picture: Locator;
@@ -33,8 +36,18 @@ export class KeyboardMap {
 
   /** The letters of the home row of a standard keyboard, from left to right. */
   async homeRow(): Promise<string> {
-    const keys = this.picture.getByRole("group", { name: "Rows" }).locator("> div").nth(1).locator("> *");
-    const signs = (await keys.allTextContents()).map((text) => text.slice(0, 1));
-    return signs.filter((sign) => /[a-z]/.test(sign)).join("");
+    const keys = this.picture.getByRole("group", { name: "Rows" }).locator("> *");
+    const placed = await keys.evaluateAll((all) =>
+      all.map((key) => {
+        const { x, y } = key.getBoundingClientRect();
+        return { sign: key.textContent.slice(0, 1), x, y };
+      }),
+    );
+    const rows = [...new Set(placed.map(({ y }) => y))].toSorted((one, other) => one - other);
+    const home = placed.filter(({ y }) => y === rows.at(HOME_ROW)).toSorted((one, other) => one.x - other.x);
+    return home
+      .map(({ sign }) => sign)
+      .filter((sign) => /[a-z]/.test(sign))
+      .join("");
   }
 }

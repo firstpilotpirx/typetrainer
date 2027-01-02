@@ -1,6 +1,6 @@
 // The agreed pictures of the other keyboards; see screens.spec.ts for what they need.
 import { KeyboardMap, StatisticsPage, test, TypingPage } from "../support";
-import { expectDesignRowsPart } from "../support/expect-design";
+import { expectDesignRows } from "../support/expect-design";
 import { answerWithKeyboard } from "../support/keyboard-answer";
 import { realScreen } from "../support/real-screen";
 import { answerWithStatistics } from "../support/statistics-answers";
@@ -9,11 +9,11 @@ import { answerWithStatistics } from "../support/statistics-answers";
 const PAGE = { width: 1280, height: 1560 };
 const DENSITY = 2;
 
-/** The place of each keyboard in the picture, in its own pixels. */
+/** The height of the picture of each keyboard, in its own pixels. */
 const BOARDS = [
-  { keyboard: "standard", layout: "qwerty", part: { top: 64, height: 711 } },
-  { keyboard: "dactyl_3x6", layout: "colemak_dh", part: { top: 839, height: 807 } },
-  { keyboard: "dactyl_4x6", layout: "qwerty", part: { top: 1710, height: 923 } },
+  { keyboard: "standard", layout: "qwerty", height: 819 },
+  { keyboard: "dactyl_3x6", layout: "colemak_dh", height: 885 },
+  { keyboard: "dactyl_4x6", layout: "qwerty", height: 1001 },
 ];
 
 test.use(realScreen(PAGE, DENSITY));
@@ -22,7 +22,7 @@ for (const theme of ["light", "dark"] as const) {
   test.describe(`Keyboards, ${theme}`, () => {
     test.use({ colorScheme: theme });
 
-    for (const { keyboard, layout, part } of BOARDS) {
+    for (const { keyboard, layout, height } of BOARDS) {
       test(`${keyboard} with ${layout} looks as agreed`, async ({ page }, info) => {
         await answerWithStatistics(page);
         await answerWithKeyboard(page, { keyboard, layout });
@@ -31,8 +31,8 @@ for (const theme of ["light", "dark"] as const) {
         await page.mouse.move(0, 0);
         const box = await new KeyboardMap(page).picture.boundingBox();
         if (box === null) throw new Error("the keyboard is not on the page");
-        const rows = { top: Math.round(box.y * DENSITY), height: part.height };
-        await expectDesignRowsPart(page, info, { picture: `keyboard/boards-${theme}.design.png`, part }, rows);
+        const rows = { top: Math.round(box.y * DENSITY), height };
+        await expectDesignRows(page, info, `keyboard/${keyboard}-${theme}.design.png`, rows);
       });
     }
   });

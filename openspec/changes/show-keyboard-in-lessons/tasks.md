@@ -35,11 +35,11 @@ Needs: 1, 2
 Files: frontend/e2e/
 Needs: 1, 2, 3
 
-- [ ] 4.1 Red: Playwright for "Keyboard turned on in a lesson", "Turned on while typing", "Keyboard still on after a restart", "Chosen in a lesson", "Layout picked in a mix of letters", "Typing right after a choice", "Next letter", "Right key held", "Key released"; no page wider than the window with the ErgoDox
-- [ ] 4.2 Green: make them pass
-- [ ] 4.3 Design tests, light and dark: the typing screen before and while typing against `mock/accepted-*.png` and `mock/typing-*.png`, every keyboard against `mock/boards-*.png`
-- [ ] 4.4 Take the older pictures with a keyboard or the row under the hint anew (design.md § Interface mock) after comparing them with the old ones
-- [ ] 4.5 Commit the group
+- [x] 4.1 Red: Playwright for "Keyboard turned on in a lesson", "Turned on while typing", "Keyboard still on after a restart", "Chosen in a lesson", "Layout picked in a mix of letters", "Typing right after a choice", "Next letter", "Right key held", "Key released"; no page wider than the window with the ErgoDox
+- [x] 4.2 Green: make them pass
+- [x] 4.3 Design tests, light and dark: the typing screen before and while typing against `mock/accepted-*.png` and `mock/typing-*.png`, every keyboard against `mock/boards-*.png`
+- [x] 4.4 Take the older pictures with a keyboard or the row under the hint anew (design.md § Interface mock) after comparing them with the old ones
+- [x] 4.5 Commit the group
 
 ## 5. Documents and release
 
