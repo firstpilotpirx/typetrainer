@@ -37,7 +37,7 @@ Tried on macOS 27 with a throwaway job: a job killed 9 s after its start is back
 | `service on` beside a trainer started by hand | refuse and name what to do | two trainers would fight for the port | stop a process the command did not start |
 | Another name of the job | the variable `TYPETRAINER_SERVICE_NAME`, for tests only; the job file also carries the `HOME` of the command | the end-to-end tests use the real launchd beside the user's own job | a fake `launchctl` in the end-to-end tests |
 | When the page loads itself again | the version of the status differs from the first one it got | works for any restart with another version, also by hand | a push channel |
-| What the page keeps over the reload | place, lesson or practice, both lengths, in `sessionStorage` under a name with the number of its form; read once and deleted | no typing data; ends with the tab; an unknown form is skipped | the address of the page; the settings file of the page: they would outlive the reload |
+| What the page keeps over the reload | place, lesson or practice, both lengths, and what the places keep while the page is open: the course with its capitals, the kind in Repeat, the period, kind and number in Statistics; in `sessionStorage` under a name with the number of its form; read once and deleted | no typing data; ends with the tab; an unknown form is skipped | the address of the page; the settings file of the page: they would outlive the reload |
 | Results or a review on the screen | wait until they are left or nothing was touched for a minute | the user may still read them; they stay in Statistics | never reload over them: a page left open would stay old |
 
 ### Files
@@ -70,11 +70,11 @@ Component `launcher`, a second feature `permanentrun` beside `serving`:
 
 - `TypingSession` takes the version out of the status, keeps the first one and tells in its view `outdated`; it also tells whether a test is begun and not over, or a delivery still holds keys or an end.
 - `app/use-new-version.ts` decides by the rules above, each time the status was asked, writes what is kept and reloads.
-- `app/kept-place.ts` writes and reads what is kept; `usePage` starts from it: the session begins with that lesson, practice or length, or rests at that place.
+- `app/kept-place.ts` writes and reads what is kept; `usePage` starts from it: the session begins with that lesson, practice or length, or rests at that place, and the hooks of the places take their kept choices as first values.
 
 ### Release
 
-`scripts/release.sh`, named as `release.command` in `.claude/kit.yaml` and run by `kit release` in a clean checkout of the released commit: build, tag, push the tag, GitHub release with generated notes, then `service update` of the program just built. A failed update does not fail the release, which is public by then; it prints the reason and the state command.
+`scripts/release.sh`, named as `release.command` in `.claude/kit.yaml` and run by `kit release` in a clean checkout of the released commit: build, tag, push the tag, GitHub release with generated notes, then `service update` of the program just built. A failed update does not fail the release, which is public by then; it prints the reason and the state command. The checks ran before the merge on the same code, so the script runs none.
 
 ### Test levels
 
@@ -84,17 +84,17 @@ Capability `trainer-server`. The program's scenarios are Gherkin from the slice 
 | --- | --- |
 | Turned on | unit, slice, E2E |
 | After a login | integration (the job file asks launchd for a start at login); manual run by the agent: none, since a restart is the user's |
-| After a crash | E2E |
+| After a crash | integration (the job file asks for a restart), E2E |
 | Turned off | unit, slice, E2E |
 | A trainer started by hand runs | unit, slice, E2E |
 | Another program holds the port at turning on | unit, slice |
-| Changed settings | E2E |
+| Changed settings | unit, slice, E2E |
 | Another system | unit, slice |
 | New version released | unit, slice, E2E (the same version again: another process, the same link) |
 | Released while the user types | unit, slice |
 | New version does not start | unit, slice |
 | Released while the permanent run is off | unit, slice, E2E |
-| Work on a branch | E2E (a second trainer on another port; the running process stays) |
+| Work on a branch | integration (the installed program is a copy that later changes of the source file do not reach), E2E (a second trainer on another port; the running process stays) |
 | On | slice, E2E |
 | Off | slice, E2E |
 | After a failed update | slice |
@@ -105,6 +105,9 @@ Capability `trainer-server`. The program's scenarios are Gherkin from the slice 
 | Test under way | Vitest, Playwright |
 | Results on the screen | Vitest |
 | Same version again | Vitest, Playwright |
+| Page opened | Playwright (present test) |
+| The trainer stopped while the page is open | Playwright (present test) |
+| The trainer is back | Playwright (present test) |
 
 The end-to-end scenarios of the permanent run use the real launchd, each with a name of its own, and unload their job at the end, also after a failure. They run only on macOS. In Playwright the other version comes from a changed answer to the status call.
 

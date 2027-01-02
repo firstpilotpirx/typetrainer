@@ -132,7 +132,7 @@ It SHALL change nothing.
 ### Requirement: Open page follows the version
 
 An open page SHALL load itself again when another version of the trainer answers, and SHALL open at the same place with
-the same lesson or practice and the same length. It SHALL wait while a test is under way, while typed keys are not yet with the trainer, and while
+the lesson or practice, the lengths and the other choices the user made on it. It SHALL wait while a test is under way, while typed keys are not yet with the trainer, and while
 results are shown that the user touched in the last minute.
 
 #### Scenario: Nothing under way
@@ -146,6 +146,7 @@ results are shown that the user touched in the last minute.
 - **GIVEN** the page shows a place of the menu, or a lesson, practice or test that is not begun
 - **WHEN** the page loads the new version
 - **THEN** it shows the same place, lesson or practice, with the length the user chose
+- **AND** the course, the capital letters, the kind in Repeat and the period, kind and number in Statistics are as chosen
 
 #### Scenario: Test under way
 
@@ -165,3 +166,28 @@ results are shown that the user touched in the last minute.
 - **GIVEN** the page is open
 - **WHEN** the trainer stops and the same version starts again
 - **THEN** the page does not load itself again
+
+## MODIFIED Requirements
+
+### Requirement: Trainer page
+
+The page SHALL open on a new typing test, unless it loaded itself again for a new version. While the trainer does not
+answer, the page SHALL say so and how to start it.
+
+#### Scenario: Page opened
+
+- **GIVEN** the trainer is running
+- **WHEN** the user opens the page
+- **THEN** the page shows a new typing test
+
+#### Scenario: The trainer stopped while the page is open
+
+- **GIVEN** the page is open
+- **WHEN** the trainer stops
+- **THEN** the page says that the trainer does not answer and how to start it
+
+#### Scenario: The trainer is back
+
+- **GIVEN** the page says that the trainer does not answer
+- **WHEN** the trainer starts again
+- **THEN** the message goes away, without a reload by the user

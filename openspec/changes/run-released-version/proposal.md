@@ -15,7 +15,7 @@ words: "i always have current page in browser so it must auto reload when new ve
   new `vX.Y.Z` tag, not every commit on `main`; a version that does not build is never released.
 - The replacement waits for the end of a test under way, at most 10 minutes. No typed key is lost either way.
 - An open page loads the new version by itself. It waits for the end of a test under way, and for results being read; it
-  stays at the same place with the same lesson or practice and length.
+  stays at the same place with the same lesson or practice, length and other choices.
 - Work on a branch never touches it: the running program is a copy outside every checkout, and only a release or the
   command that turns it on replaces that copy.
 - A new version that does not start is taken back: the previous one runs again, and the reason is kept for the state
