@@ -73,7 +73,7 @@ Courses in the menu leads you through everything there is to learn, in short les
 | Course | Lessons |
 | --- | --- |
 | Letters | one for each letter, by home, top and bottom row; a mix of each row, of each hand and of all letters |
-| N-grams | the 12 most frequent ones of 2, 3, 4 and 5 letters in the word list; a mix of each length |
+| N-grams | the 12 most frequent 2-grams, 3-grams, 4-grams and 5-grams (pieces of 2 to 5 letters) in the word list; a mix of each |
 | Words | short (up to 4 letters), medium (5 to 7), long (8 and more) |
 | Numbers | one for each digit; a mix of the left hand (1 to 5), of the right hand (6 to 0) and of all digits |
 | Symbols | one for each symbol; a mix of punctuation, of brackets, of signs and of all symbols |
@@ -89,7 +89,7 @@ A lesson goes through four steps:
 | Step | A letter | A combination | A word | A digit | A symbol |
 | --- | --- | --- | --- | --- | --- |
 | Keys | groups with the letter you mix it up with | with its letters turned round | pieces of 3 letters | groups with another digit | groups with another symbol, brackets and quotes as pairs |
-| N-grams | combinations of 2 letters | with one more letter | longer pieces | numbers of 2 digits | on short words |
+| N-grams | 2-grams with it | with one more letter | longer pieces | numbers of 2 digits | on short words |
 | Words | words with it | words with it | beside words that share a piece with it | longer numbers | on any word |
 | Mixed | every other word | every other word | every third word | every other number | every other word |
 
