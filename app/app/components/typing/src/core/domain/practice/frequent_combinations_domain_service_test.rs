@@ -49,9 +49,25 @@ fn a_word_counts_once_and_equal_ones_stand_by_the_alphabet() {
 }
 
 #[test]
-fn only_letters_make_a_combination_and_at_most_twelve_are_offered() {
+fn only_letters_make_a_combination() {
     assert_eq!(find(&["it's", "a1b"], 2), ["it"]);
-    assert_eq!(find(&["abcdefghijklmnop"], 2).len(), 12);
+}
+
+#[test]
+fn at_most_48_combinations_are_offered() {
+    let fifty = ["abcdefghijklmnopqrstuvwxyz", "zyxwvutsrqponmlkjihgfedcba"];
+
+    assert_eq!(find(&fifty, 2).len(), 48);
+}
+
+#[test]
+fn at_most_twelve_combinations_with_a_part_are_found() {
+    let list: Vec<String> = ('a'..='z').map(|letter| format!("{letter}ob")).collect();
+    let same = WordFrequenciesValueObject::default();
+
+    let found = FrequentCombinationsDomainService::holding(&list, &same, 3, "ob");
+
+    assert_eq!(found.len(), 12);
 }
 
 #[test]

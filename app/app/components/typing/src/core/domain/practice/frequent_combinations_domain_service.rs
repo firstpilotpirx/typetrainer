@@ -6,7 +6,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::core::domain::word_frequencies_value_object::WordFrequenciesValueObject;
 
 /// How many combinations of one size are offered.
-const OFFERED: usize = 12;
+const OFFERED: usize = 48;
+/// How many combinations with a part are found: a step is one line and needs no more.
+const WITH_A_PART: usize = 12;
 /// How many letters a combination can have.
 pub(crate) const COMBINATION_SIZES: [usize; 4] = [2, 3, 4, 5];
 
@@ -22,11 +24,25 @@ impl FrequentCombinationsDomainService {
         frequencies: &WordFrequenciesValueObject,
         letters: usize,
     ) -> Vec<String> {
-        Self::holding(list, frequencies, letters, "")
+        let mut ranked = Self::ranked(list, frequencies, letters, "");
+        ranked.truncate(OFFERED);
+        ranked
     }
 
-    /// The same of those that hold the part.
+    /// The most frequent ones of those that hold the part; fewer than are offered.
     pub(crate) fn holding(
+        list: &[String],
+        frequencies: &WordFrequenciesValueObject,
+        letters: usize,
+        part: &str,
+    ) -> Vec<String> {
+        let mut ranked = Self::ranked(list, frequencies, letters, part);
+        ranked.truncate(WITH_A_PART);
+        ranked
+    }
+
+    /// Every combination that holds the part, the most frequent first.
+    fn ranked(
         list: &[String],
         frequencies: &WordFrequenciesValueObject,
         letters: usize,
@@ -46,7 +62,6 @@ impl FrequentCombinationsDomainService {
         ranked.sort_by_key(|&(_, total)| Reverse(total));
         ranked
             .into_iter()
-            .take(OFFERED)
             .map(|(combination, _)| combination.to_owned())
             .collect()
     }

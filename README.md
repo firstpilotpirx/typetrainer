@@ -73,7 +73,7 @@ Courses in the menu leads you through everything there is to learn, in short les
 | Course | Lessons |
 | --- | --- |
 | Letters | one for each letter, by home, top and bottom row; a mix of each row, of each hand and of all letters |
-| Combinations | the 12 most frequent ones of 2, 3, 4 and 5 letters in real text; a mix of each length |
+| Combinations | the 48 most frequent ones of 2, 3, 4 and 5 letters in real text; a mix of each length |
 | Words | short (up to 4 letters), medium (5 to 7), long (8 and more) |
 | Numbers | one for each digit; a mix of the left hand (1 to 5), of the right hand (6 to 0) and of all digits |
 | Symbols | one for each symbol; a mix of punctuation, of brackets, of signs and of all symbols |

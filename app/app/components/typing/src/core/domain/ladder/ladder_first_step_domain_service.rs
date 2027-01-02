@@ -90,7 +90,8 @@ fn rival_of(
     });
     let mut mixed_up = mixed_up.iter().map(char::to_string);
     let frequent = || {
-        let letters = FrequentCombinationsDomainService::find(list, catalogue.frequencies(), 1);
+        let frequencies = catalogue.frequencies();
+        let letters = FrequentCombinationsDomainService::holding(list, frequencies, 1, "");
         letters.into_iter().filter(|_| is_letter).find(is_other)
     };
     mixed_up

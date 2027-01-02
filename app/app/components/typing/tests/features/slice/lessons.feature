@@ -12,7 +12,7 @@ Feature: Lessons
     Scenario: Course of combinations
       Given the user has typed nothing yet
       When the user opens the course of combinations
-      Then the 12 most frequent combinations of 2, of 3, of 4 and of 5 letters have a lesson each
+      Then the 48 most frequent combinations of 2, of 3, of 4 and of 5 letters have a lesson each
 
     Scenario: Passed lessons of a course
       Given the user passed the lessons of "f" and "j"

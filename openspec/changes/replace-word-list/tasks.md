@@ -24,10 +24,10 @@ Needs: 1
 Files: `app/app/components/typing/`, `app/e2e/`, `frontend/`, `README.md`, `docs/product/requirements.md`, `app/app/Cargo.toml`, `app/app/Cargo.lock`, `api/`
 Needs: 1, 2
 
-- [ ] 3.1 Red: 48 combinations of each length are offered, in "Groups of combinations", "Combinations of the user's own list" and "Course of combinations" (4 parts of 48 lessons and a mix, 196 in all); each offered one has words for every step; the longer pieces of a step stay at most 12
-- [ ] 3.2 Green: the number offered is 48 for the groups and 12 for the pieces of a step; change the tests that expect 12 or 52
-- [ ] 3.3 `README.md`: the row of combinations says 48
-- [ ] 3.4 Version 0.13.0 in `app/app/Cargo.toml` and the lock file; run the commands of `api-chain.tsv` (`kit version-check replace-word-list`)
-- [ ] 3.5 Commit the group
+- [x] 3.1 Red: 48 combinations of each length are offered, in "Groups of combinations", "Combinations of the user's own list" and "Course of combinations" (4 parts of 48 lessons and a mix, 196 in all); each offered one has words for every step; the longer pieces of a step stay at most 12
+- [x] 3.2 Green: the number offered is 48 for the groups and 12 for the pieces of a step; change the tests that expect 12 or 52
+- [x] 3.3 `README.md`: the row of combinations says 48
+- [x] 3.4 Version 0.13.0 in `app/app/Cargo.toml` and the lock file; run the commands of `api-chain.tsv` (`kit version-check replace-word-list`)
+- [x] 3.5 Commit the group
 
 Manual checks by the user: none.

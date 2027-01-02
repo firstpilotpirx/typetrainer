@@ -1,8 +1,8 @@
 use super::{LessonCatalogueDomainService, LessonCourseValueObject, PracticeKindEnum};
 use crate::lib_test::{self, KINDS, catalogue};
 
-/// The offered combinations in the order of the course.
-const OFFERED: [&str; 4] = [
+/// The first combinations of each part in the order of the course.
+const FIRST: [&str; 4] = [
     "th he in an er re on at nd ou to en",
     "the and ing for ion you hat ent tha her thi tio",
     "tion that with ther this atio have thin here ment from ould",
@@ -45,7 +45,7 @@ fn the_built_in_list_has_a_lesson_for_everything() {
     let kinds: Vec<_> = courses.iter().map(|course| course.kind).collect();
     let totals: Vec<_> = courses.iter().map(LessonCourseValueObject::total).collect();
     assert_eq!(kinds, KINDS.map(|(_, kind)| kind));
-    assert_eq!(totals, [32, 52, 3, 13, 36]);
+    assert_eq!(totals, [32, 196, 3, 13, 36]);
 }
 
 #[test]
@@ -65,11 +65,19 @@ fn course_of_letters() {
 fn course_of_combinations() {
     let course = &built_in()[1];
 
-    let parts = ["2", "3", "4", "5"].into_iter().zip(OFFERED);
-    let parts: Vec<String> = parts
-        .map(|(size, names)| format!("{size}: {names} [{size}]"))
-        .collect();
-    assert_eq!(shown(course), parts);
+    let parts = course.parts.iter().map(|part| {
+        let single = part.lessons.iter().filter(|one| !one.mix).count();
+        (part.id.as_str(), single, part.lessons.len())
+    });
+    let parts: Vec<_> = parts.collect();
+    assert_eq!(
+        parts,
+        [("2", 48, 49), ("3", 48, 49), ("4", 48, 49), ("5", 48, 49)]
+    );
+    for ((part, first), (size, ..)) in shown(course).iter().zip(FIRST).zip(parts) {
+        assert!(part.starts_with(&format!("{size}: {first} ")), "{part}");
+        assert!(part.ends_with(&format!(" [{size}]")), "{part}");
+    }
 }
 
 #[test]
