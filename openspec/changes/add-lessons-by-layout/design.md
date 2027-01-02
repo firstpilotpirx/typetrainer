@@ -27,6 +27,13 @@ not know the layout.
 | Words of a mix | those of the letters of the row in that layout; without such a word the whole list | the rule of today; the upper and lower rows of Dvorak have no or few vowels | |
 | Where the choice stands | under the cards of the courses, for letters only | the user: the other courses do not go by rows | a choice for every course; a setting elsewhere |
 
+### Replaced decision
+
+By the user's decision, the course of letters follows the layout. This replaces item 3 of § Screen in
+`docs/product/requirements.md`, "the layout chosen in the statistics only places the letters on the picture": what is
+typed is still judged by the letters that arrive, whatever the layout; the chosen layout places the letters on the
+picture and arranges the course of letters.
+
 ### API
 
 Only optional fields and a new value.
