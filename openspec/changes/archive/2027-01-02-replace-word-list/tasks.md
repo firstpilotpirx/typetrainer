@@ -29,5 +29,6 @@ Needs: 1, 2
 - [x] 3.3 `README.md`: the row of combinations says 48
 - [x] 3.4 Version 0.13.0 in `app/app/Cargo.toml` and the lock file; run the commands of `api-chain.tsv` (`kit version-check replace-word-list`)
 - [x] 3.5 Commit the group
+- [x] 3.6 The end-to-end scenario "No file" also passes while the permanent run of this computer holds the default port
 
 Manual checks by the user: none.
