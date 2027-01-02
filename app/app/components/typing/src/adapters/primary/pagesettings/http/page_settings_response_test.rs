@@ -18,8 +18,8 @@ fn every_choice_is_told() {
             ["dactyl_3x6", "colemak_dh"],
         ),
         (
-            (false, KeyboardEnum::Dactyl4x6, LayoutEnum::Qwerty),
-            ["dactyl_4x6", "qwerty"],
+            (false, KeyboardEnum::Dactyl4x6, LayoutEnum::Dvorak),
+            ["dactyl_4x6", "dvorak"],
         ),
     ] {
         let (enter_at_line_end, keyboard, layout) = settings;

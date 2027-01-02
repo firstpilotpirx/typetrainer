@@ -31,6 +31,7 @@ fn end(
         spots: letters.iter().map(|name| letter(name)).collect(),
         lines: Vec::new(),
         lesson,
+        layout: None,
     };
     let trained = reached.iter().map(|&(name, step, passed)| {
         let (first_right, last_right) = SHARES;
@@ -62,7 +63,8 @@ fn letters(
     progress: &LessonProgressValueObject,
     totals: &WeakSpotTotalsValueObject,
 ) -> LessonCourseValueObject {
-    let course = LessonCatalogueDomainService::courses(&catalogue(&["river"])).remove(0);
+    let course = LessonCatalogueDomainService::courses(&catalogue(&["river"]), <_>::default());
+    let course = course.into_iter().next().unwrap();
     progress.shown(course, totals)
 }
 

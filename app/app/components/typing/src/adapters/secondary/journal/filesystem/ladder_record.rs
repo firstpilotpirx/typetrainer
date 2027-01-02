@@ -140,6 +140,7 @@ impl From<LadderStartRecord> for LadderStartValueObject {
                 .collect(),
             lines: lines.map(LadderLineValueObject::from).collect(),
             lesson: record.lesson.map(LessonMarkValueObject::from),
+            layout: None,
         }
     }
 }

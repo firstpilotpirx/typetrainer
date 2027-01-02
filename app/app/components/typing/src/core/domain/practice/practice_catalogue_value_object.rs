@@ -10,39 +10,28 @@ use super::practice_error::PracticeError;
 use super::practice_group_value_object::PracticeGroupValueObject;
 use super::practice_kind_enum::PracticeKindEnum;
 use super::practice_word_rule_enum::PracticeWordRuleEnum;
+use crate::core::domain::layout_enum::LayoutEnum;
 use crate::core::domain::word_frequencies_value_object::WordFrequenciesValueObject;
 use crate::core::domain::word_list_value_object::WordListValueObject;
 
 /// The name of a group, its items one by one, and the rule for its words.
-type GroupRow = (&'static str, &'static str, PracticeWordRuleEnum);
+type GroupRow<'a> = (&'static str, &'a str, PracticeWordRuleEnum);
 
 /// The group that holds everything of its kind.
 const EVERY: &str = "all";
 
-const LETTERS: [GroupRow; 6] = [
-    (
-        EVERY,
-        "qwertyuiopasdfghjklzxcvbnm",
-        PracticeWordRuleEnum::Holding,
-    ),
-    ("top-row", "qwertyuiop", PracticeWordRuleEnum::MadeOf),
-    ("home-row", "asdfghjkl", PracticeWordRuleEnum::MadeOf),
-    ("bottom-row", "zxcvbnm", PracticeWordRuleEnum::MadeOf),
-    ("left-hand", "qwertasdfgzxcvb", PracticeWordRuleEnum::MadeOf),
-    ("right-hand", "yuiophjklnm", PracticeWordRuleEnum::MadeOf),
-];
-const WORDS: [GroupRow; 4] = [
+const WORDS: [GroupRow<'static>; 4] = [
     (EVERY, "", PracticeWordRuleEnum::Every),
     ("short", "", PracticeWordRuleEnum::OfLength(1, 4)),
     ("medium", "", PracticeWordRuleEnum::OfLength(5, 7)),
     ("long", "", PracticeWordRuleEnum::OfLength(8, usize::MAX)),
 ];
-const NUMBERS: [GroupRow; 3] = [
+const NUMBERS: [GroupRow<'static>; 3] = [
     (EVERY, "1234567890", PracticeWordRuleEnum::Every),
     ("left-hand", "12345", PracticeWordRuleEnum::Every),
     ("right-hand", "67890", PracticeWordRuleEnum::Every),
 ];
-const SYMBOLS: [GroupRow; 4] = [
+const SYMBOLS: [GroupRow<'static>; 4] = [
     (
         EVERY,
         ".,;:!?'\"-()[]{}<>@#$%&*_+=/\\|~^`",
@@ -58,7 +47,10 @@ const SYMBOLS: [GroupRow; 4] = [
 pub(crate) struct PracticeCatalogueValueObject {
     words: Vec<String>,
     frequencies: WordFrequenciesValueObject,
+    /// The groups of every kind, those of letters for the normal layout.
     groups: Vec<PracticeGroupValueObject>,
+    /// The groups of letters for each other layout.
+    other_letters: Vec<(LayoutEnum, Vec<PracticeGroupValueObject>)>,
 }
 
 impl PracticeCatalogueValueObject {
@@ -70,7 +62,7 @@ impl PracticeCatalogueValueObject {
             .collect();
         let words: Vec<String> = small.into_iter().collect();
         let frequencies = list.frequencies().clone();
-        let mut groups = groups_of(PracticeKindEnum::Letters, &LETTERS, &words);
+        let mut groups = letters_of(LayoutEnum::default(), &words);
         groups.extend(COMBINATION_SIZES.map(|letters| {
             PracticeGroupValueObject::new(
                 PracticeKindEnum::Combinations,
@@ -83,10 +75,16 @@ impl PracticeCatalogueValueObject {
         groups.extend(groups_of(PracticeKindEnum::Words, &WORDS, &words));
         groups.extend(groups_of(PracticeKindEnum::Numbers, &NUMBERS, &words));
         groups.extend(groups_of(PracticeKindEnum::Symbols, &SYMBOLS, &words));
+        let others = LayoutEnum::ALL.into_iter();
+        let others = others.filter(|&layout| layout != LayoutEnum::default());
+        let other_letters = others
+            .map(|layout| (layout, letters_of(layout, &words)))
+            .collect();
         Self {
             words,
             frequencies,
             groups,
+            other_letters,
         }
     }
 
@@ -99,39 +97,52 @@ impl PracticeCatalogueValueObject {
         &self.frequencies
     }
 
+    /// The groups of every kind in the order to show, those of letters for the normal layout.
     pub(crate) fn groups(&self) -> &[PracticeGroupValueObject] {
         &self.groups
     }
 
     /// Every letter, digit or symbol of a kind.
     pub(crate) fn signs(&self, kind: PracticeKindEnum) -> &[String] {
-        self.named(kind, EVERY)
+        self.named(kind, EVERY, LayoutEnum::default())
             .map_or(&[], PracticeGroupValueObject::items)
     }
 
-    /// The group of a kind with that name.
+    /// The group of a kind with that name; the layout matters for letters only.
     pub(crate) fn named(
         &self,
         kind: PracticeKindEnum,
         id: &str,
+        layout: LayoutEnum,
     ) -> Option<&PracticeGroupValueObject> {
-        self.groups.iter().find(|group| group.is(kind, id))
+        let others = self.other_letters.iter();
+        let of_layout = others
+            .filter(|&&(other, _)| other == layout)
+            .flat_map(|(_, groups)| groups);
+        of_layout
+            .chain(&self.groups)
+            .find(|group| group.is(kind, id))
     }
 
     /// The lists to look for a word of a group in: the closest to it first, the whole list last.
-    pub(crate) fn word_lists(&self, kind: PracticeKindEnum, id: &str) -> Vec<Vec<String>> {
-        let group = self.named(kind, id);
+    pub(crate) fn word_lists(
+        &self,
+        kind: PracticeKindEnum,
+        id: &str,
+        layout: LayoutEnum,
+    ) -> Vec<Vec<String>> {
+        let group = self.named(kind, id, layout);
         let mut lists = group.map_or_else(Vec::new, |group| group.word_lists(&self.words));
         lists.push(self.words.clone());
         lists
     }
 
-    /// The group a choice names.
+    /// The group a choice names, of letters for the normal layout.
     pub(crate) fn group(
         &self,
         choice: &PracticeChoiceValueObject,
     ) -> Result<&PracticeGroupValueObject, PracticeError> {
-        self.named(choice.kind(), choice.group())
+        self.named(choice.kind(), choice.group(), LayoutEnum::default())
             .ok_or_else(|| PracticeError::UnknownGroup {
                 group: choice.group().to_owned(),
             })
@@ -195,9 +206,25 @@ fn is_held(words: &[String], letters: &str) -> bool {
     letters.chars().all(char::is_alphabetic) && words.iter().any(|word| word.contains(letters))
 }
 
+/// The groups of letters for a layout.
+fn letters_of(layout: LayoutEnum, words: &[String]) -> Vec<PracticeGroupValueObject> {
+    let [top, home, bottom] = layout.rows();
+    let [left, right] = layout.hands();
+    let every = [top.as_str(), &home, &bottom].concat();
+    let rows = [
+        (EVERY, every.as_str(), PracticeWordRuleEnum::Holding),
+        ("top-row", &top, PracticeWordRuleEnum::MadeOf),
+        ("home-row", &home, PracticeWordRuleEnum::MadeOf),
+        ("bottom-row", &bottom, PracticeWordRuleEnum::MadeOf),
+        ("left-hand", &left, PracticeWordRuleEnum::MadeOf),
+        ("right-hand", &right, PracticeWordRuleEnum::MadeOf),
+    ];
+    groups_of(PracticeKindEnum::Letters, &rows, words)
+}
+
 fn groups_of(
     kind: PracticeKindEnum,
-    rows: &[GroupRow],
+    rows: &[GroupRow<'_>],
     words: &[String],
 ) -> Vec<PracticeGroupValueObject> {
     rows.iter()

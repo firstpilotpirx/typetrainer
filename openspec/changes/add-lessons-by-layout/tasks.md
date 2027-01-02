@@ -3,12 +3,12 @@
 Files: app/app/components/typing/src/core/, app/app/components/typing/tests/, app/app/components/typing/src/adapters/primary/, api/, frontend/frontend/src/shared/api/
 Needs: none
 
-- [ ] 1.1 Red: unit tests of `LayoutEnum` for the lesson order of each row and the letters of each hand in all 4 layouts; slice scenarios "Colemak picked", "Colemak-DH picked", "Dvorak picked", "Hands of Dvorak", "Course of letters" (QWERTY order unchanged), "Course of combinations"
-- [ ] 1.2 Green: `Dvorak` and the rows in `LayoutEnum`; groups of letters by layout in the catalogue; the courses by layout; the optional `layout` of `GET /api/lessons` with a 400 for an unknown one; the value `dvorak` in the page settings
-- [ ] 1.3 Red: unit and slice tests for "Mix of the home row", "Mix of the home row of Colemak", "Mix passed"; an added line keeps the words of the mix's layout
-- [ ] 1.4 Green: the optional `layout` of `LadderStartValueObject`, of `POST /api/lessons` and `POST /api/mistake-practice` in and out, and of `steps` in `POST /api/tests/{id}/keys`; the line writer takes the words of a mix from it
-- [ ] 1.5 Run the commands of `api-chain.tsv` in order
-- [ ] 1.6 Commit the group
+- [x] 1.1 Red: unit tests of `LayoutEnum` for the lesson order of each row and the letters of each hand in all 4 layouts; slice scenarios "Colemak picked", "Colemak-DH picked", "Dvorak picked", "Hands of Dvorak", "Course of letters" (QWERTY order unchanged), "Course of combinations"
+- [x] 1.2 Green: `Dvorak` and the rows in `LayoutEnum`; groups of letters by layout in the catalogue; the courses by layout; the optional `layout` of `GET /api/lessons` with a 400 for an unknown one; the value `dvorak` in the page settings
+- [x] 1.3 Red: unit and slice tests for "Mix of the home row", "Mix of the home row of Colemak", "Mix passed"; an added line keeps the words of the mix's layout
+- [x] 1.4 Green: the optional `layout` of `LadderStartValueObject`, of `POST /api/lessons` and `POST /api/mistake-practice` in and out, and of `steps` in `POST /api/tests/{id}/keys`; the line writer takes the words of a mix from it
+- [x] 1.5 Run the commands of `api-chain.tsv` in order
+- [x] 1.6 Commit the group
 
 ## 2. Journal and progress by layout
 

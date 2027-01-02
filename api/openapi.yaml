@@ -17,8 +17,15 @@ paths:
       tags:
       - lessons
       summary: Show the courses
-      description: Gives the lessons of letters, combinations, words, numbers and symbols for the word list in use, and how far each one came.
+      description: Gives the lessons of letters, combinations, words, numbers and symbols for the word list in use, and how far each one came. The letters stand by the rows of the layout.
       operationId: showLessons
+      parameters:
+      - name: layout
+        in: query
+        description: The layout the letters are taught by; QWERTY when it is left out.
+        required: false
+        schema:
+          $ref: '#/components/schemas/LayoutRequest'
       responses:
         '200':
           description: The courses
@@ -26,6 +33,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LessonListResponse'
+        '400':
+          description: There is no such layout
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '403':
           description: The call came from another site
           content:
@@ -1154,6 +1167,9 @@ components:
       - spots
       - lines
       properties:
+        layout:
+          $ref: '#/components/schemas/LayoutRequest'
+          description: The layout the trainer gave.
         lesson:
           oneOf:
           - $ref: '#/components/schemas/LessonMarkRequest'
@@ -1194,6 +1210,7 @@ components:
       - qwerty
       - colemak
       - colemak_dh
+      - dvorak
     LayoutResponse:
       type: string
       description: The places of the letters.
@@ -1201,6 +1218,7 @@ components:
       - qwerty
       - colemak
       - colemak_dh
+      - dvorak
     LessonCourseResponse:
       type: object
       description: The lessons of one kind.
@@ -1844,6 +1862,9 @@ components:
             type: string
           description: The single letters, combinations, words, digits or symbols to type together, each once.
           minItems: 1
+        layout:
+          $ref: '#/components/schemas/LayoutRequest'
+          description: The layout the user chose; QWERTY when it is left out. It matters for letters only.
         mix:
           type:
           - string
@@ -1866,6 +1887,9 @@ components:
           type: string
           description: 32 hexadecimal digits.
           pattern: ^[0-9a-f]{32}$
+        layout:
+          $ref: '#/components/schemas/LayoutResponse'
+          description: The layout it was started in; given when a letter is trained.
         lesson:
           $ref: '#/components/schemas/LessonMarkResponse'
         lines:
@@ -1893,6 +1917,9 @@ components:
       required:
       - seconds
       properties:
+        layout:
+          $ref: '#/components/schemas/LayoutRequest'
+          description: The layout the user chose; QWERTY when it is left out. It matters for letters only.
         of:
           oneOf:
           - $ref: '#/components/schemas/MistakeWishRequest'
@@ -1926,6 +1953,9 @@ components:
           type: string
           description: 32 hexadecimal digits.
           pattern: ^[0-9a-f]{32}$
+        layout:
+          $ref: '#/components/schemas/LayoutResponse'
+          description: The layout it was started in; given when a letter is trained.
         lines:
           type: array
           items:

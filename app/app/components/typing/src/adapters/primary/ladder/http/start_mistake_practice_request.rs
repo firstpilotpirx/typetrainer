@@ -4,6 +4,7 @@ use serde::Deserialize;
 use utoipa::ToSchema;
 
 use super::ladder_spot_request::LadderSpotRequest;
+use crate::adapters::primary::pagesettings::http::change_page_settings_request::LayoutRequest;
 use crate::adapters::primary::typingtest::http::start_timed_test_request::REFUSED_LENGTH;
 use crate::core::domain::ladder::ladder_choice_enum::LadderChoiceEnum;
 use crate::core::domain::ladder::ladder_wish_enum::LadderWishEnum;
@@ -47,6 +48,9 @@ pub(crate) struct StartMistakePracticeRequest {
     /// The mistakes to train, each once.
     #[schema(min_items = 1)]
     pub(crate) spots: Option<Vec<LadderSpotRequest>>,
+    /// The layout the user chose; QWERTY when it is left out. It matters for letters only.
+    #[schema(nullable = false)]
+    pub(crate) layout: Option<LayoutRequest>,
 }
 
 impl StartMistakePracticeRequest {

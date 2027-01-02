@@ -1,6 +1,6 @@
 use super::{
-    LadderStepEnum, LadderTextDomainService, RandomOrderDomainService, SpotKeyValueObject,
-    WeakSpotTotalsValueObject,
+    LadderStepEnum, LadderTextDomainService, LayoutEnum, RandomOrderDomainService,
+    SpotKeyValueObject, WeakSpotTotalsValueObject,
 };
 use crate::core::domain::ladder::lesson_mark_value_object::LessonMarkValueObject;
 use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
@@ -50,7 +50,7 @@ fn lines_of_a_lesson(
 ) -> [Vec<String>; STEPS.len()] {
     let mut order = RandomOrderDomainService::new(seed);
     let (catalogue, totals) = (catalogue(list), mixing_up(list));
-    let text = LadderTextDomainService::new(&catalogue, &totals, lesson);
+    let text = LadderTextDomainService::new(&catalogue, &totals, lesson, None);
     STEPS.map(|step| {
         let line = text.write(spot, step, &mut order);
         assert_eq!((&line.spot, line.step), (spot, step));
@@ -132,7 +132,7 @@ fn the_longer_pieces_of_a_combination_are_the_frequent_ones_in_text() {
     let list = WordListValueObject::from_frequencies(words).unwrap();
     let catalogue = PracticeCatalogueValueObject::from_list(&list);
     let totals = mixing_up(&["zob"]);
-    let text = LadderTextDomainService::new(&catalogue, &totals, None);
+    let text = LadderTextDomainService::new(&catalogue, &totals, None, None);
     let ob = spot(PracticeKindEnum::Combinations, "ob");
 
     let lines = (0..SEEDS).flat_map(|seed| {
@@ -304,6 +304,22 @@ fn the_words_of_a_mix_of_a_row_hold_its_letters_only() {
     for line in of_a_mix(&list, "home-row", PracticeKindEnum::Letters, "k") {
         assert!(is_of(&line.concat(), "asdfghjkl"), "{line:?}");
         assert!(every(&line, 2, |word| word.contains('k')));
+    }
+}
+
+#[test]
+fn the_words_of_a_mix_are_those_of_its_layout() {
+    let list = ["ask", "flash", "stone", "rain", "time"];
+    let (catalogue, totals) = (catalogue(&list), mixing_up(&list));
+    let mark = mark(false, Some("home-row"));
+    let colemak = Some(LayoutEnum::Colemak);
+    let text = LadderTextDomainService::new(&catalogue, &totals, Some(&mark), colemak);
+    let of_s = spot(PracticeKindEnum::Letters, "s");
+
+    for seed in 0..SEEDS {
+        let mut order = RandomOrderDomainService::new(seed);
+        let line = text.write(&of_s, LadderStepEnum::Mixed, &mut order);
+        assert!(is_of(&line.words.concat(), "arstdhneio"), "{line:?}");
     }
 }
 

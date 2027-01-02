@@ -5,6 +5,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use crate::core::application::random_service::RandomService;
 use crate::core::application::start_test_error::StartTestError;
 use crate::core::domain::ladder::ladder_text_domain_service::LadderTextDomainService;
+use crate::core::domain::layout_enum::LayoutEnum;
 use crate::core::domain::lesson::lesson_choice_enum::LessonChoiceEnum;
 use crate::core::domain::lesson::lesson_start_domain_service::LessonStartDomainService;
 use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
@@ -39,10 +40,11 @@ impl StartLessonUseCase {
         kind: PracticeKindEnum,
         choice: LessonChoiceEnum,
         capitals: bool,
+        layout: LayoutEnum,
     ) -> Result<TypingTestEntity, StartTestError> {
         let (id, mut order) = self.random.new_test()?;
-        let start =
-            LessonStartDomainService::start(&self.catalogue, kind, choice, capitals, &mut order)?;
+        let lessons = LessonStartDomainService::new(&self.catalogue, layout);
+        let start = lessons.start(kind, choice, capitals, &mut order)?;
         let mut history = self.history.lock().unwrap_or_else(PoisonError::into_inner);
         let steps =
             LadderTextDomainService::begin(&self.catalogue, history.spots(), start, &mut order);

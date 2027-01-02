@@ -15,6 +15,7 @@ fn every_step_comes_back_from_its_record() {
         spots: vec![seven.clone()],
         lines: steps.map(|step| ladder_line(&seven, step, "71")).to_vec(),
         lesson: None,
+        layout: None,
     };
 
     let text = serde_json::to_string(&LadderStartRecord::from(&start)).unwrap();
@@ -44,6 +45,7 @@ fn a_lesson_comes_back_with_its_mark() {
                 capitals: true,
                 mix: mix.map(str::to_owned),
             }),
+            layout: None,
         };
 
         let text = serde_json::to_string(&LadderStartRecord::from(&start)).unwrap();

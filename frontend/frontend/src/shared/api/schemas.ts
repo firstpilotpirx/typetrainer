@@ -63,7 +63,7 @@ export const KeyboardRequest = /*#__PURE__*/ zod.enum(['standard', 'dactyl_3x5',
 export type KeyboardRequest = zod.input<typeof KeyboardRequest>;
 export type KeyboardRequestOutput = zod.output<typeof KeyboardRequest>;
 
-export const LayoutRequest = /*#__PURE__*/ zod.enum(['qwerty', 'colemak', 'colemak_dh']).check(/*#__PURE__*/ zod.describe('The places of the letters.'));
+export const LayoutRequest = /*#__PURE__*/ zod.enum(['qwerty', 'colemak', 'colemak_dh', 'dvorak']).check(/*#__PURE__*/ zod.describe('The places of the letters.'));
 
 export type LayoutRequest = zod.input<typeof LayoutRequest>;
 export type LayoutRequestOutput = zod.output<typeof LayoutRequest>;
@@ -295,6 +295,7 @@ export const ladderStartRequestSpotsMin = 1;
 
 
 export const LadderStartRequest = /*#__PURE__*/ zod.strictObject({
+  "layout": /*#__PURE__*/ zod.optional(LayoutRequest).check(/*#__PURE__*/ zod.describe('The layout the trainer gave.')),
   "lesson": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.union([LessonMarkRequest.check(/*#__PURE__*/ zod.describe('Only for a lesson.')),/*#__PURE__*/ zod.null()])),
   "lines": /*#__PURE__*/ zod.array(LadderLineRequest).check(/*#__PURE__*/ zod.minLength(ladderStartRequestLinesMin)),
   "spots": /*#__PURE__*/ zod.array(LadderSpotRequest).check(/*#__PURE__*/ zod.minLength(ladderStartRequestSpotsMin)).check(/*#__PURE__*/ zod.describe('Every trained mistake in the order of the turns.'))
@@ -303,7 +304,7 @@ export const LadderStartRequest = /*#__PURE__*/ zod.strictObject({
 export type LadderStartRequest = zod.input<typeof LadderStartRequest>;
 export type LadderStartRequestOutput = zod.output<typeof LadderStartRequest>;
 
-export const LayoutResponse = /*#__PURE__*/ zod.enum(['qwerty', 'colemak', 'colemak_dh']).check(/*#__PURE__*/ zod.describe('The places of the letters.'));
+export const LayoutResponse = /*#__PURE__*/ zod.enum(['qwerty', 'colemak', 'colemak_dh', 'dvorak']).check(/*#__PURE__*/ zod.describe('The places of the letters.'));
 
 export type LayoutResponse = zod.input<typeof LayoutResponse>;
 export type LayoutResponseOutput = zod.output<typeof LayoutResponse>;
@@ -689,6 +690,7 @@ export const startLessonRequestItemsMin = 1;
 export const StartLessonRequest = /*#__PURE__*/ zod.strictObject({
   "capitals": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.boolean()).check(/*#__PURE__*/ zod.describe('Words begin with a capital letter now and then; not for numbers and symbols.')),
   "items": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.minLength(startLessonRequestItemsMin))).check(/*#__PURE__*/ zod.describe('The single letters, combinations, words, digits or symbols to type together, each once.')),
+  "layout": /*#__PURE__*/ zod.optional(LayoutRequest).check(/*#__PURE__*/ zod.describe('The layout the user chose; QWERTY when it is left out. It matters for letters only.')),
   "mix": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The id of a group.')),
   "what": PracticeKindRequest
 }).check(/*#__PURE__*/ zod.describe('The wish for a lesson: exactly one of `items` and `mix`.'));
@@ -708,6 +710,7 @@ export const startLessonResponseSpotsMin = 1;
 
 export const StartLessonResponse = /*#__PURE__*/ zod.strictObject({
   "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.regex(startLessonResponseIdRegExp)).check(/*#__PURE__*/ zod.describe('32 hexadecimal digits.')),
+  "layout": /*#__PURE__*/ zod.optional(LayoutResponse).check(/*#__PURE__*/ zod.describe('The layout it was started in; given when a letter is trained.')),
   "lesson": LessonMarkResponse,
   "lines": /*#__PURE__*/ zod.array(LadderLineResponse).check(/*#__PURE__*/ zod.minLength(startLessonResponseLinesMin)).check(/*#__PURE__*/ zod.describe('The first 3 lines.')),
   "seconds": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(startLessonResponseSecondsMin)).check(/*#__PURE__*/ zod.lte(startLessonResponseSecondsMax)).check(/*#__PURE__*/ zod.describe('The most a lesson lasts: 3600. It ends by itself when all its items passed.')),
@@ -725,6 +728,7 @@ export const startMistakePracticeRequestSpotsMin = 1;
 
 
 export const StartMistakePracticeRequest = /*#__PURE__*/ zod.strictObject({
+  "layout": /*#__PURE__*/ zod.optional(LayoutRequest).check(/*#__PURE__*/ zod.describe('The layout the user chose; QWERTY when it is left out. It matters for letters only.')),
   "of": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.union([MistakeWishRequest.check(/*#__PURE__*/ zod.describe('The trainer picks the worst mistakes of this choice.')),/*#__PURE__*/ zod.null()])),
   "seconds": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(startMistakePracticeRequestSecondsMin)).check(/*#__PURE__*/ zod.lte(startMistakePracticeRequestSecondsMax)).check(/*#__PURE__*/ zod.describe('How long the practice lasts: 10 to 300.')),
   "spots": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.array(LadderSpotRequest).check(/*#__PURE__*/ zod.minLength(startMistakePracticeRequestSpotsMin))).check(/*#__PURE__*/ zod.describe('The mistakes to train, each once.'))
@@ -745,6 +749,7 @@ export const startMistakePracticeResponseSpotsMin = 1;
 
 export const StartMistakePracticeResponse = /*#__PURE__*/ zod.strictObject({
   "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.regex(startMistakePracticeResponseIdRegExp)).check(/*#__PURE__*/ zod.describe('32 hexadecimal digits.')),
+  "layout": /*#__PURE__*/ zod.optional(LayoutResponse).check(/*#__PURE__*/ zod.describe('The layout it was started in; given when a letter is trained.')),
   "lines": /*#__PURE__*/ zod.array(LadderLineResponse).check(/*#__PURE__*/ zod.minLength(startMistakePracticeResponseLinesMin)).check(/*#__PURE__*/ zod.describe('The first 3 lines.')),
   "seconds": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(startMistakePracticeResponseSecondsMin)).check(/*#__PURE__*/ zod.lte(startMistakePracticeResponseSecondsMax)).check(/*#__PURE__*/ zod.describe('How long the practice lasts: 10 to 300.')),
   "spots": /*#__PURE__*/ zod.array(LadderSpotResponse).check(/*#__PURE__*/ zod.minLength(startMistakePracticeResponseSpotsMin)).check(/*#__PURE__*/ zod.describe('Every trained mistake in the order of the turns.'))
@@ -1021,9 +1026,16 @@ export const WeakSpotReportResponse = /*#__PURE__*/ zod.strictObject({
 export type WeakSpotReportResponse = zod.input<typeof WeakSpotReportResponse>;
 export type WeakSpotReportResponseOutput = zod.output<typeof WeakSpotReportResponse>;
 /**
- * Gives the lessons of letters, combinations, words, numbers and symbols for the word list in use, and how far each one came.
+ * Gives the lessons of letters, combinations, words, numbers and symbols for the word list in use, and how far each one came. The letters stand by the rows of the layout.
  * @summary Show the courses
  */
+export const ShowLessonsQueryParams = /*#__PURE__*/ zod.strictObject({
+  "layout": /*#__PURE__*/ zod.optional(LayoutRequest).check(/*#__PURE__*/ zod.describe('The layout the letters are taught by; QWERTY when it is left out.'))
+})
+
+export type ShowLessonsQueryParams = zod.input<typeof ShowLessonsQueryParams>;
+export type ShowLessonsQueryParamsOutput = zod.output<typeof ShowLessonsQueryParams>;
+
 export const ShowLessonsResponse = LessonListResponse
 
 export type ShowLessonsResponse = zod.input<typeof ShowLessonsResponse>;

@@ -62,7 +62,8 @@ impl AddLineUseCase {
             });
         }
         let lesson = steps.lesson.as_ref();
-        let writer = LadderTextDomainService::new(&self.catalogue, history.spots(), lesson);
+        let (spots, layout) = (history.spots(), steps.layout);
+        let writer = LadderTextDomainService::new(&self.catalogue, spots, lesson, layout);
         let line = writer
             .next(&course, &mut order)
             .ok_or(AddLineError::NoSteps)?;

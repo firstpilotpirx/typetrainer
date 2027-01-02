@@ -3,30 +3,38 @@
 use std::sync::Arc;
 
 use axum::Json;
-use axum::extract::State;
+use axum::extract::{Query, State};
 
 use super::lesson_list_response::LessonListResponse;
+use super::show_lessons_request::ShowLessonsRequest;
+use crate::adapters::primary::statistics::http::show_statistics_handler::QueryRequest;
 use crate::adapters::primary::typingtest::http::error_response::ErrorResponse;
 use crate::core::application::typing_use_cases::TypingUseCases;
+use crate::core::domain::layout_enum::LayoutEnum;
 
-/// Answers with every course.
+/// Answers with every course, the letters by the named layout.
 #[utoipa::path(
     get,
     path = "/api/lessons",
     operation_id = "showLessons",
     tag = "lessons",
     summary = "Show the courses",
-    description = "Gives the lessons of letters, combinations, words, numbers and symbols for the word list in use, and how far each one came.",
+    description = "Gives the lessons of letters, combinations, words, numbers and symbols for the word list in use, and how far each one came. The letters stand by the rows of the layout.",
+    params(ShowLessonsRequest),
     responses(
         (status = 200, description = "The courses", body = LessonListResponse),
+        (status = 400, description = "There is no such layout", body = ErrorResponse),
         (status = 403, description = "The call came from another site", body = ErrorResponse),
     ),
 )]
 pub(crate) async fn show_lessons(
     State(cases): State<Arc<TypingUseCases>>,
-) -> Json<LessonListResponse> {
-    let courses = cases.lessons.show.execute();
-    Json(LessonListResponse::from(courses.as_slice()))
+    request: QueryRequest<ShowLessonsRequest>,
+) -> Result<Json<LessonListResponse>, ErrorResponse> {
+    let Query(ShowLessonsRequest { layout }) = request?;
+    let layout = layout.map(LayoutEnum::from).unwrap_or_default();
+    let courses = cases.lessons.show.execute(layout);
+    Ok(Json(LessonListResponse::from(courses.as_slice())))
 }
 
 #[cfg(test)]

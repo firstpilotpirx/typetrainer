@@ -10,6 +10,7 @@ use super::start_mistake_practice_request::StartMistakePracticeRequest;
 use super::start_mistake_practice_response::StartMistakePracticeResponse;
 use crate::adapters::primary::typingtest::http::error_response::ErrorResponse;
 use crate::core::application::typing_use_cases::TypingUseCases;
+use crate::core::domain::layout_enum::LayoutEnum;
 
 /// Answers with the picked mistakes and the first lines.
 #[utoipa::path(
@@ -32,10 +33,11 @@ pub(crate) async fn start_mistake_practice(
     request: Result<Json<StartMistakePracticeRequest>, JsonRejection>,
 ) -> Result<Json<StartMistakePracticeResponse>, ErrorResponse> {
     let Json(request) = request?;
+    let layout = request.layout.map(LayoutEnum::from).unwrap_or_default();
     let (length, choice) = request
         .wish()
         .map_err(|reason| ErrorResponse::bad_request(&reason))?;
-    let started = cases.ladder.start.execute(length, choice);
+    let started = cases.ladder.start.execute(length, choice, layout);
     let test = started.map_err(|error| ErrorResponse::no_new_test(&error))?;
     Ok(Json(StartMistakePracticeResponse::from(&test)))
 }

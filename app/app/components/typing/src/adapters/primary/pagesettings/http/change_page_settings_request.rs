@@ -38,6 +38,7 @@ pub(crate) enum LayoutRequest {
     Qwerty,
     Colemak,
     ColemakDh,
+    Dvorak,
 }
 
 impl From<LayoutRequest> for LayoutEnum {
@@ -46,6 +47,7 @@ impl From<LayoutRequest> for LayoutEnum {
             LayoutRequest::Qwerty => Self::Qwerty,
             LayoutRequest::Colemak => Self::Colemak,
             LayoutRequest::ColemakDh => Self::ColemakDh,
+            LayoutRequest::Dvorak => Self::Dvorak,
         }
     }
 }

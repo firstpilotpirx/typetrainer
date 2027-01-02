@@ -5,6 +5,7 @@ use utoipa::ToSchema;
 
 use super::ladder_line_response::LadderLineResponse;
 use super::ladder_spot_response::LadderSpotResponse;
+use crate::adapters::primary::pagesettings::http::page_settings_response::LayoutResponse;
 use crate::core::domain::typing_test_entity::TypingTestEntity;
 
 /// A new practice of mistakes.
@@ -23,6 +24,10 @@ pub(crate) struct StartMistakePracticeResponse {
     /// The first 3 lines.
     #[schema(min_items = 1)]
     pub(crate) lines: Vec<LadderLineResponse>,
+    /// The layout it was started in; given when a letter is trained.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    pub(crate) layout: Option<LayoutResponse>,
 }
 
 impl From<&TypingTestEntity> for StartMistakePracticeResponse {
@@ -34,6 +39,7 @@ impl From<&TypingTestEntity> for StartMistakePracticeResponse {
             seconds: test.length().seconds(),
             spots: spots.map(LadderSpotResponse::from).collect(),
             lines: lines.map(LadderLineResponse::from).collect(),
+            layout: test.steps().and_then(|steps| steps.layout).map(Into::into),
         }
     }
 }

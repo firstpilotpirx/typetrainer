@@ -7,6 +7,7 @@ use super::ladder_line_value_object::LadderLineValueObject;
 use super::ladder_start_value_object::LadderStartValueObject;
 use super::ladder_step_enum::LadderStepEnum;
 use super::lesson_mark_value_object::LessonMarkValueObject;
+use crate::core::domain::layout_enum::LayoutEnum;
 use crate::core::domain::practice::frequent_combinations_domain_service::FrequentCombinationsDomainService;
 use crate::core::domain::practice::mistake_text_domain_service::{matching, rounds, without};
 use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
@@ -38,6 +39,7 @@ pub(crate) struct LadderTextDomainService<'a> {
     catalogue: &'a PracticeCatalogueValueObject,
     totals: &'a WeakSpotTotalsValueObject,
     lesson: Option<&'a LessonMarkValueObject>,
+    layout: LayoutEnum,
 }
 
 impl<'a> LadderTextDomainService<'a> {
@@ -45,11 +47,13 @@ impl<'a> LadderTextDomainService<'a> {
         catalogue: &'a PracticeCatalogueValueObject,
         totals: &'a WeakSpotTotalsValueObject,
         lesson: Option<&'a LessonMarkValueObject>,
+        layout: Option<LayoutEnum>,
     ) -> Self {
         Self {
             catalogue,
             totals,
             lesson,
+            layout: layout.unwrap_or_default(),
         }
     }
 
@@ -61,7 +65,7 @@ impl<'a> LadderTextDomainService<'a> {
         order: &mut RandomOrderDomainService,
     ) -> LadderStartValueObject {
         let lesson = start.lesson.clone();
-        let text = LadderTextDomainService::new(catalogue, totals, lesson.as_ref());
+        let text = LadderTextDomainService::new(catalogue, totals, lesson.as_ref(), start.layout);
         for _ in 0..FIRST_LINES {
             // WHY: without a key the length of the practice changes nothing.
             let untyped = TestLengthValueObject::of_lesson();
@@ -116,7 +120,7 @@ impl<'a> LadderTextDomainService<'a> {
     fn words_for(&self, spot: &SpotKeyValueObject) -> Vec<String> {
         let roomy = |list: &[String]| matching(list, |word| LadderItemsValueObject::has_room(word));
         let mix = self.lesson.and_then(|lesson| lesson.mix.as_ref());
-        let lists = mix.map(|mix| self.catalogue.word_lists(spot.kind, mix));
+        let lists = mix.map(|mix| self.catalogue.word_lists(spot.kind, mix, self.layout));
         let mut lists = lists.iter().flatten().map(|list| roomy(list));
         lists
             .find(|list| list.iter().any(|word| trains(word, spot)))

@@ -14,8 +14,10 @@ use crate::steps::word_list::{built_in, start_trainer};
 
 const COMBINATION_SIZES: [&str; 4] = ["2", "3", "4", "5"];
 
-async fn course(world: &TypingWorld, what: &str) -> Value {
-    let answer = read(world, LESSONS).await;
+pub(super) async fn course(world: &TypingWorld, what: &str) -> Value {
+    let layout = world.practice.layout.as_ref();
+    let query = layout.map_or_else(String::new, |layout| format!("?layout={layout}"));
+    let answer = read(world, &format!("{LESSONS}{query}")).await;
     let courses = answer["courses"].as_array().unwrap();
     let order: Vec<&Value> = courses.iter().map(|course| &course["what"]).collect();
     assert_eq!(

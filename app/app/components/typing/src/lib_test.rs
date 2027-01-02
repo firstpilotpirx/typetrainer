@@ -101,6 +101,7 @@ pub(crate) fn start_by_steps(lines: &[&str]) -> TestStartValueObject {
         spots,
         lines,
         lesson: None,
+        layout: None,
     };
     TestStartValueObject {
         words: TestWordsValueObject::new(steps.words()),

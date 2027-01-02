@@ -15,6 +15,8 @@ pub(crate) struct LadderRun {
     pub(crate) lines: Vec<Value>,
     /// What the trainer said of the lesson; nothing for practice of mistakes.
     pub(crate) lesson: Value,
+    /// The layout the trainer named with the practice; nothing when it trains no letter.
+    pub(crate) layout: Value,
     /// Whether the trainer said that the lesson is over.
     pub(crate) over: bool,
     /// The share of every typed line in thousandths of a percent.
@@ -28,6 +30,7 @@ impl LadderRun {
         self.lines.clear();
         self.shares.clear();
         self.lesson = Value::Null;
+        self.layout = Value::Null;
         self.over = false;
     }
 
@@ -36,6 +39,9 @@ impl LadderRun {
         let mut steps = json!({ "spots": self.spots, "lines": self.lines });
         if !self.lesson.is_null() {
             steps["lesson"] = self.lesson.clone();
+        }
+        if !self.layout.is_null() {
+            steps["layout"] = self.layout.clone();
         }
         (!self.lines.is_empty()).then_some(steps)
     }

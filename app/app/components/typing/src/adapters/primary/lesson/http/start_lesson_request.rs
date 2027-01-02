@@ -3,6 +3,7 @@
 use serde::Deserialize;
 use utoipa::ToSchema;
 
+use crate::adapters::primary::pagesettings::http::change_page_settings_request::LayoutRequest;
 use crate::adapters::primary::typingtest::http::practice_request::PracticeKindRequest;
 use crate::core::domain::lesson::lesson_choice_enum::LessonChoiceEnum;
 
@@ -19,6 +20,9 @@ pub(crate) struct StartLessonRequest {
     /// Words begin with a capital letter now and then; not for numbers and symbols.
     #[serde(default)]
     pub(crate) capitals: bool,
+    /// The layout the user chose; QWERTY when it is left out. It matters for letters only.
+    #[schema(nullable = false)]
+    pub(crate) layout: Option<LayoutRequest>,
 }
 
 impl StartLessonRequest {

@@ -26,8 +26,8 @@ fn every_choice_comes_back_from_its_text() {
         ),
         (
             KeyboardEnum::Dactyl4x6,
-            LayoutEnum::Qwerty,
-            "keyboard: dactyl_4x6\nlayout: qwerty\n",
+            LayoutEnum::Dvorak,
+            "keyboard: dactyl_4x6\nlayout: dvorak\n",
         ),
     ] {
         let settings = PageSettingsValueObject {

@@ -73,6 +73,8 @@ pub(crate) struct PracticeWish {
     pub(crate) mistakes: Value,
     /// What the trainer picked for the practice that is shown.
     pub(crate) trained: Vec<String>,
+    /// The layout the user picked, as the page names it; nothing before any choice.
+    pub(crate) layout: Option<String>,
     /// The practice of mistakes by steps.
     pub(crate) ladder: LadderRun,
 }

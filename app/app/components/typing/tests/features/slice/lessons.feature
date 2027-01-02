@@ -4,9 +4,10 @@ Feature: Lessons
   Rule: Courses
 
     Scenario: Course of letters
-      Given the user has typed nothing yet
+      Given the layout is QWERTY
       When the user opens the course of letters
       Then the parts are the home row, the top row, the bottom row and all rows together
+      And the home row holds "f j d k s a l g h" and begins with "f" and "j"
       And each of the 26 letters has one lesson
 
     Scenario: Course of combinations
@@ -18,6 +19,30 @@ Feature: Lessons
       Given the user passed the lessons of "f" and "j"
       When the user opens the course of letters
       Then the course shows 2 passed lessons of 32
+
+  Rule: Layout of the letters
+
+    Scenario: Colemak picked
+      Given the course of letters is open in QWERTY
+      When the user picks Colemak
+      Then the home row holds "t n s e r i a o d h" and begins with "t" and "n"
+      And the top row holds "q w f p g j l u y" and the bottom row "z x c v b k m"
+
+    Scenario: Colemak-DH picked
+      Given the course of letters is open in QWERTY
+      When the user picks Colemak-DH
+      Then the home row holds "a r s t g m n e i o" and begins with "t" and "n"
+
+    Scenario: Dvorak picked
+      Given the course of letters is open in QWERTY
+      When the user picks Dvorak
+      Then the home row holds "a o e u i d h t n s" and begins with "u" and "h"
+      And the top row holds "p y f g c r l" and the bottom row "q j k x b m w v z"
+
+    Scenario: Hands of Dvorak
+      Given the layout is Dvorak
+      When the user starts the mix of the left hand
+      Then it trains the letters "p y a o e u i q j k x" only
 
   Rule: Lessons the words allow
 
@@ -59,10 +84,17 @@ Feature: Lessons
   Rule: Mixes
 
     Scenario: Mix of the home row
-      Given the user started the mix of the home row
+      Given the layout is QWERTY
+      And the user started the mix of the home row
       When the user types a line of every letter of it
       Then each line trains another letter of the home row at the step "mixed"
       And its words hold letters of the home row only, where the list has such words
+
+    Scenario: Mix of the home row of Colemak
+      Given the layout is Colemak
+      And the user started the mix of the home row
+      When the user types a line of every letter of it
+      Then each line trains another one of the letters "a r s t d h n e i o"
 
     Scenario: Mix passed
       Given the user typed a line of every letter of the home row but "a" well in its mix
