@@ -128,6 +128,7 @@ For practice of mistakes the journal SHALL name every picked mistake at its star
 the mistake and the step of every line, also of those added while the user types, before a key of that line is
 recorded. Such practice SHALL count as practice everywhere, never as a normal test, its words counted like those of
 any practice. A lesson SHALL also be named as one, with its capital letters and the part of a mix.
+Practice of letters by steps SHALL also name the layout chosen when it was started.
 
 #### Scenario: Recorded lines
 
@@ -152,3 +153,9 @@ any practice. A lesson SHALL also be named as one, with its capital letters and 
 - **GIVEN** the user started the mix of the home row
 - **WHEN** the user types in it
 - **THEN** the journal names that practice a lesson and the mix of the home row
+
+#### Scenario: Recorded layout
+
+- **GIVEN** the layout is Colemak and the user started the lesson of "t"
+- **WHEN** the user types in it
+- **THEN** the journal names Colemak with that lesson
