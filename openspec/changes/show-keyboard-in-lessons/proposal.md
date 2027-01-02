@@ -25,7 +25,8 @@ Dactyls; the user asked for several more popular ones, such as the Totem.
   place there, the standard keyboard gets its row of digits, and the keys of space, Enter, Shift and the signs beside the
   letters are named, also in Statistics and the report.
 - The keyboard and the layout can be chosen on the typing screen too, while the picture is shown and nothing is typed: a
-  new user has no statistics yet, and so no other place to choose them.
+  new user has no statistics yet, and so no other place to choose them. A waiting lesson of letters begins anew in the
+  picked layout.
 
 Current stage: idea. Target stage: MVP.
 Scope: the typing screen of tests, lessons and Repeat, the switch and the picture under the text; more keyboards to
@@ -56,7 +57,8 @@ stays as it is.
 
 ## Replaced decisions
 
-The user's request replaces item 1 of § Screen in `docs/product/requirements.md`: "Only the text and its letters; no
+The user's request of 2027-01-02, a switch that shows a keyboard below the letters of a lesson and later the same for
+normal tests, replaces item 1 of § Screen in `docs/product/requirements.md`: "Only the text and its letters; no
 keyboard on the screen while typing", and takes "a keyboard on the typing screen" out of § Out of scope for version 1.
 
 ## Impact

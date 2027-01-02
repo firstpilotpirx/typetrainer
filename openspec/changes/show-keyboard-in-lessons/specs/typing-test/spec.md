@@ -75,7 +75,9 @@ SHALL share one choice, tests SHALL have their own; both SHALL hold after a rest
 ### Requirement: Choice of the keyboard before typing
 
 While the keyboard is shown and nothing is typed, the typing screen SHALL let the user choose the keyboard and the
-layout. They SHALL be the same choices as on the other pages.
+layout. They SHALL be the same choices as on the other pages. The text SHALL stay the same, except that a lesson or Repeat
+which trains letters SHALL begin anew in the picked layout. The next key pressed after a choice SHALL be typed into the
+text.
 
 #### Scenario: Chosen in a lesson
 
@@ -83,6 +85,25 @@ layout. They SHALL be the same choices as on the other pages.
 - **WHEN** the user picks Corne 3×6
 - **THEN** the picture becomes the Corne 3×6 and the text stays the same
 - **AND** Statistics shows the Corne 3×6 too
+
+#### Scenario: Layout picked in a mix of letters
+
+- **GIVEN** the mix of the home row is shown in QWERTY and nothing is typed
+- **WHEN** the user picks Colemak
+- **THEN** a new text trains the home row of Colemak, and the picture is in Colemak
+- **AND** what is passed in it counts for Colemak
+
+#### Scenario: Layout picked in a test
+
+- **GIVEN** the keyboard is shown in a test and nothing is typed
+- **WHEN** the user picks Colemak
+- **THEN** the picture is in Colemak and the text stays the same
+
+#### Scenario: Typing right after a choice
+
+- **GIVEN** the user just picked a keyboard from the list
+- **WHEN** the user types the first letter of the text
+- **THEN** it is typed into the text and the keyboard stays the picked one
 
 #### Scenario: No choice while typing
 

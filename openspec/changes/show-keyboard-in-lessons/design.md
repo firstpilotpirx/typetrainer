@@ -29,6 +29,7 @@ programmed; a picture that reacts to keys in Statistics.
 | Right or wrong | the letter against the expected one at the press; it stays so until the release | the text moves on at once | judging again at the release |
 | Colours | next key accent, as the block in the text; held right success, held wrong danger, mixed 45 % into the surface; a held key covers the mark of the next one | the same meaning as in the text | |
 | Keyboard and layout before typing | beside the switch, only with the picture; their place stays while typing | a new user sees no picture in Statistics yet, so there was no place to choose; nothing moves at the first letter | choosing only in Statistics |
+| Layout picked while a lesson or Repeat with letters waits | the session asks for the same lesson again in the picked layout | rows, hands and what is passed go by the layout named at the start (`add-lessons-by-layout`); nothing is typed yet, so nothing is lost | keeping the text: QWERTY rows under a Colemak picture, counted for QWERTY; no choice there |
 | A list of 14 keyboards | the native list with groups | works by keyboard and screen reader | a page of pictures |
 
 ### API
@@ -50,7 +51,8 @@ Only new fields and values.
   for a screen reader as current; held ones carry `right` or `wrong`.
 - The typing session keeps the held keys by key code, from press to release, and forgets them with a new test and when
   the window loses the focus or is hidden. What the journal gets stays as it is.
-- The switch gives the focus back at once, like the one for Enter: the next key is a letter of the test.
+- The switch, the layouts and the list give the focus back at once, like the switch for Enter: the next key is a letter
+  of the test and never picks another keyboard.
 - The script may grow: the limits in `.size-limit.json` stay; the data is written short.
 
 ### Program
@@ -82,6 +84,9 @@ rewrites. This change is built after it, so that every keyboard is drawn in all 
 | `typing-test` | Tests have their own choice | Vitest |
 | `typing-test` | Keyboard still on after a restart | Playwright |
 | `typing-test` | Chosen in a lesson | Vitest, Playwright |
+| `typing-test` | Layout picked in a mix of letters | Vitest, Playwright |
+| `typing-test` | Layout picked in a test | Vitest |
+| `typing-test` | Typing right after a choice | Vitest, Playwright |
 | `typing-test` | No choice while typing | Vitest |
 | `typing-test` | Next letter | Vitest, Playwright |
 | `typing-test` | Capital letter | Vitest |
