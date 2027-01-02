@@ -6,6 +6,7 @@ import { App } from "./app";
 
 const TEST = "0".repeat(32);
 const LESSON = "2".repeat(32);
+const PRACTICE = "3".repeat(32);
 const ASKED_MS = 2000;
 const MINUTE_MS = 60_000;
 const corrections = { mistakes: 0, corrected: 0, left: 0, erased: 0, seconds: 0, share: 0 };
@@ -20,8 +21,9 @@ const weakSpots = {
   ...{ mixed_up: [], keyboard_letters: [] },
 };
 const noMistakes = { state: "none", mistakes: [] };
+const bMistaken = { state: "found", mistakes: [{ what: "letters", name: "b", right: 90_000 }] };
 const mistakes = {
-  ...{ all: noMistakes, letters: noMistakes, combinations: noMistakes },
+  ...{ all: noMistakes, letters: bMistaken, combinations: noMistakes },
   ...{ words: noMistakes, numbers: noMistakes, symbols: noMistakes },
 };
 const b = { name: "b", state: "new", mix: false };
@@ -33,6 +35,8 @@ const lesson = {
   ...{ id: LESSON, seconds: 3600, spots: [{ what: "letters", name: "b" }] },
   ...{ lines: [line, line, line], lesson: { capitals: false } },
 };
+
+const practice = { id: PRACTICE, seconds: 300, spots: lesson.spots, lines: lesson.lines };
 
 let version: string | undefined;
 
@@ -46,6 +50,7 @@ const answers: readonly (readonly [RegExp, () => unknown])[] = [
   [/finish$/u, () => ({ speed: 41.6, accuracy: 90.9, consistency: 70.2, speed_by_time: [] })],
   [/weak-spots$/u, () => weakSpots],
   [/^GET .*mistake-practice$/u, () => mistakes],
+  [/^POST .*mistake-practice$/u, () => practice],
   [/^GET .*lessons$/u, () => ({ courses: [course, pairs] })],
   [/^POST .*lessons$/u, () => lesson],
 ];
@@ -234,6 +239,22 @@ it("Same place after the reload: a lesson that is not begun", async () => {
   expect(bodies("/lessons").map((body) => StartLessonRequest.parse(JSON.parse(body)))).toEqual([
     { what: "letters", items: ["b"], capitals: true },
   ]);
+  expect(bodies("/timed-tests")).toEqual([]);
+});
+
+it("Same place after the reload: a practice with the chosen length", async () => {
+  const page = await openPage();
+  await press("Repeat");
+  await choose("Letters");
+  await press("Start");
+  await screen.findByText("Practice: b");
+  await choose("2 min");
+
+  await loadNewVersion(page);
+
+  expect(screen.getByText("Practice: b")).toBeVisible();
+  expect(marked("Repeat")).toBe("page");
+  expect(bodies("/mistake-practice")).toEqual(['{"seconds":120,"of":"letters"}']);
   expect(bodies("/timed-tests")).toEqual([]);
 });
 

@@ -1,3 +1,5 @@
+use mockall::Sequence;
+
 use super::ProgramReplacement;
 use crate::core::application::permanent_run_error::PermanentRunError;
 use crate::lib_test::{NEW, PORT, PortMocks, now, trainer};
@@ -22,10 +24,17 @@ fn a_new_version_that_answers_ends_the_failed_update() {
     assert_eq!(replaced(mocks, true), Ok(()));
 }
 
+/// The looks for an answer before the one that comes 15 seconds after the start.
+const LOOKS_BEFORE_THE_LAST: usize = 60;
+
 #[test]
 fn a_start_may_take_fifteen_seconds() {
     let mut mocks = PortMocks::mac(true).takes_a_program();
-    mocks.trainers.expect_find().times(5).return_const(None);
+    mocks
+        .trainers
+        .expect_find()
+        .times(LOOKS_BEFORE_THE_LAST)
+        .return_const(None);
     mocks
         .trainers
         .expect_find()
@@ -76,9 +85,34 @@ fn a_previous_version_that_is_silent_too_is_told() {
 
 #[test]
 fn a_first_start_that_fails_leaves_nothing() {
-    let mut mocks = PortMocks::mac(false).takes_a_program();
-    mocks.trainers.expect_find().return_const(None);
-    mocks.programs.expect_delete().times(1).returning(|| Ok(()));
+    let mut mocks = PortMocks::mac(false);
+    let mut order = Sequence::new();
+    let (programs, job) = (&mut mocks.programs, &mut mocks.job);
+    programs.expect_install().returning(|| Ok(()));
+    job.expect_stop()
+        .times(1)
+        .in_sequence(&mut order)
+        .returning(|| Ok(()));
+    job.expect_start()
+        .times(1)
+        .in_sequence(&mut order)
+        .returning(|| Ok(()));
+    job.expect_stop()
+        .times(1)
+        .in_sequence(&mut order)
+        .returning(|| Ok(()));
+    programs
+        .expect_delete()
+        .times(1)
+        .in_sequence(&mut order)
+        .returning(|| Ok(()));
+    mocks.log.expect_empty().returning(|| Ok(()));
+    mocks.log.expect_last_lines().returning(lines);
+    mocks
+        .trainers
+        .expect_find()
+        .times(LOOKS_BEFORE_THE_LAST + 1)
+        .return_const(None);
 
     assert_eq!(
         replaced(mocks, false),

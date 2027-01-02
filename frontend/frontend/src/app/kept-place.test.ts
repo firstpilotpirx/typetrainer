@@ -23,6 +23,16 @@ it("gives back once what was kept", () => {
   expect(sessionStorage).toHaveLength(0);
 });
 
+it.each([{ of: "letters" }, { spots: [{ what: "letters", name: "b" }] }] as const)(
+  "gives back the practice %o",
+  (steps) => {
+    const practice: KeptPlace = { ...place, place: "repeat", typing: { ...place.typing, lesson: undefined, steps } };
+    keepPlace(practice);
+
+    expect(takeKeptPlace()).toEqual(practice);
+  },
+);
+
 it.each([
   ["no text of a place", "{"],
   ["an unknown place", JSON.stringify({ ...place, place: "settings" })],
