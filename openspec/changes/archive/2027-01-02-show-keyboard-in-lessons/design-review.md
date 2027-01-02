@@ -10,7 +10,7 @@ that only the named test showed, not the look in the browser.
 | Typing screen | while typing | the choices gone, the keyboard and its switch stay | as in the picture; nothing moves at the first letter | pass | "looks as agreed while typing" |
 | Typing screen | 390 to 1280 pixels wide | a wide keyboard scrolls in its frame | at 1280 no keyboard of 14 is wider than the page; the narrow widths by its test | pass | `page-width.spec.ts` |
 | Key marks | next key | blue | blue; on the keyboard with digits "4" is blue | pass | "Next letter" |
-| Key marks | sign with Shift | the key and the Shift of the other hand, blue | "?" marks "/" and the left Shift, on Standard and on Dactyl 3×5 | pass | "looks as agreed while typing" |
+| Key marks | sign with Shift | the key and the Shift of the other hand, blue | "?" marks "/" and the left Shift, on Standard and on Dactyl 3×5 | pass | "Symbol with Shift", "Shift of the other hand" |
 | Key marks | right key held, wrong key held, released | green, red, no mark | as promised; losing the window focus clears the rest | pass | "Right key held", "Key released" |
 | Key marks | sign without a key | a line below the keyboard | Totem: 'This keyboard has no key for "4".' | pass | Vitest of the typing screen |
 | List of keyboards | groups | Standard, Dactyl, Split, Ortholinear | the same four | pass | Vitest of the list |
