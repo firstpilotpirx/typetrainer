@@ -17,12 +17,13 @@ Dactyls; the user asked for several more popular ones, such as the Totem.
 - More popular keyboards can be chosen beside the standard one and the Dactyls 3×5, 3×6 and 4×6: the Totem, and others
   listed in the open points. Each is drawn in its own shape, with its columns and thumb keys, in every layout.
 - The new keyboards can be chosen wherever the keyboard is chosen today, so Statistics and the report show them too.
+- While the user types a lesson, the picture shows each key they press: the key is marked as long as it is held down.
 - There is one keyboard view for all cases: the one Statistics and the report already have. Lessons show that same view,
   and every new keyboard is drawn in its style. No second view is made.
 
 Current stage: idea. Target stage: MVP.
 Scope: the typing screen of lessons, the switch and the picture under the text; more keyboards to choose from.
-Acceptance bar: in a lesson of each of the 5 courses the user turns the keyboard on and off, and sees it below the text
+Acceptance bar: in a lesson of each of the 5 courses the user turns the keyboard on and off, sees it below the text and sees each pressed key on it,
 in the chosen keyboard and layout; the Totem and every other keyboard agreed can be chosen and looks like the real one;
 lessons, Statistics and the report draw the keyboard with the same view.
 Out of scope: normal tests; what the picture in Statistics and in the report counts and how it is coloured; keyboards
@@ -57,6 +58,10 @@ its letters; no keyboard on the screen while typing."
 - Is the choice kept for the next start, and is it one for all lessons? Proposed: yes, one choice, kept like Enter at
   the end of a line.
 - Does the picture mark the key to press next? Proposed: yes, as that is what helps to find a key.
+- Does a wrong key look different from a right one when pressed? Proposed: yes, a wrong one is red, and the mark of the
+  key to press next differs from both.
+- Which key is marked when the computer's layout differs from the chosen one? Proposed: the key of the letter that
+  arrived, as the page knows only the letter.
 - Does it show the signs that need Shift, for the lessons of symbols and for capital letters? Proposed: yes, with Shift
   marked too.
 - Does Repeat get the switch as well? Proposed: no, the user named lessons only.
