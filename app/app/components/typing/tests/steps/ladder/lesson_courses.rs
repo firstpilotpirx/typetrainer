@@ -4,8 +4,8 @@ use cucumber::{given, then, when};
 use serde_json::{Value, json};
 
 use super::ladder_typing::{
-    LESSONS, Typed, begin_ladder, begin_lesson, end_ladder, lesson_of, mix_of, named_spots, reach,
-    type_line,
+    LESSONS, Typed, begin_ladder, begin_lesson, end_ladder, kind_of, lesson_of, mix_of,
+    named_spots, reach, type_line,
 };
 use crate::TypingWorld;
 use crate::steps::practice::OFFERED;
@@ -14,8 +14,10 @@ use crate::steps::word_list::{built_in, start_trainer};
 
 const COMBINATION_SIZES: [&str; 4] = ["2", "3", "4", "5"];
 
-async fn course(world: &TypingWorld, what: &str) -> Value {
-    let answer = read(world, LESSONS).await;
+pub(super) async fn course(world: &TypingWorld, what: &str) -> Value {
+    let layout = world.practice.layout.as_ref();
+    let query = layout.map_or_else(String::new, |layout| format!("?layout={layout}"));
+    let answer = read(world, &format!("{LESSONS}{query}")).await;
     let courses = answer["courses"].as_array().unwrap();
     let order: Vec<&Value> = courses.iter().map(|course| &course["what"]).collect();
     assert_eq!(
@@ -37,7 +39,7 @@ fn lessons(course: &Value) -> Vec<Value> {
         .collect()
 }
 
-fn lesson(course: &Value, name: impl Into<Value>) -> Option<Value> {
+pub(super) fn lesson(course: &Value, name: impl Into<Value>) -> Option<Value> {
     let name = name.into();
     let mut lessons = lessons(course).into_iter();
     lessons.find(|lesson| lesson["name"] == name)
@@ -74,7 +76,7 @@ async fn passed_one(world: &mut TypingWorld, name: String) {
 }
 
 #[given(expr = "the user passed the lesson of {string} with a journal in a folder")]
-async fn passed_in_a_folder(world: &mut TypingWorld, name: String) {
+pub(super) async fn passed_in_a_folder(world: &mut TypingWorld, name: String) {
     start_trainer(world).await;
     pass(world, &lesson_of(&[name.as_str()])).await;
 }
@@ -191,13 +193,14 @@ fn no_lesson(world: &mut TypingWorld, name: String) {
     assert_eq!(lesson(&world.results, name), None);
 }
 
-async fn letter(world: &TypingWorld, name: &str) -> Value {
+pub(super) async fn letter(world: &TypingWorld, name: &str) -> Value {
     lesson(&course(world, "letters").await, name).unwrap()
 }
 
 #[then(expr = "the lesson of {string} is passed")]
 async fn is_now_passed(world: &mut TypingWorld, name: String) {
-    let lesson = letter(world, &name).await;
+    let course = course(world, kind_of(&name)).await;
+    let lesson = lesson(&course, name).unwrap();
     assert!(is_passed(&lesson), "{lesson}");
 }
 

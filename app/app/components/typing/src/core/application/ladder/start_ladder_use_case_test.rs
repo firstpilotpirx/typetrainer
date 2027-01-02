@@ -4,7 +4,7 @@ use super::{LadderChoiceEnum, StartLadderUseCase, StartTestError, TestHistoryAgg
 use crate::core::domain::ladder::ladder_wish_enum::LadderWishEnum;
 use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
 use crate::lib_test::{Outside, catalogue, length, spot, with_a_weak_r};
-use crate::{LadderStartValueObject, LadderStepEnum, PracticeError, PracticeKindEnum};
+use crate::{LadderStartValueObject, LadderStepEnum, LayoutEnum, PracticeError, PracticeKindEnum};
 
 /// The seconds of the usual practice of mistakes.
 const SECONDS: u16 = 300;
@@ -17,7 +17,7 @@ fn start(
     let catalogue = Arc::new(catalogue(&["river", "their", "best"]));
     let random: Arc<Outside> = Arc::default();
     let start = StartLadderUseCase::new(catalogue, Arc::new(Mutex::new(history)), random);
-    let test = start.execute(length(SECONDS), choice)?;
+    let test = start.execute(length(SECONDS), choice, LayoutEnum::Colemak)?;
     Ok(test.steps().unwrap().clone())
 }
 
@@ -47,6 +47,18 @@ fn named_mistakes_take_turns_by_kind() {
     assert_eq!(steps.spots, order);
     let turns = steps.lines.into_iter().map(|line| line.spot);
     assert_eq!(turns.collect::<Vec<_>>(), order);
+}
+
+#[test]
+fn only_practice_with_a_letter_names_the_layout() {
+    let letter = spot(PracticeKindEnum::Letters, "b");
+    let word = spot(PracticeKindEnum::Words, "river");
+
+    let with_a_letter = named(&[word.clone(), letter]).unwrap();
+    let of_words = named(&[word]).unwrap();
+
+    assert_eq!(with_a_letter.layout, Some(LayoutEnum::Colemak));
+    assert_eq!(of_words.layout, None);
 }
 
 #[test]

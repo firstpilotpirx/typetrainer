@@ -33,10 +33,12 @@ pub(crate) async fn start_lesson(
 ) -> Result<Json<StartLessonResponse>, ErrorResponse> {
     let Json(request) = request?;
     let (kind, capitals) = (request.what.into(), request.capitals);
+    let layout = request.meant_layout();
     let choice = request
         .choice()
         .map_err(|reason| ErrorResponse::bad_request(&reason))?;
-    let started = cases.lessons.start.execute(kind, choice, capitals);
+    let start = &cases.lessons.start;
+    let started = start.execute(kind, choice, capitals, layout);
     let test = started.map_err(|error| ErrorResponse::no_new_test(&error))?;
     Ok(Json(StartLessonResponse::from(&test)))
 }

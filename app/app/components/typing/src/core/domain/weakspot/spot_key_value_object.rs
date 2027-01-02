@@ -22,6 +22,10 @@ impl SpotKeyValueObject {
         Self { kind, name }
     }
 
+    pub(crate) fn is_letter(&self) -> bool {
+        self.kind == PracticeKindEnum::Letters
+    }
+
     /// How many samples it takes to judge the spot.
     pub(crate) fn fewest_samples(&self) -> u32 {
         match self.kind {

@@ -17,3 +17,9 @@ Feature: Key journal
       Given the user started the mix of the home row
       When the user types in it
       Then the journal names that practice a lesson and the mix of the home row
+
+    Scenario: Recorded layout
+      Given the layout is Colemak
+      And the user started the lesson of "t"
+      When the user types in it
+      Then the journal names Colemak with that lesson

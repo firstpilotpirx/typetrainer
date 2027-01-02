@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex};
 
 use super::{AddLineError, AddLineUseCase, TestHistoryAggregateRoot, TestIdValueObject};
 use crate::lib_test::{Outside, WHOLE, catalogue, facts_of, presses, start, start_by_steps};
-use crate::{LadderStepEnum, LessonMarkValueObject, TestStartValueObject};
+use crate::{LadderStepEnum, LayoutEnum, LessonMarkValueObject, TestStartValueObject};
 
 const LINE: &str = "bnbn nbnb bnbn nbnb";
 const HELD: usize = 3;
@@ -14,13 +14,22 @@ fn test_id() -> TestIdValueObject {
 
 /// The use case for a begun test of which this text is typed.
 fn begun(start: &TestStartValueObject, typed: &str, outside: &Arc<Outside>) -> AddLineUseCase {
+    begun_with(&["best", "job", "about"], start, typed, outside)
+}
+
+fn begun_with(
+    list: &[&str],
+    start: &TestStartValueObject,
+    typed: &str,
+    outside: &Arc<Outside>,
+) -> AddLineUseCase {
     let mut facts = facts_of(1, start, presses(typed, typed, 1), WHOLE);
     facts.pop();
     let mut history = TestHistoryAggregateRoot::default();
     for fact in facts {
         history.apply(fact);
     }
-    let catalogue = Arc::new(catalogue(&["best", "job", "about"]));
+    let catalogue = Arc::new(catalogue(list));
     let history = Arc::new(Mutex::new(history));
     AddLineUseCase::new(catalogue, history, outside.clone(), outside.clone())
 }
@@ -115,4 +124,23 @@ fn a_lesson_ends_when_its_last_step_is_passed() {
 
     let practice = begun(&at_the_end(None), &typed, &outside);
     assert!(!practice.execute(&test_id(), HELD).unwrap().done);
+}
+
+#[test]
+fn an_added_line_of_a_mix_keeps_the_words_of_its_layout() {
+    let words_in = |layout| {
+        let mark = LessonMarkValueObject {
+            capitals: false,
+            mix: Some("bottom-row".to_owned()),
+        };
+        let mut start = at_the_end(Some(mark));
+        start.steps.as_mut().unwrap().layout = Some(layout);
+        let list = ["bob", "bmw"];
+        let add = begun_with(&list, &start, "b", &Arc::default());
+        let added = add.execute(&test_id(), HELD).unwrap();
+        added.line.words.concat()
+    };
+
+    assert!(words_in(LayoutEnum::Qwerty).contains('o'));
+    assert!(!words_in(LayoutEnum::Dvorak).contains('o'));
 }

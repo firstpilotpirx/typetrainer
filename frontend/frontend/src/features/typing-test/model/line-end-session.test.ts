@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { PageSettingsResponse } from "../../../shared/api";
 import type { CallOutcome } from "../../../shared/call-outcome";
 import { clock, fakeCalls, open, press, settle } from "./fake-trainer";
+import type { KeptChoices } from "./trainer-calls";
 import { TypingSession } from "./typing-session";
 
 const WORD = "abcdefghi";
@@ -41,7 +41,7 @@ async function openWithEnter() {
 /** A session whose trainer tells the kept choice when the returned function is called. */
 async function openWithLateChoice() {
   const calls = fakeCalls(words);
-  let answer: (outcome: CallOutcome<PageSettingsResponse>) => void = vi.fn();
+  let answer: (outcome: CallOutcome<KeptChoices>) => void = vi.fn();
   calls.loadPageSettings.mockReturnValueOnce(
     new Promise((resolve) => {
       answer = resolve;

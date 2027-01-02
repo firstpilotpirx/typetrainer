@@ -69,7 +69,7 @@ it("the trainer gets the keys of a line before it is asked for the next one", as
 
   const lines = [stepLine(0), stepLine(1), stepLine(2)];
   const words = lines.flatMap((line) => line.words);
-  const start: unknown = expect.objectContaining({ seconds: 300, words, steps: { spots, lines } });
+  const start: unknown = expect.objectContaining({ seconds: 300, words, steps: { spots, lines, layout: "qwerty" } });
   const keys: unknown = expect.arrayContaining([expect.objectContaining({ typed: " ", word: 1, position: 2 })]);
   expect(calls.recordKeys).toHaveBeenCalledExactlyOnceWith("t2", { start, keys }, false);
   expect(calls.recordKeys).toHaveBeenCalledBefore(calls.addLine);
@@ -212,9 +212,9 @@ it("Length of practice", async () => {
   expect(session.getView().seconds).toBe(120);
   expect(calls.startTest.mock.calls.map(([seconds]) => seconds)).toEqual([60, 60]);
   expect(calls.startSteps.mock.calls).toEqual([
-    [300, ofAll],
-    [120, ofAll],
-    [120, { of: "letters" }],
+    [300, { ...ofAll, layout: "qwerty" }],
+    [120, { ...ofAll, layout: "qwerty" }],
+    [120, { of: "letters", layout: "qwerty" }],
   ]);
 });
 
@@ -232,10 +232,19 @@ it.each([ofAll, { spots: [spots[0]] }])("Practise again: asks with the same wish
   session.press(press("Tab"));
   await settle();
 
-  expect(calls.startSteps.mock.calls).toEqual([
-    [300, wish],
-    [300, wish],
-    [300, wish],
-  ]);
+  const asked = [300, { ...wish, layout: "qwerty" }];
+  expect(calls.startSteps.mock.calls).toEqual([asked, asked, asked]);
   expect(calls.startTest).toHaveBeenCalledOnce();
+});
+
+it("Repeat is asked for in the layout chosen last", async () => {
+  const { calls, session } = await practise();
+  session.chooseKeyboard({ layout: "dvorak" });
+  session.newTest();
+  await settle();
+
+  expect(calls.startSteps.mock.calls).toEqual([
+    [300, { ...ofAll, layout: "qwerty" }],
+    [300, { ...ofAll, layout: "dvorak" }],
+  ]);
 });

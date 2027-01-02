@@ -1,5 +1,5 @@
 use super::{
-    LadderStartValueObject, LessonChoiceEnum, LessonStartDomainService, PracticeError,
+    LadderStartValueObject, LayoutEnum, LessonChoiceEnum, LessonStartDomainService, PracticeError,
     PracticeKindEnum, RandomOrderDomainService,
 };
 use crate::core::domain::ladder::ladder_course_value_object::LadderCourseValueObject;
@@ -39,8 +39,18 @@ fn start_of(
     choice: LessonChoiceEnum,
     seed: u64,
 ) -> Result<LadderStartValueObject, PracticeError> {
+    start_in(LayoutEnum::Qwerty, list, kind, choice, seed)
+}
+
+fn start_in(
+    layout: LayoutEnum,
+    list: &[&str],
+    kind: PracticeKindEnum,
+    choice: LessonChoiceEnum,
+    seed: u64,
+) -> Result<LadderStartValueObject, PracticeError> {
     let mut order = RandomOrderDomainService::new(seed);
-    LessonStartDomainService::start(&catalogue(list), kind, choice, false, &mut order)
+    LessonStartDomainService::new(&catalogue(list), layout).start(kind, choice, false, &mut order)
 }
 
 fn names(start: &LadderStartValueObject) -> Vec<&str> {
@@ -54,7 +64,8 @@ fn with_lines(list: &[&str], mut start: LadderStartValueObject) -> LadderStartVa
     for _ in 0..start.spots.len() {
         let length = TestLengthValueObject::of_lesson();
         let course = LadderCourseValueObject::after(&start, &[], length);
-        let text = LadderTextDomainService::new(&catalogue, &totals, start.lesson.as_ref());
+        let lesson = start.lesson.as_ref();
+        let text = LadderTextDomainService::new(&catalogue, &totals, lesson, start.layout);
         let line = text.next(&course, &mut order);
         start.lines.extend(line);
     }
@@ -97,6 +108,38 @@ fn mix_of_the_home_row() {
             "{text}"
         );
     }
+}
+
+#[test]
+fn mix_of_the_home_row_of_colemak() {
+    let list = ["stone", "rain", "aside", "hand", "their", "problem"];
+    let letters = PracticeKindEnum::Letters;
+    let start = start_in(LayoutEnum::Colemak, &list, letters, mix("home-row"), 1).unwrap();
+
+    let start = with_lines(&list, start);
+
+    let trained = start.lines.iter().map(|line| line.spot.name.as_str());
+    assert_eq!(trained.collect::<String>(), "tnseraiodh");
+    for line in &start.lines {
+        let text = line.words.concat();
+        assert!(
+            text.chars().all(|letter| "arstdhneio".contains(letter)),
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn only_a_lesson_of_letters_keeps_the_layout() {
+    let layout_of = |kind, name| {
+        let start = start_in(LayoutEnum::Dvorak, &HOME, kind, items(&[name]), 1);
+        start.unwrap().layout
+    };
+
+    let of_a_letter = layout_of(PracticeKindEnum::Letters, "b");
+    assert_eq!(of_a_letter, Some(LayoutEnum::Dvorak));
+    assert_eq!(layout_of(PracticeKindEnum::Combinations, "th"), None);
+    assert_eq!(layout_of(PracticeKindEnum::Numbers, "7"), None);
 }
 
 #[test]
@@ -147,7 +190,8 @@ fn only_letters_combinations_and_words_take_capitals() {
     let list = catalogue(&["tea"]);
     let wish = |kind, name| {
         let mut order = RandomOrderDomainService::new(1);
-        LessonStartDomainService::start(&list, kind, items(&[name]), true, &mut order)
+        let start = LessonStartDomainService::new(&list, LayoutEnum::Qwerty);
+        start.start(kind, items(&[name]), true, &mut order)
     };
 
     let letter = wish(PracticeKindEnum::Letters, "t").unwrap();

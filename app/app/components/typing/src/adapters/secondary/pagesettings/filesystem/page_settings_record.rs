@@ -5,7 +5,7 @@ use serde::{Deserialize, Deserializer, Serialize};
 use serde_norway::Value;
 
 use crate::core::domain::keyboard_enum::KeyboardEnum;
-use crate::core::domain::layout_enum::LayoutEnum;
+use crate::core::domain::layout::layout_enum::LayoutEnum;
 use crate::core::domain::page_settings_value_object::PageSettingsValueObject;
 
 /// Every choice of the file; one that is missing or not known counts as not chosen.

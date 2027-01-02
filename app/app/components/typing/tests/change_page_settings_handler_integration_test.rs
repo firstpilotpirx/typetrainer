@@ -21,7 +21,7 @@ async fn a_wrong_body_is_refused_and_changes_nothing() {
         r#"{"enter_at_line_end":"no"}"#,
         r#"{"enter_at_line_end":false,"colour":"red"}"#,
         r#"{"keyboard":"ball"}"#,
-        r#"{"enter_at_line_end":false,"layout":"dvorak"}"#,
+        r#"{"enter_at_line_end":false,"layout":"workman"}"#,
         "no json",
     ] {
         let (status, answer) = call_json(&router, Method::PUT, ADDRESS, body.to_owned()).await;

@@ -36,16 +36,16 @@ export function fakeCalls(words: readonly string[] = ["their", "a"], enterAtLine
     startTest: vi.fn<TrainerCalls["startTest"]>((seconds) =>
       Promise.resolve({ kind: "done", value: { id: nextId(), seconds, words: [...words] } }),
     ),
-    startSteps: vi.fn<TrainerCalls["startSteps"]>((seconds) => {
+    startSteps: vi.fn<TrainerCalls["startSteps"]>((seconds, { layout }) => {
       const lines = [stepLine(0), stepLine(1), stepLine(2)];
-      return Promise.resolve({ kind: "done", value: { id: nextId(), seconds, spots: [...spots], lines } });
+      return Promise.resolve({ kind: "done", value: { id: nextId(), seconds, spots: [...spots], lines, layout } });
     }),
     startLesson: vi.fn<TrainerCalls["startLesson"]>((wish) => {
       const lines = [stepLine(0), stepLine(1), stepLine(2)];
       const lesson = { capitals: wish.capitals, ...("mix" in wish && { mix: wish.mix }) };
       return Promise.resolve({
         kind: "done",
-        value: { id: nextId(), seconds: 3600, spots: [...spots], lines, lesson },
+        value: { id: nextId(), seconds: 3600, spots: [...spots], lines, lesson, layout: wish.layout },
       });
     }),
     addLine: vi.fn<TrainerCalls["addLine"]>((_, have) =>

@@ -1,5 +1,6 @@
 import type {
   LadderStartRequest,
+  LayoutRequest,
   MistakeWishRequest,
   LadderSpotRequest,
   PracticeKindRequest,
@@ -17,6 +18,11 @@ export type LessonWish = { readonly what: PracticeKindRequest; readonly capitals
 export interface Wish {
   readonly lesson: LessonWish | undefined;
   readonly steps: StepsWish | undefined;
+}
+
+/** The layout of the user, which goes with every wish for letters. */
+export interface InLayout {
+  readonly layout: LayoutRequest;
 }
 
 /** A text the trainer made. */

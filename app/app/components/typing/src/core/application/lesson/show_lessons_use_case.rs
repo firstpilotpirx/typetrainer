@@ -2,35 +2,33 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
+use crate::core::domain::layout::layout_enum::LayoutEnum;
 use crate::core::domain::lesson::lesson_catalogue_domain_service::LessonCatalogueDomainService;
 use crate::core::domain::lesson::lesson_course_value_object::LessonCourseValueObject;
 use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
 use crate::core::domain::test_history_aggregate_root::TestHistoryAggregateRoot;
 
-/// Knows every course of the word list.
+/// Knows every course of the word list for every layout.
 #[derive(Debug)]
 pub(crate) struct ShowLessonsUseCase {
-    courses: Vec<LessonCourseValueObject>,
+    catalogue: Arc<PracticeCatalogueValueObject>,
     history: Arc<Mutex<TestHistoryAggregateRoot>>,
 }
 
 impl ShowLessonsUseCase {
     pub(crate) fn new(
-        catalogue: &PracticeCatalogueValueObject,
+        catalogue: Arc<PracticeCatalogueValueObject>,
         history: Arc<Mutex<TestHistoryAggregateRoot>>,
     ) -> Self {
-        Self {
-            courses: LessonCatalogueDomainService::courses(catalogue),
-            history,
-        }
+        Self { catalogue, history }
     }
 
-    /// The courses in the order to show, every lesson with its state now.
-    pub(crate) fn execute(&self) -> Vec<LessonCourseValueObject> {
+    /// The courses of a layout in the order to show, every lesson with its state now.
+    pub(crate) fn execute(&self, layout: LayoutEnum) -> Vec<LessonCourseValueObject> {
+        let courses = LessonCatalogueDomainService::courses(&self.catalogue, layout).into_iter();
         let history = self.history.lock().unwrap_or_else(PoisonError::into_inner);
-        let courses = self.courses.iter().cloned();
         courses
-            .map(|course| history.lessons().shown(course, history.spots()))
+            .map(|course| history.lessons().shown(course, layout, history.spots()))
             .collect()
     }
 }

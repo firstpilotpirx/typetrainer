@@ -29,6 +29,7 @@ impl Practice {
                 spots: spots.iter().map(|&spot| spot.clone()).collect(),
                 lines: Vec::new(),
                 lesson: None,
+                layout: None,
             },
             typed: String::new(),
         }

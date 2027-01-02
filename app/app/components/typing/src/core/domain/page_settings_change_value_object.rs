@@ -1,7 +1,7 @@
 //! What the user changes among the choices of the page.
 
 use super::keyboard_enum::KeyboardEnum;
-use super::layout_enum::LayoutEnum;
+use super::layout::layout_enum::LayoutEnum;
 use super::page_settings_value_object::PageSettingsValueObject;
 
 /// The new choices; one that is left out stays as it is.

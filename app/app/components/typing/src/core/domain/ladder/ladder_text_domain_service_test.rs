@@ -1,6 +1,6 @@
 use super::{
-    LadderStepEnum, LadderTextDomainService, RandomOrderDomainService, SpotKeyValueObject,
-    WeakSpotTotalsValueObject,
+    LadderStepEnum, LadderTextDomainService, LayoutEnum, RandomOrderDomainService,
+    SpotKeyValueObject, WeakSpotTotalsValueObject,
 };
 use crate::core::domain::ladder::lesson_mark_value_object::LessonMarkValueObject;
 use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
@@ -39,18 +39,18 @@ fn lines_of(
     name: &str,
     seed: u64,
 ) -> [Vec<String>; STEPS.len()] {
-    lines_of_a_lesson(list, None, &spot(kind, name), seed)
+    lines_of_a_lesson(list, (None, None), &spot(kind, name), seed)
 }
 
 fn lines_of_a_lesson(
     list: &[&str],
-    lesson: Option<&LessonMarkValueObject>,
+    (lesson, layout): (Option<&LessonMarkValueObject>, Option<LayoutEnum>),
     spot: &SpotKeyValueObject,
     seed: u64,
 ) -> [Vec<String>; STEPS.len()] {
     let mut order = RandomOrderDomainService::new(seed);
     let (catalogue, totals) = (catalogue(list), mixing_up(list));
-    let text = LadderTextDomainService::new(&catalogue, &totals, lesson);
+    let text = LadderTextDomainService::new(&catalogue, &totals, lesson, layout);
     STEPS.map(|step| {
         let line = text.write(spot, step, &mut order);
         assert_eq!((&line.spot, line.step), (spot, step));
@@ -132,7 +132,7 @@ fn the_longer_pieces_of_a_combination_are_the_frequent_ones_in_text() {
     let list = WordListValueObject::from_frequencies(words).unwrap();
     let catalogue = PracticeCatalogueValueObject::from_list(&list);
     let totals = mixing_up(&["zob"]);
-    let text = LadderTextDomainService::new(&catalogue, &totals, None);
+    let text = LadderTextDomainService::new(&catalogue, &totals, None, None);
     let ob = spot(PracticeKindEnum::Combinations, "ob");
 
     let lines = (0..SEEDS).flat_map(|seed| {
@@ -156,15 +156,8 @@ fn steps_of_a_word() {
         assert!(longer.iter().all(|part| (4..8).contains(&part.len())));
         assert!(longer.iter().all(|part| "probably".contains(part.as_str())));
         assert!(every(&words, 2, |word| word == "probably"));
-        let shares = [
-            "improbable",
-            "robot",
-            "problem",
-            "possibly",
-            "able",
-            "table",
-            "probably",
-        ];
+        let shares = "improbable robot problem possibly able table probably";
+        let shares: Vec<&str> = shares.split(' ').collect();
         assert!(
             words.iter().all(|word| shares.contains(&word.as_str())),
             "{words:?}"
@@ -177,20 +170,13 @@ fn steps_of_a_word() {
 #[test]
 fn steps_of_a_digit() {
     for [keys, pairs, longer, mixed] in all_lines(PracticeKindEnum::Numbers, "7") {
-        assert!(
-            [&keys, &pairs, &longer, &mixed]
-                .iter()
-                .all(|line| is_of(&line.concat(), "1234567890"))
-        );
+        let all = [&keys, &pairs, &longer, &mixed];
+        assert!(all.iter().all(|line| is_of(&line.concat(), "1234567890")));
         let mut digits: Vec<char> = keys.concat().chars().collect();
         digits.sort_unstable();
         digits.dedup();
         assert_eq!(digits.len(), 2);
-        assert!(
-            [&keys, &pairs, &longer]
-                .iter()
-                .all(|line| all_hold(line, "7"))
-        );
+        assert!(all[..3].iter().all(|line| all_hold(line, "7")));
         assert!(pairs.iter().all(|number| number.len() == 2));
         assert!(longer.iter().all(|number| (3..=4).contains(&number.len())));
         assert!(every(&mixed, 2, |number| number.contains('7')));
@@ -271,8 +257,17 @@ fn mark(capitals: bool, mix: Option<&str>) -> LessonMarkValueObject {
 }
 
 fn of_a_mix(list: &[&str], mix: &str, kind: PracticeKindEnum, name: &str) -> Vec<Vec<String>> {
+    of_a_mix_in(None, list, mix, &spot(kind, name))
+}
+
+fn of_a_mix_in(
+    layout: Option<LayoutEnum>,
+    list: &[&str],
+    mix: &str,
+    spot: &SpotKeyValueObject,
+) -> Vec<Vec<String>> {
     let mark = mark(false, Some(mix));
-    let of_seed = |seed| lines_of_a_lesson(list, Some(&mark), &spot(kind, name), seed);
+    let of_seed = |seed| lines_of_a_lesson(list, (Some(&mark), layout), spot, seed);
     let all = (0..SEEDS).map(of_seed);
     all.map(|[.., mixed]| mixed).collect()
 }
@@ -284,7 +279,7 @@ fn capitals_begin_some_words_of_the_last_two_steps_only() {
     let (mut large, mut all) = (0, 0);
     for seed in 0..SEEDS {
         let [keys, combinations, words, mixed] =
-            lines_of_a_lesson(&known_words(), Some(&mark), &b, seed);
+            lines_of_a_lesson(&known_words(), (Some(&mark), None), &b, seed);
         let early = keys.concat() + &combinations.concat();
         assert_eq!(early, early.to_lowercase());
         for word in words.iter().chain(&mixed) {
@@ -304,6 +299,16 @@ fn the_words_of_a_mix_of_a_row_hold_its_letters_only() {
     for line in of_a_mix(&list, "home-row", PracticeKindEnum::Letters, "k") {
         assert!(is_of(&line.concat(), "asdfghjkl"), "{line:?}");
         assert!(every(&line, 2, |word| word.contains('k')));
+    }
+}
+
+#[test]
+fn the_words_of_a_mix_are_those_of_its_layout() {
+    let list = ["ask", "flash", "stone", "rain", "time"];
+    let of_s = spot(PracticeKindEnum::Letters, "s");
+
+    for line in of_a_mix_in(Some(LayoutEnum::Colemak), &list, "home-row", &of_s) {
+        assert!(is_of(&line.concat(), "arstdhneio"), "{line:?}");
     }
 }
 

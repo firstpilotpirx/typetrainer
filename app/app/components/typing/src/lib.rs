@@ -26,7 +26,7 @@ pub use core::domain::ladder::ladder_line_value_object::LadderLineValueObject;
 pub use core::domain::ladder::ladder_start_value_object::LadderStartValueObject;
 pub use core::domain::ladder::ladder_step_enum::LadderStepEnum;
 pub use core::domain::ladder::lesson_mark_value_object::LessonMarkValueObject;
-pub use core::domain::layout_enum::LayoutEnum;
+pub use core::domain::layout::layout_enum::LayoutEnum;
 pub use core::domain::page_settings_change_value_object::PageSettingsChangeValueObject;
 pub use core::domain::page_settings_value_object::PageSettingsValueObject;
 pub use core::domain::practice::practice_choice_value_object::PracticeChoiceValueObject;

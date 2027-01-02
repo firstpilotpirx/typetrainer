@@ -42,6 +42,11 @@ const lettersOf = (part: string) =>
     .getAllByRole("button")
     .map(({ textContent }) => textContent.slice(0, 1))
     .join("");
+/** The signs of all keys in a part of the picture, row by row. */
+const signsOf = (part: string) =>
+  [...screen.getByRole("group", { name: part }).querySelectorAll("button, span:not(button *)")]
+    .map(({ textContent }) => textContent.slice(0, 1))
+    .join("");
 /** How much of the danger colour a key has. */
 const redness = (name: string) => Number(/ (\d+)%/u.exec(key(name).style.background)?.[1]);
 
@@ -65,6 +70,25 @@ it("Colemak-DH", async () => {
 
   expect(lettersOf("Left half")).toBe("qwfpbarstgzxcdv");
   expect(lettersOf("Right half")).toBe("jluymneiokh");
+});
+
+it("Dvorak", async () => {
+  show();
+  await chooseKeyboard("Dactyl 3×5");
+  await choose("Dvorak");
+
+  expect(signsOf("Left half")).toBe("',.pyaoeui;qjkx");
+  expect(signsOf("Right half")).toBe("fgcrldhtnsbmwvz");
+});
+
+it.each([
+  ["qwerty", "qwertyuiop[]asdfghjkl;'zxcvbnm,./"],
+  ["colemak", "qwfpgjluy;[]arstdhneio'zxcvbkm,./"],
+  ["dvorak", "',.pyfgcrl/=aoeuidhtns-;qjkxbmwvz"],
+] as const)("the signs at the ends of the rows in %s", (layout, signs) => {
+  show({ layout });
+
+  expect(signsOf("Rows")).toBe(signs);
 });
 
 it("a standard keyboard has one part, a larger Dactyl more keys", async () => {

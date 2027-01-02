@@ -1,8 +1,9 @@
 // The agreed pictures of the courses, a lesson and Repeat; see screens.spec.ts for what they need.
 import type { Page } from "@playwright/test";
 import { CoursesPage, expect, StepsPage, test, TypingPage } from "../support";
-import { expectDesignPart, expectDesignRows } from "../support/expect-design";
+import { expectDesignPart, expectDesignRows, expectDesignRowsPart } from "../support/expect-design";
 import { expectStepsTyped, PICTURE_DENSITY } from "../support/expect-part";
+import { answerWithKeyboard } from "../support/keyboard-answer";
 import { answerWithLessons } from "../support/lessons-answers";
 import { answerAsInTheDesign } from "../support/mock-answers";
 import { realScreen } from "../support/real-screen";
@@ -15,7 +16,11 @@ const START = new Date("2026-01-31T09:30:00Z");
 const WRONG = 7;
 const CURSOR = 16;
 /** The heights of the pictures, in their own pixels. */
-const LETTERS_HEIGHT = 2112;
+const LETTERS_HEIGHT = 2280;
+/** The picture of several picked lessons has no choice of the layout: it is this high and stands between these parts. */
+const LAYOUT_HEIGHT = 168;
+const CARDS = { top: 0, height: 510 };
+const PICKED = { top: 510, height: 1602 };
 const COMBINATIONS_HEIGHT = 2964;
 
 /** Where the parts of the typing screen stand in the picture, in CSS pixels; steps.spec.ts tells why they are parts. */
@@ -37,8 +42,9 @@ const RESULTS = [
 
 test.use(realScreen(PAGE, PICTURE_DENSITY));
 
-async function openCourses(page: Page): Promise<CoursesPage> {
+async function openCourses(page: Page, layout = "qwerty"): Promise<CoursesPage> {
   await answerAsInTheDesign(page);
+  await answerWithKeyboard(page, { keyboard: "standard", layout });
   await answerWithLessons(page);
   const courses = new CoursesPage(page);
   await courses.open();
@@ -70,7 +76,7 @@ for (const [theme, repeatHeight] of [
     test.use({ colorScheme: theme });
 
     test("the letters look as agreed", async ({ page }, info) => {
-      await openCourses(page);
+      await openCourses(page, "colemak");
       await page.mouse.move(0, 0);
       const rows = { top: 0, height: LETTERS_HEIGHT };
       await expectDesignRows(page, info, `courses-screen/letters-${theme}.design.png`, rows);
@@ -89,8 +95,10 @@ for (const [theme, repeatHeight] of [
       await courses.severalSwitch.click();
       for (const name of ["a", "l", "r"]) await courses.lesson(name).click();
       await page.mouse.move(0, 0);
-      const rows = { top: 0, height: LETTERS_HEIGHT };
-      await expectDesignRows(page, info, `courses-screen/several-${theme}.design.png`, rows);
+      const picture = `courses-screen/several-${theme}.design.png`;
+      await expectDesignRowsPart(page, info, { picture, part: CARDS }, CARDS);
+      const rows = { ...PICKED, top: PICKED.top + LAYOUT_HEIGHT };
+      await expectDesignRowsPart(page, info, { picture, part: PICKED }, rows);
     });
 
     test("Repeat looks as agreed", async ({ page }, info) => {

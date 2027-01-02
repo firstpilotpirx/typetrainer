@@ -7,6 +7,7 @@ use crate::core::domain::ladder::ladder_line_value_object::LadderLineValueObject
 use crate::core::domain::ladder::ladder_start_value_object::LadderStartValueObject;
 use crate::core::domain::ladder::ladder_step_enum::LadderStepEnum;
 use crate::core::domain::ladder::lesson_mark_value_object::LessonMarkValueObject;
+use crate::core::domain::layout::layout_enum::LayoutEnum;
 use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -38,7 +39,35 @@ impl From<LadderStepRecord> for LadderStepEnum {
     }
 }
 
-/// A mistake that is trained.
+/// Where the letters were, by the name of the layout.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, into = "&'static str", try_from = "String")]
+pub(crate) struct LayoutRecord(LayoutEnum);
+
+impl From<LayoutRecord> for &'static str {
+    fn from(LayoutRecord(layout): LayoutRecord) -> Self {
+        layout.name()
+    }
+}
+
+impl From<LayoutRecord> for LayoutEnum {
+    fn from(LayoutRecord(layout): LayoutRecord) -> Self {
+        layout
+    }
+}
+
+impl TryFrom<String> for LayoutRecord {
+    type Error = String;
+
+    fn try_from(name: String) -> Result<Self, Self::Error> {
+        let mut known = LayoutEnum::ALL.into_iter();
+        let layout = known.find(|layout| layout.name() == name);
+        layout
+            .map(Self)
+            .ok_or_else(|| format!("no layout \"{name}\""))
+    }
+}
+
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct SpotRecord {
@@ -75,6 +104,9 @@ pub(crate) struct LadderStartRecord {
     /// Left out of the line when it is no lesson, as in the lines of older versions.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     lesson: Option<LessonMarkRecord>,
+    /// Left out of the line when no letter is trained, and in the lines of older versions.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    layout: Option<LayoutRecord>,
 }
 
 impl From<&LessonMarkValueObject> for LessonMarkRecord {
@@ -126,6 +158,7 @@ impl From<&LadderStartValueObject> for LadderStartRecord {
             spots: spots.collect(),
             lines: steps.lines.iter().map(LadderLineRecord::from).collect(),
             lesson: steps.lesson.as_ref().map(LessonMarkRecord::from),
+            layout: steps.layout.map(LayoutRecord),
         }
     }
 }
@@ -140,6 +173,7 @@ impl From<LadderStartRecord> for LadderStartValueObject {
                 .collect(),
             lines: lines.map(LadderLineValueObject::from).collect(),
             lesson: record.lesson.map(LessonMarkValueObject::from),
+            layout: record.layout.map(LayoutEnum::from),
         }
     }
 }

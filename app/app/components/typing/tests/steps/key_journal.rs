@@ -27,7 +27,7 @@ const OLD_STEP_MS: u32 = 1_000;
 /// Enough lines to judge a symbol.
 const MANY_WORDS: usize = 40;
 
-fn journal_file(world: &mut TypingWorld) -> PathBuf {
+pub(super) fn journal_file(world: &mut TypingWorld) -> PathBuf {
     journal_folder(world).join("journal.jsonl")
 }
 

@@ -52,10 +52,10 @@ plain from the average speed of the shown letters on and fully red from half of 
 
 ### Requirement: Keyboards and layouts
 
-The user SHALL choose the keyboard: standard, Dactyl 3×5, Dactyl 3×6 or Dactyl 4×6, and the layout: QWERTY, Colemak or
-Colemak-DH. Before any choice they SHALL be standard and QWERTY. A Dactyl SHALL be drawn as two halves with columns
+The user SHALL choose the keyboard: standard, Dactyl 3×5, Dactyl 3×6 or Dactyl 4×6, and the layout: QWERTY, Colemak,
+Colemak-DH or Dvorak. Before any choice they SHALL be standard and QWERTY. A Dactyl SHALL be drawn as two halves with columns
 of different heights and 3 keys for each thumb; 3×6 adds an outer column, 4×6 also a row of digits. The choices SHALL
-hold on both pages and after a restart, and SHALL change no number.
+hold on every page and after a restart, and SHALL change no number of the keyboard.
 
 #### Scenario: Dactyl with Colemak
 
@@ -80,6 +80,12 @@ hold on both pages and after a restart, and SHALL change no number.
 - **GIVEN** the user picked Dactyl 3×5 and Colemak
 - **WHEN** the trainer is started again and Statistics is opened
 - **THEN** the keyboard is Dactyl 3×5 in Colemak
+
+#### Scenario: Dvorak
+
+- **GIVEN** the keyboard is shown
+- **WHEN** the user picks Dactyl 3×5 and Dvorak
+- **THEN** the left half begins with "' , . p y" and the right half with "f g c r l"
 
 ### Requirement: Keyboard on the Statistics page
 

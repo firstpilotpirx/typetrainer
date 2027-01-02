@@ -2,7 +2,6 @@ use super::{
     JournalRecordEnum, KeyBatchValueObject, TestHistoryAggregateRoot, TestIdValueObject,
     TestStartValueObject, TypingTestEntity,
 };
-use crate::LadderStepEnum;
 use crate::core::domain::lesson::lesson_state_enum::LessonStateEnum;
 use crate::core::domain::practice::practice_kind_enum::PracticeKindEnum;
 use crate::core::domain::test_words_value_object::TestWordsValueObject;
@@ -11,6 +10,7 @@ use crate::lib_test::{
     MINUTE, WHOLE, facts_of, ladder_line, length, practice, press, presses, spot, start,
     start_by_steps,
 };
+use crate::{LadderStepEnum, LayoutEnum};
 
 fn id(low: u64) -> TestIdValueObject {
     TestIdValueObject::from_numbers(0, low)
@@ -237,7 +237,8 @@ fn finished_practice_by_steps_tells_how_far_its_mistakes_came() {
     let mut facts = facts_of(1, &practice, keys, WHOLE);
     let end = facts.pop().unwrap();
     let mut history = TestHistoryAggregateRoot::default();
-    let state = |history: &TestHistoryAggregateRoot| history.lessons().state_of(&b);
+    let state =
+        |history: &TestHistoryAggregateRoot| history.lessons().state_of(&b, LayoutEnum::Qwerty);
 
     for fact in facts {
         history.apply(fact);

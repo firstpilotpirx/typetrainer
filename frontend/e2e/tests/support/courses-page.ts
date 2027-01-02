@@ -1,4 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
+import { untilKept } from "./kept-choice";
 import { PlacePage } from "./place-page";
 
 /** The courses and their lessons. */
@@ -27,6 +28,21 @@ export class CoursesPage extends PlacePage {
   /** Every lesson of a part. */
   lessonsOf(part: string): Locator {
     return this.page.getByRole("group", { name: part, exact: true }).getByRole("button");
+  }
+
+  /** The names on the tiles of a part. */
+  namesOf(part: string): Locator {
+    return this.lessonsOf(part).locator("span:first-child");
+  }
+
+  layout(name: string): Locator {
+    return this.page.getByRole("radio", { name, exact: true });
+  }
+
+  /** Chooses the layout of the letters by its name and waits until the trainer kept it. */
+  async chooseLayout(name: string): Promise<void> {
+    const layouts = this.page.getByRole("radiogroup", { name: "Layout" });
+    await untilKept(this.page, () => layouts.getByText(name, { exact: true }).click());
   }
 
   /** The tile of a lesson; its name holds how far the user came. */
