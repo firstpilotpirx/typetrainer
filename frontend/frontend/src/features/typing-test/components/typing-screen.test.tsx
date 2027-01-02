@@ -113,7 +113,7 @@ it("Step on the screen", () => {
   const steps = within(stepList()).getAllByRole("listitem");
   expect(steps.map(({ textContent }) => textContent)).toEqual([
     "Keys, done",
-    "Combinations, done",
+    "N-grams, done",
     "3Words, current",
     "4Mixed, waiting",
   ]);

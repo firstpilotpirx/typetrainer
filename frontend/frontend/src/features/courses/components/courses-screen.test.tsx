@@ -28,7 +28,7 @@ it("Passed lessons of a course", () => {
 
   expect(part("Courses")).toEqual([
     "Letters2 of 9 passed",
-    "Combinations0 of 3 passed",
+    "N-grams0 of 3 passed",
     "Words0 of 2 passed",
     "Numbers0 of 3 passed",
     "Symbols0 of 2 passed",

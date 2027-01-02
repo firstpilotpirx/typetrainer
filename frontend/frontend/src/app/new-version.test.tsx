@@ -263,7 +263,7 @@ it("Same place after the reload: the course with its choices, and the kind in Re
   await press("Repeat");
   await choose("Symbols");
   await press("Courses");
-  await press(/^Combinations,/u);
+  await press(/^N-grams,/u);
   await userEvent.click(screen.getByRole("switch", { name: "Capitals" }));
   await userEvent.click(screen.getByRole("switch", { name: "Pick several" }));
   await press("th, new");
@@ -271,7 +271,7 @@ it("Same place after the reload: the course with its choices, and the kind in Re
   await loadNewVersion(page);
 
   expect(marked("Courses")).toBe("page");
-  expect(screen.getByRole("button", { name: /^Combinations,/u })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: /^N-grams,/u })).toHaveAttribute("aria-pressed", "true");
   expect(screen.getByRole("switch", { name: "Capitals" })).toBeChecked();
   expect(screen.getByRole("button", { name: "Start 1 lesson" })).toBeVisible();
   await press("Repeat");

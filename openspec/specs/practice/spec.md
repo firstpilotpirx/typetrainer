@@ -273,4 +273,4 @@ SHALL go by the steps of `mistake-practice`, and a new text SHALL train the same
 
 - **GIVEN** the user started the lesson of the letter "b" from the report
 - **WHEN** the user types its first line well
-- **THEN** a later line is of the step "Combinations" of "b"
+- **THEN** a later line is of the step "N-grams" of "b"

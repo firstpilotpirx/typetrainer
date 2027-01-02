@@ -8,7 +8,7 @@ const wordsOf = (id: string) => id.replaceAll("-", " ");
 const allOf = (what: PracticeKindRequest) => `all ${what === "numbers" ? "digits" : what}`;
 
 export function partTitle(what: PracticeKindRequest, part: string): string {
-  if (what === "combinations") return `${part} letters`;
+  if (what === "combinations") return `${part}-grams`;
   if (what === "numbers") return "Digits";
   const words = wordsOf(part);
   return words.charAt(0).toUpperCase() + words.slice(1);
@@ -24,7 +24,7 @@ export function lessonLabel(what: PracticeKindRequest, part: string, { name, mix
 function mixName(what: PracticeKindRequest, mix: string): string {
   if (mix === "all") return allOf(what);
   if (what === "words") return `${mix} words`;
-  return what === "combinations" ? `${mix} letters mix` : `${wordsOf(mix)} mix`;
+  return what === "combinations" ? `${mix}-grams mix` : `${wordsOf(mix)} mix`;
 }
 
 /** The name of a lesson where no part tells more. */

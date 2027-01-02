@@ -63,7 +63,7 @@ it("Two modes", () => {
   show();
 
   const kinds = [...screen.getByRole("radiogroup").querySelectorAll("label")].map(({ textContent }) => textContent);
-  expect(kinds).toEqual(["All", "Letters", "Combinations", "Words", "Numbers", "Symbols"]);
+  expect(kinds).toEqual(["All", "Letters", "N-grams", "Words", "Numbers", "Symbols"]);
   expect(screen.queryByRole("switch")).toBeNull();
   expect(screen.getAllByRole("button")).toEqual([start()]);
 });
@@ -83,7 +83,7 @@ it("All kinds", async () => {
   expect(screen.getByRole("radio", { name: "All" })).toBeChecked();
   expect(cards()).toEqual([
     ["Letters", ["b87 %", "r89 %"]],
-    ["Combinations", ["ob78 %", "ght84 %"]],
+    ["N-grams", ["ob78 %", "ght84 %"]],
     ["Words", ["probably71 %", "through80 %"]],
   ]);
   expect(

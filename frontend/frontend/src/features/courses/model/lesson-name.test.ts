@@ -5,7 +5,7 @@ import { lessonLabel, lessonName, partTitle, stateText, wishName } from "./lesso
 it.each([
   ["letters", "home-row", "Home row"],
   ["letters", "together", "Together"],
-  ["combinations", "2", "2 letters"],
+  ["combinations", "2", "2-grams"],
   ["words", "words", "Words"],
   ["numbers", "numbers", "Digits"],
   ["symbols", "brackets", "Brackets"],
@@ -17,7 +17,7 @@ it.each([
   ["letters", "home-row", "home-row", "mix", "home row mix"],
   ["letters", "together", "left-hand", "left hand", "left hand mix"],
   ["letters", "together", "all", "all letters", "all letters"],
-  ["combinations", "3", "3", "mix", "3 letters mix"],
+  ["combinations", "3", "3", "mix", "3-grams mix"],
   ["words", "words", "short", "short", "short words"],
   ["numbers", "numbers", "all", "all digits", "all digits"],
   ["symbols", "together", "all", "all symbols", "all symbols"],

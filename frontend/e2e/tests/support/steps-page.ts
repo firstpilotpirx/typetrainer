@@ -27,7 +27,7 @@ export class StepsPage extends PlacePage {
   }
 
   /** The mistakes of a kind the trainer picked. */
-  mistakes(kind: "Letters" | "Combinations" | "Words"): Locator {
+  mistakes(kind: "Letters" | "N-grams" | "Words"): Locator {
     return this.page.getByRole("list", { name: kind, exact: true }).getByRole("listitem");
   }
 

@@ -21,7 +21,7 @@ const COMBINATIONS_HEIGHT = 2964;
 /** Where the parts of the typing screen stand in the picture, in CSS pixels; steps.spec.ts tells why they are parts. */
 const PICTURED = {
   time: { x: 234.484375, y: 107.5, width: 89, height: 40 },
-  steps: { x: 666.375, y: 107.5, width: 379.140625, height: 40 },
+  steps: { x: 695.375, y: 107.5, width: 350.140625, height: 40 },
   text: { x: 234.484375, y: 186.5, width: 811.03125, height: 180 },
   hint: { x: 224.59375, y: 390.5, width: 830.8125, height: 19.5 },
 };
@@ -78,7 +78,7 @@ for (const [theme, repeatHeight] of [
 
     test("the combinations look as agreed", async ({ page }, info) => {
       const courses = await openCourses(page);
-      await courses.course("Combinations").click();
+      await courses.course("N-grams").click();
       await page.mouse.move(0, 0);
       const rows = { top: 0, height: COMBINATIONS_HEIGHT };
       await expectDesignRows(page, info, `courses-screen/combinations-${theme}.design.png`, rows);

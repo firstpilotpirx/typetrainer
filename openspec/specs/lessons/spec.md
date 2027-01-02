@@ -80,7 +80,7 @@ mixed, with the rules of that capability for the text and for the next step. It 
 
 - **GIVEN** the user typed the first line of the lesson of "th" with 97 % right
 - **WHEN** the next line is made
-- **THEN** it is of the step "Combinations" of "th"
+- **THEN** it is of the step "N-grams" of "th"
 
 ### Requirement: End of a lesson
 

@@ -18,13 +18,13 @@ export function SpotTables({ statistics, ...choice }: SpotTablesProps) {
     <div className="grid items-start gap-6 lg:grid-cols-3">
       <SpotTable title="Letters" what="letters" column="Letter" table={letters} {...choice} />
       <SpotTable
-        title="Combinations"
+        title="N-grams"
         what="combinations"
         column="Letters"
         table={ofLength(combinations, length)}
         {...choice}
       >
-        <OptionRow label="Length of a combination" options={LENGTHS} chosen={length} onChoose={setLength} />
+        <OptionRow label="Length of an n-gram" options={LENGTHS} chosen={length} onChoose={setLength} />
       </SpotTable>
       <SpotTable title="Words" what="words" column="Word" table={words} {...choice} />
     </div>
