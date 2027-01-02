@@ -75,10 +75,9 @@ A test cut short SHALL keep what was typed and SHALL count as unfinished.
 ### Requirement: Practice is told apart
 
 The journal SHALL name for each test whether it was a normal test or practice, and for practice what was trained,
-whether capital letters were on and whether it was random or by mistakes. Practice recorded before SHALL stay random.
-Tests recorded before SHALL stay normal tests. Practice by the steps of `mistake-practice` SHALL be named by its
-mistakes and steps instead: it is always by mistakes and without capital letters,
-unless it is a lesson of `lessons`, which names its capital letters itself.
+whether capital letters were on and whether it was random or by mistakes. Practice recorded before SHALL stay random,
+and tests normal tests. Practice by the steps of `mistake-practice` SHALL be named by its mistakes and steps instead:
+it is by mistakes and without capital letters, but for a lesson of `lessons`.
 
 #### Scenario: Recorded practice
 
