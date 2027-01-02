@@ -3,9 +3,9 @@
 Files: `app/app/components/launcher/src/adapters/primary/serving/http/`, `app/app/components/launcher/src/core/application/clock_service.rs`, `app/app/components/launcher/src/adapters/secondary/clock/`, `api/openapi.yaml`, `frontend/frontend/src/shared/api/schemas.ts`
 Needs: none
 
-- [ ] 1.1 Red: unit tests: the status tells `typing` within 30 s after a changing call, not after a reading one and not later
-- [ ] 1.2 Green: the clock port with its adapter and integration test, the layer that stamps the calls, the field of the status; generate the API description and the schemas
-- [ ] 1.3 Commit the group
+- [x] 1.1 Red: unit tests: the status tells `typing` within 30 s after a changing call, not after a reading one and not later
+- [x] 1.2 Green: the clock port with its adapter and integration test, the layer that stamps the calls, the field of the status; generate the API description and the schemas
+- [x] 1.3 Commit the group
 
 ## 2. Permanent run in the program
 

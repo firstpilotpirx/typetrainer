@@ -16,12 +16,14 @@ use crate::adapters::primary::serving::cli::terminal_style_config::TerminalStyle
 use crate::adapters::primary::serving::http::axum_config;
 use crate::adapters::primary::serving::http::caller_guard_config::CallerGuardConfig;
 use crate::adapters::primary::serving::http::openapi_config::OpenapiConfig;
+use crate::adapters::secondary::clock::os::os_clock_service::OsClockService;
 use crate::adapters::secondary::computeraddress::udp::udp_computer_address_service::UdpComputerAddressService;
 use crate::adapters::secondary::portprobe::http::http_port_probe_service::HttpPortProbeService;
 use crate::adapters::secondary::settings::filesystem::filesystem_settings_repository::FilesystemSettingsRepository;
 use crate::core::application::load_settings_use_case::LoadSettingsUseCase;
 use crate::core::application::page_source::PageSource;
 use crate::core::application::plan_start_use_case::PlanStartUseCase;
+use crate::core::application::watch_typing_use_case::WatchTypingUseCase;
 use crate::core::domain::trainer_settings_value_object::TrainerSettingsValueObject;
 
 const SETTINGS_FILE: &str = ".config/typetrainer/config.yaml";
@@ -98,7 +100,9 @@ impl LauncherConfig {
 
     /// The page, the status and the given calls, for the browser of this trainer only.
     pub fn trainer(version: &str, page: PageSource, calls: Router) -> Router {
-        CallerGuardConfig::of_names(HOST_NAMES).protect(axum_config::routes(version, page, calls))
+        let typing = WatchTypingUseCase::new(Arc::new(OsClockService));
+        let routes = axum_config::routes(version, typing, page, calls);
+        CallerGuardConfig::of_names(HOST_NAMES).protect(routes)
     }
 
     /// The description of the program and its status call.

@@ -839,6 +839,7 @@ export type StatisticsResponseOutput = zod.output<typeof StatisticsResponse>;
 
 export const StatusResponse = /*#__PURE__*/ zod.strictObject({
   "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Always `typetrainer`.')),
+  "typing": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Whether someone typed in the last 30 seconds.')),
   "version": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The version of the program.'))
 }).check(/*#__PURE__*/ zod.describe('The program that answers.'));
 
@@ -1200,7 +1201,7 @@ export type ShowWeakSpotProgressResponseOutput = zod.output<typeof ShowWeakSpotP
 
 
 /**
- * Tells that the trainer runs, and its version.
+ * Tells that the trainer runs, its version, and whether someone is typing.
  * @summary Show the status
  */
 export const ShowStatusResponse = StatusResponse

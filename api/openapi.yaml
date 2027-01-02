@@ -461,7 +461,7 @@ paths:
       tags:
       - trainer
       summary: Show the status
-      description: Tells that the trainer runs, and its version.
+      description: Tells that the trainer runs, its version, and whether someone is typing.
       operationId: showStatus
       responses:
         '200':
@@ -2094,10 +2094,14 @@ components:
       required:
       - name
       - version
+      - typing
       properties:
         name:
           type: string
           description: Always `typetrainer`.
+        typing:
+          type: boolean
+          description: Whether someone typed in the last 30 seconds.
         version:
           type: string
           description: The version of the program.

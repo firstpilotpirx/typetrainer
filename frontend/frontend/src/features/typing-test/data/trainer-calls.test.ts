@@ -94,7 +94,7 @@ it("tells a silent trainer", async () => {
 });
 
 it("finds the trainer running", async () => {
-  answerWith(() => Promise.resolve(Response.json({ name: "typetrainer", version: "0.1.0" })));
+  answerWith(() => Promise.resolve(Response.json({ name: "typetrainer", version: "0.1.0", typing: false })));
 
   await expect(trainerCalls.checkTrainer()).resolves.toEqual({ kind: "done", value: undefined });
 });

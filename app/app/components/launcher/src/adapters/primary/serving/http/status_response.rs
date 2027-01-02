@@ -13,14 +13,17 @@ pub(crate) struct StatusResponse {
     name: &'static str,
     /// The version of the program.
     version: String,
+    /// Whether someone typed in the last 30 seconds.
+    typing: bool,
 }
 
 impl StatusResponse {
     /// The status of a trainer of this version.
-    pub(crate) fn of_version(version: &str) -> Self {
+    pub(crate) fn new(version: &str, typing: bool) -> Self {
         Self {
             name: TRAINER_NAME,
             version: version.to_owned(),
+            typing,
         }
     }
 }

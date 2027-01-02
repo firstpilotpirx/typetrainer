@@ -9,3 +9,4 @@ pub(crate) mod openapi_config;
 pub(crate) mod show_page_handler;
 pub(crate) mod show_status_handler;
 pub(crate) mod status_response;
+pub(crate) mod typing_watch_config;

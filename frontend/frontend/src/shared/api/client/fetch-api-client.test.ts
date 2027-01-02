@@ -17,9 +17,9 @@ afterEach(() => {
 });
 
 it("gives the checked answer", async () => {
-  answerWith(Response.json({ name: "typetrainer", version: "0.1.0" }));
+  answerWith(Response.json({ name: "typetrainer", version: "0.1.0", typing: false }));
 
-  await expect(new FetchApiClient().call(status)).resolves.toEqual({ name: "typetrainer", version: "0.1.0" });
+  await expect(new FetchApiClient().call(status)).resolves.toEqual({ name: "typetrainer", version: "0.1.0", typing: false });
 });
 
 it("refuses an answer of another shape", async () => {
