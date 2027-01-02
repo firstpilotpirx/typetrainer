@@ -13,11 +13,11 @@ Needs: none
 Files: frontend/frontend/src/shared/keyboard/, frontend/frontend/src/shared/ui/select/
 Needs: 1
 
-- [ ] 2.1 Red: Vitest for "Totem", "Number of keys", "Layout on a new keyboard", "Groups of the list", "Every sign on the standard keyboard", "Shift without outer columns"; the select shows groups
-- [ ] 2.2 Green: the shapes as data from `mock/shapes.ts` and one component in place of `DactylBoard` and `StandardBoard`; the three Dactyls get their new shape; "Dactyl with Colemak", "Colemak-DH" and "Dvorak" stay green in every keyboard
-- [ ] 2.3 Red: Vitest for the sign-to-key rule (capital letter, sign with Shift, space, Enter, no key) and for the looks next, held right and held wrong, the Shift of the other hand
-- [ ] 2.4 Green: the rule and the marks of the picture, for a picture without numbers
-- [ ] 2.5 Commit the group
+- [x] 2.1 Red: Vitest for "Totem", "Number of keys", "Layout on a new keyboard", "Groups of the list", "Every sign on the standard keyboard", "Shift without outer columns"; the select shows groups
+- [x] 2.2 Green: the shapes as data from `mock/shapes.ts` and one component in place of `DactylBoard` and `StandardBoard`; the three Dactyls get their new shape; "Dactyl with Colemak", "Colemak-DH" and "Dvorak" stay green in every keyboard
+- [x] 2.3 Red: Vitest for the sign-to-key rule (capital letter, sign with Shift, space, Enter, no key) and for the looks next, held right and held wrong, the Shift of the other hand
+- [x] 2.4 Green: the rule and the marks of the picture, for a picture without numbers
+- [x] 2.5 Commit the group
 
 ## 3. The keyboard on the typing screen
 

@@ -119,6 +119,6 @@ it("Same layout on the keyboard", async () => {
 
   await openPlace("Statistics");
 
-  expect(await screen.findByRole("group", { name: "Rows" })).toHaveTextContent(/^',\.pyfgc/u);
+  expect(await screen.findByRole("group", { name: "Rows" })).toHaveTextContent(/^`1234567890\[\]⌫',\.pyfgc/u);
   expect(screen.getByRole("radio", { name: "Dvorak" })).toBeChecked();
 });

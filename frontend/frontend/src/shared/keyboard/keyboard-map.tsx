@@ -1,14 +1,14 @@
 import { useState } from "react";
 import type { SpotRowResponse } from "../api";
 import { OptionRow } from "../ui/choice-group";
-import { Select } from "../ui/select";
-import { BOARDS, halvesOf, LETTERS, wholeRowsOf } from "./boards";
-import { DactylBoard } from "./dactyl-board";
-import type { Keys } from "./key-cap";
+import { partsOf } from "./board-parts";
+import { KeyCap, type Keys } from "./key-cap";
 import { type Shown, tintsOf } from "./key-tint";
 import type { KeyboardChoice } from "./keyboard-choice";
+import { KeyboardSelect } from "./keyboard-select";
 import { LayoutChoice } from "./layout-choice";
-import { StandardBoard } from "./standard-board";
+import { LETTERS } from "./layouts";
+import { Picture } from "./picture";
 
 const SHOWN = [
   ["accuracy", "Accuracy"],
@@ -22,19 +22,11 @@ interface ChoicesProps {
 }
 
 function Choices({ choice, shown, onShow }: ChoicesProps) {
-  const { keyboard, onChoose } = choice;
   return (
     <div className="flex flex-wrap items-center gap-3">
       <OptionRow label="What the colour shows" options={SHOWN} chosen={shown} onChoose={onShow} />
       <LayoutChoice choice={choice} />
-      <Select
-        label="Keyboard"
-        options={BOARDS}
-        chosen={keyboard}
-        onChoose={(chosen) => {
-          onChoose({ keyboard: chosen });
-        }}
-      />
+      <KeyboardSelect choice={choice} />
     </div>
   );
 }
@@ -55,7 +47,6 @@ export function KeyboardMap({ letters, choice, hint, picked, onPick }: KeyboardM
   const [shown, setShown] = useState<Shown>("accuracy");
   const known = letters.filter(({ name }) => LETTERS.has(name));
   if (known.length === 0) return null;
-  const { keyboard, layout } = choice;
   const byName = new Map(known.map((letter) => [letter.name, letter]));
   const keys: Keys = { letters: byName, shown, tintOf: tintsOf(known, shown), picked, onPick };
   return (
@@ -64,15 +55,7 @@ export function KeyboardMap({ letters, choice, hint, picked, onPick }: KeyboardM
         <h2 className="text-tile font-semibold">Keyboard</h2>
         <Choices choice={choice} shown={shown} onShow={setShown} />
       </div>
-      <div className="overflow-x-auto rounded-card border border-border">
-        <div className="mx-auto" style={{ width: "max-content", padding: "1.75rem 1.5rem 1.5rem" }}>
-          {keyboard === "standard" ? (
-            <StandardBoard rows={wholeRowsOf(layout)} keys={keys} />
-          ) : (
-            <DactylBoard halves={halvesOf(keyboard, layout)} keys={keys} />
-          )}
-        </div>
-      </div>
+      <Picture parts={partsOf(choice)} draw={({ sign }, place) => <KeyCap name={sign} keys={keys} place={place} />} />
       <p className="text-small text-text-muted">The redder a key, the weaker the letter. {hint}</p>
     </section>
   );

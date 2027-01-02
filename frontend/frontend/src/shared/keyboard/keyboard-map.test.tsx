@@ -77,15 +77,93 @@ it("Dvorak", async () => {
   await chooseKeyboard("Dactyl 3×5");
   await choose("Dvorak");
 
-  expect(signsOf("Left half")).toBe("',.pyaoeui;qjkx");
-  expect(signsOf("Right half")).toBe("fgcrldhtnsbmwvz");
+  expect(signsOf("Left half")).toBe("',.pyaoeui;qjkx⇧␣");
+  expect(signsOf("Right half")).toBe("fgcrldhtnsbmwvz↵⇧");
+});
+
+const keysOf = (part: string) => [
+  ...screen.getByRole("group", { name: part }).querySelectorAll("button, span:not(button *)"),
+];
+/** How far right a key stands in its part. */
+const leftOf = (element: Element | null | undefined) =>
+  Number.parseFloat(element instanceof HTMLElement ? element.style.left : "");
+
+it("Totem", async () => {
+  show({ letters: [row("t", 97)] });
+
+  await chooseKeyboard("Totem");
+
+  expect(signsOf("Left half")).toBe("qwertasdfgzxcvb⇧␣");
+  expect(signsOf("Right half")).toBe("yuiophjkl;nm,./↵⇧");
+  const left = keysOf("Left half").map(leftOf);
+  const right = keysOf("Right half").map(leftOf);
+  const [outermost = 0, ...others] = left.toSorted((one, other) => one - other);
+  expect([left.length, right.length]).toEqual([15 + 1 + 3, 15 + 1 + 3]);
+  expect(others.at(0)).toBeGreaterThan(outermost);
 });
 
 it.each([
-  ["qwerty", "qwertyuiop[]asdfghjkl;'zxcvbnm,./"],
-  ["colemak", "qwfpgjluy;[]arstdhneio'zxcvbkm,./"],
-  ["dvorak", "',.pyfgcrl/=aoeuidhtns-;qjkxbmwvz"],
-] as const)("the signs at the ends of the rows in %s", (layout, signs) => {
+  ["Totem", 38],
+  ["Corne 3×5", 36],
+  ["Corne 3×6", 42],
+  ["Ferris Sweep", 34],
+  ["Lily58", 58],
+  ["Sofle", 58],
+  ["Kyria", 50],
+  ["ErgoDox", 76],
+  ["Moonlander", 72],
+  ["Planck", 47],
+] as const)("Number of keys: %s", async (name, count) => {
+  show({ letters: [row("é", 90), row("t", 90)] });
+
+  await chooseKeyboard(name);
+
+  const parts = within(board()).getAllByRole("group");
+  expect(parts.flatMap((part) => [...part.querySelectorAll("button, span:not(button *)")])).toHaveLength(count);
+});
+
+it("Layout on a new keyboard", async () => {
+  show({ keyboard: "planck" });
+
+  await choose("Colemak");
+
+  expect(signsOf("Rows")).toBe("qwfpgjluy;⌫arstdhneio'⇧zxcvbkm,./↵␣");
+});
+
+it("Groups of the list", () => {
+  show();
+
+  const groups = within(screen.getByRole("combobox")).getAllByRole("group");
+
+  const named = groups.map((group) => [
+    group.getAttribute("label"),
+    within(group)
+      .getAllByRole("option")
+      .map(({ textContent }) => textContent),
+  ]);
+  const split = ["Corne 3×5", "Corne 3×6", "Ferris Sweep", "Lily58", "Sofle", "Kyria", "ErgoDox", "Moonlander"];
+  expect(named).toEqual([
+    ["Standard", ["Standard"]],
+    ["Dactyl", ["Dactyl 3×5", "Dactyl 3×6", "Dactyl 4×6"]],
+    ["Split", ["Totem", ...split]],
+    ["Ortholinear", ["Planck"]],
+  ]);
+});
+
+it("Shift without outer columns", async () => {
+  show();
+
+  await chooseKeyboard("Ferris Sweep");
+
+  expect(signsOf("Left half").slice(-2)).toBe("⇧␣");
+  expect(signsOf("Right half").slice(-2)).toBe("↵⇧");
+});
+
+it.each([
+  ["qwerty", "`1234567890-=⌫qwertyuiop[]\\asdfghjkl;'↵⇧zxcvbnm,./⇧␣"],
+  ["colemak", "`1234567890-=⌫qwfpgjluy;[]\\arstdhneio'↵⇧zxcvbkm,./⇧␣"],
+  ["dvorak", "`1234567890[]⌫',.pyfgcrl/=\\aoeuidhtns-↵⇧;qjkxbmwvz⇧␣"],
+] as const)("the signs of the rows in %s", (layout, signs) => {
   show({ layout });
 
   expect(signsOf("Rows")).toBe(signs);

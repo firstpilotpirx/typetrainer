@@ -1,6 +1,6 @@
 import { OptionRow } from "../ui/choice-group";
-import { LAYOUTS } from "./boards";
 import type { KeyboardChoice } from "./keyboard-choice";
+import { LAYOUTS } from "./layouts";
 
 interface LayoutChoiceProps {
   readonly choice: KeyboardChoice;
