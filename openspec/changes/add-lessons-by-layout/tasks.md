@@ -39,6 +39,6 @@ Needs: 1, 2
 Files: README.md, docs/product/requirements.md, app/app/Cargo.toml, app/app/Cargo.lock, api/openapi.yaml
 Needs: 1, 2, 3
 
-- [ ] 4.1 README (Courses, Keyboard, older versions) and item 4 of § Words and modes, the keyboard item and item 3 of § Screen (design.md § Replaced decision) of `docs/product/requirements.md`: 4 layouts, letters by layout
-- [ ] 4.2 Run `kit version-bump add-lessons-by-layout` (0.14.0)
-- [ ] 4.3 Commit the group
+- [x] 4.1 README (Courses, Keyboard, older versions) and item 4 of § Words and modes, the keyboard item and item 3 of § Screen (design.md § Replaced decision) of `docs/product/requirements.md`: 4 layouts, letters by layout
+- [x] 4.2 Run `kit version-bump add-lessons-by-layout` (0.14.0)
+- [x] 4.3 Commit the group

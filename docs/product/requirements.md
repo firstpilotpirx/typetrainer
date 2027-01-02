@@ -14,7 +14,9 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
    hand, a group or all. A lesson goes from keys over combinations and words to mixed text, each typed line decides the
    next step, and it ends when everything in it passed the last step. Every lesson is open at any time; the page shows
    which are passed, how far a begun one came and which passed ones go wrong again, and offers the next one. Several
-   lessons can be typed together. Capital letters can be turned on.
+   lessons can be typed together. Capital letters can be turned on. The rows and hands of the letters are those of the
+   chosen layout, QWERTY, Colemak, Colemak-DH or Dvorak, and what is passed in them counts for each layout on its own;
+   the other courses do not depend on it.
 5. **Repeat:** a place of its own trains the worst mistakes the program picks: 2 letters, 2 combinations and 2 words, or
    3 of one kind, by the steps of a lesson, for a chosen time. The mistakes take turns; the results show how far every
    mistake came. One button under the report trains the listed weak combinations so; without any, the letters, then the
@@ -47,8 +49,8 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
    then and now.
 6. **On the keyboard:** the page of statistics and the report show the letters on a picture of the user's keyboard, the
    weaker the redder, by accuracy or speed. The user chooses a standard keyboard or a Dactyl 3×5, 3×6 or 4×6, and QWERTY,
-   Colemak or Colemak-DH; both choices are kept. A click on a letter shows its progress or, after a test, starts its
-   lesson.
+   Colemak, Colemak-DH or Dvorak; both choices are kept. A click on a letter shows its progress or, after a test, starts
+   its lesson.
 7. **For an agent:** a command prints the same statistics as JSON, the progress of the weak spots and the tests too, and
    a skill tells an agent how to open the trainer and how to answer a question about progress.
 
@@ -78,8 +80,8 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 1. Only the text and its letters; no keyboard on the screen while typing.
 2. While a wrong letter stands in the text, the typed letter is shown small below the expected one, in tests and in
    practice; a typed space is shown as ␣, Enter as ↵. The expected letter stays readable and the text does not move.
-3. The page works with the final letters it receives, so the keyboard layout does not matter; the
-   layout chosen in the statistics only places the letters on the picture.
+3. What is typed is judged by the final letters the page receives, whatever the keyboard layout; the chosen layout
+   places the letters on the picture and arranges the course of letters.
 
 ## Platform
 

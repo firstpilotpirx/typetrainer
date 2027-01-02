@@ -6,7 +6,7 @@ real English words.
 It runs on your own computer: one program serves the page in the browser and keeps every result in plain files on
 your disk. No account, no cloud.
 
-**Status:** version 0.13 runs all the time if you want it, on macOS, and gives the normal test, courses of lessons for
+**Status:** version 0.14 runs all the time if you want it, on macOS, and gives the normal test, courses of lessons for
 letters, combinations, words, numbers and symbols with what you passed, the repetition of your mistakes, both step by
 step from keys to words, each wrong letter in sight below the right one, Enter at the end of a line if you want it, the
 results with your weak spots, the review of every typed test, the statistics over time and how your weak spots get
@@ -82,7 +82,12 @@ Every lesson is open at any time. Each shows whether it is new, how far you came
 should repeat it: it is passed and goes wrong again. A mix and a lesson of words are only new or passed. Continue starts
 the first lesson that is not passed. Pick several takes single letters, combinations, digits or symbols together; they
 take turns, line by line. Capitals makes about every third word of the steps Words and Mixed begin with a capital
-letter. Rows and hands are those of a US keyboard.
+letter.
+
+Above the lessons of letters you choose your layout: QWERTY, Colemak, Colemak-DH or Dvorak. The rows, the hands and the
+order of the lessons follow it, and so does what you passed: a letter passed in QWERTY is new in Dvorak. Letters typed
+with a version before 0.14 count for QWERTY. All other courses are the same in every layout. It is the same choice as
+that of the [keyboard](#keyboard) picture, and it does not change what your computer types.
 
 A lesson goes through four steps:
 
@@ -162,8 +167,9 @@ Statistics and the report after a test show your letters on a picture of your ke
 letter. By accuracy a key is plain from 98 % of right ones on and fully red from 86 % down; Speed measures each letter
 against the average of the shown ones, fully red from half of it down. A letter with too few samples has no number.
 
-Choose a standard keyboard or a Dactyl 3×5, 3×6 or 4×6, and QWERTY, Colemak or Colemak-DH. Both stay for the next start.
-They change only the picture: the trainer knows the letters you type, not the keys.
+Choose a standard keyboard or a Dactyl 3×5, 3×6 or 4×6, and QWERTY, Colemak, Colemak-DH or Dvorak. Both stay
+for the next start. They change no number, since the trainer knows the letters you type, not the keys; the layout also
+arranges the course of letters.
 
 A click on a letter shows its progress in Statistics and starts its lesson after a test. After a test the picture
 covers the same tests as the weak spots; for This test it shows every letter typed in it.
@@ -212,8 +218,9 @@ Every key press and release inside a test is added to `~/.local/share/typetraine
 line; a lesson or Repeat is marked there with what was trained. The file only grows, only you can read it, and nothing
 leaves your computer.
 
-A version before 0.11 skips the lessons in the journal, one before 0.8 what you typed in Repeat too. It says how many
-lines it skipped and loses nothing.
+A version before 0.14 skips the lessons of letters in the journal, and what you typed in Repeat with a letter in it; one
+before 0.11 skips every lesson, one before 0.8 all of Repeat too. It says how many lines it skipped and loses nothing. A
+version before 0.14 takes the layout Dvorak as not chosen.
 
 ## Run (dev)
 
