@@ -108,9 +108,13 @@ it("a held Backspace, space and Shift have a key, another one has none", () => {
 
 /** The signs of the picture in their order, with the held key in brackets. */
 function rowsWith(held: string, layout: ChosenKeyboard["layout"] = "qwerty") {
-  const { unmount } = render(<MarkedKeyboard choice={{ keyboard: "standard", layout }} held={new Map([[held, true]])} />);
+  const { unmount } = render(
+    <MarkedKeyboard choice={{ keyboard: "standard", layout }} held={new Map([[held, true]])} />,
+  );
   const keys = [...screen.getByRole("region", { name: "Keyboard" }).querySelectorAll("span")];
-  const signs = keys.map((key) => (key.dataset["held"] === "right" ? `[${key.textContent}]` : key.textContent)).join("");
+  const signs = keys
+    .map((key) => (key.dataset["held"] === "right" ? `[${key.textContent}]` : key.textContent))
+    .join("");
   unmount();
   return signs;
 }
