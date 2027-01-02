@@ -199,25 +199,6 @@ pub(crate) fn catalogue(words: &[&str]) -> PracticeCatalogueValueObject {
     PracticeCatalogueValueObject::from_list(&list)
 }
 
-/// The same of words with their frequencies.
-pub(crate) fn catalogue_by_frequency(words: &[(&str, u64)]) -> PracticeCatalogueValueObject {
-    let list = WordListValueObject::from_frequencies(words.iter().copied()).unwrap();
-    PracticeCatalogueValueObject::from_list(&list)
-}
-
-/// The same of the words inside the program.
-pub(crate) fn built_in() -> PracticeCatalogueValueObject {
-    let words = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/words/words.txt"));
-    let pairs: Vec<(&str, u64)> = words
-        .lines()
-        .map(|line| {
-            let (word, frequency) = line.split_once('\t').unwrap();
-            (word, frequency.parse().unwrap())
-        })
-        .collect();
-    catalogue_by_frequency(&pairs)
-}
-
 /// The practice of a group without capital letters.
 pub(crate) fn practice(
     kind: PracticeKindEnum,

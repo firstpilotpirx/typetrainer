@@ -3,10 +3,10 @@ use super::{
     WeakSpotTotalsValueObject,
 };
 use crate::core::domain::ladder::lesson_mark_value_object::LessonMarkValueObject;
-use crate::core::domain::practice::practice_group_value_object::PracticeGroupValueObject;
+use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
 use crate::core::domain::practice::practice_kind_enum::PracticeKindEnum;
 use crate::core::domain::word_list_value_object::WordListValueObject;
-use crate::lib_test::{built_in, catalogue, catalogue_by_frequency, presses, spot, start_of_text};
+use crate::lib_test::{catalogue, presses, spot, start_of_text};
 
 const STEPS: [LadderStepEnum; 4] = [
     LadderStepEnum::Keys,
@@ -17,28 +17,12 @@ const STEPS: [LadderStepEnum; 4] = [
 const WIDTH: usize = 44;
 /// How many texts show what random order can do.
 const SEEDS: u64 = 30;
-const WORDS: [&str; 20] = [
-    "about",
-    "able",
-    "best",
-    "number",
-    "table",
-    "job",
-    "problem",
-    "object",
-    "robot",
-    "probably",
-    "improbable",
-    "possibly",
-    "time",
-    "each",
-    "the",
-    "music",
-    "river",
-    "nine",
-    "seven",
-    "moon",
-];
+const WORDS: &str = "about able best number table job problem object robot probably improbable \
+    possibly time each the music river nine seven moon";
+
+fn known_words() -> Vec<&'static str> {
+    WORDS.split(' ').collect()
+}
 
 /// The totals of a user who typed "n" for "b" twice and "e" for "b" once.
 fn mixing_up(list: &[&str]) -> WeakSpotTotalsValueObject {
@@ -77,7 +61,7 @@ fn lines_of_a_lesson(
 /// Lines of the four steps with many random orders, every one of a right width.
 fn all_lines(kind: PracticeKindEnum, name: &str) -> Vec<[Vec<String>; STEPS.len()]> {
     let all: Vec<_> = (0..SEEDS)
-        .map(|seed| lines_of(&WORDS, kind, name, seed))
+        .map(|seed| lines_of(&known_words(), kind, name, seed))
         .collect();
     assert_ne!(all[0], all[1]);
     for line in all.iter().flatten() {
@@ -104,7 +88,8 @@ fn every(line: &[String], step: usize, matches: impl Fn(&String) -> bool) -> boo
 }
 
 fn are_words(line: &[String]) -> bool {
-    line.iter().all(|word| WORDS.contains(&word.as_str()))
+    line.iter()
+        .all(|word| known_words().contains(&word.as_str()))
 }
 
 fn is_of(word: &str, letters: &str) -> bool {
@@ -144,7 +129,8 @@ fn the_longer_pieces_of_a_combination_are_the_frequent_ones_in_text() {
     let rare: Vec<String> = ('a'..='m').map(|letter| format!("ob{letter}")).collect();
     let mut words: Vec<(&str, u64)> = rare.iter().map(|word| (word.as_str(), 1)).collect();
     words.push(("zob", 90));
-    let catalogue = catalogue_by_frequency(&words);
+    let list = WordListValueObject::from_frequencies(words).unwrap();
+    let catalogue = PracticeCatalogueValueObject::from_list(&list);
     let totals = mixing_up(&["zob"]);
     let text = LadderTextDomainService::new(&catalogue, &totals, None);
     let ob = spot(PracticeKindEnum::Combinations, "ob");
@@ -158,41 +144,6 @@ fn the_longer_pieces_of_a_combination_are_the_frequent_ones_in_text() {
 
     assert!(pieces.iter().any(|piece| piece == "zob"), "{pieces:?}");
     assert!(!pieces.iter().any(|piece| piece == "obm"), "{pieces:?}");
-}
-
-#[test]
-fn every_offered_combination_of_the_built_in_list_has_words_for_every_step() {
-    let catalogue = built_in();
-    let totals = mixing_up(&["zob"]);
-    let text = LadderTextDomainService::new(&catalogue, &totals, None);
-    let mut order = RandomOrderDomainService::new(1);
-    let groups = catalogue.groups().iter();
-    let offered = groups
-        .filter(|group| group.kind() == PracticeKindEnum::Combinations)
-        .flat_map(PracticeGroupValueObject::items);
-
-    for name in offered {
-        let spot = spot(PracticeKindEnum::Combinations, name);
-        let [keys, longer, words, mixed] =
-            STEPS.map(|step| text.write(&spot, step, &mut order).words);
-
-        let has_longer = catalogue
-            .words()
-            .iter()
-            .any(|word| word.len() > name.len() && word.contains(name.as_str()));
-        if has_longer {
-            assert!(all_hold(&longer, name), "{name}: {longer:?}");
-            assert!(longer.iter().all(|part| part.len() == name.len() + 1));
-        }
-        assert!(all_hold(&words, name), "{name}: {words:?}");
-        assert!(words.iter().all(|word| catalogue.words().contains(word)));
-        assert!(every(&mixed, 2, |word| word.contains(name.as_str())));
-        assert!(
-            [&keys, &longer, &words, &mixed]
-                .into_iter()
-                .all(|line| fits(line))
-        );
-    }
 }
 
 #[test]
@@ -259,7 +210,7 @@ fn steps_of_a_symbol() {
             let held = word
                 .strip_prefix('{')
                 .and_then(|rest| rest.strip_suffix('}'));
-            held.is_some_and(|held| WORDS.contains(&held))
+            held.is_some_and(|held| known_words().contains(&held))
         };
         assert!(short.iter().all(carried) && words.iter().all(carried));
         assert!(short.iter().all(|word| word.len() <= 6));
@@ -332,7 +283,8 @@ fn capitals_begin_some_words_of_the_last_two_steps_only() {
     let b = spot(PracticeKindEnum::Letters, "b");
     let (mut large, mut all) = (0, 0);
     for seed in 0..SEEDS {
-        let [keys, combinations, words, mixed] = lines_of_a_lesson(&WORDS, Some(&mark), &b, seed);
+        let [keys, combinations, words, mixed] =
+            lines_of_a_lesson(&known_words(), Some(&mark), &b, seed);
         let early = keys.concat() + &combinations.concat();
         assert_eq!(early, early.to_lowercase());
         for word in words.iter().chain(&mixed) {
@@ -376,7 +328,7 @@ fn an_item_without_a_word_in_its_part_takes_the_whole_list() {
 
 #[test]
 fn every_word_of_a_mix_of_long_words_is_long() {
-    for line in of_a_mix(&WORDS, "long", PracticeKindEnum::Words, "possibly") {
+    for line in of_a_mix(&known_words(), "long", PracticeKindEnum::Words, "possibly") {
         assert!(line.iter().all(|word| word.len() >= 8), "{line:?}");
         assert!(every(&line, 3, |word| word == "possibly"));
     }

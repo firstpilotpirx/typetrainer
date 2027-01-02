@@ -29,9 +29,9 @@ impl StatisticsUseCases {
             journal: Arc::clone(journal),
             today: Arc::clone(today),
         };
-        let vocabulary = Arc::new(VocabularyValueObject::from_list(list));
+        let vocabulary = VocabularyValueObject::from_list(list);
         Self {
-            typing: ShowStatisticsUseCase::new(Arc::clone(&vocabulary), ports.clone()),
+            typing: ShowStatisticsUseCase::new(vocabulary.clone(), ports.clone()),
             weak: ShowWeakProgressUseCase::new(vocabulary, ports.clone()),
             tests: ShowTestListUseCase::new(ports),
         }

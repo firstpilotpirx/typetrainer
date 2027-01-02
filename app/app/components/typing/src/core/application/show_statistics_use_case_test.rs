@@ -1,5 +1,5 @@
 use super::{
-    Arc, PeriodEnum, ShowStatisticsUseCase, SpotKeyValueObject, StatisticsKindEnum,
+    PeriodEnum, ShowStatisticsUseCase, SpotKeyValueObject, StatisticsKindEnum,
     VocabularyValueObject,
 };
 use crate::lib_test::{WHOLE, facts_of, practice, presses, recorded, spot, start_of_text};
@@ -16,7 +16,7 @@ fn show() -> ShowStatisticsUseCase {
         facts_of(id, &start_of_text(day, "their"), keys, WHOLE)
     });
     ShowStatisticsUseCase::new(
-        Arc::new(VocabularyValueObject::from_list(&list)),
+        VocabularyValueObject::from_list(&list),
         recorded(facts.concat()),
     )
 }
@@ -63,7 +63,7 @@ fn a_spot_has_points_of_tests_and_of_practice() {
     let facts = [(1, start_of_text("2026-06-29", "their")), (2, practised)]
         .map(|(id, start)| facts_of(id, &start, presses("their", "xheir", GAP_MS), WHOLE));
     let show = ShowStatisticsUseCase::new(
-        Arc::new(VocabularyValueObject::from_list(&list)),
+        VocabularyValueObject::from_list(&list),
         recorded(facts.concat()),
     );
     let t = spot(PracticeKindEnum::Letters, "t");

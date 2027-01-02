@@ -11,6 +11,12 @@ const WORDS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/words/wor
 /// Stands between a word and its frequency.
 const BETWEEN: char = '\t';
 
+/// The word of a line and its frequency.
+fn entry(line: &str) -> Option<(&str, u64)> {
+    let (word, frequency) = line.split_once(BETWEEN)?;
+    Some((word, frequency.parse().ok()?))
+}
+
 /// Holds the built-in words.
 #[derive(Debug)]
 pub(crate) struct EmbeddedWordListRepository;
@@ -18,10 +24,7 @@ pub(crate) struct EmbeddedWordListRepository;
 #[async_trait]
 impl WordListRepository for EmbeddedWordListRepository {
     async fn load(&self) -> Result<WordListValueObject, WordListError> {
-        let entries = WORDS.lines().filter_map(|line| {
-            let (word, frequency) = line.split_once(BETWEEN)?;
-            Some((word, frequency.parse().ok()?))
-        });
+        let entries = WORDS.lines().filter_map(entry);
         WordListValueObject::from_frequencies(entries).ok_or_else(|| WordListError::Empty {
             file: "inside the program".to_owned(),
         })

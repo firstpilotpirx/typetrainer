@@ -1,7 +1,5 @@
 //! Gives the statistics of a period.
 
-use std::sync::Arc;
-
 use super::journal_error::JournalError;
 use super::statistics_ports::StatisticsPorts;
 use crate::core::domain::statistics::period_enum::PeriodEnum;
@@ -16,13 +14,13 @@ use crate::core::domain::weakspot::vocabulary_value_object::VocabularyValueObjec
 /// Counts the journal anew for each question about a period that ends today.
 #[derive(Debug)]
 pub(crate) struct ShowStatisticsUseCase {
-    vocabulary: Arc<VocabularyValueObject>,
+    vocabulary: VocabularyValueObject,
     ports: StatisticsPorts,
 }
 
 impl ShowStatisticsUseCase {
     /// The combinations and words that count are those of the vocabulary.
-    pub(crate) fn new(vocabulary: Arc<VocabularyValueObject>, ports: StatisticsPorts) -> Self {
+    pub(crate) fn new(vocabulary: VocabularyValueObject, ports: StatisticsPorts) -> Self {
         Self { vocabulary, ports }
     }
 

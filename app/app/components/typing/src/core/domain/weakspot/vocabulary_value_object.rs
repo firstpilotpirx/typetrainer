@@ -1,17 +1,19 @@
 //! Which letters, combinations and words can be practised.
 
 use std::collections::HashSet;
+use std::sync::Arc;
 
 use crate::core::domain::practice::frequent_combinations_domain_service::{
     COMBINATION_SIZES, FrequentCombinationsDomainService,
 };
 use crate::core::domain::word_list_value_object::WordListValueObject;
 
-/// The words of the word list and the combinations inside them, in small letters.
-#[derive(Debug, Default)]
+/// The words of the word list and the combinations inside them, in small letters; a copy shares
+/// them.
+#[derive(Debug, Clone, Default)]
 pub(crate) struct VocabularyValueObject {
-    words: HashSet<String>,
-    combinations: HashSet<String>,
+    words: Arc<HashSet<String>>,
+    combinations: Arc<HashSet<String>>,
 }
 
 impl VocabularyValueObject {
@@ -31,8 +33,8 @@ impl VocabularyValueObject {
             .collect();
         let combinations = combinations.into_iter().map(str::to_owned).collect();
         Self {
-            words,
-            combinations,
+            combinations: Arc::new(combinations),
+            words: Arc::new(words),
         }
     }
 

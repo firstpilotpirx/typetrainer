@@ -1,4 +1,4 @@
-use super::{Arc, PeriodEnum, ShowWeakProgressUseCase, VocabularyValueObject};
+use super::{PeriodEnum, ShowWeakProgressUseCase, VocabularyValueObject};
 use crate::lib_test::{WHOLE, facts_of, practice, presses, recorded, start_of_text};
 use crate::{PracticeKindEnum, TestStartValueObject, WordListValueObject};
 
@@ -16,7 +16,7 @@ fn show() -> ShowWeakProgressUseCase {
     let facts = [(1, start), (2, practised)]
         .map(|(id, start)| facts_of(id, &start, presses(TEXT, &typed, 1), WHOLE));
     ShowWeakProgressUseCase::new(
-        Arc::new(VocabularyValueObject::from_list(&list)),
+        VocabularyValueObject::from_list(&list),
         recorded(facts.concat()),
     )
 }

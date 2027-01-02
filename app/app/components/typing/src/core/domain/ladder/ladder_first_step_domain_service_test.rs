@@ -2,8 +2,9 @@ use super::{
     LadderFirstStepDomainService, PracticeKindEnum, RandomOrderDomainService,
     WeakSpotTotalsValueObject,
 };
+use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
 use crate::core::domain::word_list_value_object::WordListValueObject;
-use crate::lib_test::{catalogue, catalogue_by_frequency, spot};
+use crate::lib_test::{catalogue, spot};
 
 const WORDS: [&str; 6] = ["river", "nine", "seven", "the", "each", "table"];
 /// How many texts show what random order can do.
@@ -29,9 +30,9 @@ fn a_letter_never_mixed_up_comes_with_a_frequent_one() {
 #[test]
 fn the_letter_beside_a_new_one_is_the_most_frequent_in_text() {
     let words = [("river", 1), ("seven", 1), ("it", 90)];
-    let catalogue = catalogue_by_frequency(&words);
-    let list = words.map(|(word, _)| word);
-    let totals = WeakSpotTotalsValueObject::new(&WordListValueObject::from_entries(list).unwrap());
+    let list = WordListValueObject::from_frequencies(words).unwrap();
+    let catalogue = PracticeCatalogueValueObject::from_list(&list);
+    let totals = WeakSpotTotalsValueObject::new(&list);
     let mut order = RandomOrderDomainService::new(1);
 
     let groups = LadderFirstStepDomainService::new(&catalogue, &totals).items(
