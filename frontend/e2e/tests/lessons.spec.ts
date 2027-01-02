@@ -127,6 +127,7 @@ for (const { layout, homeRow, pressed } of [
 
     await trainer.stop();
     await trainer.start();
+    await new TypingPage(page).open();
     await new StatisticsPage(page).open();
     await expect(keyboard.layout(layout)).toBeChecked();
     expect(sorted(await keyboard.homeRow())).toBe(sorted(homeRow));
