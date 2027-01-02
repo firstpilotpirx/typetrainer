@@ -1,4 +1,4 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex};
 
 use axum::http::{Method, StatusCode};
@@ -23,7 +23,17 @@ pub(super) fn made_up(count: usize) -> Vec<String> {
 }
 
 pub(super) fn built_in() -> Vec<String> {
-    BUILT_IN.lines().map(str::to_owned).collect()
+    built_in_frequencies().into_keys().collect()
+}
+
+fn built_in_frequencies() -> BTreeMap<String, u64> {
+    let lines = BUILT_IN.lines();
+    lines
+        .map(|line| {
+            let (word, frequency) = line.split_once('\t').unwrap();
+            (word.to_owned(), frequency.parse().unwrap())
+        })
+        .collect()
 }
 
 fn journal(recent: &[String]) -> Arc<FakeJournalRepository> {
@@ -47,7 +57,14 @@ fn journal(recent: &[String]) -> Arc<FakeJournalRepository> {
 }
 
 #[given("the settings name no word list")]
-fn no_word_list(world: &mut TypingWorld) {
+pub(super) fn no_word_list(world: &mut TypingWorld) {
+    world.list = built_in();
+    world.storage.frequencies = built_in_frequencies();
+}
+
+/// The user's own list; no word of it is more frequent than another.
+#[given("the user's own word list")]
+fn users_own_list(world: &mut TypingWorld) {
     world.list = built_in();
 }
 
@@ -115,8 +132,13 @@ async fn new_test(world: &mut TypingWorld) {
 /// A trainer without a disk, with the words of the scenario and those typed before.
 pub(super) async fn start_in_memory(world: &mut TypingWorld) {
     world.storage.journal = journal(&world.recent);
+    let frequencies = &world.storage.frequencies;
+    let words = world.list.iter().map(|word| {
+        let frequency = frequencies.get(word).copied().unwrap_or(1);
+        (word.clone(), frequency)
+    });
     let ports = TypingPorts {
-        words: Arc::new(FakeWordListRepository(world.list.clone())),
+        words: Arc::new(FakeWordListRepository(words.collect())),
         journal: world.storage.journal.clone(),
         random: Arc::new(FakeRandomService::default()),
         page_settings: world.storage.page_settings.clone(),

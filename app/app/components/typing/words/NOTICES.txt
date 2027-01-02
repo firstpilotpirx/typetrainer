@@ -1,0 +1,49 @@
+Credits for words.txt
+
+1. wordfreq
+
+Copyright 2022 Robyn Speer. https://github.com/rspeer/wordfreq
+The data is under the Creative Commons Attribution-ShareAlike 4.0 license:
+https://creativecommons.org/licenses/by-sa/4.0/
+Words were selected from it and their frequencies rounded.
+
+wordfreq contains data from:
+
+- Google Books Ngrams, http://books.google.com/ngrams
+- the Leeds Internet Corpus, University of Leeds Centre for Translation Studies,
+  http://corpus.leeds.ac.uk/list.html
+- Wikipedia, http://www.wikipedia.org
+- ParaCrawl, https://paracrawl.eu
+- OPUS OpenSubtitles 2018, http://opus.nlpl.eu/OpenSubtitles.php, from
+  OpenSubtitles, http://www.opensubtitles.org/
+- the SUBTLEX word lists by Marc Brysbaert et al., which are freely available data,
+  http://crr.ugent.be/programs-data/subtitle-frequencies
+
+2. Wiktionary
+
+By the authors of Wiktionary, https://en.wiktionary.org/, under the Creative Commons
+Attribution-ShareAlike 4.0 license. Words were selected from its topic categories.
+
+3. CSpell software terms
+
+The MIT License (MIT)
+
+Copyright (c) 2017-2025 Street Side Software <support@streetsidesoftware.nl>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

@@ -10,7 +10,6 @@ use crate::core::domain::statistics::statistics_kind_enum::StatisticsKindEnum;
 use crate::core::domain::statistics::statistics_value_object::StatisticsValueObject;
 use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
 use crate::core::domain::weakspot::vocabulary_value_object::VocabularyValueObject;
-use crate::core::domain::word_list_value_object::WordListValueObject;
 
 /// Counts the journal anew for each question about a period that ends today.
 #[derive(Debug)]
@@ -20,12 +19,9 @@ pub(crate) struct ShowStatisticsUseCase {
 }
 
 impl ShowStatisticsUseCase {
-    /// The combinations and words that count are those of the list.
-    pub(crate) fn new(list: &WordListValueObject, ports: StatisticsPorts) -> Self {
-        Self {
-            vocabulary: VocabularyValueObject::from_list(list),
-            ports,
-        }
+    /// The combinations and words that count are those of the vocabulary.
+    pub(crate) fn new(vocabulary: VocabularyValueObject, ports: StatisticsPorts) -> Self {
+        Self { vocabulary, ports }
     }
 
     /// The statistics of all typing of the period; each table with all its rows or only so many of

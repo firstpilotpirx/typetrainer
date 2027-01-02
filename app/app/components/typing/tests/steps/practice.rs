@@ -20,6 +20,8 @@ const LEFT_HAND: &str = "qwertasdfgzxcvb";
 const BOTTOM_ROW: &str = "zxcvbnm";
 const BRACKETS: &str = "()[]{}<>";
 const LONG: usize = 8;
+/// The combinations of one length that are offered.
+pub(super) const OFFERED: usize = 48;
 
 /// The letters or symbols of a warm-up by their name in the scenarios.
 #[derive(Debug, Clone, Copy)]
@@ -84,11 +86,6 @@ fn capitals_on(world: &mut TypingWorld) {
     world.practice.capitals = true;
 }
 
-#[given("the user opens practice")]
-async fn opens(world: &mut TypingWorld) {
-    open(world).await;
-}
-
 #[given(regex = "^the user chose (.+)$")]
 fn chose(world: &mut TypingWorld, named: NamedChoice) {
     world.practice.choose(named);
@@ -140,7 +137,7 @@ fn long_words(world: &mut TypingWorld) {
 }
 
 #[then(
-    "the 12 combinations of 4 letters held by the most words are shown, the most frequent first"
+    "the 48 combinations of 4 letters held by the most words are shown, the most frequent first"
 )]
 fn most_frequent(world: &mut TypingWorld) {
     let mut holders: BTreeMap<&str, usize> = BTreeMap::new();
@@ -156,9 +153,20 @@ fn most_frequent(world: &mut TypingWorld) {
         .filter_map(|item| holders.remove(item.as_str()))
         .collect();
 
-    assert_eq!(counts.len(), 12);
+    assert_eq!(counts.len(), OFFERED);
     assert!(counts.is_sorted_by(|one, next| one >= next), "{counts:?}");
-    assert!(holders.values().all(|others| *others <= counts[11]));
+    let fewest = counts[OFFERED - 1];
+    assert!(holders.values().all(|others| *others <= fewest));
+}
+
+#[then(
+    expr = "48 combinations of 2 letters are shown and the first three are {string}, {string} and {string}"
+)]
+fn first_three(world: &mut TypingWorld, first: String, second: String, third: String) {
+    let shown = world.practice.items();
+    assert_eq!(shown.len(), OFFERED);
+    assert!(shown.iter().all(|item| item.len() == 2), "{shown:?}");
+    assert_eq!(shown[..3], [first, second, third]);
 }
 
 #[then("the text holds only numbers of the digits 1 to 5")]

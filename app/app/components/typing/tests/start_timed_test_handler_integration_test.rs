@@ -40,7 +40,7 @@ impl RandomService for NoRandom {
 #[cfg(test)]
 async fn send(path: &str, body: &str) -> (StatusCode, String) {
     let ports = TypingPorts {
-        words: Arc::new(FakeWordListRepository(vec!["their".to_owned()])),
+        words: Arc::new(FakeWordListRepository(vec![("their".to_owned(), 1)])),
         journal: Arc::new(FakeJournalRepository::default()),
         random: Arc::new(NoRandom),
         page_settings: Arc::new(FakePageSettingsRepository::default()),

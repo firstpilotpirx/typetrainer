@@ -16,7 +16,7 @@ indent_size = 4
 indent_size = unset
 
 # Licence texts stay word for word as their owners wrote them.
-[{LICENSE-APACHE,app/app/components/typing/words/SCOWL-COPYRIGHT.txt,frontend/frontend/public/licenses/*.txt}]
+[{LICENSE-APACHE,frontend/frontend/public/licenses/*.txt}]
 indent_size = unset
 
 [*.{md,tsv,fixture}]

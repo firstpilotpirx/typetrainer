@@ -1,13 +1,21 @@
 # The word list
 
-`words.txt` holds 5000 frequent English words, one per line, in alphabetical order.
+`words.txt` holds 15,000 English words, one per line in alphabetical order, each with a tab and its frequency: how many
+times it stands in a billion words of real text.
 
-- **Source:** SCOWL (Spell Checker Oriented Word Lists), American spelling, sizes 10 and 20, by Kevin Atkinson and
-  others, taken from the npm package `wordlist-english` 1.2.1.
-- **Licence:** `SCOWL-COPYRIGHT.txt`, SCOWL's own copyright text. It allows copies and changes when the text stays
-  with them.
-- **Changes:** only words of the letters a to z with 2 to 12 letters and the word "a" are kept; the words of
-  `blocked-words.txt` (offensive words, and a few entries that are hardly words) are removed. All of size 10 is in
-  the list; words of size 20, picked evenly over the alphabet, fill it up to 5000.
+13,500 of them are frequent words, 1,500 are terms of IT, programming and engineering.
 
-`scripts/make-word-list.sh` makes the list again. Nothing is downloaded when the program is built or run.
+| Source | Version | Taken from it | Licence |
+| --- | --- | --- | --- |
+| [wordfreq](https://github.com/rspeer/wordfreq) by Robyn Speer | data up to 2021, `large_en` | the frequent words and every frequency | CC BY-SA 4.0 |
+| [CSpell software terms](https://www.npmjs.com/package/@cspell/dict-software-terms) by Street Side Software | 5.4.16 | terms of IT and programming | MIT |
+| [Wiktionary](https://en.wiktionary.org/) by its authors | 2 January 2027 | terms of the categories engineering, mechanical engineering, electrical engineering, electronics, computing, programming, software engineering and networking | CC BY-SA 4.0 |
+
+- **Licence of `words.txt`:** [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), as its sources ask. It
+  covers this file only, not the code of the program. `NOTICES.txt` holds the credits the sources ask to pass on.
+- **Changes:** only words of the letters a to z with 2 to 14 letters and the word "a" are kept. Names of people and of
+  most places, abbreviations that are seldom typed, British spellings with a common American one and every word of
+  `blocked-words.txt` (offensive words, and names and British spellings found later) are left out. Some basic terms of
+  engineering were picked by hand from wordfreq. The terms are the most frequent ones that are not among the frequent
+  words.
+- **Upkeep:** the file is edited by hand. Nothing is downloaded when the program is built or run.

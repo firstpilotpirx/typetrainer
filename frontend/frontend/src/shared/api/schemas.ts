@@ -3,7 +3,7 @@
  * Do not edit manually.
  * typetrainer
  * The calls between the page and the program of the touch-typing trainer.
- * OpenAPI spec version: 0.12.1
+ * OpenAPI spec version: 0.13.0
  */
 import * as zod from 'zod/mini';
 

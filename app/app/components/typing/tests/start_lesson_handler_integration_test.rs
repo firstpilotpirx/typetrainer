@@ -29,7 +29,7 @@ async fn every_course_has_its_lessons() {
         .collect();
     let expected = [
         ("letters", 32),
-        ("combinations", 52),
+        ("combinations", 196),
         ("words", 3),
         ("numbers", 13),
         ("symbols", 36),

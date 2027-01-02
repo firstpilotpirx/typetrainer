@@ -6,7 +6,7 @@ real English words.
 It runs on your own computer: one program serves the page in the browser and keeps every result in plain files on
 your disk. No account, no cloud.
 
-**Status:** version 0.12 runs all the time if you want it, on macOS, and gives the normal test, courses of lessons for
+**Status:** version 0.13 runs all the time if you want it, on macOS, and gives the normal test, courses of lessons for
 letters, combinations, words, numbers and symbols with what you passed, the repetition of your mistakes, both step by
 step from keys to words, each wrong letter in sight below the right one, Enter at the end of a line if you want it, the
 results with your weak spots, the review of every typed test, the statistics over time and how your weak spots get
@@ -73,7 +73,7 @@ Courses in the menu leads you through everything there is to learn, in short les
 | Course | Lessons |
 | --- | --- |
 | Letters | one for each letter, by home, top and bottom row; a mix of each row, of each hand and of all letters |
-| N-grams | the 12 most frequent 2-grams, 3-grams, 4-grams and 5-grams (pieces of 2 to 5 letters) in the word list; a mix of each |
+| N-grams | the 48 most frequent 2-grams, 3-grams, 4-grams and 5-grams (pieces of 2 to 5 letters) in real text; a mix of each |
 | Words | short (up to 4 letters), medium (5 to 7), long (8 and more) |
 | Numbers | one for each digit; a mix of the left hand (1 to 5), of the right hand (6 to 0) and of all digits |
 | Symbols | one for each symbol; a mix of punctuation, of brackets, of signs and of all symbols |
@@ -241,11 +241,16 @@ program of the maintainer.
 
 ## Word list
 
-The built-in 5000 words come from [SCOWL](http://wordlist.aspell.net/) through the npm package `wordlist-english`
-1.2.1. Its copyright text is in
-[SCOWL-COPYRIGHT.txt](app/app/components/typing/words/SCOWL-COPYRIGHT.txt), how the list was made in
-[SOURCE.md](app/app/components/typing/words/SOURCE.md). The page brings the font JetBrains Mono under the
-[SIL Open Font License](frontend/frontend/public/licenses/jetbrains-mono-ofl.txt).
+The built-in list holds 15,000 words: 13,500 frequent English words and 1,500 terms of IT, programming and engineering,
+each with how often it stands in real text. They come from [wordfreq](https://github.com/rspeer/wordfreq), the software
+terms of [CSpell](https://www.npmjs.com/package/@cspell/dict-software-terms) and
+[Wiktionary](https://en.wiktionary.org/); [SOURCE.md](app/app/components/typing/words/SOURCE.md) tells what was taken
+from each. In your own list every word counts the same.
+
+The list file `words.txt` has a licence of its own, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the
+credits are in [NOTICES.txt](app/app/components/typing/words/NOTICES.txt). It does not cover the code.
+
+The page brings the font JetBrains Mono under the [SIL Open Font License](frontend/frontend/public/licenses/jetbrains-mono-ofl.txt).
 
 ## License
 

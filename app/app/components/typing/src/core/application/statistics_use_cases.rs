@@ -8,6 +8,7 @@ use super::show_test_list_use_case::ShowTestListUseCase;
 use super::show_weak_progress_use_case::ShowWeakProgressUseCase;
 use super::statistics_ports::StatisticsPorts;
 use super::today_service::TodayService;
+use crate::core::domain::weakspot::vocabulary_value_object::VocabularyValueObject;
 use crate::core::domain::word_list_value_object::WordListValueObject;
 
 /// The use cases behind the three views of the statistics.
@@ -28,9 +29,10 @@ impl StatisticsUseCases {
             journal: Arc::clone(journal),
             today: Arc::clone(today),
         };
+        let vocabulary = VocabularyValueObject::from_list(list);
         Self {
-            typing: ShowStatisticsUseCase::new(list, ports.clone()),
-            weak: ShowWeakProgressUseCase::new(list, ports.clone()),
+            typing: ShowStatisticsUseCase::new(vocabulary.clone(), ports.clone()),
+            weak: ShowWeakProgressUseCase::new(vocabulary, ports.clone()),
             tests: ShowTestListUseCase::new(ports),
         }
     }

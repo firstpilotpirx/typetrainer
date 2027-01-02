@@ -24,3 +24,19 @@ ther = "ther"
 extend-glob = ["trainer.tsx", "screens.spec.ts"]
 [type.half-typed-word.extend-words]
 thre = "thre"
+
+# Frequent letter combinations, named in a test and in the documents of changes.
+[type.letter-combinations]
+extend-glob = [
+  "lesson_catalogue_domain_service_test.rs",
+  "proposal.md",
+  "design.md",
+]
+[type.letter-combinations.extend-words]
+ment = "ment"
+nd = "nd"
+peopl = "peopl"
+tha = "tha"
+ther = "ther"
+thi = "thi"
+tio = "tio"

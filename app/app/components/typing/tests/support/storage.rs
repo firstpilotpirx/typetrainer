@@ -1,5 +1,6 @@
 //! Where a trainer keeps its files.
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
@@ -14,6 +15,8 @@ use super::fake_today_service::FakeTodayService;
 pub(crate) struct Storage {
     /// The folder of the files of this scenario.
     pub(crate) folder: Option<TempDir>,
+    /// How often the words of the list stand in text; a word that is not here counts 1.
+    pub(crate) frequencies: BTreeMap<String, u64>,
     /// The journal of a trainer without a disk.
     pub(crate) journal: Arc<FakeJournalRepository>,
     /// The day it is for a trainer without a disk.

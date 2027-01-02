@@ -4,7 +4,7 @@ use axum::http::{Method, StatusCode};
 use serde_json::Value;
 
 use super::typing_test::{DAY, call, end_test_of};
-use super::word_list::{built_in, start_in_memory};
+use super::word_list::{no_word_list, start_in_memory};
 use crate::TypingWorld;
 
 /// The length of a made-up test: the longest one.
@@ -20,7 +20,7 @@ pub(super) async fn open_trainer(world: &mut TypingWorld) {
         return;
     }
     if world.list.is_empty() {
-        world.list = built_in();
+        no_word_list(world);
     }
     start_in_memory(world).await;
 }

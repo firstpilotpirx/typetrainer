@@ -31,7 +31,7 @@ const TEST: &str = "/api/tests/000000000000000000000000000000aa";
 
 pub(crate) async fn trainer(journal: &Arc<FakeJournalRepository>) -> Router {
     let ports = TypingPorts {
-        words: Arc::new(FakeWordListRepository(vec!["their".to_owned()])),
+        words: Arc::new(FakeWordListRepository(vec![("their".to_owned(), 1)])),
         journal: journal.clone(),
         random: Arc::new(FakeRandomService::default()),
         page_settings: Arc::new(FakePageSettingsRepository::default()),

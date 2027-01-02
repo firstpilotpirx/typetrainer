@@ -4,8 +4,8 @@ What version 1 of typetrainer does. The OpenSpec specs under `openspec/specs/` r
 
 ## Words and modes
 
-1. **Words:** real, frequent English words, none invented; about 5000, so normal tests rarely repeat one.
-   Words from recent tests are avoided while others are available.
+1. **Words:** real, frequent English words, none invented; about 15,000 with terms of IT, programming and
+   engineering, so normal tests rarely repeat one. Words from recent tests are avoided while others are available.
 2. **Language:** English only. The word list is replaceable, so another language can come later.
 3. **Normal test:** random words for 30 seconds, 1, 2, 3, 4 or 5 minutes, or a length of the user's own from
    10 to 300 seconds.

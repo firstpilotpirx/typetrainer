@@ -8,11 +8,11 @@ use super::ladder_typing::{
     type_line,
 };
 use crate::TypingWorld;
+use crate::steps::practice::OFFERED;
 use crate::steps::typed_text::{finish_text, open_trainer, read};
 use crate::steps::word_list::{built_in, start_trainer};
 
 const COMBINATION_SIZES: [&str; 4] = ["2", "3", "4", "5"];
-const COMBINATIONS: usize = 12;
 
 async fn course(world: &TypingWorld, what: &str) -> Value {
     let answer = read(world, LESSONS).await;
@@ -154,7 +154,7 @@ fn every_letter(world: &mut TypingWorld) {
 }
 
 /// The groups of practice hold the most frequent combinations.
-#[then("the 12 most frequent combinations of 2, of 3, of 4 and of 5 letters have a lesson each")]
+#[then("the 48 most frequent combinations of 2, of 3, of 4 and of 5 letters have a lesson each")]
 async fn frequent_combinations(world: &mut TypingWorld) {
     let practice = read(world, "/api/practice").await;
     let parts = world.results["parts"].as_array().unwrap();
@@ -169,7 +169,7 @@ async fn frequent_combinations(world: &mut TypingWorld) {
         let names: Value = items.iter().map(|lesson| lesson["name"].clone()).collect();
         assert_eq!((&part["id"], &group["id"]), (&json!(size), &json!(size)));
         assert_eq!(names, group["items"]);
-        assert_eq!(items.len(), COMBINATIONS);
+        assert_eq!(items.len(), OFFERED);
     }
 }
 

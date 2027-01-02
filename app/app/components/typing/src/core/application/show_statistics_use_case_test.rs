@@ -1,4 +1,7 @@
-use super::{PeriodEnum, ShowStatisticsUseCase, SpotKeyValueObject, StatisticsKindEnum};
+use super::{
+    PeriodEnum, ShowStatisticsUseCase, SpotKeyValueObject, StatisticsKindEnum,
+    VocabularyValueObject,
+};
 use crate::lib_test::{WHOLE, facts_of, practice, presses, recorded, spot, start_of_text};
 use crate::{PracticeKindEnum, TestStartValueObject, WordListValueObject};
 
@@ -12,7 +15,10 @@ fn show() -> ShowStatisticsUseCase {
         let keys = presses("their", "their", GAP_MS);
         facts_of(id, &start_of_text(day, "their"), keys, WHOLE)
     });
-    ShowStatisticsUseCase::new(&list, recorded(facts.concat()))
+    ShowStatisticsUseCase::new(
+        VocabularyValueObject::from_list(&list),
+        recorded(facts.concat()),
+    )
 }
 
 #[test]
@@ -56,7 +62,10 @@ fn a_spot_has_points_of_tests_and_of_practice() {
     };
     let facts = [(1, start_of_text("2026-06-29", "their")), (2, practised)]
         .map(|(id, start)| facts_of(id, &start, presses("their", "xheir", GAP_MS), WHOLE));
-    let show = ShowStatisticsUseCase::new(&list, recorded(facts.concat()));
+    let show = ShowStatisticsUseCase::new(
+        VocabularyValueObject::from_list(&list),
+        recorded(facts.concat()),
+    );
     let t = spot(PracticeKindEnum::Letters, "t");
 
     let progress = show.execute_for_spot(PeriodEnum::Week, StatisticsKindEnum::Both, &t);

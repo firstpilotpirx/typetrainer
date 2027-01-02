@@ -17,6 +17,8 @@ const HOME_ROW: &str = "adfghjkls";
 const LETTERS_OF_THE_ROW: usize = 9;
 const WORDS_OF_A_LESSON: usize = 6;
 const LONG: usize = 8;
+/// A word of today and terms of IT and engineering.
+const TERMS: [&str; 3] = ["internet", "compiler", "torque"];
 /// Enough lines to see what chance does.
 const MANY_LINES: usize = 3;
 
@@ -83,6 +85,11 @@ async fn starts(world: &mut TypingWorld, name: String) {
 #[when(expr = "the user starts the lessons of {string} and {string} together")]
 async fn starts_two(world: &mut TypingWorld, first: String, second: String) {
     begin_lesson(world, &lesson_of(&[first.as_str(), second.as_str()])).await;
+}
+
+#[when("the user starts a lesson of the words \"internet\", \"compiler\" and \"torque\"")]
+async fn starts_terms(world: &mut TypingWorld) {
+    begin_lesson(world, &lesson_of(&TERMS)).await;
 }
 
 #[when("the user types the line well to its end")]
@@ -243,6 +250,14 @@ fn is_shown(world: &mut TypingWorld, name: String) {
     let ladder = &world.practice.ladder;
     assert_eq!(ladder.names().len(), 1);
     assert_eq!(owned(ladder.line(0)), (name, "keys".to_owned()));
+}
+
+#[then("the lesson trains these three words")]
+fn trains_terms(world: &mut TypingWorld) {
+    let ladder = &world.practice.ladder;
+    assert_eq!(ladder.names(), TERMS);
+    let lines: Vec<&str> = (0..TERMS.len()).map(|at| ladder.line(at).0).collect();
+    assert_eq!(lines, TERMS);
 }
 
 fn is_capital(word: &str) -> bool {

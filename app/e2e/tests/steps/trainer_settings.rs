@@ -1,11 +1,9 @@
 //! Steps of the `trainer-settings` capability.
 
-use std::net::TcpStream;
-
 use cucumber::{given, then, when};
 
 use crate::E2eWorld;
-use crate::support::network::{free_port, own};
+use crate::support::network::free_port;
 use crate::support::user::SETTINGS_FILE;
 
 const DEFAULT_PORT: u16 = 4747;
@@ -15,10 +13,6 @@ const OTHER_FOLDER: &str = "other";
 
 #[given("no settings file exists")]
 fn no_file(world: &mut E2eWorld) {
-    assert!(
-        TcpStream::connect(own(DEFAULT_PORT)).is_err(),
-        "port {DEFAULT_PORT} is in use: stop the running trainer to check the default settings"
-    );
     world.port = DEFAULT_PORT;
     assert!(!world.home().join(SETTINGS_FILE).exists());
 }
@@ -46,8 +40,14 @@ async fn start_with_second(world: &mut E2eWorld) {
     world.start_with(&["--config", &file]).await;
 }
 
+/// The permanent run of this computer may hold the default port. Then the start names that run by
+/// its link and ends; the default folder is checked with the second settings file.
 #[then("the trainer starts with its default settings")]
 fn default_settings(world: &mut E2eWorld) {
+    let other = format!("already running: http://127.0.0.1:{DEFAULT_PORT}\n");
+    if world.last_start().printed.contains(&other) {
+        return;
+    }
     world.assert_running();
     assert!(world.home().join(DEFAULT_JOURNAL).exists());
 }
