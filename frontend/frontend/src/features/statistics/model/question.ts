@@ -4,7 +4,17 @@ import type {
   SpotStatisticsResponse,
   StatisticsKindRequest,
   StatisticsResponse,
+  TestListResponse,
 } from "../../../shared/api";
+
+export const VIEWS = [
+  ["typing", "Typing"],
+  ["weak", "Weak spots"],
+  ["history", "History"],
+] as const;
+
+/** One of the three views of the page. */
+export type View = (typeof VIEWS)[number][0];
 
 export const PERIODS = [
   ["day", "Day"],
@@ -40,4 +50,10 @@ export interface Counted {
   readonly statistics: StatisticsResponse;
   /** The numbers and the points of the picked spot, or of the whole typing. */
   readonly progress: SpotStatisticsResponse;
+}
+
+/** The tests or the practices of a period. */
+export interface CountedTests {
+  readonly of: StatisticsKindRequest;
+  readonly tests: TestListResponse;
 }

@@ -39,6 +39,19 @@ impl PracticeWordRuleEnum {
                 .collect(),
         }
     }
+
+    /// The lists to look for a word of the whole group in, the closest to the group first.
+    pub(crate) fn word_lists(self, list: &[String], group: &[String]) -> Vec<Vec<String>> {
+        let found = self.words(list, group, group);
+        match self {
+            Self::MadeOf => {
+                let letters = group.concat();
+                let is_pure = |word: &&String| word.chars().all(|held| letters.contains(held));
+                vec![found.iter().filter(is_pure).cloned().collect(), found]
+            }
+            Self::Every | Self::Holding | Self::OfLength(..) => vec![found],
+        }
+    }
 }
 
 fn made_of<'a>(letters: &str, words: impl Iterator<Item = &'a String>) -> Vec<String> {

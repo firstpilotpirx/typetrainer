@@ -5,6 +5,7 @@ import {
   ShowPageSettingsResponse,
   ShowStatusResponse,
   FinishTestResponse,
+  StartLessonResponse,
   StartMistakePracticeResponse,
   StartTimedTestResponse,
 } from "../../../shared/api";
@@ -15,10 +16,8 @@ const PAGE_SETTINGS = "/api/page-settings";
 
 /** The calls to the program that serves the page. */
 export const trainerCalls: TrainerCalls = {
-  startTest: (seconds, practice) => {
-    const body = practice === undefined ? { seconds } : { seconds, practice };
-    return outcomeOf({ method: "POST", path: "/api/timed-tests", body, answer: StartTimedTestResponse });
-  },
+  startTest: (seconds) =>
+    outcomeOf({ method: "POST", path: "/api/timed-tests", body: { seconds }, answer: StartTimedTestResponse }),
   startSteps: (seconds, wish) =>
     outcomeOf({
       method: "POST",
@@ -26,6 +25,7 @@ export const trainerCalls: TrainerCalls = {
       body: { seconds, ...wish },
       answer: StartMistakePracticeResponse,
     }),
+  startLesson: (body) => outcomeOf({ method: "POST", path: "/api/lessons", body, answer: StartLessonResponse }),
   addLine: (test, have) =>
     outcomeOf({ method: "POST", path: `/api/tests/${test}/lines`, body: { have }, answer: AddLineResponse }),
   recordKeys: async (test, body, closing) => {

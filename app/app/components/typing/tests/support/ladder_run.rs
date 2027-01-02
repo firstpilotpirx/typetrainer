@@ -13,6 +13,10 @@ pub(crate) struct LadderRun {
     pub(crate) spots: Vec<Value>,
     /// Every line so far, with those that are not typed yet.
     pub(crate) lines: Vec<Value>,
+    /// What the trainer said of the lesson; nothing for practice of mistakes.
+    pub(crate) lesson: Value,
+    /// Whether the trainer said that the lesson is over.
+    pub(crate) over: bool,
     /// The share of every typed line in thousandths of a percent.
     pub(crate) shares: Vec<u64>,
 }
@@ -23,11 +27,17 @@ impl LadderRun {
         self.spots.clear();
         self.lines.clear();
         self.shares.clear();
+        self.lesson = Value::Null;
+        self.over = false;
     }
 
     /// The practice as the page tells it with the first keys; nothing for another text.
     pub(crate) fn steps(&self) -> Option<Value> {
-        (!self.lines.is_empty()).then(|| json!({ "spots": self.spots, "lines": self.lines }))
+        let mut steps = json!({ "spots": self.spots, "lines": self.lines });
+        if !self.lesson.is_null() {
+            steps["lesson"] = self.lesson.clone();
+        }
+        (!self.lines.is_empty()).then_some(steps)
     }
 
     pub(crate) fn names(&self) -> Vec<&str> {

@@ -8,6 +8,7 @@ fn answers_with_another_share_differ() {
     let answer = |last_right| AddedLineValueObject {
         line: ladder_line(&b, LadderStepEnum::Keys, "bnbn"),
         last_right,
+        done: false,
     };
 
     assert_eq!(answer(None), answer(None));

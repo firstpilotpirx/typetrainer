@@ -1,10 +1,10 @@
-use serde_json::json;
+use serde_json::{Value, json};
 
 use super::{LadderStartValueObject, steps};
 use crate::lib_test::start_by_steps;
 
 /// The steps of one line for "b" when the page names that mistake and shows that text.
-fn read(name: &str, text: &str) -> Result<Option<LadderStartValueObject>, &'static str> {
+fn read(name: &str, text: &str) -> Result<Option<LadderStartValueObject>, String> {
     let body = json!({
         "spots": [{ "what": "letters", "name": name }],
         "lines": [{ "what": "letters", "name": "b", "step": "keys", "words": ["bnbn", "nbnb"] }],
@@ -25,4 +25,24 @@ fn the_steps_fit_their_text() {
 fn steps_of_another_text_or_mistake_are_refused() {
     assert!(read("b", "bnbn").unwrap_err().contains("words"));
     assert!(read("n", "bnbn nbnb").unwrap_err().contains("spots"));
+}
+
+#[test]
+fn a_lesson_is_of_one_kind_and_only_some_kinds_have_capitals() {
+    let read = |kinds: [&str; 2], lesson: Value| {
+        let spots = kinds.map(|what| json!({ "what": what, "name": "7" }));
+        let line = json!({ "what": kinds[0], "name": "7", "step": "keys", "words": ["71"] });
+        let body = json!({ "spots": spots, "lines": [line], "lesson": lesson });
+        steps(serde_json::from_value(body).unwrap(), &["71".to_owned()])
+    };
+    let (digits, both) = (["numbers"; 2], ["letters", "numbers"]);
+
+    let mix = read(digits, json!({ "capitals": false, "mix": "all" }));
+    let mark = mix.unwrap().unwrap().lesson.unwrap();
+    assert_eq!((mark.capitals, mark.mix.as_deref()), (false, Some("all")));
+    let capitals = read(digits, json!({ "capitals": true }));
+    assert!(capitals.unwrap_err().contains("capital"));
+    let two_kinds = read(both, json!({ "capitals": false }));
+    assert!(two_kinds.unwrap_err().contains("one kind"));
+    assert!(read(both, Value::Null).is_ok());
 }

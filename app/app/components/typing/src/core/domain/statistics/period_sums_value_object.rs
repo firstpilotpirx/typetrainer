@@ -56,25 +56,36 @@ impl<S: Copy> PeriodSumsValueObject<S> {
 
     /// The progress over the period, with the numbers `figures` finds in the sums of some tests.
     pub(crate) fn progress(
-        mut self,
+        self,
         question: StatisticsQuestionValueObject,
         figures: impl Fn(&[S]) -> Option<FiguresValueObject>,
     ) -> ProgressValueObject {
-        self.now.sort_by_key(|test| (test.day, test.at));
         let all: Vec<S> = self.now.iter().map(|test| test.sums).collect();
         ProgressValueObject {
             now: figures(&all),
             before: figures(&self.before),
-            points: points(&self.now, question, figures),
+            points: self.points(question, figures),
         }
+    }
+
+    /// The points of the period, the oldest first, with what `figures` finds in the sums of the
+    /// tests of each; the sums are in the order typed.
+    pub(crate) fn points<F>(
+        &self,
+        question: StatisticsQuestionValueObject,
+        figures: impl Fn(&[S]) -> Option<F>,
+    ) -> Vec<ProgressPointValueObject<F>> {
+        let mut tests: Vec<&Moment<S>> = self.now.iter().collect();
+        tests.sort_by_key(|test| (test.day, test.at));
+        points(&tests, question, figures)
     }
 }
 
-fn points<S: Copy>(
-    tests: &[Moment<S>],
+fn points<S: Copy, F>(
+    tests: &[&Moment<S>],
     question: StatisticsQuestionValueObject,
-    figures: impl Fn(&[S]) -> Option<FiguresValueObject>,
-) -> Vec<ProgressPointValueObject> {
+    figures: impl Fn(&[S]) -> Option<F>,
+) -> Vec<ProgressPointValueObject<F>> {
     let (Some(first), Some(last)) = (tests.first(), tests.last()) else {
         return Vec::new();
     };

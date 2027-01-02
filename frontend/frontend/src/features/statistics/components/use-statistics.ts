@@ -1,25 +1,26 @@
 import { useCallback, useState } from "react";
-import { useAnswer } from "../../../shared/answer";
-import { loadStatistics } from "../data";
-import { type Counted, FIRST_QUESTION, type Measure, MEASURES, type Question } from "../model";
-
-export interface Statistics {
-  /** What the user wants to see. */
-  readonly question: Question;
-  readonly setQuestion: (question: Question) => void;
-  /** The number whose progress is shown. */
-  readonly measure: Measure;
-  readonly setMeasure: (measure: Measure) => void;
-  /** The last answer; it belongs to an older question until the next one comes. */
-  readonly counted: Counted | undefined;
-  readonly hasFailed: boolean;
-}
+import { loadStatistics, loadTests } from "../data";
+import { FIRST_QUESTION, type Measure, MEASURES, type View } from "../model";
+import { useCounted } from "./use-counted";
+import { useWeakProgress } from "./use-weak-progress";
 
 /** The statistics the user chose, kept while the page is open and counted anew each time they open. */
-export function useStatistics(isOpen: boolean): Statistics {
+export function useStatistics(isOpen: boolean) {
+  const [view, setView] = useState<View>("typing");
   const [question, setQuestion] = useState(FIRST_QUESTION);
   const [measure, setMeasure] = useState<Measure>(MEASURES[0]);
-  const load = useCallback(() => loadStatistics(question), [question]);
-  const { value, silent, trouble } = useAnswer(isOpen, load);
-  return { question, setQuestion, measure, setMeasure, counted: value, hasFailed: silent || trouble !== undefined };
+  const { period, of } = question;
+  const typing = useCounted(
+    isOpen && view === "typing",
+    useCallback(() => loadStatistics(question), [question]),
+  );
+  const weak = useWeakProgress(isOpen && view === "weak", period);
+  const history = useCounted(
+    isOpen && view === "history",
+    useCallback(() => loadTests(period, of), [period, of]),
+  );
+  return { view, setView, question, setQuestion, measure, setMeasure, typing, weak, history };
 }
+
+/** What the user wants to see and what the trainer counted for each view. */
+export type Statistics = Readonly<ReturnType<typeof useStatistics>>;

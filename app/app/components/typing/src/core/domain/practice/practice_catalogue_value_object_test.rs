@@ -96,3 +96,12 @@ fn the_signs_of_a_kind_and_the_words() {
     assert_eq!(digits.concat(), "1234567890");
     assert_eq!(catalogue.words(), ["seat", "tea"]);
 }
+
+#[test]
+fn the_whole_list_follows_the_words_of_a_group() {
+    let catalogue = crate::lib_test::catalogue(&["tea", "eighteen"]);
+    let lists = |id| catalogue.word_lists(PracticeKindEnum::Words, id);
+
+    assert_eq!(lists("long"), [vec!["eighteen"], vec!["eighteen", "tea"]]);
+    assert_eq!(lists("other"), [vec!["eighteen", "tea"]]);
+}

@@ -1,12 +1,5 @@
 import type { MixedUpPairResponse } from "../../../shared/api";
-import { ENTER_SIGN } from "../../../shared/enter-sign";
-
-/** The letters that are easier to read by a name. */
-const NAMES: ReadonlyMap<string, string> = new Map([
-  [" ", "space"],
-  [ENTER_SIGN, "Enter"],
-]);
-const shown = (letter: string) => NAMES.get(letter) ?? letter;
+import { letterNames } from "../../../shared/letter-name";
 
 interface MixedUpProps {
   readonly pairs: readonly MixedUpPairResponse[];
@@ -24,9 +17,9 @@ export function MixedUp({ pairs }: MixedUpProps) {
             className="flex items-baseline gap-4 rounded-card border border-border bg-surface px-5 py-3"
           >
             <span className="font-code text-pair font-semibold">
-              {shown(expected)}
+              {letterNames(expected)}
               <span className="font-normal text-text-muted"> → </span>
-              <span className="text-danger">{shown(typed)}</span>
+              <span className="text-danger">{letterNames(typed)}</span>
             </span>
             <span className="text-small text-text-muted">{times === 1 ? "1 time" : `${String(times)} times`}</span>
           </li>

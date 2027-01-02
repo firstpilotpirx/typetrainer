@@ -12,6 +12,7 @@ use crate::core::application::page_settings_error::PageSettingsError;
 use crate::core::application::page_settings_repository::PageSettingsRepository;
 use crate::core::application::random_error::RandomError;
 use crate::core::application::random_service::RandomService;
+use crate::core::application::statistics_ports::StatisticsPorts;
 use crate::core::application::today_service::TodayService;
 use crate::core::application::typing_ports::TypingPorts;
 use crate::core::application::typing_use_cases::TypingUseCases;
@@ -23,9 +24,6 @@ use crate::core::domain::ladder::ladder_step_enum::LadderStepEnum;
 use crate::core::domain::page_settings_change_value_object::PageSettingsChangeValueObject;
 use crate::core::domain::page_settings_value_object::PageSettingsValueObject;
 use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
-use crate::core::domain::statistics::period_enum::PeriodEnum;
-use crate::core::domain::statistics::statistics_kind_enum::StatisticsKindEnum;
-use crate::core::domain::statistics::statistics_question_value_object::StatisticsQuestionValueObject;
 use crate::core::domain::test_history_aggregate_root::TestHistoryAggregateRoot;
 use crate::core::domain::typing_test_entity::TypingTestEntity;
 use crate::core::domain::weakspot::samples_value_object::SamplesValueObject;
@@ -99,7 +97,11 @@ pub(crate) fn start_by_steps(lines: &[&str]) -> TestStartValueObject {
     let line = |text: &&str| ladder_line(&b, LadderStepEnum::Keys, text);
     let lines = lines.iter().map(line).collect();
     let spots = vec![b.clone()];
-    let steps = LadderStartValueObject { spots, lines };
+    let steps = LadderStartValueObject {
+        spots,
+        lines,
+        lesson: None,
+    };
     TestStartValueObject {
         words: TestWordsValueObject::new(steps.words()),
         steps: Some(steps),
@@ -184,16 +186,7 @@ pub(crate) fn with_a_weak_r() -> TestHistoryAggregateRoot {
 }
 
 /// The day the unit tests of the statistics run on.
-const TODAY: Date = date(2026, 6, 30);
-
-/// The question about the tests of a period that ends on 30 June 2026.
-pub(crate) fn question(period: PeriodEnum) -> StatisticsQuestionValueObject {
-    StatisticsQuestionValueObject {
-        period,
-        of: StatisticsKindEnum::Tests,
-        today: TODAY,
-    }
-}
+pub(crate) const TODAY: Date = date(2026, 6, 30);
 
 /// The names of the spots of a list, the weakest first.
 pub(crate) fn spot_names(list: &SpotListValueObject) -> Vec<&str> {
@@ -267,6 +260,14 @@ impl JournalRepository for Recorded {
 
     fn append(&self, _records: &[JournalRecordEnum]) -> Result<(), JournalError> {
         Ok(())
+    }
+}
+
+/// A journal that holds these facts, on the day the unit tests run on.
+pub(crate) fn recorded(facts: Vec<JournalRecordEnum>) -> StatisticsPorts {
+    StatisticsPorts {
+        journal: Arc::new(Recorded(facts)),
+        today: Arc::new(Outside::default()),
     }
 }
 

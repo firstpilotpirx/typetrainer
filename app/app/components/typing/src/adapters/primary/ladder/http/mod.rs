@@ -9,6 +9,7 @@ pub(crate) mod ladder_spot_request;
 pub(crate) mod ladder_spot_response;
 pub(crate) mod ladder_start_request;
 pub(crate) mod ladder_step_request;
+pub(crate) mod lesson_mark_request;
 pub(crate) mod mistake_list_response;
 pub(crate) mod mistake_practice_response;
 pub(crate) mod show_mistake_practice_handler;

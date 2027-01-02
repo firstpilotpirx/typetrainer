@@ -117,10 +117,10 @@ it("the choice holds for the next text and for practice", async () => {
   await settle();
   expect(session.getView().test?.lines).toEqual(withEnter);
 
-  session.start({ what: "words", group: "all", chosen: [], capitals: false });
+  session.practise({ of: "all" });
   await settle();
 
-  expect(session.getView().test?.lines).toEqual(withEnter);
+  expect(session.getView().test?.lines.map(({ letters }) => letters.at(-1))).toEqual(["↵", "↵", "↵"]);
 });
 
 it("Kept after a restart", async () => {

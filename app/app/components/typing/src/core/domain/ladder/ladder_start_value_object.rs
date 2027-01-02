@@ -1,6 +1,7 @@
 //! What practice by steps trains.
 
 use super::ladder_line_value_object::LadderLineValueObject;
+use super::lesson_mark_value_object::LessonMarkValueObject;
 use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
 
 /// Every picked mistake in the order of the turns, and the lines made so far.
@@ -8,6 +9,8 @@ use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
 pub struct LadderStartValueObject {
     pub spots: Vec<SpotKeyValueObject>,
     pub lines: Vec<LadderLineValueObject>,
+    /// Only a lesson has it.
+    pub lesson: Option<LessonMarkValueObject>,
 }
 
 impl LadderStartValueObject {
@@ -16,6 +19,11 @@ impl LadderStartValueObject {
     pub fn words(&self) -> Vec<String> {
         let lines = self.lines.iter();
         lines.flat_map(|line| line.words.clone()).collect()
+    }
+
+    /// Whether the practice is a lesson.
+    pub(crate) fn is_lesson(&self) -> bool {
+        self.lesson.is_some()
     }
 }
 

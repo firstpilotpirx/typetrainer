@@ -32,7 +32,7 @@ pub(crate) async fn show_results(
     TestIdValueObject::from_text(&id)
         .and_then(|test| cases.show.execute(&test))
         .map(|result| Json(ResultsResponse::from(&result)))
-        .ok_or_else(|| ErrorResponse::not_found(&"no such test was finished"))
+        .ok_or_else(ErrorResponse::no_finished_test)
 }
 
 #[cfg(test)]

@@ -6,15 +6,6 @@ import { App } from "./app";
 
 const results = { speed: 41.6, accuracy: 90.9, consistency: 70.2, speed_by_time: [{ second: 5, speed: 40 }] };
 
-const group = (id: string, items: string[]) => ({ id, items, available: true });
-const practice = {
-  letters: [group("all", ["a", "s", "r"]), group("home-row", ["a", "s"])],
-  combinations: [group("2", ["th"])],
-  words: [group("all", [])],
-  numbers: [group("all", ["1"])],
-  symbols: [group("all", ["("])],
-};
-
 const spot = (name: string, what: string, group: string) => ({ name, what, group, right: 84_000 });
 const none = { state: "none", spots: [] };
 const weakSpots = {
@@ -61,7 +52,7 @@ function trainer(url: string, request?: RequestInit): Response {
       : Response.json({ enter_at_line_end: false, keyboard: "standard", layout: "qwerty" });
   }
   if (url === "/api/timed-tests") return Response.json({ id: "0".repeat(32), seconds: 60, words: ["their", "house"] });
-  if (url === "/api/practice") return Response.json(practice);
+  if (url === "/api/lessons") return Response.json({ courses: [] });
   if (url === "/api/mistake-practice")
     return Response.json(request?.method === "POST" ? stepsOf(request.body) : mistakes);
   if (url.endsWith("/weak-spots")) return Response.json(weakSpots);
@@ -166,35 +157,21 @@ it("keeps a key pressed in the length field out of the test that began before it
   expect(sent).toEqual([expect.not.stringContaining("Other")]);
 });
 
-it("trains what the user chose, and keeps the choice for the next time", async () => {
+/** Opens Repeat with a mistake to train. */
+async function openRepeat() {
   render(<App />);
   await screen.findByRole("timer");
-  await openPlace("Practice");
-  expect(screen.queryByRole("timer")).toBeNull();
-  expect(screen.getByRole("button", { name: "Practice" })).toHaveAttribute("aria-current", "page");
-  await userEvent.click(await screen.findByRole("radio", { name: "Home row" }));
-
-  await openPlace("Start");
-
-  expect(await screen.findByText("Practice: home row")).toBeVisible();
-  expect(startBodies().at(-1)).toBe(
-    '{"seconds":60,"practice":{"what":"letters","group":"home-row","chosen":[],"capitals":false}}',
-  );
-  await userEvent.keyboard("t{Escape}");
-  await screen.findByRole("group", { name: "Speed" });
-  await openPlace("Practice");
-  expect(await screen.findByRole("radio", { name: "Home row" })).toBeChecked();
-});
-
-it("the menu leads from practice to a normal test", async () => {
-  render(<App />);
-  await screen.findByRole("timer");
-  await openPlace("Practice");
+  await openPlace("Repeat");
   await waitFor(() => {
     expect(screen.getByRole("button", { name: "Start" })).toBeEnabled();
   });
+}
+
+it("the menu leads from practice to a normal test", async () => {
+  await openRepeat();
   await openPlace("Start");
-  await screen.findByText(/^Practice: /u);
+  await screen.findByText("Practice: r");
+  expect(screen.getByRole("button", { name: "Repeat" })).toHaveAttribute("aria-current", "page");
 
   await openPlace("Test");
 
@@ -204,41 +181,36 @@ it("the menu leads from practice to a normal test", async () => {
   expect(startBodies().at(-1)).toBe('{"seconds":60}');
 });
 
-it("Tab moves through the choice of practice", async () => {
-  render(<App />);
-  await screen.findByRole("timer");
-  await openPlace("Practice");
-  await screen.findByRole("button", { name: "a" });
+it("Tab moves through the choice of mistakes", async () => {
+  await openRepeat();
 
   await userEvent.tab();
   expect(screen.getByRole("button", { name: "Statistics" })).toHaveFocus();
   await userEvent.tab();
-  expect(screen.getByRole("radio", { name: "Full practice" })).toHaveFocus();
-  await userEvent.tab();
 
-  expect(screen.getByRole("radio", { name: "Letters" })).toHaveFocus();
+  expect(screen.getByRole("radio", { name: "All" })).toHaveFocus();
   expect(startBodies()).toHaveLength(1);
 });
 
-it("shows why there are no groups to choose from", async () => {
+it.each(["Courses", "Repeat"])("shows why there is nothing to choose from: %s", async (place) => {
   render(<App />);
   await screen.findByRole("timer");
   fetching.mockResolvedValueOnce(Response.json({ message: "the page is not for you" }, { status: 403 }));
 
-  await openPlace("Practice");
+  await openPlace(place);
 
   expect(await screen.findByRole("alert")).toHaveTextContent("the page is not for you");
 });
 
-it("asks again for the groups while the trainer does not answer", async () => {
+it("asks again for the mistakes while the trainer does not answer", async () => {
   render(<App />);
   await screen.findByRole("timer");
   fetching.mockRejectedValueOnce(new TypeError("failed"));
 
-  await openPlace("Practice");
+  await openPlace("Repeat");
 
   expect(await screen.findByRole("alert")).toHaveTextContent("does not answer");
-  expect(await screen.findByRole("radio", { name: "Home row" }, { timeout: 4000 })).toBeVisible();
+  expect(await screen.findByText("84 %", {}, { timeout: 4000 })).toBeVisible();
   expect(screen.queryByRole("alert")).toBeNull();
 });
 
@@ -250,6 +222,7 @@ it("All listed spots: one click starts practice of them and the keyboard belongs
 
   expect(await screen.findByText("Practice: th ou")).toBeVisible();
   expect(screen.getByRole("timer")).toHaveTextContent("5:00");
+  expect(screen.getByRole("button", { name: "Repeat" })).toHaveAttribute("aria-current", "page");
   expect(stepBodies()).toEqual([
     '{"seconds":300,"spots":[{"what":"combinations","name":"th"},{"what":"combinations","name":"ou"}]}',
   ]);
@@ -258,27 +231,9 @@ it("All listed spots: one click starts practice of them and the keyboard belongs
   expect(screen.getByRole("timer")).toHaveClass("text-accent");
 });
 
-it("One spot of the report: practice of it waits, and is practice in the menu", async () => {
-  render(<App />);
-  await screen.findByRole("timer");
-  await userEvent.keyboard("t{Escape}");
-  await userEvent.click(await screen.findByRole("button", { name: "Practise th" }));
-
-  expect(await screen.findByText("Practice: th")).toBeVisible();
-  expect(screen.getByRole("timer")).toHaveTextContent("5:00");
-  expect(screen.getByRole("button", { name: "Practice" })).toHaveAttribute("aria-current", "page");
-  expect(stepBodies()).toEqual(['{"seconds":300,"spots":[{"what":"combinations","name":"th"}]}']);
-});
-
-it("The next text follows new mistakes: they are picked and shown anew each time", async () => {
-  render(<App />);
-  await screen.findByRole("timer");
-  await openPlace("Practice");
-  await userEvent.click(await screen.findByRole("radio", { name: "My mistakes" }));
+it("The next text follows new mistakes, and Back to the choice: they are picked and shown anew each time", async () => {
+  await openRepeat();
   await userEvent.click(screen.getByRole("radio", { name: "Letters" }));
-  await waitFor(() => {
-    expect(screen.getByRole("button", { name: "Start" })).toBeEnabled();
-  });
   await openPlace("Start");
   expect(await screen.findByText("Practice: r")).toBeVisible();
   await userEvent.keyboard("r{Escape}");
@@ -287,8 +242,7 @@ it("The next text follows new mistakes: they are picked and shown anew each time
 
   expect(await screen.findByRole("timer")).toHaveTextContent("5:00");
   expect(stepBodies()).toEqual(['{"seconds":300,"of":"letters"}', '{"seconds":300,"of":"letters"}']);
-  await openPlace("Practice");
-  expect(screen.getByRole("radio", { name: "My mistakes" })).toBeChecked();
+  await openPlace("Repeat");
   expect(screen.getByRole("radio", { name: "Letters" })).toBeChecked();
   const asked = fetching.mock.calls.filter(
     ([url, { method } = {}]) => url === "/api/mistake-practice" && method === "GET",

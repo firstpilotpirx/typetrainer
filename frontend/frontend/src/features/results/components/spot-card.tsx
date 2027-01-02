@@ -2,22 +2,23 @@ import type { LadderSpotRequest, SpotListResponse, WeakSpotResponse } from "../.
 import { barWidth, spotText } from "../model";
 import type { TestScope } from "./use-weak-spots";
 
-export type OnPractise = (spots: readonly LadderSpotRequest[]) => void;
+/** Starts a lesson of one weak spot. */
+export type OnLearn = (spot: LadderSpotRequest) => void;
 
 interface SpotButtonProps {
   readonly spot: WeakSpotResponse;
-  readonly onPractise: OnPractise;
+  readonly onLearn: OnLearn;
 }
 
-/** One weak spot; a click practises it alone. */
-function SpotButton({ spot, onPractise }: SpotButtonProps) {
+/** One weak spot; a click starts its lesson. */
+function SpotButton({ spot, onLearn }: SpotButtonProps) {
   return (
     <button
       type="button"
       aria-label={`Practise ${spot.name}`}
       className="flex w-full cursor-pointer flex-col gap-1.5 rounded-tile px-3 py-2 hover:bg-surface-hover"
       onClick={() => {
-        onPractise([{ what: spot.what, name: spot.name }]);
+        onLearn({ what: spot.what, name: spot.name });
       }}
     >
       <span className="flex flex-wrap items-baseline justify-between gap-x-3">
@@ -40,11 +41,11 @@ interface SpotCardProps {
   readonly title: string;
   readonly list: SpotListResponse;
   readonly scope: TestScope;
-  readonly onPractise: OnPractise;
+  readonly onLearn: OnLearn;
 }
 
 /** The weak spots of one kind. */
-export function SpotCard({ title, list, scope, onPractise }: SpotCardProps) {
+export function SpotCard({ title, list, scope, onLearn }: SpotCardProps) {
   return (
     <div
       role="group"
@@ -55,7 +56,7 @@ export function SpotCard({ title, list, scope, onPractise }: SpotCardProps) {
       {list.spots.length === 0 && <p className="px-3 py-2">{emptyText(list, scope)}</p>}
       <div>
         {list.spots.map((spot) => (
-          <SpotButton key={`${spot.what} ${spot.name}`} spot={spot} onPractise={onPractise} />
+          <SpotButton key={`${spot.what} ${spot.name}`} spot={spot} onLearn={onLearn} />
         ))}
       </div>
     </div>

@@ -95,7 +95,8 @@ letter SHALL show the progress of that letter, and its key SHALL be marked.
 ### Requirement: Keyboard after a test
 
 After a test the keyboard SHALL stand under the weak spots and cover the same tests: all of them, with the share the
-weak spots show, or only this test, then with every letter typed in it. A click on a letter SHALL start its practice.
+weak spots show, or only this test, then with every letter typed in it. A click on a letter SHALL start its lesson
+(`lessons`).
 Practice by the steps of `mistake-practice` SHALL be excepted.
 
 #### Scenario: Same share as the weak spot
@@ -114,4 +115,4 @@ Practice by the steps of `mistake-practice` SHALL be excepted.
 
 - **GIVEN** the report after a test is shown
 - **WHEN** the user clicks the key "b"
-- **THEN** practice of the letter "b" starts
+- **THEN** the lesson of "b" starts

@@ -6,8 +6,6 @@ export const PLOT = { width: 1024, left: 53, right: 1019, top: 5 } as const;
 /** A point of the line: what stands under it and how high it is. */
 export interface LinePoint {
   readonly label: string;
-  /** About half of the width of the label; without it the last label ends at the edge of the drawing. */
-  readonly half?: number;
   readonly value: number;
 }
 
@@ -24,7 +22,7 @@ interface Label {
   readonly label: string;
   /** The place of its mark. */
   readonly x: number;
-  /** The place of the text: under its mark, or as close to it as the drawing allows. */
+  /** The place of the text: under its mark; the last one ends at the edge of the drawing. */
   readonly textX: number;
   readonly anchor: "middle" | "end";
 }
@@ -36,9 +34,9 @@ interface PlottedLine {
   readonly labels: readonly Label[];
 }
 
-function labelAt({ label, half }: LinePoint, x: number): Label {
-  if (half === undefined && x === PLOT.right) return { label, x, textX: PLOT.width, anchor: "end" };
-  return { label, x, textX: Math.min(x, PLOT.width - (half ?? 0)), anchor: "middle" };
+function labelAt({ label }: LinePoint, x: number): Label {
+  if (x === PLOT.right) return { label, x, textX: PLOT.width, anchor: "end" };
+  return { label, x, textX: x, anchor: "middle" };
 }
 
 /** Where everything of the chart stands; the points are spread evenly. */

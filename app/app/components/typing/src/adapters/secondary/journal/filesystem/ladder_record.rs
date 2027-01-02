@@ -6,6 +6,7 @@ use super::practice_record::{PracticeKindRecord, recorded_kind};
 use crate::core::domain::ladder::ladder_line_value_object::LadderLineValueObject;
 use crate::core::domain::ladder::ladder_start_value_object::LadderStartValueObject;
 use crate::core::domain::ladder::ladder_step_enum::LadderStepEnum;
+use crate::core::domain::ladder::lesson_mark_value_object::LessonMarkValueObject;
 use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -55,12 +56,43 @@ pub(crate) struct LadderLineRecord {
     pub(crate) words: Vec<String>,
 }
 
+/// The mark of a lesson.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct LessonMarkRecord {
+    capitals: bool,
+    /// The group of a mix.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    mix: Option<String>,
+}
+
 /// Every picked mistake and the first lines, as they are written.
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct LadderStartRecord {
     spots: Vec<SpotRecord>,
     lines: Vec<LadderLineRecord>,
+    /// Left out of the line when it is no lesson, as in the lines of older versions.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    lesson: Option<LessonMarkRecord>,
+}
+
+impl From<&LessonMarkValueObject> for LessonMarkRecord {
+    fn from(lesson: &LessonMarkValueObject) -> Self {
+        Self {
+            capitals: lesson.capitals,
+            mix: lesson.mix.clone(),
+        }
+    }
+}
+
+impl From<LessonMarkRecord> for LessonMarkValueObject {
+    fn from(record: LessonMarkRecord) -> Self {
+        Self {
+            capitals: record.capitals,
+            mix: record.mix,
+        }
+    }
 }
 
 impl From<&LadderLineValueObject> for LadderLineRecord {
@@ -93,6 +125,7 @@ impl From<&LadderStartValueObject> for LadderStartRecord {
         Self {
             spots: spots.collect(),
             lines: steps.lines.iter().map(LadderLineRecord::from).collect(),
+            lesson: steps.lesson.as_ref().map(LessonMarkRecord::from),
         }
     }
 }
@@ -106,6 +139,7 @@ impl From<LadderStartRecord> for LadderStartValueObject {
                 .map(|spot| SpotKeyValueObject::new(spot.what.into(), spot.name))
                 .collect(),
             lines: lines.map(LadderLineValueObject::from).collect(),
+            lesson: record.lesson.map(LessonMarkValueObject::from),
         }
     }
 }

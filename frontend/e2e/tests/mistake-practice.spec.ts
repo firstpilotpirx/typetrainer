@@ -1,4 +1,4 @@
-import { expect, PracticePage, StepsPage, test, typedEarlier } from "./support";
+import { expect, StepsPage, test, typedEarlier, TypingPage } from "./support";
 
 /** The "h" of a quarter of the words was wrong: the one weak letter. */
 const WEAK_H = typedEarlier(1, 3);
@@ -18,23 +18,29 @@ test.beforeEach(async ({ trainer }) => {
 });
 
 test("Two modes", async ({ page }) => {
-  const practice = new PracticePage(page);
   const steps = new StepsPage(page);
-  await practice.open();
-  await expect(steps.mode.getByRole("radio", { name: "Full practice" })).toBeChecked();
-  await practice.choose("Combinations");
-  await practice.choose("3 letters");
-  await practice.item("ing").click();
 
-  await practice.choose("My mistakes");
+  await steps.open();
+
   await expect(steps.mistakes("Letters")).toHaveText(["h75 %"]);
   await expect(steps.mistakes("Words")).toHaveText(["their75 %"]);
   await expect(steps.kinds.getByRole("radio", { name: "All" })).toBeChecked();
-  await expect(practice.kinds).toHaveCount(0);
-  await practice.choose("Full practice");
+  await expect(page.getByRole("radiogroup")).toHaveCount(1);
+  await expect(page.getByRole("main").getByRole("button")).toHaveText(["Start"]);
+});
 
-  await expect(steps.kinds).toHaveCount(0);
-  await practice.expectChosen("Combinations", "3 letters", "ing");
+test("Back to the choice", async ({ page }) => {
+  const steps = new StepsPage(page);
+  await steps.open();
+  await steps.start("Letters");
+  await steps.typeLine();
+  await page.keyboard.press("Escape");
+  await expect(steps.trained).toHaveCount(1);
+
+  await steps.openAgain();
+
+  await expect(new TypingPage(page).figure("Speed")).toHaveCount(0);
+  await expect(steps.kinds.getByRole("radio", { name: "Letters" })).toBeChecked();
 });
 
 test("Line typed well", async ({ page, trainer }) => {

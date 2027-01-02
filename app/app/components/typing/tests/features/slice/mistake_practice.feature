@@ -5,7 +5,7 @@ Feature: Mistake practice
 
     Scenario: All kinds
       Given the user has three weak letters, three weak combinations and three weak words
-      When the user opens My mistakes
+      When the user opens Repeat
       Then the 2 worst of each are shown with their shares, the worse one first
 
     Scenario: One kind
@@ -15,14 +15,14 @@ Feature: Mistake practice
 
     Scenario: Overlapping combinations
       Given the worst combinations are "robab", "roba" and "ght"
-      When the user opens My mistakes
+      When the user opens Repeat
       Then "robab" and "ght" are shown
 
   Rule: Nothing to train
 
     Scenario: No samples yet
       Given the user has typed nothing yet
-      When the user opens My mistakes
+      When the user opens Repeat
       Then the trainer says that there are too few samples of every mistake
       And practice cannot be started
 
@@ -128,6 +128,6 @@ Feature: Mistake practice
       Then "through" is not among the trained mistakes
 
     Scenario: Practise again
-      Given the results of My mistakes are shown and "b" is no longer among the worst
+      Given the results of Repeat are shown and "b" is no longer among the worst
       When the user practises again
       Then the mistakes are picked anew and "b" is not among them

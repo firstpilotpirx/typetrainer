@@ -1,13 +1,13 @@
-interface Place {
-  readonly id: string;
+interface Place<Id extends string> {
+  readonly id: Id;
   readonly label: string;
 }
 
-interface AppBarProps {
-  readonly places: readonly Place[];
+interface AppBarProps<Id extends string> {
+  readonly places: readonly Place<Id>[];
   /** The id of the open place. */
-  readonly current: string;
-  readonly onOpen?: (id: string) => void;
+  readonly current: Id;
+  readonly onOpen?: (id: Id) => void;
 }
 
 function lookOf(isCurrent: boolean): string {
@@ -15,9 +15,9 @@ function lookOf(isCurrent: boolean): string {
 }
 
 /** The name of the program and its places. */
-export function AppBar({ places, current, onOpen }: AppBarProps) {
+export function AppBar<Id extends string>({ places, current, onOpen }: AppBarProps<Id>) {
   return (
-    <header className="flex items-center gap-4 border-b border-border bg-surface px-4 py-2">
+    <header className="flex flex-wrap items-center gap-4 border-b border-border bg-surface px-4 py-2">
       <span className="text-large font-semibold">typetrainer</span>
       <nav aria-label="Places">
         <ul className="flex gap-1">

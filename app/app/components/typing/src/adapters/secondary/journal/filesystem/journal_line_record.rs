@@ -12,6 +12,10 @@ use crate::core::domain::test_end_enum::TestEndEnum;
 pub(crate) struct VersionRecord;
 
 const VERSION: u8 = 1;
+/// The field of a key that was let go.
+const RELEASE: &[u8] = br#""kind":"release""#;
+/// That field ends before so many bytes of a line.
+const BEGIN: usize = 128;
 
 impl From<VersionRecord> for u8 {
     fn from(_: VersionRecord) -> Self {
@@ -112,6 +116,15 @@ pub(crate) enum JournalLineRecord {
         ended: TestEndRecord,
         elapsed_ms: u32,
     },
+}
+
+impl JournalLineRecord {
+    /// Whether a line holds the release of a key, found without reading the line whole.
+    pub(crate) fn is_release(line: &[u8]) -> bool {
+        let begin = line.get(..BEGIN).unwrap_or(line);
+        // WHY: inside a text the quotes would stand after a backslash, so only the field itself fits.
+        begin.windows(RELEASE.len()).any(|held| held == RELEASE)
+    }
 }
 
 #[cfg(test)]

@@ -1,17 +1,22 @@
+import type { StartLessonResponse, StartMistakePracticeResponse } from "../../../shared/api";
 import type { CallOutcome } from "../../../shared/call-outcome";
 import type { NewTest, Wish } from "./new-test";
 import type { TrainerCalls } from "./trainer-calls";
 
-/** Asks for a text of this length. */
+/** Asks for a text of this length; a lesson has its own. */
 export async function askForTest(
-  calls: Pick<TrainerCalls, "startTest" | "startSteps">,
-  { practice, steps }: Wish,
+  calls: Pick<TrainerCalls, "startTest" | "startSteps" | "startLesson">,
+  { lesson, steps }: Wish,
   seconds: number,
 ): Promise<CallOutcome<NewTest>> {
-  if (steps === undefined) return calls.startTest(seconds, practice);
-  const outcome = await calls.startSteps(seconds, steps);
+  if (lesson !== undefined) return withWords(await calls.startLesson(lesson));
+  return steps === undefined ? calls.startTest(seconds) : withWords(await calls.startSteps(seconds, steps));
+}
+
+/** Practice by steps or a lesson as a text of its first lines. */
+function withWords(outcome: CallOutcome<StartLessonResponse | StartMistakePracticeResponse>): CallOutcome<NewTest> {
   if (outcome.kind !== "done") return outcome;
-  const { id, seconds: length, spots, lines } = outcome.value;
-  const words = lines.flatMap((line) => line.words);
-  return { kind: "done", value: { id, seconds: length, words, steps: { spots, lines } } };
+  const { id, seconds: length, ...start } = outcome.value;
+  const words = start.lines.flatMap((line) => line.words);
+  return { kind: "done", value: { id, seconds: length, words, steps: start } };
 }

@@ -82,3 +82,38 @@ async fn keys_that_were_not_written_are_taken_the_next_time() {
     assert_eq!(taken, StatusCode::NO_CONTENT);
     assert_eq!(journal.records.lock().unwrap().len(), 3);
 }
+
+/// The first key of a start by steps of that kind and length with that mark of a lesson.
+#[cfg(test)]
+fn by_steps(what: &str, seconds: u32, lesson: &Value) -> Value {
+    let mut body = first_keys(&[0]);
+    body["start"]["seconds"] = json!(seconds);
+    body["start"]["steps"] = json!({
+        "spots": [{ "what": what, "name": "t" }],
+        "lines": [{ "what": what, "name": "t", "step": "keys", "words": ["their"] }],
+        "lesson": lesson,
+    });
+    body
+}
+
+#[tokio::test]
+async fn only_a_lesson_may_last_an_hour() {
+    let router = trainer(&Arc::default()).await;
+    let mark = json!({ "capitals": false });
+    let mut normal = first_keys(&[0]);
+    normal["start"]["seconds"] = json!(3_600);
+
+    for body in [
+        normal,
+        by_steps("letters", 3_600, &Value::Null),
+        by_steps("letters", 3_599, &mark),
+        by_steps("numbers", 3_600, &json!({ "capitals": true })),
+        by_steps("letters", 3_600, &json!({ "capitals": false, "more": 1 })),
+        by_steps("letters", 3_600, &json!({})),
+    ] {
+        let status = send(&router, &body).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+    }
+    let taken = send(&router, &by_steps("letters", 3_600, &mark)).await;
+    assert_eq!(taken, StatusCode::NO_CONTENT);
+}

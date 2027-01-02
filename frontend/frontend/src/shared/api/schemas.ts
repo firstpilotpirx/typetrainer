@@ -3,7 +3,7 @@
  * Do not edit manually.
  * typetrainer
  * The calls between the page and the program of the touch-typing trainer.
- * OpenAPI spec version: 0.9.0
+ * OpenAPI spec version: 0.11.0
  */
 import * as zod from 'zod/mini';
 
@@ -50,6 +50,7 @@ export const addLineResponseLastRightMax = 100000;
 
 
 export const AddLineResponse = /*#__PURE__*/ zod.strictObject({
+  "done": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.boolean()).check(/*#__PURE__*/ zod.describe('True when the lesson is over; then `line` is the last one the page has.')),
   "last_right": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(addLineResponseLastRightMin)).check(/*#__PURE__*/ zod.lte(addLineResponseLastRightMax))).check(/*#__PURE__*/ zod.describe('The share of right letters in the last finished line, in thousandths of a percent; left out\nwhile no line is finished.')),
   "line": LadderLineResponse
 }).check(/*#__PURE__*/ zod.describe('The next line of a practice.'));
@@ -75,6 +76,33 @@ export const ChangePageSettingsRequest = /*#__PURE__*/ zod.strictObject({
 
 export type ChangePageSettingsRequest = zod.input<typeof ChangePageSettingsRequest>;
 export type ChangePageSettingsRequestOutput = zod.output<typeof ChangePageSettingsRequest>;
+
+export const correctionsResponseCorrectedMin = 0;
+
+export const correctionsResponseErasedMin = 0;
+
+export const correctionsResponseLeftMin = 0;
+
+export const correctionsResponseMistakesMin = 0;
+
+export const correctionsResponseSecondsMin = 0;
+
+export const correctionsResponseShareMin = 0;
+export const correctionsResponseShareMax = 100;
+
+
+
+export const CorrectionsResponse = /*#__PURE__*/ zod.strictObject({
+  "corrected": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(correctionsResponseCorrectedMin)).check(/*#__PURE__*/ zod.lte(2147483647)).check(/*#__PURE__*/ zod.describe('How many of them were corrected.')),
+  "erased": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(correctionsResponseErasedMin)).check(/*#__PURE__*/ zod.lte(2147483647)).check(/*#__PURE__*/ zod.describe('The erased letters, also those no mistake caused.')),
+  "left": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(correctionsResponseLeftMin)).check(/*#__PURE__*/ zod.lte(2147483647)).check(/*#__PURE__*/ zod.describe('How many of them stayed.')),
+  "mistakes": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(correctionsResponseMistakesMin)).check(/*#__PURE__*/ zod.lte(2147483647)),
+  "seconds": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(correctionsResponseSecondsMin)).check(/*#__PURE__*/ zod.describe('The time the corrections took.')),
+  "share": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(correctionsResponseShareMin)).check(/*#__PURE__*/ zod.lte(correctionsResponseShareMax)).check(/*#__PURE__*/ zod.describe('Percent of the typing time the corrections took.'))
+}).check(/*#__PURE__*/ zod.describe('What mistakes and their corrections cost in a test or in all tests of a period.'));
+
+export type CorrectionsResponse = zod.input<typeof CorrectionsResponse>;
+export type CorrectionsResponseOutput = zod.output<typeof CorrectionsResponse>;
 
 export const ErrorResponse = /*#__PURE__*/ zod.strictObject({
   "message": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The reason, for the user.'))
@@ -252,6 +280,14 @@ export const LadderSpotResponse = /*#__PURE__*/ zod.strictObject({
 export type LadderSpotResponse = zod.input<typeof LadderSpotResponse>;
 export type LadderSpotResponseOutput = zod.output<typeof LadderSpotResponse>;
 
+export const LessonMarkRequest = /*#__PURE__*/ zod.strictObject({
+  "capitals": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Whether words begin with a capital letter now and then; not for numbers and symbols.')),
+  "mix": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The id of the group of a mix; left out for single items.'))
+}).check(/*#__PURE__*/ zod.describe('What makes a practice by steps a lesson.'));
+
+export type LessonMarkRequest = zod.input<typeof LessonMarkRequest>;
+export type LessonMarkRequestOutput = zod.output<typeof LessonMarkRequest>;
+
 export const ladderStartRequestLinesMin = 1;
 
 export const ladderStartRequestSpotsMin = 1;
@@ -259,6 +295,7 @@ export const ladderStartRequestSpotsMin = 1;
 
 
 export const LadderStartRequest = /*#__PURE__*/ zod.strictObject({
+  "lesson": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.union([LessonMarkRequest.check(/*#__PURE__*/ zod.describe('Only for a lesson.')),/*#__PURE__*/ zod.null()])),
   "lines": /*#__PURE__*/ zod.array(LadderLineRequest).check(/*#__PURE__*/ zod.minLength(ladderStartRequestLinesMin)),
   "spots": /*#__PURE__*/ zod.array(LadderSpotRequest).check(/*#__PURE__*/ zod.minLength(ladderStartRequestSpotsMin)).check(/*#__PURE__*/ zod.describe('Every trained mistake in the order of the turns.'))
 }).check(/*#__PURE__*/ zod.describe('The mistakes and the lines the trainer gave.'));
@@ -270,6 +307,86 @@ export const LayoutResponse = /*#__PURE__*/ zod.enum(['qwerty', 'colemak', 'cole
 
 export type LayoutResponse = zod.input<typeof LayoutResponse>;
 export type LayoutResponseOutput = zod.output<typeof LayoutResponse>;
+
+export const LessonStateResponse = /*#__PURE__*/ zod.enum(['new', 'begun', 'passed', 'repeat']).check(/*#__PURE__*/ zod.describe('How far a lesson came: a passed one is to repeat while it goes wrong again.'));
+
+export type LessonStateResponse = zod.input<typeof LessonStateResponse>;
+export type LessonStateResponseOutput = zod.output<typeof LessonStateResponse>;
+
+export const lessonResponseNameMin = 1;
+
+
+
+export const LessonResponse = /*#__PURE__*/ zod.strictObject({
+  "mix": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Whether it is a mix.')),
+  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(lessonResponseNameMin)).check(/*#__PURE__*/ zod.describe('The letter, combination, digit or symbol itself; for a mix the id of its group.')),
+  "state": LessonStateResponse,
+  "step": /*#__PURE__*/ zod.optional(LadderStepResponse).check(/*#__PURE__*/ zod.describe('The last step it reached; only a begun lesson has it.'))
+}).check(/*#__PURE__*/ zod.describe('A lesson of one item, or a mix.'));
+
+export type LessonResponse = zod.input<typeof LessonResponse>;
+export type LessonResponseOutput = zod.output<typeof LessonResponse>;
+
+export const lessonPartResponseLessonsMin = 1;
+
+
+
+export const LessonPartResponse = /*#__PURE__*/ zod.strictObject({
+  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The name of the part in the calls.')),
+  "lessons": /*#__PURE__*/ zod.array(LessonResponse).check(/*#__PURE__*/ zod.minLength(lessonPartResponseLessonsMin)).check(/*#__PURE__*/ zod.describe('In the order to type them.'))
+}).check(/*#__PURE__*/ zod.describe('Lessons shown under one title.'));
+
+export type LessonPartResponse = zod.input<typeof LessonPartResponse>;
+export type LessonPartResponseOutput = zod.output<typeof LessonPartResponse>;
+
+export const lessonCourseResponsePassedMin = 0;
+
+export const lessonCourseResponseTotalMin = 0;
+
+
+
+export const LessonCourseResponse = /*#__PURE__*/ zod.strictObject({
+  "next": /*#__PURE__*/ zod.optional(LessonResponse).check(/*#__PURE__*/ zod.describe('The lesson to offer; left out when all are passed and none is to repeat.')),
+  "parts": /*#__PURE__*/ zod.array(LessonPartResponse),
+  "passed": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(lessonCourseResponsePassedMin)).check(/*#__PURE__*/ zod.describe('How many lessons are passed, those to repeat among them.')),
+  "total": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(lessonCourseResponseTotalMin)).check(/*#__PURE__*/ zod.describe('How many lessons the course has.')),
+  "what": PracticeKindResponse
+}).check(/*#__PURE__*/ zod.describe('The lessons of one kind.'));
+
+export type LessonCourseResponse = zod.input<typeof LessonCourseResponse>;
+export type LessonCourseResponseOutput = zod.output<typeof LessonCourseResponse>;
+
+export const LessonListResponse = /*#__PURE__*/ zod.strictObject({
+  "courses": /*#__PURE__*/ zod.array(LessonCourseResponse)
+}).check(/*#__PURE__*/ zod.describe('The courses in the order to show.'));
+
+export type LessonListResponse = zod.input<typeof LessonListResponse>;
+export type LessonListResponseOutput = zod.output<typeof LessonListResponse>;
+
+export const LessonMarkResponse = /*#__PURE__*/ zod.strictObject({
+  "capitals": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Whether words begin with a capital letter now and then.')),
+  "mix": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The id of the group of a mix; left out for single items.'))
+}).check(/*#__PURE__*/ zod.describe('The mark of a lesson.'));
+
+export type LessonMarkResponse = zod.input<typeof LessonMarkResponse>;
+export type LessonMarkResponseOutput = zod.output<typeof LessonMarkResponse>;
+
+export const PlaceMarkResponse = /*#__PURE__*/ zod.enum(['right', 'corrected', 'wrong']).check(/*#__PURE__*/ zod.describe('Right at once, wrong at first and right at the end, or wrong at the end.'));
+
+export type PlaceMarkResponse = zod.input<typeof PlaceMarkResponse>;
+export type PlaceMarkResponseOutput = zod.output<typeof PlaceMarkResponse>;
+
+export const markedRunResponseLettersMin = 1;
+
+
+
+export const MarkedRunResponse = /*#__PURE__*/ zod.strictObject({
+  "letters": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(markedRunResponseLettersMin)).check(/*#__PURE__*/ zod.describe('The letters as they had to be typed.')),
+  "mark": PlaceMarkResponse
+}).check(/*#__PURE__*/ zod.describe('Letters of the text that follow each other and have the same mark.'));
+
+export type MarkedRunResponse = zod.input<typeof MarkedRunResponse>;
+export type MarkedRunResponseOutput = zod.output<typeof MarkedRunResponse>;
 
 export const mistakeResponseNameMin = 1;
 
@@ -417,7 +534,7 @@ export type ProgressPointResponse = zod.input<typeof ProgressPointResponse>;
 export type ProgressPointResponseOutput = zod.output<typeof ProgressPointResponse>;
 
 export const startedTestRequestSecondsMin = 10;
-export const startedTestRequestSecondsMax = 300;
+export const startedTestRequestSecondsMax = 3600;
 
 export const startedTestRequestWordsMin = 1;
 
@@ -425,7 +542,7 @@ export const startedTestRequestWordsMin = 1;
 
 export const StartedTestRequest = /*#__PURE__*/ zod.strictObject({
   "practice": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.union([PracticeRequest.check(/*#__PURE__*/ zod.describe('What is trained; left out for a normal test.')),/*#__PURE__*/ zod.null()])),
-  "seconds": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(startedTestRequestSecondsMin)).check(/*#__PURE__*/ zod.lte(startedTestRequestSecondsMax)).check(/*#__PURE__*/ zod.describe('How long the test lasts: 10 to 300.')),
+  "seconds": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(startedTestRequestSecondsMin)).check(/*#__PURE__*/ zod.lte(startedTestRequestSecondsMax)).check(/*#__PURE__*/ zod.describe('How long the test lasts: 10 to 300, or 3600 for a lesson.')),
   "started_at": /*#__PURE__*/ zod.iso.datetime({"offset":true}).check(/*#__PURE__*/ zod.describe('The date and time of the first letter with the offset of the time zone.')),
   "steps": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.union([LadderStartRequest.check(/*#__PURE__*/ zod.describe('The mistakes and lines of practice of mistakes, instead of `practice`; `words` are the words\nof these lines.')),/*#__PURE__*/ zod.null()])),
   "words": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.minLength(startedTestRequestWordsMin)).check(/*#__PURE__*/ zod.describe('The text, word by word.'))
@@ -499,6 +616,28 @@ export const ResultsResponse = /*#__PURE__*/ zod.strictObject({
 export type ResultsResponse = zod.input<typeof ResultsResponse>;
 export type ResultsResponseOutput = zod.output<typeof ResultsResponse>;
 
+export const reviewedMistakeResponseAtMin = 0;
+
+export const reviewedMistakeResponseErasedMin = 0;
+
+export const reviewedMistakeResponseNeededMin = 1;
+
+export const reviewedMistakeResponseTypedMin = 1;
+
+
+
+export const ReviewedMistakeResponse = /*#__PURE__*/ zod.strictObject({
+  "at": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(reviewedMistakeResponseAtMin)).check(/*#__PURE__*/ zod.lte(2147483647)).check(/*#__PURE__*/ zod.describe('The number of its first letter in the word, from 0; after the last one is the space.')),
+  "corrected": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Whether it is right at the end.')),
+  "erased": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(reviewedMistakeResponseErasedMin)).check(/*#__PURE__*/ zod.lte(2147483647)).check(/*#__PURE__*/ zod.describe('How many letters were erased to correct it.')),
+  "needed": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(reviewedMistakeResponseNeededMin)).check(/*#__PURE__*/ zod.describe('The letters that had to be typed, up to the end of the word.')),
+  "typed": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(reviewedMistakeResponseTypedMin)).check(/*#__PURE__*/ zod.describe('The letters typed for them.')),
+  "word": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The word it began in.'))
+}).check(/*#__PURE__*/ zod.describe('One mistake; wrong letters in a row are one.'));
+
+export type ReviewedMistakeResponse = zod.input<typeof ReviewedMistakeResponse>;
+export type ReviewedMistakeResponseOutput = zod.output<typeof ReviewedMistakeResponse>;
+
 export const SpotKindRequest = /*#__PURE__*/ zod.enum(['letters', 'combinations', 'words']).check(/*#__PURE__*/ zod.describe('The table a spot stands in.'));
 
 export type SpotKindRequest = zod.input<typeof SpotKindRequest>;
@@ -542,6 +681,41 @@ export const SpotTableResponse = /*#__PURE__*/ zod.strictObject({
 
 export type SpotTableResponse = zod.input<typeof SpotTableResponse>;
 export type SpotTableResponseOutput = zod.output<typeof SpotTableResponse>;
+
+export const startLessonRequestItemsMin = 1;
+
+
+
+export const StartLessonRequest = /*#__PURE__*/ zod.strictObject({
+  "capitals": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.boolean()).check(/*#__PURE__*/ zod.describe('Words begin with a capital letter now and then; not for numbers and symbols.')),
+  "items": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.minLength(startLessonRequestItemsMin))).check(/*#__PURE__*/ zod.describe('The single letters, combinations, words, digits or symbols to type together, each once.')),
+  "mix": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The id of a group.')),
+  "what": PracticeKindRequest
+}).check(/*#__PURE__*/ zod.describe('The wish for a lesson: exactly one of `items` and `mix`.'));
+
+export type StartLessonRequest = zod.input<typeof StartLessonRequest>;
+export type StartLessonRequestOutput = zod.output<typeof StartLessonRequest>;
+
+export const startLessonResponseIdRegExp = new RegExp('^[0-9a-f]{32}$');
+export const startLessonResponseLinesMin = 1;
+
+export const startLessonResponseSecondsMin = 3600;
+export const startLessonResponseSecondsMax = 3600;
+
+export const startLessonResponseSpotsMin = 1;
+
+
+
+export const StartLessonResponse = /*#__PURE__*/ zod.strictObject({
+  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.regex(startLessonResponseIdRegExp)).check(/*#__PURE__*/ zod.describe('32 hexadecimal digits.')),
+  "lesson": LessonMarkResponse,
+  "lines": /*#__PURE__*/ zod.array(LadderLineResponse).check(/*#__PURE__*/ zod.minLength(startLessonResponseLinesMin)).check(/*#__PURE__*/ zod.describe('The first 3 lines.')),
+  "seconds": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(startLessonResponseSecondsMin)).check(/*#__PURE__*/ zod.lte(startLessonResponseSecondsMax)).check(/*#__PURE__*/ zod.describe('The most a lesson lasts: 3600. It ends by itself when all its items passed.')),
+  "spots": /*#__PURE__*/ zod.array(LadderSpotResponse).check(/*#__PURE__*/ zod.minLength(startLessonResponseSpotsMin)).check(/*#__PURE__*/ zod.describe('What is trained, in the order of the turns.'))
+}).check(/*#__PURE__*/ zod.describe('A new lesson.'));
+
+export type StartLessonResponse = zod.input<typeof StartLessonResponse>;
+export type StartLessonResponseOutput = zod.output<typeof StartLessonResponse>;
 
 export const startMistakePracticeRequestSecondsMin = 10;
 export const startMistakePracticeRequestSecondsMax = 300;
@@ -671,6 +845,158 @@ export const StatusResponse = /*#__PURE__*/ zod.strictObject({
 export type StatusResponse = zod.input<typeof StatusResponse>;
 export type StatusResponseOutput = zod.output<typeof StatusResponse>;
 
+export const testRowResponseAccuracyMin = 0;
+export const testRowResponseAccuracyMax = 100;
+
+export const testRowResponseLeftMin = 0;
+
+export const testRowResponseMistakesMin = 0;
+
+export const testRowResponseSecondsMin = 0;
+
+export const testRowResponseSpeedMin = 0;
+
+
+
+export const TestRowResponse = /*#__PURE__*/ zod.strictObject({
+  "accuracy": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(testRowResponseAccuracyMin)).check(/*#__PURE__*/ zod.lte(testRowResponseAccuracyMax)).check(/*#__PURE__*/ zod.describe('Percent of the letter presses that were right.')),
+  "left": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(testRowResponseLeftMin)).check(/*#__PURE__*/ zod.lte(2147483647)).check(/*#__PURE__*/ zod.describe('How many of them stayed.')),
+  "mistakes": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(testRowResponseMistakesMin)).check(/*#__PURE__*/ zod.lte(2147483647)),
+  "seconds": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(testRowResponseSecondsMin)).check(/*#__PURE__*/ zod.lte(2147483647)).check(/*#__PURE__*/ zod.describe('How long it lasted.')),
+  "speed": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(testRowResponseSpeedMin)).check(/*#__PURE__*/ zod.describe('Words per minute.')),
+  "started_at": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The time of its first letter.')),
+  "test": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The id of the test.'))
+}).check(/*#__PURE__*/ zod.describe('One finished test or practice.'));
+
+export type TestRowResponse = zod.input<typeof TestRowResponse>;
+export type TestRowResponseOutput = zod.output<typeof TestRowResponse>;
+
+export const testListResponseCountMin = 0;
+
+
+
+export const TestListResponse = /*#__PURE__*/ zod.strictObject({
+  "corrections": CorrectionsResponse.check(/*#__PURE__*/ zod.describe('The sums over all of them.')),
+  "count": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(testListResponseCountMin)).check(/*#__PURE__*/ zod.describe('How many there are.')),
+  "rows": /*#__PURE__*/ zod.array(TestRowResponse).check(/*#__PURE__*/ zod.describe('The newest first.'))
+}).check(/*#__PURE__*/ zod.describe('The finished tests or practices of a period.'));
+
+export type TestListResponse = zod.input<typeof TestListResponse>;
+export type TestListResponseOutput = zod.output<typeof TestListResponse>;
+
+export const testReviewResponseAccuracyMin = 0;
+export const testReviewResponseAccuracyMax = 100;
+
+export const testReviewResponseSecondsMin = 0;
+
+export const testReviewResponseSpeedMin = 0;
+
+
+
+export const TestReviewResponse = /*#__PURE__*/ zod.strictObject({
+  "accuracy": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(testReviewResponseAccuracyMin)).check(/*#__PURE__*/ zod.lte(testReviewResponseAccuracyMax)).check(/*#__PURE__*/ zod.describe('Percent of the letter presses that were right.')),
+  "corrections": CorrectionsResponse,
+  "mistakes": /*#__PURE__*/ zod.array(ReviewedMistakeResponse).check(/*#__PURE__*/ zod.describe('In the order typed.')),
+  "seconds": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(testReviewResponseSecondsMin)).check(/*#__PURE__*/ zod.lte(2147483647)).check(/*#__PURE__*/ zod.describe('How long it lasted.')),
+  "speed": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(testReviewResponseSpeedMin)).check(/*#__PURE__*/ zod.describe('Words per minute.')),
+  "started_at": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The time of its first letter.')),
+  "text": /*#__PURE__*/ zod.array(MarkedRunResponse).check(/*#__PURE__*/ zod.describe('The text up to where the user stopped.'))
+}).check(/*#__PURE__*/ zod.describe('What the user typed in a test and how each mistake ended.'));
+
+export type TestReviewResponse = zod.input<typeof TestReviewResponse>;
+export type TestReviewResponseOutput = zod.output<typeof TestReviewResponse>;
+
+export const weakPointResponseWeakMin = 0;
+
+
+
+export const WeakPointResponse = /*#__PURE__*/ zod.strictObject({
+  "from": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The start time of the test, or the first date of the days.')),
+  "slot": SlotResponse,
+  "weak": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(weakPointResponseWeakMin))
+}).check(/*#__PURE__*/ zod.describe('How many were weak at the end of a test or of some days in which something was typed.'));
+
+export type WeakPointResponse = zod.input<typeof WeakPointResponse>;
+export type WeakPointResponseOutput = zod.output<typeof WeakPointResponse>;
+
+export const WeakStateResponse = /*#__PURE__*/ zod.enum(['learned', 'better', 'worse', 'same', 'new']).check(/*#__PURE__*/ zod.describe('Not weak any more, weak with a larger, a smaller or the same share of right ones, or weak only\nsince the period began.'));
+
+export type WeakStateResponse = zod.input<typeof WeakStateResponse>;
+export type WeakStateResponseOutput = zod.output<typeof WeakStateResponse>;
+
+export const weakRowResponseNameMin = 1;
+
+export const weakRowResponseNowMin = 0;
+export const weakRowResponseNowMax = 100;
+
+export const weakRowResponseThenMin = 0;
+export const weakRowResponseThenMax = 100;
+
+
+
+export const WeakRowResponse = /*#__PURE__*/ zod.strictObject({
+  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(weakRowResponseNameMin)).check(/*#__PURE__*/ zod.describe('The letter, combination or word itself.')),
+  "now": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(weakRowResponseNowMin)).check(/*#__PURE__*/ zod.lte(weakRowResponseNowMax)).check(/*#__PURE__*/ zod.describe('Percent of the right ones on the last 3 days it was typed.')),
+  "state": WeakStateResponse,
+  "then": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(weakRowResponseThenMin)).check(/*#__PURE__*/ zod.lte(weakRowResponseThenMax)).check(/*#__PURE__*/ zod.describe('Percent of the right ones when the period began, or when it became weak in it.'))
+}).check(/*#__PURE__*/ zod.describe('One letter, combination or word that was weak in the period.'));
+
+export type WeakRowResponse = zod.input<typeof WeakRowResponse>;
+export type WeakRowResponseOutput = zod.output<typeof WeakRowResponse>;
+
+export const weakKindResponseCountMin = 0;
+
+export const weakKindResponseLearnedMin = 0;
+
+export const weakKindResponseNewMin = 0;
+
+export const weakKindResponseWeakMin = 0;
+
+
+
+export const WeakKindResponse = /*#__PURE__*/ zod.strictObject({
+  "count": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(weakKindResponseCountMin)).check(/*#__PURE__*/ zod.describe('How many were weak at any time in the period.')),
+  "judged": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Whether any had enough samples to be judged.')),
+  "learned": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(weakKindResponseLearnedMin)).check(/*#__PURE__*/ zod.describe('How many were learned in it.')),
+  "new": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(weakKindResponseNewMin)).check(/*#__PURE__*/ zod.describe('How many are weak at its end and were not when it began.')),
+  "points": /*#__PURE__*/ zod.array(WeakPointResponse).check(/*#__PURE__*/ zod.describe('How many were weak over the period, the oldest first; without a point where nothing was\ntyped.')),
+  "rows": /*#__PURE__*/ zod.array(WeakRowResponse).check(/*#__PURE__*/ zod.describe('The weak ones first, the smallest share now first, then the learned ones.')),
+  "weak": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(weakKindResponseWeakMin)).check(/*#__PURE__*/ zod.describe('How many are weak at the end of the period.'))
+}).check(/*#__PURE__*/ zod.describe('Those that were weak by mistakes at any time in the period.'));
+
+export type WeakKindResponse = zod.input<typeof WeakKindResponse>;
+export type WeakKindResponseOutput = zod.output<typeof WeakKindResponse>;
+
+export const WeakProgressResponse = /*#__PURE__*/ zod.strictObject({
+  "combinations": WeakKindResponse,
+  "letters": WeakKindResponse,
+  "words": WeakKindResponse
+}).check(/*#__PURE__*/ zod.describe('How the weak letters, combinations and words of a period went, tests and practice together.'));
+
+export type WeakProgressResponse = zod.input<typeof WeakProgressResponse>;
+export type WeakProgressResponseOutput = zod.output<typeof WeakProgressResponse>;
+
+export const weakSpotPointResponseRightMin = 0;
+export const weakSpotPointResponseRightMax = 100;
+
+
+
+export const WeakSpotPointResponse = /*#__PURE__*/ zod.strictObject({
+  "from": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The start time of the test, or the first date of the days.')),
+  "right": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(weakSpotPointResponseRightMin)).check(/*#__PURE__*/ zod.lte(weakSpotPointResponseRightMax)).check(/*#__PURE__*/ zod.describe('Percent of the right ones.')),
+  "slot": SlotResponse
+}).check(/*#__PURE__*/ zod.describe('How it went in a test or in some days in which it was typed.'));
+
+export type WeakSpotPointResponse = zod.input<typeof WeakSpotPointResponse>;
+export type WeakSpotPointResponseOutput = zod.output<typeof WeakSpotPointResponse>;
+
+export const WeakSpotProgressResponse = /*#__PURE__*/ zod.strictObject({
+  "points": /*#__PURE__*/ zod.array(WeakSpotPointResponse).check(/*#__PURE__*/ zod.describe('The oldest first; without a point where it was not typed.'))
+}).check(/*#__PURE__*/ zod.describe('Its share of right ones over a period, tests and practice together.'));
+
+export type WeakSpotProgressResponse = zod.input<typeof WeakSpotProgressResponse>;
+export type WeakSpotProgressResponseOutput = zod.output<typeof WeakSpotProgressResponse>;
+
 export const weakSpotReportResponseMixedUpMax = 4;
 
 
@@ -686,6 +1012,31 @@ export const WeakSpotReportResponse = /*#__PURE__*/ zod.strictObject({
 
 export type WeakSpotReportResponse = zod.input<typeof WeakSpotReportResponse>;
 export type WeakSpotReportResponseOutput = zod.output<typeof WeakSpotReportResponse>;
+/**
+ * Gives the lessons of letters, combinations, words, numbers and symbols for the word list in use, and how far each one came.
+ * @summary Show the courses
+ */
+export const ShowLessonsResponse = LessonListResponse
+
+export type ShowLessonsResponse = zod.input<typeof ShowLessonsResponse>;
+export type ShowLessonsResponseOutput = zod.output<typeof ShowLessonsResponse>;
+
+
+/**
+ * Gives a lesson of the named items or a mix of a group; it leaves no trace until it is typed.
+ * @summary Start a lesson
+ */
+export const StartLessonBody = StartLessonRequest
+
+export type StartLessonBody = zod.input<typeof StartLessonBody>;
+export type StartLessonBodyOutput = zod.output<typeof StartLessonBody>;
+
+export const StartLessonResponseSchema = StartLessonResponse
+
+export type StartLessonResponseSchema = zod.input<typeof StartLessonResponseSchema>;
+export type StartLessonResponseSchemaOutput = zod.output<typeof StartLessonResponseSchema>;
+
+
 /**
  * Gives the mistakes practice by steps would train now, for all kinds together and for each kind.
  * @summary Show what practice of mistakes trains
@@ -795,6 +1146,60 @@ export type ShowSpotStatisticsResponseOutput = zod.output<typeof ShowSpotStatist
 
 
 /**
+ * Lists the finished tests or practices of a period that ends today, the newest first and at most 200, with the numbers of correction of all of them.
+ * @summary List the tests of a period
+ */
+export const ShowTestsQueryParams = /*#__PURE__*/ zod.strictObject({
+  "period": PeriodRequest.check(/*#__PURE__*/ zod.describe('The time that is counted; it ends today.')),
+  "of": StatisticsKindRequest.check(/*#__PURE__*/ zod.describe('What is counted.'))
+})
+
+export type ShowTestsQueryParams = zod.input<typeof ShowTestsQueryParams>;
+export type ShowTestsQueryParamsOutput = zod.output<typeof ShowTestsQueryParams>;
+
+export const ShowTestsResponse = TestListResponse
+
+export type ShowTestsResponse = zod.input<typeof ShowTestsResponse>;
+export type ShowTestsResponseOutput = zod.output<typeof ShowTestsResponse>;
+
+
+/**
+ * Tells which letters, combinations and words were weak by mistakes in a period that ends today, as they stood at the end of each day, and what became of them. Tests and practice count together. Each list has at most 200 rows.
+ * @summary Show the progress of the weak spots
+ */
+export const ShowWeakProgressQueryParams = /*#__PURE__*/ zod.strictObject({
+  "period": PeriodRequest.check(/*#__PURE__*/ zod.describe('The time that is counted; it ends today.'))
+})
+
+export type ShowWeakProgressQueryParams = zod.input<typeof ShowWeakProgressQueryParams>;
+export type ShowWeakProgressQueryParamsOutput = zod.output<typeof ShowWeakProgressQueryParams>;
+
+export const ShowWeakProgressResponse = WeakProgressResponse
+
+export type ShowWeakProgressResponse = zod.input<typeof ShowWeakProgressResponse>;
+export type ShowWeakProgressResponseOutput = zod.output<typeof ShowWeakProgressResponse>;
+
+
+/**
+ * Gives the share of right ones of one letter, combination or word of the word list over a period that ends today, tests and practice together.
+ * @summary Show the progress of one weak spot
+ */
+export const ShowWeakSpotProgressQueryParams = /*#__PURE__*/ zod.strictObject({
+  "period": PeriodRequest.check(/*#__PURE__*/ zod.describe('The time that is counted; it ends today.')),
+  "what": SpotKindRequest.check(/*#__PURE__*/ zod.describe('The kind it is of.')),
+  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The letter, combination or word itself.'))
+})
+
+export type ShowWeakSpotProgressQueryParams = zod.input<typeof ShowWeakSpotProgressQueryParams>;
+export type ShowWeakSpotProgressQueryParamsOutput = zod.output<typeof ShowWeakSpotProgressQueryParams>;
+
+export const ShowWeakSpotProgressResponse = WeakSpotProgressResponse
+
+export type ShowWeakSpotProgressResponse = zod.input<typeof ShowWeakSpotProgressResponse>;
+export type ShowWeakSpotProgressResponseOutput = zod.output<typeof ShowWeakSpotProgressResponse>;
+
+
+/**
  * Tells that the trainer runs, and its version.
  * @summary Show the status
  */
@@ -870,7 +1275,7 @@ export type RecordKeysResponseOutput = zod.output<typeof RecordKeysResponse>;
 
 
 /**
- * Gives the next line of practice of mistakes by how the last one was typed. The same question gives the same line.
+ * Gives the next line of practice of mistakes by how the last one was typed. The same question gives the same line. When a lesson is over, no line is added and `done` is true.
  * @summary Get the next line
  */
 export const addLinePathIdRegExp = new RegExp('^[0-9a-f]{32}$');
@@ -912,6 +1317,26 @@ export const ShowResultsResponse = ResultsResponse
 
 export type ShowResultsResponse = zod.input<typeof ShowResultsResponse>;
 export type ShowResultsResponseOutput = zod.output<typeof ShowResultsResponse>;
+
+
+/**
+ * Gives the typed text of a finished test or practice with every place marked, its mistakes in the order typed and the numbers of correction.
+ * @summary Show what was typed in a test
+ */
+export const showTestReviewPathIdRegExp = new RegExp('^[0-9a-f]{32}$');
+
+
+export const ShowTestReviewParams = /*#__PURE__*/ zod.strictObject({
+  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.regex(showTestReviewPathIdRegExp)).check(/*#__PURE__*/ zod.describe('The id of the test'))
+})
+
+export type ShowTestReviewParams = zod.input<typeof ShowTestReviewParams>;
+export type ShowTestReviewParamsOutput = zod.output<typeof ShowTestReviewParams>;
+
+export const ShowTestReviewResponse = TestReviewResponse
+
+export type ShowTestReviewResponse = zod.input<typeof ShowTestReviewResponse>;
+export type ShowTestReviewResponseOutput = zod.output<typeof ShowTestReviewResponse>;
 
 
 /**

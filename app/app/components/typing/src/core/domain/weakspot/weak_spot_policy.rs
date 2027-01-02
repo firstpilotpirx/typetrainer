@@ -49,13 +49,23 @@ impl WeakSpotPolicy {
 
     /// The spots with enough samples.
     pub(super) fn judged<'a>(spots: &[Known<'a>]) -> Vec<Known<'a>> {
-        let enough = |(key, history): &Known<'_>| history.all().all() >= key.fewest_samples();
+        let enough = |(key, history): &Known<'_>| Self::is_judged(key, history);
         spots.iter().copied().filter(enough).collect()
+    }
+
+    /// Whether the spot has enough samples.
+    pub(crate) fn is_judged(key: &SpotKeyValueObject, history: &SpotHistoryValueObject) -> bool {
+        history.all().all() >= key.fewest_samples()
+    }
+
+    /// Whether the spot is weak by mistakes.
+    pub(crate) fn is_mistyped(key: &SpotKeyValueObject, history: &SpotHistoryValueObject) -> bool {
+        Self::is_judged(key, history) && history.is_mistyped(key.fewest_samples())
     }
 }
 
 fn is_mistyped((key, history): &Known<'_>) -> bool {
-    history.is_mistyped(key.fewest_samples())
+    WeakSpotPolicy::is_mistyped(key, history)
 }
 
 fn shown((key, history): Known<'_>) -> WeakSpotValueObject {

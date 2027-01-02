@@ -26,7 +26,7 @@ pub(crate) async fn show_page_settings(
     State(cases): State<Arc<TypingUseCases>>,
 ) -> Json<PageSettingsResponse> {
     Json(PageSettingsResponse::from(
-        cases.show_page_settings.execute(),
+        cases.page_settings.show.execute(),
     ))
 }
 

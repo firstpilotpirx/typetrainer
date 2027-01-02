@@ -56,3 +56,18 @@ fn a_row_with_fewer_words_is_filled_up_to_a_hundred() {
     assert_eq!(found.len(), 100);
     assert_eq!(found[..40], list[..40]);
 }
+
+#[test]
+fn a_row_offers_its_own_words_before_the_filled_up_ones() {
+    let (list, row) = (owned(&["ab", "abc", "cd"]), owned(&["a", "b"]));
+    let lists = |rule: PracticeWordRuleEnum| rule.word_lists(&list, &row);
+
+    assert_eq!(
+        lists(PracticeWordRuleEnum::MadeOf),
+        [owned(&["ab"]), owned(&["ab", "abc"])]
+    );
+    assert_eq!(
+        lists(PracticeWordRuleEnum::OfLength(3, 4)),
+        [owned(&["abc"])]
+    );
+}

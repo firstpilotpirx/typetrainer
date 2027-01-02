@@ -4,6 +4,7 @@ use std::collections::{HashMap, VecDeque};
 
 use super::journal_record_enum::JournalRecordEnum;
 use super::key_batch_value_object::KeyBatchValueObject;
+use super::lesson::lesson_progress_value_object::LessonProgressValueObject;
 use super::recent_words_value_object::RecentWordsValueObject;
 use super::test_ending_value_object::TestEndingValueObject;
 use super::test_id_value_object::TestIdValueObject;
@@ -26,6 +27,7 @@ pub(crate) struct TestHistoryAggregateRoot {
     finished: HashMap<TestIdValueObject, TypingResultValueObject>,
     recent: RecentWordsValueObject,
     spots: WeakSpotTotalsValueObject,
+    lessons: LessonProgressValueObject,
 }
 
 impl TestHistoryAggregateRoot {
@@ -40,6 +42,11 @@ impl TestHistoryAggregateRoot {
     /// The weak spots of the finished tests.
     pub(crate) fn spots(&self) -> &WeakSpotTotalsValueObject {
         &self.spots
+    }
+
+    /// What the finished practice by steps passed.
+    pub(crate) fn lessons(&self) -> &LessonProgressValueObject {
+        &self.lessons
     }
 
     pub(crate) fn recent(&self) -> &RecentWordsValueObject {
@@ -131,12 +138,7 @@ impl TestHistoryAggregateRoot {
                     unfinished.take(record);
                 }
             }
-            JournalRecordEnum::TestFinished { test, ending } => {
-                if let Some(unfinished) = self.unfinished.remove(&test) {
-                    self.spots.add(unfinished.start(), unfinished.keys());
-                    self.finished.insert(test, unfinished.result(ending));
-                }
-            }
+            JournalRecordEnum::TestFinished { test, ending } => self.end(test, ending),
         }
     }
 
@@ -148,6 +150,18 @@ impl TestHistoryAggregateRoot {
         self.remember_words(&start);
         self.unfinished
             .insert(test, UnfinishedTestEntity::new(start));
+    }
+
+    fn end(&mut self, test: TestIdValueObject, ending: TestEndingValueObject) {
+        let Some(unfinished) = self.unfinished.remove(&test) else {
+            return;
+        };
+        self.spots.add(unfinished.start(), unfinished.keys());
+        let result = unfinished.result(ending);
+        if let (Some(steps), Some(trained)) = (&unfinished.start().steps, &result.trained) {
+            self.lessons.add(steps, trained);
+        }
+        self.finished.insert(test, result);
     }
 
     /// Practice repeats words on purpose, so only the words of a normal test become recent.

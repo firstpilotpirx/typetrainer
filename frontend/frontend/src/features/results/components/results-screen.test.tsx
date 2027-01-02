@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ComponentProps } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { TrainedMistakeResponse } from "../../../shared/api";
 import { ResultsScreen } from "./results-screen";
@@ -14,10 +15,25 @@ const results = {
   ],
 };
 
-function show(onNewTest = vi.fn(), trained?: TrainedMistakeResponse[]) {
+const onReview = vi.fn();
+
+type Lesson = ComponentProps<typeof ResultsScreen>["lesson"];
+
+function show(onNewTest = vi.fn(), trained?: TrainedMistakeResponse[], lesson?: Lesson) {
   const keyboard = { keyboard: "standard", layout: "qwerty", onChoose: vi.fn() } as const;
   const shown = trained === undefined ? results : { ...results, trained };
-  render(<ResultsScreen test="t1" results={shown} keyboard={keyboard} onNewTest={onNewTest} onPractise={vi.fn()} />);
+  render(
+    <ResultsScreen
+      test="t1"
+      results={shown}
+      keyboard={keyboard}
+      onNewTest={onNewTest}
+      onReview={onReview}
+      onPractise={vi.fn()}
+      onLearn={vi.fn()}
+      lesson={lesson}
+    />,
+  );
 }
 
 beforeEach(() => {
@@ -29,6 +45,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  onReview.mockClear();
 });
 
 it("shows the three figures as whole numbers", () => {
@@ -100,4 +117,30 @@ it("says when no line was finished", () => {
 
   expect(screen.getByText("No line was finished.")).toBeVisible();
   expect(screen.queryByRole("list", { name: "Trained mistakes" })).toBeNull();
+});
+
+it.each([{ trained: undefined }, { trained: [passed] }])("leads to what was typed: $trained", async ({ trained }) => {
+  show(vi.fn(), trained);
+
+  await userEvent.click(screen.getByRole("button", { name: "What you typed" }));
+
+  expect(onReview).toHaveBeenCalledOnce();
+});
+
+it("Results of a lesson: its items and the ways on", async () => {
+  const onNewTest = vi.fn();
+  const onCourses = vi.fn();
+  show(onNewTest, [passed, stopped], { onCourses, next: <button type="button">Next lesson: j</button> });
+
+  expect(screen.getByRole("heading", { name: "Lesson" })).toBeVisible();
+  const cards = within(screen.getByRole("list", { name: "Lesson" })).getAllByRole("listitem");
+  expect(cards.map(({ textContent }) => textContent)).toEqual(["bPassed84 % → 97 %", "ghtStopped at Words80 % → 92 %"]);
+  expect(screen.getByRole("img", { name: /^Speed during the lesson/u })).toBeVisible();
+  expect(screen.queryByText(/A mistake leaves the list/u)).toBeNull();
+  const names = screen.getAllByRole("button").map(({ textContent }) => textContent);
+  expect(names).toEqual(["What you typed", "Courses", "Again Tab", "Next lesson: j"]);
+  await userEvent.click(screen.getByRole("button", { name: "Courses" }));
+  await userEvent.click(screen.getByRole("button", { name: /Again/u }));
+  await userEvent.click(screen.getByRole("button", { name: "What you typed" }));
+  expect([onCourses, onNewTest, onReview].map(({ mock }) => mock.calls.length)).toEqual([1, 1, 1]);
 });
