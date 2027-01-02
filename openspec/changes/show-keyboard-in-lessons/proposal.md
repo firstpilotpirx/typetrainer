@@ -17,11 +17,14 @@ Dactyls; the user asked for several more popular ones, such as the Totem.
 - More popular keyboards can be chosen beside the standard one and the Dactyls 3×5, 3×6 and 4×6: the Totem, and others
   listed in the open points. Each is drawn in its own shape, with its columns and thumb keys, in every layout.
 - The new keyboards can be chosen wherever the keyboard is chosen today, so Statistics and the report show them too.
+- There is one keyboard view for all cases: the one Statistics and the report already have. Lessons show that same view,
+  and every new keyboard is drawn in its style. No second view is made.
 
 Current stage: idea. Target stage: MVP.
 Scope: the typing screen of lessons, the switch and the picture under the text; more keyboards to choose from.
 Acceptance bar: in a lesson of each of the 5 courses the user turns the keyboard on and off, and sees it below the text
-in the chosen keyboard and layout; the Totem and every other keyboard agreed can be chosen and looks like the real one.
+in the chosen keyboard and layout; the Totem and every other keyboard agreed can be chosen and looks like the real one;
+lessons, Statistics and the report draw the keyboard with the same view.
 Out of scope: normal tests; what the picture in Statistics and in the report counts and how it is coloured; keyboards
 drawn by the user; reading the keyboard or its layout from the device; changing what the computer types.
 Interface: web (the typing screen of a lesson; the choice of the keyboard and its picture in Statistics and the report).
