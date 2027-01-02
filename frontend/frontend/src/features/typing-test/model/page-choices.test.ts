@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { CallOutcome } from "../../../shared/call-outcome";
-import { fakeCalls, settle } from "./fake-trainer";
+import { fakeCalls, NO_CHOICES, settle } from "./fake-trainer";
 import { PageChoices } from "./page-choices";
 
 const silent = { kind: "silent" } as const;
 const done = { kind: "done", value: undefined } as const;
 const ON = { enter_at_line_end: true };
 const OFF = { enter_at_line_end: false };
-const KEPT = { ...ON, keyboard: "standard", layout: "qwerty" };
+const KEPT = { ...NO_CHOICES, ...ON };
 
 beforeEach(() => {
   vi.useFakeTimers();

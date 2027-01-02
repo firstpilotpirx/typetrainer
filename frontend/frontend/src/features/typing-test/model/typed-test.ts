@@ -24,6 +24,8 @@ const MS_PER_SECOND = 1000;
 export interface ShownTest {
   readonly lines: readonly TextLine[];
   readonly cursor: number;
+  /** The letter to type now; nothing after the whole text. */
+  readonly next: string | undefined;
   readonly lookOf: (place: number) => LetterLookEnum;
   /** The wrong letter to show at a place, if one stands there. */
   readonly wrongLetterAt: (place: number) => string | undefined;
@@ -63,11 +65,22 @@ export class TypedTest {
     return this.startedAt !== undefined && !this.ended;
   }
 
+  /** Nothing is typed yet, and the text trains letters, which go by the layout. */
+  get waitsWithLetters(): boolean {
+    return this.startedAt === undefined && this.test.steps?.spots.some(({ what }) => what === "letters") === true;
+  }
+
+  /** The letter under the cursor, if the text is not over. */
+  get next(): string | undefined {
+    return this.state.places.at(this.state.typed.length)?.letter;
+  }
+
   show(): ShownTest {
-    const { state } = this;
+    const { state, next } = this;
     return {
       lines: this.lines,
       cursor: state.typed.length,
+      next,
       lookOf: (place) => letterLook(state, place),
       wrongLetterAt: (place) => wrongLetter(state, place),
       secondsLeft: this.secondsLeft,

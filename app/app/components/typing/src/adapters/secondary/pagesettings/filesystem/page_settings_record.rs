@@ -18,6 +18,10 @@ pub(super) struct PageSettingsRecord {
     keyboard: Option<String>,
     #[serde(default, deserialize_with = "known")]
     layout: Option<String>,
+    #[serde(default, deserialize_with = "known")]
+    keyboard_in_lessons: Option<bool>,
+    #[serde(default, deserialize_with = "known")]
+    keyboard_in_tests: Option<bool>,
 }
 
 /// The value of a choice, or nothing when the trainer does not know it.
@@ -51,6 +55,8 @@ impl From<PageSettingsValueObject> for PageSettingsRecord {
             enter_at_line_end: Some(settings.enter_at_line_end),
             keyboard: Some(settings.keyboard.name().to_owned()),
             layout: Some(settings.layout.name().to_owned()),
+            keyboard_in_lessons: Some(settings.keyboard_in_lessons),
+            keyboard_in_tests: Some(settings.keyboard_in_tests),
         }
     }
 }
@@ -65,6 +71,8 @@ impl From<PageSettingsRecord> for PageSettingsValueObject {
                 KeyboardEnum::name,
             ),
             layout: chosen(record.layout.as_deref(), LayoutEnum::ALL, LayoutEnum::name),
+            keyboard_in_lessons: record.keyboard_in_lessons.unwrap_or_default(),
+            keyboard_in_tests: record.keyboard_in_tests.unwrap_or_default(),
         }
     }
 }

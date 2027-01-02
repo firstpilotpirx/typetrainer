@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { CallOutcome } from "../../../shared/call-outcome";
-import { clock, fakeCalls, open, press, settle } from "./fake-trainer";
+import { clock, fakeCalls, NO_CHOICES, open, press, settle } from "./fake-trainer";
 import type { KeptChoices } from "./trainer-calls";
 import { TypingSession } from "./typing-session";
 
@@ -51,7 +51,7 @@ async function openWithLateChoice() {
   session.open();
   await settle();
   const tell = async () => {
-    answer({ kind: "done", value: { enter_at_line_end: true, keyboard: "standard", layout: "qwerty" } });
+    answer({ kind: "done", value: { ...NO_CHOICES, enter_at_line_end: true } });
     await settle();
   };
   return { session, tell };

@@ -2,14 +2,19 @@ import type { ChangeEventHandler } from "react";
 
 interface SwitchProps {
   readonly label: string;
+  /** The label stands right of the switch. */
+  readonly isLabelLast?: boolean;
   readonly isOn: boolean;
   readonly onChange: ChangeEventHandler<HTMLInputElement>;
 }
 
 /** Turns one thing on and off. */
-export function Switch({ label, isOn, onChange }: SwitchProps) {
+export function Switch({ label, isLabelLast = false, isOn, onChange }: SwitchProps) {
   return (
-    <label className="flex cursor-pointer items-center gap-2">
+    <label
+      className="flex cursor-pointer items-center gap-2"
+      style={isLabelLast ? { flexDirection: "row-reverse" } : undefined}
+    >
       {label}
       <input type="checkbox" role="switch" className="peer sr-only" checked={isOn} onChange={onChange} />
       <span

@@ -52,8 +52,9 @@ const ENTER_LINES = [
 
 /** Makes the trainer answer with the three lines of the pictures with Enter; returns the lines. */
 export async function answerWithEnter(page: Page): Promise<readonly string[]> {
+  const keyboard = { keyboard: "standard", layout: "qwerty", keyboard_in_lessons: false, keyboard_in_tests: false };
   await page.route("**/api/page-settings", (route) =>
-    route.fulfill({ json: { enter_at_line_end: true, keyboard: "standard", layout: "qwerty" } }),
+    route.fulfill({ json: { enter_at_line_end: true, ...keyboard } }),
   );
   await page.route("**/api/timed-tests", (route) =>
     route.fulfill({ json: { id: "0".repeat(32), seconds: 60, words: ENTER_LINES.join(" ").split(" ") } }),

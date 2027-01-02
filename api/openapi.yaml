@@ -7,7 +7,7 @@ info:
   license:
     name: MIT OR Apache-2.0
     identifier: MIT OR Apache-2.0
-  version: 0.14.0
+  version: 0.15.0
 servers:
 - url: /
   description: The running trainer
@@ -907,6 +907,12 @@ components:
           description: Whether a line of the text ends with Enter instead of a space.
         keyboard:
           $ref: '#/components/schemas/KeyboardRequest'
+        keyboard_in_lessons:
+          type: boolean
+          description: Whether the keyboard is shown below the text in lessons and Repeat.
+        keyboard_in_tests:
+          type: boolean
+          description: Whether the keyboard is shown below the text in tests.
         layout:
           $ref: '#/components/schemas/LayoutRequest'
       additionalProperties: false
@@ -1070,20 +1076,44 @@ components:
       - release
     KeyboardRequest:
       type: string
-      description: The shape of the keyboard; a Dactyl is split and named by its rows and columns.
+      description: The shape of the keyboard; a Dactyl and a Corne are split and named by their rows and columns.
       enum:
       - standard
       - dactyl_3x5
       - dactyl_3x6
       - dactyl_4x6
+      - totem
+      - corne_3x5
+      - corne_3x6
+      - ferris_sweep
+      - lily58
+      - sofle
+      - kyria
+      - ergodox
+      - moonlander
+      - planck
     KeyboardResponse:
       type: string
-      description: The shape of the keyboard; a Dactyl is split and named by its rows and columns.
+      description: The shape of the keyboard, as the versions before the Totem know them.
       enum:
       - standard
       - dactyl_3x5
       - dactyl_3x6
       - dactyl_4x6
+    KeyboardShapeResponse:
+      type: string
+      description: The shape of a keyboard the trainer learned after the Dactyls; a Corne is named by its rows and columns.
+      enum:
+      - totem
+      - corne_3x5
+      - corne_3x6
+      - ferris_sweep
+      - lily58
+      - sofle
+      - kyria
+      - ergodox
+      - moonlander
+      - planck
     LadderLineRequest:
       type: object
       description: A line the trainer gave.
@@ -1483,12 +1513,24 @@ components:
       - enter_at_line_end
       - keyboard
       - layout
+      - keyboard_in_lessons
+      - keyboard_in_tests
       properties:
         enter_at_line_end:
           type: boolean
           description: Whether a line of the text ends with Enter instead of a space.
         keyboard:
           $ref: '#/components/schemas/KeyboardResponse'
+          description: The chosen keyboard; the standard one when `keyboard_shape` is given.
+        keyboard_in_lessons:
+          type: boolean
+          description: Whether the keyboard is shown below the text in lessons and Repeat.
+        keyboard_in_tests:
+          type: boolean
+          description: Whether the keyboard is shown below the text in tests.
+        keyboard_shape:
+          $ref: '#/components/schemas/KeyboardShapeResponse'
+          description: The chosen keyboard when `keyboard` has no name for it.
         layout:
           $ref: '#/components/schemas/LayoutResponse'
           description: The chosen layout; QWERTY when `letter_layout` is given.

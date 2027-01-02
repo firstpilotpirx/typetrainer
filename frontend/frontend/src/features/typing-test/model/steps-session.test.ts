@@ -239,6 +239,7 @@ it.each([ofAll, { spots: [spots[0]] }])("Practise again: asks with the same wish
 
 it("Repeat is asked for in the layout chosen last", async () => {
   const { calls, session } = await practise();
+  type(session, "b");
   session.chooseKeyboard({ layout: "dvorak" });
   session.newTest();
   await settle();

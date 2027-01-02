@@ -2,18 +2,13 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { App } from "./app";
+import { otherAnswer } from "./fake-answers";
+import { PAGE_SETTINGS } from "./fake-page-settings";
+import { statisticsOf } from "./fake-statistics";
 
-const noRows = { count: 0, rows: [] };
 const letters = [{ name: "r", right: 88, speed: 57 }];
 const none = { state: "none", spots: [] };
-const statistics = {
-  tests: 3,
-  now: { speed: 47, accuracy: 94, consistency: 72 },
-  points: [],
-  letters: { count: 1, rows: letters },
-  combinations: noRows,
-  words: noRows,
-};
+const statistics = statisticsOf(letters);
 const weakSpots = {
   letters: none,
   combinations: none,
@@ -32,11 +27,10 @@ function trainer(url: string): Response {
   if (url.startsWith("/api/statistics")) return Response.json(statistics);
   if (url.startsWith("/api/lessons")) return Response.json({ courses: [course] });
   if (url === "/api/timed-tests") return Response.json({ id: "0".repeat(32), seconds: 60, words: ["their", "house"] });
-  if (url === SETTINGS) return Response.json({ enter_at_line_end: true, keyboard: "standard", layout: "qwerty" });
+  if (url === SETTINGS) return Response.json({ ...PAGE_SETTINGS, enter_at_line_end: true });
   if (url.endsWith("/weak-spots")) return Response.json(weakSpots);
   if (url.endsWith("/finish")) return Response.json({ speed: 41, accuracy: 90, consistency: 70, speed_by_time: [] });
-  if (url === "/api/version") return Response.json({ version: "0.1.0" });
-  return new Response(null, { status: 204 });
+  return otherAnswer(url);
 }
 
 const fetching = vi.fn((url: string, request?: RequestInit) =>
@@ -118,6 +112,6 @@ it("Same layout on the keyboard", async () => {
 
   await openPlace("Statistics");
 
-  expect(await screen.findByRole("group", { name: "Rows" })).toHaveTextContent(/^',\.pyfgc/u);
+  expect(await screen.findByRole("group", { name: "Rows" })).toHaveTextContent(/^`1234567890\[\]⌫',\.pyfgc/u);
   expect(screen.getByRole("radio", { name: "Dvorak" })).toBeChecked();
 });

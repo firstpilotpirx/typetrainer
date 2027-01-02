@@ -17,19 +17,28 @@ fn a_choice_is_read_and_the_others_are_left_out() {
 }
 
 #[test]
+fn the_keyboard_below_the_text_is_read_for_lessons_and_for_tests_apart() {
+    let lessons = PageSettingsChangeValueObject {
+        keyboard_in_lessons: Some(true),
+        ..<_>::default()
+    };
+    let tests = PageSettingsChangeValueObject {
+        keyboard_in_tests: Some(false),
+        ..<_>::default()
+    };
+
+    assert_eq!(read(r#"{"keyboard_in_lessons":true}"#), Some(lessons));
+    assert_eq!(read(r#"{"keyboard_in_tests":false}"#), Some(tests));
+}
+
+#[test]
 fn every_keyboard_and_layout_is_read() {
-    let keyboard = |id| read(&format!(r#"{{"keyboard":"{id}"}}"#)).unwrap().keyboard;
+    let keyboard = |id| read(&format!(r#"{{"keyboard":"{id}"}}"#)).and_then(|read| read.keyboard);
     let layout = |id| read(&format!(r#"{{"layout":"{id}"}}"#)).unwrap().layout;
 
     assert_eq!(
-        ["standard", "dactyl_3x5", "dactyl_3x6", "dactyl_4x6"].map(keyboard),
-        [
-            KeyboardEnum::Standard,
-            KeyboardEnum::Dactyl3x5,
-            KeyboardEnum::Dactyl3x6,
-            KeyboardEnum::Dactyl4x6,
-        ]
-        .map(Some)
+        KeyboardEnum::ALL.map(|one| keyboard(one.name())),
+        KeyboardEnum::ALL.map(Some)
     );
     assert_eq!(
         ["qwerty", "colemak", "colemak_dh", "dvorak"].map(layout),

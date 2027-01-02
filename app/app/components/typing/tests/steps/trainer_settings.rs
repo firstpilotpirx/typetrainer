@@ -79,6 +79,12 @@ fn unknown_keyboard(world: &mut TypingWorld) {
     write_choices(world, text);
 }
 
+#[given("the file of page choices was written before the keyboard could be shown below the text")]
+fn file_without_the_shown_keyboard(world: &mut TypingWorld) {
+    let text = "enter_at_line_end: true\nkeyboard: dactyl_3x5\nlayout: colemak\n";
+    write_choices(world, text);
+}
+
 #[given("the user has a settings file")]
 fn own_settings(world: &mut TypingWorld) {
     std::fs::write(settings_file(world), SETTINGS_TEXT).unwrap();
@@ -117,6 +123,19 @@ async fn picked_both(world: &mut TypingWorld) {
     .await;
 }
 
+#[given("the user picked the Totem")]
+async fn picked_totem(world: &mut TypingWorld) {
+    start_trainer(world).await;
+    choose(world, &json!({ "keyboard": "totem" })).await;
+}
+
+#[given("the user turned the keyboard on in a lesson")]
+#[when("the user turns the keyboard on in a lesson")]
+async fn shows_in_lessons(world: &mut TypingWorld) {
+    choose(world, &json!({ "keyboard_in_lessons": true })).await;
+    open_page(world).await;
+}
+
 #[when("the user picks Dactyl 3×5")]
 async fn picks_dactyl(world: &mut TypingWorld) {
     choose(world, &json!({ "keyboard": "dactyl_3x5" })).await;
@@ -149,6 +168,19 @@ fn keyboard_is(world: &mut TypingWorld, keyboard: String, layout: String) {
     assert_eq!(answer["layout"], json!(layout));
 }
 
+#[then("the keyboard is the Totem")]
+fn keyboard_is_totem(world: &mut TypingWorld) {
+    assert_eq!(world.results[1]["keyboard_shape"], json!("totem"));
+}
+
+#[then(regex = "^the keyboard is (on|off) for lessons and (on|off) for tests$")]
+fn keyboard_is_shown(world: &mut TypingWorld, lessons: String, tests: String) {
+    let answer = &world.results[1];
+    let shown = [&answer["keyboard_in_lessons"], &answer["keyboard_in_tests"]];
+    let expected = [lessons, tests].map(|state| json!(state == "on"));
+    assert_eq!(shown, expected.each_ref());
+}
+
 #[then("Enter at the end of a line is off")]
 fn enter_is_off(world: &mut TypingWorld) {
     assert_enter(world, false);
@@ -170,8 +202,9 @@ fn choice_in_the_file(world: &mut TypingWorld) {
     let kept = json!([StatusCode::NO_CONTENT.as_u16(), null]);
     assert_eq!(world.results, kept);
     let text = std::fs::read_to_string(choices_file(world)).unwrap();
-    let expected = "enter_at_line_end: true\nkeyboard: standard\nlayout: qwerty\n";
-    assert_eq!(text, expected);
+    let first = "enter_at_line_end: true\nkeyboard: standard\nlayout: qwerty\n";
+    let shown = "keyboard_in_lessons: false\nkeyboard_in_tests: false\n";
+    assert_eq!(text, format!("{first}{shown}"));
 }
 
 #[then("the settings file is unchanged")]

@@ -42,8 +42,8 @@ export const trainerCalls: TrainerCalls = {
   loadPageSettings: async () => {
     const outcome = await outcomeOf({ method: "GET", path: PAGE_SETTINGS, answer: ShowPageSettingsResponse });
     if (outcome.kind !== "done") return outcome;
-    const { letter_layout: newer, ...kept } = outcome.value;
-    return { kind: "done", value: { ...kept, layout: newer ?? kept.layout } };
+    const { keyboard_shape: keyboard, letter_layout: layout, ...kept } = outcome.value;
+    return { kind: "done", value: { ...kept, keyboard: keyboard ?? kept.keyboard, layout: layout ?? kept.layout } };
   },
   keepPageSettings: async (body) => {
     const outcome = await outcomeOf({ method: "PUT", path: PAGE_SETTINGS, body, answer: ChangePageSettingsResponse });

@@ -211,13 +211,8 @@ pub(crate) fn practice(
 
 /// A test of a minute with one word.
 pub(crate) fn test_of(practice: Option<PracticeChoiceValueObject>) -> TypingTestEntity {
-    let words = TestWordsValueObject::new(vec!["their".to_owned()]);
-    TypingTestEntity::new(
-        TestIdValueObject::from_numbers(0, 1),
-        length(MINUTE),
-        words,
-        practice,
-    )
+    let id = TestIdValueObject::from_numbers(0, 1);
+    TypingTestEntity::new(id, length(MINUTE), start("their").words, practice)
 }
 
 /// The spot of that kind and name.
@@ -320,6 +315,8 @@ pub(crate) const ENTER: PageSettingsChangeValueObject = PageSettingsChangeValueO
     enter_at_line_end: Some(true),
     keyboard: None,
     layout: None,
+    keyboard_in_lessons: None,
+    keyboard_in_tests: None,
 };
 
 impl PageSettingsRepository for Outside {

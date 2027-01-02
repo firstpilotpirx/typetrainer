@@ -3,12 +3,21 @@ import type { LadderLineResponse, ResultsResponse } from "../../../shared/api";
 import { type Clock, systemClock } from "../../../shared/clock";
 import type { CallOutcome } from "../../../shared/call-outcome";
 import type { KeyPress } from "./key-name";
-import type { TrainerCalls } from "./trainer-calls";
+import type { KeptChoices, TrainerCalls } from "./trainer-calls";
 import { TypingSession } from "./typing-session";
 
 export const results: ResultsResponse = { speed: 40, accuracy: 90, consistency: 80, speed_by_time: [] };
 /** Runs with the made-up timers of the tests. */
 export const clock: Clock = { elapsed: systemClock.elapsed, dateTime: () => "2026-01-31T12:00:00.000+00:00" };
+
+/** What the trainer keeps while the user chose nothing. */
+export const NO_CHOICES: KeptChoices = {
+  enter_at_line_end: false,
+  keyboard: "standard",
+  layout: "qwerty",
+  keyboard_in_lessons: false,
+  keyboard_in_tests: false,
+};
 
 /** The letters of every line of practice by steps, without its end. */
 export const STEP_LINE = "bb nn";
@@ -57,7 +66,7 @@ export function fakeCalls(words: readonly string[] = ["their", "a"], enterAtLine
     loadPageSettings: vi.fn<TrainerCalls["loadPageSettings"]>(() =>
       Promise.resolve({
         kind: "done",
-        value: { enter_at_line_end: enterAtLineEnd, keyboard: "standard", layout: "qwerty" },
+        value: { ...NO_CHOICES, enter_at_line_end: enterAtLineEnd },
       }),
     ),
     keepPageSettings: vi.fn<TrainerCalls["keepPageSettings"]>(() => Promise.resolve(done)),

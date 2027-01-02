@@ -2,6 +2,13 @@ import { afterEach, expect, it, vi } from "vitest";
 import { trainerCalls } from "./trainer-calls";
 
 const id = "0".repeat(32);
+const KEPT = {
+  enter_at_line_end: false,
+  keyboard: "standard",
+  layout: "qwerty",
+  keyboard_in_lessons: false,
+  keyboard_in_tests: true,
+};
 
 function answerWith(answer: () => Promise<Response>) {
   const fetching = vi.fn(answer);
@@ -71,20 +78,22 @@ it("finishes a test", async () => {
 });
 
 it("loads the choices made on the page", async () => {
-  const kept = { enter_at_line_end: true, keyboard: "standard", layout: "qwerty" };
+  const kept = { ...KEPT, enter_at_line_end: true };
   const fetching = answerWith(() => Promise.resolve(Response.json(kept)));
 
   await expect(trainerCalls.loadPageSettings()).resolves.toEqual({ kind: "done", value: kept });
   expect(fetching).toHaveBeenCalledWith("/api/page-settings", expect.objectContaining({ method: "GET" }));
 });
 
-it("loads a layout only the newer field names", async () => {
-  const kept = { enter_at_line_end: false, keyboard: "standard" };
-  answerWith(() => Promise.resolve(Response.json({ ...kept, layout: "qwerty", letter_layout: "dvorak" })));
+it.each([
+  [{ letter_layout: "dvorak" }, { layout: "dvorak" }],
+  [{ keyboard_shape: "totem" }, { keyboard: "totem" }],
+])("loads what only the newer field names: %o", async (newer, chosen) => {
+  answerWith(() => Promise.resolve(Response.json({ ...KEPT, ...newer })));
 
   const outcome = await trainerCalls.loadPageSettings();
 
-  expect(outcome).toEqual({ kind: "done", value: { ...kept, layout: "dvorak" } });
+  expect(outcome).toEqual({ kind: "done", value: { ...KEPT, ...chosen } });
 });
 
 it("keeps the choices made on the page", async () => {

@@ -5,7 +5,7 @@
 @source not "./theme";
 @source not "../**/*.test.{ts,tsx}";
 /* Words of the code that are names of classes too. */
-@source not inline("{fixed,hidden,table}");
+@source not inline("{blur,fixed,hidden,table}");
 
 /* The typed text on a computer without a system font of its kind. */
 @font-face {

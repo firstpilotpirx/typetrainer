@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { LessonListResponse, LessonResponse, ResultsResponse, TrainedMistakeResponse } from "../shared/api";
 import { App } from "./app";
+import { PAGE_SETTINGS } from "./fake-page-settings";
 
 const LESSONS = "/api/lessons";
 const ID = "2".repeat(32);
@@ -56,8 +57,7 @@ function trainer(url: string, method?: string): Response {
   }
   if (url.startsWith(`${LESSONS}?`)) return Response.json(url.endsWith("=colemak") ? COLEMAK : listed);
   if (url === "/api/timed-tests") return Response.json({ id: "0".repeat(32), seconds: 60, words: ["their", "house"] });
-  if (url === "/api/page-settings")
-    return Response.json({ enter_at_line_end: false, keyboard: "standard", layout: "qwerty" });
+  if (url === "/api/page-settings") return Response.json(PAGE_SETTINGS);
   if (url.endsWith("/weak-spots")) return Response.json(weakSpots);
   if (url.endsWith("/lines"))
     return Response.json({ done: true, line: { what: "letters", name: "b", step: "keys", words: ["bn"] } });

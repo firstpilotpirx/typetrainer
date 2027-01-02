@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { StartMistakePracticeRequest } from "../shared/api";
 import { App } from "./app";
+import { PAGE_SETTINGS } from "./fake-page-settings";
 
 const results = { speed: 41.6, accuracy: 90.9, consistency: 70.2, speed_by_time: [{ second: 5, speed: 40 }] };
 
@@ -47,9 +48,7 @@ const openPlace = (name: string) => userEvent.click(screen.getByRole("button", {
 
 function trainer(url: string, request?: RequestInit): Response {
   if (url === "/api/page-settings") {
-    return request?.method === "PUT"
-      ? new Response(null, { status: 204 })
-      : Response.json({ enter_at_line_end: false, keyboard: "standard", layout: "qwerty" });
+    return request?.method === "PUT" ? new Response(null, { status: 204 }) : Response.json(PAGE_SETTINGS);
   }
   if (url === "/api/timed-tests") return Response.json({ id: "0".repeat(32), seconds: 60, words: ["their", "house"] });
   if (url.startsWith("/api/lessons")) return Response.json({ courses: [] });
@@ -116,7 +115,7 @@ it("Enter at the end of a line: the switch changes the text, is kept and gives t
   expect(kept).toEqual([["/api/page-settings", expect.objectContaining({ body: '{"enter_at_line_end":true}' })]]);
   await userEvent.keyboard("their house{Enter}");
   expect(screen.getByText("↵")).toHaveAttribute("data-look", "right");
-  expect(screen.queryByRole("switch")).toBeNull();
+  expect(screen.queryByRole("switch", { name: "Enter at the end of a line" })).toBeNull();
   expect(startBodies()).toHaveLength(1);
 });
 

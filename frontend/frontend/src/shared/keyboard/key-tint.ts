@@ -8,6 +8,10 @@ const BAD = 86;
 /** How many percent of the danger colour a fully red key has: its letter stays readable. */
 const FULL_TINT = 70;
 
+/** So many percent of a colour on the plain key. */
+export const mixed = (colour: "danger" | "success", percent: number) =>
+  `color-mix(in srgb, var(--color-${colour}) ${String(percent)}%, var(--color-surface))`;
+
 /** How much of the danger colour a key gets for the numbers of its letter, in whole percents. */
 export type TintOf = (letter: SpotRowResponse) => number;
 

@@ -11,6 +11,10 @@ function show(change: Partial<TypingScreenProps> = {}) {
     lines: [{ start: 0, letters: "their house " }],
     enterAtLineEnd: false,
     onEnterAtLineEndChange: vi.fn(),
+    isKeyboardShown: false,
+    onKeyboardShownChange: vi.fn(),
+    choice: { keyboard: "standard", layout: "qwerty", onChoose: vi.fn() },
+    held: new Map(),
     cursor: 3,
     lookOf: (place) => looks.at(place) ?? "coming",
     wrongLetterAt: () => undefined,
@@ -72,13 +76,14 @@ it("Switching before typing", async () => {
 });
 
 it("Hidden while typing", () => {
+  const name = "Enter at the end of a line";
   show({ enterAtLineEnd: true });
-  expect(screen.getByRole("switch")).toBeChecked();
+  expect(screen.getByRole("switch", { name })).toBeChecked();
   cleanup();
 
   show({ enterAtLineEnd: true, started: true });
 
-  expect(screen.queryByRole("switch")).toBeNull();
+  expect(screen.queryByRole("switch", { name })).toBeNull();
 });
 
 it("shows Enter smaller than the letters and with its look", () => {

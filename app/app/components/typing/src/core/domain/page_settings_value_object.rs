@@ -12,6 +12,10 @@ pub struct PageSettingsValueObject {
     pub keyboard: KeyboardEnum,
     /// The places of the letters on it.
     pub layout: LayoutEnum,
+    /// Whether the keyboard is shown below the text in lessons and Repeat.
+    pub keyboard_in_lessons: bool,
+    /// Whether the keyboard is shown below the text in tests.
+    pub keyboard_in_tests: bool,
 }
 
 #[cfg(test)]

@@ -1,12 +1,13 @@
+import { MarkedKeyboard } from "../../../shared/keyboard";
 import { percentText } from "../../../shared/percent";
 import { Kbd } from "../../../shared/ui/kbd";
-import { Switch } from "../../../shared/ui/switch";
 import { type LetterLookEnum, type ShownSteps, type TextLine, timeText } from "../model";
+import { ChoiceRow, type ChoiceRowProps } from "./choice-row";
 import { LengthChoice } from "./length-choice";
 import { Steps } from "./steps";
 import { TextToType } from "./text-to-type";
 
-export interface TypingScreenProps {
+export interface TypingScreenProps extends ChoiceRowProps {
   /** What is trained; nothing in a normal test. */
   readonly title?: string | undefined;
   readonly lines: readonly TextLine[];
@@ -17,38 +18,14 @@ export interface TypingScreenProps {
   readonly secondsLeft: number;
   /** The time of a lesson: it is shown in place of the time left, and no length can be chosen. */
   readonly secondsPassed?: number | undefined;
-  /** The clock runs: the first letter was typed. */
-  readonly started: boolean;
   /** What the present line trains in practice by steps or a lesson. */
   readonly steps?: ShownSteps | undefined;
   readonly seconds: number;
   readonly onSecondsChange: (seconds: number) => void;
-  readonly enterAtLineEnd: boolean;
-  readonly onEnterAtLineEndChange: (enterAtLineEnd: boolean) => void;
-}
-
-interface LineEndSwitchProps {
-  readonly isOn: boolean;
-  readonly onChange: (isOn: boolean) => void;
-}
-
-/** Stands under the hint and takes no height: the screen does not move when it goes. */
-function LineEndSwitch({ isOn, onChange }: LineEndSwitchProps) {
-  return (
-    <div className="relative">
-      <div className="absolute inset-x-0 mt-5 flex justify-center">
-        <Switch
-          label="Enter at the end of a line"
-          isOn={isOn}
-          onChange={({ currentTarget }) => {
-            // The next key is a letter of the test.
-            currentTarget.blur();
-            onChange(currentTarget.checked);
-          }}
-        />
-      </div>
-    </div>
-  );
+  /** The letter to type now; nothing after the whole text. */
+  readonly next?: string | undefined;
+  /** What each held key gave, and whether it is right. */
+  readonly held: ReadonlyMap<string, boolean>;
 }
 
 /** What the present line trains. The place under the steps is that of the lengths: the text does not move. */
@@ -104,12 +81,13 @@ function Hint({ started, steps }: Pick<TypingScreenProps, "started" | "steps">) 
   );
 }
 
-/** The typing screen: nothing but the time and the text. */
+/** The typing screen: nothing but the time and the text, and the keyboard for who wants it. */
 export function TypingScreen(props: TypingScreenProps) {
   const { title, lines, cursor, lookOf, wrongLetterAt, secondsLeft, secondsPassed, started, steps } = props;
+  const { isKeyboardShown } = props;
   const isLesson = secondsPassed !== undefined;
   return (
-    <div className="flex min-h-155 flex-col justify-center">
+    <div className={`flex min-h-155 flex-col justify-center ${isKeyboardShown ? "py-8" : ""}`}>
       <div className="mx-auto flex w-fit flex-col">
         <div className="mb-1.25 flex flex-wrap justify-between">
           <span
@@ -127,8 +105,13 @@ export function TypingScreen(props: TypingScreenProps) {
         </div>
         <TextToType lines={lines} cursor={cursor} lookOf={lookOf} wrongLetterAt={wrongLetterAt} />
         <Hint started={started} steps={steps} />
-        {!started && <LineEndSwitch isOn={props.enterAtLineEnd} onChange={props.onEnterAtLineEndChange} />}
       </div>
+      <ChoiceRow {...props} />
+      {isKeyboardShown && (
+        <div className="mt-5">
+          <MarkedKeyboard choice={props.choice} next={props.next} held={props.held} />
+        </div>
+      )}
     </div>
   );
 }

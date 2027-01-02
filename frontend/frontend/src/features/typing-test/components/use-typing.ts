@@ -42,6 +42,13 @@ function listen(session: TypingSession): () => void {
     session.hide();
   };
   globalThis.addEventListener("pagehide", hide, { signal });
+  globalThis.addEventListener(
+    "blur",
+    () => {
+      session.letGo();
+    },
+    { signal },
+  );
   document.addEventListener(
     "visibilitychange",
     () => {

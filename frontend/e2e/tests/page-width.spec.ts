@@ -1,9 +1,19 @@
 import type { Locator, Page } from "@playwright/test";
-import { CoursesPage, expect, KeyboardMap, StatisticsPage, StepsPage, test, typedEarlier, TypingPage } from "./support";
+import {
+  CoursesPage,
+  expect,
+  KeyboardMap,
+  StatisticsPage,
+  StepsPage,
+  test,
+  typedEarlier,
+  TypingKeyboard,
+  TypingPage,
+} from "./support";
 
 /** Twelve times "their ": enough samples of its letters. */
 const TWELVE_WORDS = 72;
-const KEYBOARDS = ["Dactyl 3×5", "Dactyl 3×6", "Dactyl 4×6", "Standard"];
+const KEYBOARDS = ["Dactyl 3×5", "Dactyl 3×6", "Dactyl 4×6", "ErgoDox", "Standard"];
 
 /** The widest the page gets with each keyboard. */
 async function widestWithKeyboards(page: Page): Promise<number> {
@@ -38,6 +48,22 @@ for (const width of [375, 768]) {
     await page.keyboard.press("Escape");
 
     await expect(typing.figure("Consistency")).toBeVisible();
+    expect(await contentWidth()).toBeLessThanOrEqual(width);
+  });
+
+  test(`Nothing leaves the largest keyboard below the text ${String(width)} pixels wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 720 });
+    const typing = new TypingPage(page);
+    const keyboard = new TypingKeyboard(page);
+    const contentWidth = () => page.evaluate(() => document.documentElement.scrollWidth);
+    await typing.open();
+    await keyboard.turnOn();
+
+    await keyboard.chooseShape("ErgoDox");
+
+    await expect(keyboard.half("Right half")).toBeAttached();
+    expect(await contentWidth()).toBeLessThanOrEqual(width);
+    await typing.typeRight(1);
     expect(await contentWidth()).toBeLessThanOrEqual(width);
   });
 

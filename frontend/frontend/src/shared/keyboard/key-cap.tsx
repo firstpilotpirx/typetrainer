@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { SpotRowResponse } from "../api";
-import type { Shown, TintOf } from "./key-tint";
+import { mixed, type Shown, type TintOf } from "./key-tint";
+import { PlainKey } from "./plain-key";
 
 /** What every key of the picture knows. */
 export interface Keys {
@@ -16,11 +17,9 @@ interface KeyCapProps {
   /** The sign on the key; a space for none. */
   readonly name: string;
   readonly keys: Keys;
-  readonly style?: CSSProperties;
+  readonly place: CSSProperties;
 }
 
-const SHAPE = { flexShrink: 0, width: "3.25rem", height: "3.25rem", borderRadius: "var(--radius-key)", lineHeight: 1 };
-const PLAIN = { opacity: 0.6, fontSize: "var(--text-mark)" };
 const NUMBER = { fontSize: "var(--text-key)" };
 
 function wordsOf({ right, speed }: SpotRowResponse): Readonly<Record<Shown, string>> {
@@ -28,29 +27,19 @@ function wordsOf({ right, speed }: SpotRowResponse): Readonly<Record<Shown, stri
 }
 
 /** A letter with its numbers is a button; every other key is only drawn. */
-export function KeyCap({ name, keys, style }: KeyCapProps) {
+export function KeyCap({ name, keys, place }: KeyCapProps) {
   const letter = keys.letters.get(name);
-  if (letter === undefined) {
-    return (
-      <span
-        className="relative flex items-center justify-center border border-border font-code text-text-muted"
-        style={{ ...SHAPE, ...PLAIN, ...style }}
-      >
-        {name.trim()}
-      </span>
-    );
-  }
+  if (letter === undefined) return <PlainKey sign={name} place={place} />;
   const { shown, picked, onPick } = keys;
   const { accuracy, speed } = wordsOf(letter);
   const numbers = letter.speed === undefined ? accuracy : `${accuracy}, ${speed} wpm`;
-  const background = `color-mix(in srgb, var(--color-danger) ${String(keys.tintOf(letter))}%, var(--color-surface))`;
   return (
     <button
       type="button"
       aria-label={`${name}: ${numbers}`}
       aria-pressed={picked === undefined ? undefined : picked === name}
-      className={`relative flex cursor-pointer flex-col items-center justify-center border ${picked === name ? "border-accent" : "border-border"}`}
-      style={{ ...SHAPE, background, ...style }}
+      className={`absolute flex cursor-pointer flex-col items-center justify-center border ${picked === name ? "border-accent" : "border-border"}`}
+      style={{ ...place, lineHeight: 1, background: mixed("danger", keys.tintOf(letter)) }}
       onClick={() => {
         onPick(name);
       }}
