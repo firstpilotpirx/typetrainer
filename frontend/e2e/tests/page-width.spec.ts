@@ -58,7 +58,7 @@ for (const width of [375, 768]) {
     await expect(courses.startButton).toHaveText("Start 2 lessons");
     expect(await contentWidth()).toBeLessThanOrEqual(width);
 
-    await courses.course("Combinations").click();
+    await courses.course("N-grams").click();
     await expect(courses.lesson("5 letters mix")).toBeVisible();
     expect(await isCut(courses.lessonsOf("5 letters"))).toBe(false);
     expect(await contentWidth()).toBeLessThanOrEqual(width);

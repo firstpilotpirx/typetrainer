@@ -141,7 +141,7 @@ it("More weak spots than fit", async () => {
   await openView("Weak spots");
   await choose("Year");
 
-  await userEvent.click(await tile("Combinations"));
+  await userEvent.click(await tile("N-grams"));
 
   expect(await screen.findByText("The first 200 of 250.")).toBeVisible();
   expect(rowsOf("Weak combinations")).toHaveLength(200);
@@ -208,8 +208,8 @@ it("No weak words", async () => {
 
   expect(screen.getByText("No word was weak in this period.")).toBeVisible();
   expect(screen.queryByRole("table")).toBeNull();
-  await userEvent.click(await tile("Combinations"));
-  expect(screen.getByText("No combination was weak in this period.")).toBeVisible();
+  await userEvent.click(await tile("N-grams"));
+  expect(screen.getByText("No n-gram was weak in this period.")).toBeVisible();
 });
 
 it("New user", async () => {

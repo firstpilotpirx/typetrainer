@@ -150,7 +150,7 @@ it("Back to the courses: the course of the lesson with its new state", async () 
 
   await userEvent.click(screen.getAllByRole("button", { name: "Courses" })[1] ?? document.body);
 
-  expect(await screen.findByRole("button", { name: "Combinations, 0 of 1 passed" })).toHaveAttribute(
+  expect(await screen.findByRole("button", { name: "N-grams, 0 of 1 passed" })).toHaveAttribute(
     "aria-pressed",
     "true",
   );

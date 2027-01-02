@@ -38,17 +38,17 @@ test("Back to the courses", async ({ page }) => {
   const courses = new CoursesPage(page);
   const steps = new StepsPage(page);
   await courses.open();
-  await courses.course("Combinations").click();
+  await courses.course("N-grams").click();
   await expect(courses.lesson("er")).toContainText("new");
   await courses.start("er");
   await steps.typeLine();
   await page.keyboard.press("Escape");
-  await expect(courses.reached).toContainText(["Stopped at Combinations"]);
+  await expect(courses.reached).toContainText(["Stopped at N-grams"]);
 
   await courses.openAgain();
 
   await expect(courses.reached).toHaveCount(0);
-  await expect(courses.course("Combinations")).toHaveAttribute("aria-pressed", "true");
+  await expect(courses.course("N-grams")).toHaveAttribute("aria-pressed", "true");
   await expect(courses.lesson("er")).toContainText("step 2/4");
 });
 

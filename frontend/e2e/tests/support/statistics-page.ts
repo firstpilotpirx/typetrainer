@@ -47,7 +47,7 @@ export class StatisticsPage {
     return this.page.locator("button[aria-pressed]").filter({ hasText: name });
   }
 
-  table(name: "Letters" | "Combinations" | "Words"): Locator {
+  table(name: "Letters" | "N-grams" | "Words"): Locator {
     return this.page.getByRole("table", { name });
   }
 

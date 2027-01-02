@@ -52,7 +52,7 @@ test("Line typed well", async ({ page, trainer }) => {
 
   await steps.typeLines(LINES_TO_NEXT_STEP - 1);
 
-  await expect(steps.currentStep).toContainText("Combinations");
+  await expect(steps.currentStep).toContainText("N-grams");
   const added = (await trainer.journal()).filter(({ type }) => type === "line_added");
   expect(added.at(0)).toMatchObject({ what: "letters", name: "h", step: "combinations" });
   expect(await steps.line()).toBe(`${[added.at(0)?.["words"]].flat().join(" ")} `);
@@ -66,7 +66,7 @@ test("Step on the screen", async ({ page }) => {
   await steps.typeLines(2 * LINES_TO_NEXT_STEP);
 
   await expect(page.getByText("h", { exact: true }).first()).toBeVisible();
-  await expect(steps.steps).toHaveText([/Keys, done$/, /Combinations, done$/, /Words, current$/, /Mixed, waiting$/]);
+  await expect(steps.steps).toHaveText([/Keys, done$/, /N-grams, done$/, /Words, current$/, /Mixed, waiting$/]);
   await expect(steps.currentStep).toHaveText(/Words/);
 });
 
