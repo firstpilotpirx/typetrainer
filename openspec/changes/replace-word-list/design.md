@@ -46,7 +46,7 @@ The choice stays random with equal chances. About one word in ten is a term.
 | --- | --- |
 | Built-in words | slice |
 | Words of today and terms | slice |
-| Own list | slice |
+| Own list | component, real file |
 | Missing or empty list | component, integration of the file adapter |
 | Groups of combinations | slice |
 | Combinations of the user's own list | slice |

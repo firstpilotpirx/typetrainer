@@ -6,7 +6,7 @@ real English words.
 It runs on your own computer: one program serves the page in the browser and keeps every result in plain files on
 your disk. No account, no cloud.
 
-**Status:** version 0.12 runs all the time if you want it, on macOS, and gives the normal test, courses of lessons for
+**Status:** version 0.13 runs all the time if you want it, on macOS, and gives the normal test, courses of lessons for
 letters, combinations, words, numbers and symbols with what you passed, the repetition of your mistakes, both step by
 step from keys to words, each wrong letter in sight below the right one, Enter at the end of a line if you want it, the
 results with your weak spots, the review of every typed test, the statistics over time and how your weak spots get

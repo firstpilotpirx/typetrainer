@@ -14,7 +14,8 @@ times it stands in a billion words of real text.
 - **Licence of `words.txt`:** [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), as its sources ask. It
   covers this file only, not the code of the program. `NOTICES.txt` holds the credits the sources ask to pass on.
 - **Changes:** only words of the letters a to z with 2 to 14 letters and the word "a" are kept. Names of people and of
-  most places, abbreviations that are seldom typed, British spellings with a common American one and the offensive words
-  of `blocked-words.txt` are left out. Some basic terms of engineering were picked by hand from wordfreq. The terms are the most
-  frequent ones that are not among the frequent words.
+  most places, abbreviations that are seldom typed, British spellings with a common American one and every word of
+  `blocked-words.txt` (offensive words, and names and British spellings found later) are left out. Some basic terms of
+  engineering were picked by hand from wordfreq. The terms are the most frequent ones that are not among the frequent
+  words.
 - **Upkeep:** the file is edited by hand. Nothing is downloaded when the program is built or run.

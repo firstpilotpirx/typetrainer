@@ -238,6 +238,7 @@ adorable	11482
 adore	5012
 adrenaline	3311
 adult	63096
+adultery	2570
 adulthood	3981
 adults	38905
 advance	44668
@@ -309,7 +310,6 @@ again	501187
 against	478630
 age	208930
 aged	31623
-ageing	2754
 agencies	34674
 agency	74131
 agenda	19953
@@ -454,7 +454,6 @@ although	199526
 altitude	8318
 alto	2951
 altogether	11749
-aluminium	5370
 aluminum	10233
 alumni	7762
 always	575440
@@ -487,7 +486,6 @@ ammo	3020
 ammunition	8128
 amnesty	4266
 among	204174
-amongst	20417
 amount	134896
 amounted	3388
 amounts	25704
@@ -560,6 +558,7 @@ anode	724
 anomaly	2951
 anonymized	91
 anonymous	14791
+anonymously	2570
 another	549541
 ansible	132
 answer	147911
@@ -919,6 +918,7 @@ august	125893
 aunt	14454
 aura	3311
 aurora	5370
+austerity	2570
 auth	891
 authentic	10965
 authentication	2239
@@ -989,9 +989,11 @@ away	416869
 awe	6310
 awesome	83176
 awful	28840
+awfully	2570
 awhile	7762
 awkward	19498
 axe	6166
+axes	2570
 axial	1413
 axis	10471
 axle	3090
@@ -999,7 +1001,6 @@ baba	3802
 babe	12882
 babies	28184
 baby	181970
-bach	3388
 bachelor	9333
 back	1096478
 backbone	3388
@@ -1037,7 +1038,6 @@ bag	61660
 baggage	5495
 bags	26915
 bail	10233
-bailey	11482
 bait	7079
 bake	8128
 baked	8318
@@ -1148,6 +1148,7 @@ baton	4365
 bats	6607
 battalion	6457
 batter	3631
+battered	2570
 batteries	11482
 battery	33113
 batting	6918
@@ -1264,7 +1265,6 @@ benefited	4677
 benefits	69183
 benign	3236
 bent	9772
-berlin	23988
 berries	3715
 berry	9333
 berth	2754
@@ -1298,6 +1298,7 @@ biggest	85114
 bigotry	2630
 bike	33884
 bikes	7762
+biking	2570
 bikini	5012
 bilateral	5248
 bilinear	158
@@ -1505,6 +1506,7 @@ boost	25704
 boosted	3020
 booster	3631
 boosting	3311
+boosts	2570
 boot	15488
 bootable	129
 booth	12589
@@ -1553,6 +1555,7 @@ boundary	13490
 bounded	3162
 bounds	4786
 bounty	5495
+bouquet	2570
 bourbon	3981
 bout	11220
 boutique	3467
@@ -1567,6 +1570,7 @@ bowman	2884
 bows	3162
 box	109648
 boxer	5495
+boxers	2570
 boxes	21878
 boxing	14791
 boy	147911
@@ -1598,7 +1602,6 @@ bravery	3890
 braves	3631
 bravo	5888
 brawl	3388
-brazil	38019
 breach	13490
 bread	31623
 breadboard	110
@@ -1689,6 +1692,7 @@ brought	144544
 brow	3548
 brown	102329
 brownfield	339
+browning	2570
 browns	7244
 browse	3890
 browser	7762
@@ -1747,6 +1751,7 @@ bulletin	6166
 bullets	10471
 bullied	4898
 bullies	2951
+bullock	2570
 bulls	9333
 bully	7413
 bullying	9333
@@ -1773,7 +1778,6 @@ burgess	3388
 burglary	2754
 burial	7943
 buried	25119
-burke	7413
 burn	33884
 burned	20417
 burner	3467
@@ -1830,6 +1834,7 @@ cabinets	2884
 cable	34674
 cables	7413
 cache	4266
+cad	2570
 cadence	1318
 cafe	12303
 cafeteria	2754
@@ -1894,6 +1899,7 @@ cancellation	5754
 cancer	85114
 cancers	3981
 candid	2818
+candidacy	2570
 candidate	45709
 candidates	36308
 candle	7586
@@ -1985,7 +1991,9 @@ cartel	3802
 cartoon	12023
 cartoons	5495
 cartridge	3715
+cartridges	2570
 carts	2818
+carve	2570
 carved	7586
 carving	3236
 cascade	2951
@@ -2009,7 +2017,6 @@ casualties	8511
 casualty	4074
 cat	60256
 catalog	8128
-catalogue	8128
 catalyst	5754
 catastrophe	3631
 catastrophic	3802
@@ -2095,7 +2102,6 @@ certificates	5888
 certification	9333
 certified	16982
 cervical	2818
-chad	8511
 chain	44668
 chained	2344
 chains	12882
@@ -2138,7 +2144,6 @@ chaotic	4677
 chap	4074
 chapel	10715
 chaplain	2692
-chapman	6026
 chapter	44668
 chapters	12589
 char	2951
@@ -2202,8 +2207,8 @@ chemicals	14791
 chemist	3236
 chemistry	22387
 chemotherapy	3631
-cheque	3090
 cherish	3311
+cherished	2570
 cherry	15136
 chess	8710
 chest	33113
@@ -2224,7 +2229,6 @@ childbirth	2630
 childhood	32359
 childish	5370
 children	295121
-chile	11482
 chili	5370
 chill	15136
 chilled	3090
@@ -2384,6 +2388,7 @@ climax	3981
 climb	16596
 climbed	7079
 climbing	13183
+climbs	2570
 clinching	603
 cling	3090
 clinic	16218
@@ -2423,6 +2428,7 @@ cloudy	3548
 clown	8511
 clowns	3162
 club	158489
+clubhouse	2570
 clubs	32359
 clue	15136
 clueless	3162
@@ -2440,6 +2446,7 @@ coaching	19498
 coal	30903
 coalesce	427
 coalition	16982
+coarse	2570
 coast	74131
 coastal	15488
 coaster	4898
@@ -2507,6 +2514,7 @@ collectors	6310
 collects	3890
 college	186209
 colleges	17783
+collegiate	2570
 colliders	68
 collision	8913
 collocation	105
@@ -2592,6 +2600,7 @@ commodities	5370
 commodity	7244
 common	158489
 commonly	23988
+commonplace	2570
 commons	13804
 commonwealth	21878
 communal	4786
@@ -2773,6 +2782,7 @@ confessions	3388
 confidence	44668
 confident	26915
 confidential	7943
+confidently	2570
 config	851
 configs	51
 configuration	9333
@@ -2868,6 +2878,7 @@ constituted	3802
 constitutes	5248
 constitution	36308
 constitutional	21380
+constrained	2570
 constraints	6310
 construct	9550
 constructed	19498
@@ -2904,6 +2915,7 @@ containment	2951
 contains	47863
 contaminated	5012
 contamination	5012
+contemplate	2570
 contemplating	3311
 contemporary	30903
 contempt	5495
@@ -3008,7 +3020,7 @@ cooled	4365
 cooler	9120
 coolest	4169
 cooling	11482
-cooper	18197
+coop	2570
 cooperate	6166
 cooperation	19953
 cooperative	7244
@@ -3671,7 +3683,6 @@ depth	35481
 depths	6026
 deputies	5129
 deputy	35481
-derby	12589
 deregistered	69
 derivative	4467
 derivatives	4365
@@ -4154,7 +4165,6 @@ doubtful	3311
 doubts	8913
 dough	7244
 dove	4677
-dover	3715
 dovetail	269
 down	758578
 downcast	251
@@ -5520,7 +5530,6 @@ franchise	19498
 franchises	3631
 franco	5370
 francs	3020
-frank	56234
 frankly	11220
 fraternity	3631
 fraud	23442
@@ -5535,7 +5544,6 @@ freedom	72444
 freedoms	4169
 freelance	4786
 freely	11749
-freeman	6761
 freestanding	479
 freestyle	6310
 freeway	4074
@@ -5960,7 +5968,6 @@ grenade	4467
 grenades	3020
 grep	129
 grew	48978
-grey	30200
 grid	15136
 grief	12023
 grieving	2818
@@ -6155,6 +6162,7 @@ harvesting	3388
 has	2344229
 hash	4266
 hashing	380
+hashrate	51
 hashtag	4677
 hassle	3715
 hastings	5012
@@ -6290,7 +6298,6 @@ hi	100000
 hiatus	3090
 hibernate	501
 hibernation	1023
-hicks	3715
 hid	6166
 hidden	33884
 hide	34674
@@ -6564,6 +6571,7 @@ identify	36308
 identifying	10715
 identities	6026
 identity	44668
+ideographic	51
 ideological	5888
 ideology	10471
 idiom	933
@@ -7191,7 +7199,6 @@ jailed	3890
 jam	14791
 jama	912
 jams	2754
-jane	26303
 janky	117
 jar	8511
 jars	2818
@@ -7326,7 +7333,6 @@ keynote	3020
 keys	24547
 keystone	2818
 keyword	1950
-khan	17783
 kick	52481
 kicked	23988
 kicking	14454
@@ -7539,7 +7545,6 @@ learned	70795
 learners	3020
 learning	83176
 learns	5495
-learnt	7413
 lease	14791
 leased	4169
 leash	2951
@@ -7555,7 +7560,6 @@ lectures	9120
 led	128825
 ledger	3090
 leds	1318
-leeds	10233
 left	416869
 leftist	4266
 leg	45709
@@ -7943,7 +7947,6 @@ making	346737
 malaria	4467
 male	77625
 males	16218
-mali	3388
 malicious	4677
 malik	4169
 mall	19498
@@ -8049,7 +8052,6 @@ martial	11482
 martyr	2884
 marvel	14454
 marvelous	3388
-mary	60256
 mascot	4169
 masculine	5129
 mash	3548
@@ -8493,7 +8495,6 @@ motorcycles	3090
 motors	10715
 motorway	2884
 motto	5248
-mould	2818
 mound	3981
 mount	29512
 mountain	53703
@@ -8537,16 +8538,15 @@ multitask	316
 multitasking	851
 multithreaded	89
 multithreading	107
+multitouch	51
 multitude	3890
 multiuser	76
-mum	25704
 mummy	3715
 mundane	2692
 municipal	17378
 municipalities	4365
 municipality	5129
 mural	3090
-murphy	13490
 muscle	27542
 muscles	13804
 muscular	4677
@@ -8673,7 +8673,6 @@ neighborhoods	8511
 neighboring	7413
 neighbors	17378
 neither	58884
-nelson	17378
 neon	4365
 nephew	10233
 nerd	4571
@@ -8724,7 +8723,6 @@ niche	7079
 nickel	6607
 nickname	8128
 nicknamed	2754
-nicky	3162
 nicotine	3311
 niece	6607
 night	407380
@@ -9239,11 +9237,9 @@ palette	5495
 palimpsest	112
 pallet	1318
 palm	16982
-palmer	10471
 palms	3548
 pals	3631
 pan	24547
-panama	7244
 pancakes	3890
 panda	4467
 pandemic	4786
@@ -9369,7 +9365,6 @@ pat	17378
 patch	15849
 patcher	71
 patches	7244
-patel	3090
 patent	15136
 patented	3467
 patents	5888
@@ -9404,6 +9399,7 @@ paving	2630
 paw	3020
 pawn	3388
 paws	2692
+paxos	51
 pay	251189
 payable	3162
 paycheck	3162
@@ -9755,6 +9751,7 @@ plots	5888
 plotter	288
 plotting	3715
 plug	13804
+pluggable	51
 plugged	2754
 plugin	1905
 plugins	1202
@@ -9854,7 +9851,6 @@ pork	10715
 port	53703
 portable	9333
 portal	10000
-porter	9550
 portfolio	14125
 portion	33884
 portions	9550
@@ -10742,7 +10738,6 @@ reducing	22909
 reduction	24547
 reductions	4266
 redundant	3890
-reed	11749
 reef	6761
 reel	4786
 reenter	269
@@ -11258,7 +11253,6 @@ rightly	5370
 rights	154882
 rigid	5623
 rigorous	4786
-riley	7943
 rim	7079
 ring	64565
 ringing	4786
@@ -11499,7 +11493,6 @@ sanctuary	8511
 sand	27542
 sandals	2884
 sandbox	1047
-sanders	9550
 sands	6457
 sandstone	3715
 sandwich	13490
@@ -12049,7 +12042,6 @@ silicon	10000
 silk	12882
 silly	24547
 silo	1047
-silva	5888
 silver	64565
 sim	6310
 simd	83
@@ -12057,7 +12049,6 @@ similar	162181
 similarities	6166
 similarity	3802
 similarly	19953
-simmons	6026
 simple	120226
 simpler	6761
 simplest	4467
@@ -12080,7 +12071,6 @@ sincerely	7762
 sing	34674
 singer	33113
 singers	6457
-singh	10965
 singing	38905
 single	257040
 singles	27542
@@ -12229,7 +12219,6 @@ smile	43652
 smiled	7244
 smiles	8128
 smiling	14125
-smith	77625
 smoke	46774
 smoked	8318
 smokers	3311
@@ -12996,6 +12985,7 @@ superior	28840
 superiority	3890
 superman	10471
 supermarket	6026
+supermarkets	2630
 supermassive	295
 supermini	59
 supernatural	7762
@@ -13441,6 +13431,7 @@ theorem	5129
 theoretical	10233
 theoretically	4365
 theories	16596
+theorists	2630
 theory	75858
 therapeutic	7079
 therapies	3090
@@ -13451,6 +13442,7 @@ there	2041738
 thereafter	9333
 thereby	10715
 therefore	74131
+therein	2630
 thereof	5495
 theres	7943
 thermal	10965
@@ -13839,6 +13831,7 @@ triage	776
 trial	74131
 trials	20893
 triangle	8511
+triangular	2630
 tribal	10715
 tribe	13183
 tribes	10715
@@ -13847,6 +13840,7 @@ tribunal	7586
 tribune	5129
 tribute	17783
 trick	30200
+tricked	2630
 tricks	14125
 tricky	9120
 trie	117
@@ -13879,6 +13873,7 @@ trolley	2754
 trolling	2754
 trolls	4169
 troop	4898
+trooper	2630
 troops	43652
 trophies	4677
 trophy	14791
@@ -13913,6 +13908,7 @@ trusting	5248
 trusts	6310
 trustworthy	3236
 truth	112202
+truthful	2630
 truthiness	56
 truths	4898
 try	316228
@@ -13924,7 +13920,6 @@ tuberculosis	3802
 tubes	8710
 tuck	3548
 tucked	4169
-tucker	6166
 tug	3162
 tuition	9333
 tummy	2692
@@ -13950,7 +13945,6 @@ turmoil	3311
 turn	208930
 turndown	85
 turned	123027
-turner	15488
 turning	51286
 turnout	4786
 turnover	6026
@@ -13996,8 +13990,7 @@ typical	38905
 typically	41687
 typing	6918
 tyranny	3311
-tyre	3236
-tyres	3311
+ubiquitous	2630
 ubuntu	1862
 ugly	26303
 ulster	3548
@@ -14021,6 +14014,7 @@ unaware	7413
 unbalanced	1622
 unbearable	2951
 unbelievable	12023
+unbelievably	2630
 unbind	78
 unbox	102
 uncertain	9772
@@ -14036,6 +14030,7 @@ uncommon	7413
 uncompressed	229
 unconditional	3090
 unconscious	8710
+unconventional	2630
 uncover	3020
 uncovered	5370
 undefeated	4169
@@ -14136,7 +14131,9 @@ unmodified	389
 unmounted	78
 unnamed	3715
 unnatural	3020
+unnecessarily	2630
 unnecessary	15136
+unnoticed	2630
 unofficial	4571
 unordered	117
 unpack	1096
@@ -14173,6 +14170,7 @@ unsure	5623
 untie	324
 until	407380
 unto	9120
+untouched	2630
 untrusted	120
 unused	4365
 unusual	28184
@@ -14378,6 +14376,7 @@ vibe	8710
 vibes	3548
 vibrant	4677
 vibration	3890
+vibrations	2630
 vice	51286
 vicinity	6310
 vicious	6761
@@ -14440,6 +14439,7 @@ viscosity	1349
 visibility	6026
 visible	24547
 vision	42658
+visionary	2630
 visions	5754
 visit	109648
 visited	31623
@@ -14488,6 +14488,7 @@ volunteers	19498
 volute	62
 vomit	3388
 vomiting	4266
+voodoo	2630
 vortex	2951
 vote	128825
 voted	41687
@@ -14547,7 +14548,6 @@ wander	4677
 wandered	2884
 wanderers	2951
 wandering	6310
-wang	8913
 wanna	109648
 want	1096478
 wanted	229087
@@ -14715,12 +14715,10 @@ whetstone	209
 which	1995262
 whichever	5012
 while	724436
-whilst	23988
 whining	3548
 whip	10233
 whipped	5012
 whiskey	6026
-whisky	4266
 whisper	5495
 whispered	2754
 whispers	3715
@@ -14764,6 +14762,7 @@ wiki	4074
 wiktionary	60
 wild	63096
 wildcard	1479
+wilder	2630
 wilderness	8913
 wildlife	21380
 wildly	5129
@@ -14816,10 +14815,13 @@ wishes	22387
 wishing	8710
 wit	9120
 witch	12882
+witchcraft	2630
 witches	4074
 with	7079458
 withdraw	11220
 withdrawal	11220
+withdrawals	2630
+withdrawing	2630
 withdrawn	7943
 withdrew	5248
 within	275423
@@ -14917,8 +14919,8 @@ wreck	9120
 wrecked	4169
 wrestle	3020
 wrestler	3311
+wrestlers	2630
 wrestling	13804
-wright	15849
 wrist	10233
 writable	66
 write	107152
@@ -14936,7 +14938,6 @@ xcode	240
 xpath	74
 yacht	6607
 yaml	62
-yang	8128
 yank	1000
 yard	37154
 yards	32359
@@ -14964,7 +14965,6 @@ yields	7762
 yoga	15849
 yogurt	4266
 yoke	1230
-york	234423
 you	9549926
 young	269153
 younger	48978

@@ -4,7 +4,7 @@ use crate::lib_test::{self, KINDS, catalogue};
 /// The first combinations of each part in the order of the course.
 const FIRST: [&str; 4] = [
     "th he in an er re on at nd ou to en",
-    "the and ing for ion you hat ent tha her thi tio",
+    "the and ing ion for you hat ent tha her thi tio",
     "tion that with ther this atio have thin here ment from ould",
     "ation thing other about there tions their ction which would eople peopl",
 ];
