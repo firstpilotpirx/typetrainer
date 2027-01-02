@@ -38,14 +38,7 @@ impl LadderCourseValueObject {
         keys: &[KeyEventValueObject],
         length: TestLengthValueObject,
     ) -> Self {
-        let is_mix = start.lesson.as_ref().is_some_and(|one| one.mix.is_some());
-        let first = if is_mix {
-            LadderStepEnum::Mixed
-        } else {
-            LadderStepEnum::Keys
-        };
-        let spots = start.spots.iter().cloned();
-        let mut standings: Vec<Standing> = spots.map(|spot| Standing::new(spot, first)).collect();
+        let mut standings = Standing::at_first(start);
         let shares = LineShareDomainService::count(&start.lines, keys, length);
         for (line, &share) in start.lines.iter().zip(&shares) {
             if let Some(standing) = standings.iter_mut().find(|one| one.spot == line.spot) {
@@ -57,7 +50,7 @@ impl LadderCourseValueObject {
             last_turn: last.and_then(|line| standings.iter().position(|one| one.spot == line.spot)),
             last_share: shares.last().copied(),
             standings,
-            is_lesson: start.lesson.is_some(),
+            is_lesson: start.is_lesson(),
         }
     }
 
@@ -90,6 +83,18 @@ impl LadderCourseValueObject {
 }
 
 impl Standing {
+    /// Every mistake before its first line: a mix has only the last step.
+    fn at_first(start: &LadderStartValueObject) -> Vec<Self> {
+        let is_mix = start.lesson.as_ref().is_some_and(|one| one.mix.is_some());
+        let step = if is_mix {
+            LadderStepEnum::Mixed
+        } else {
+            LadderStepEnum::Keys
+        };
+        let spots = start.spots.iter().cloned();
+        spots.map(|spot| Self::new(spot, step)).collect()
+    }
+
     fn new(spot: SpotKeyValueObject, step: LadderStepEnum) -> Self {
         Self {
             spot,

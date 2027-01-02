@@ -35,7 +35,7 @@ impl Practice {
     }
 
     /// The same practice as a lesson, or as the mix of a part.
-    fn as_lesson(mut self, mix: Option<&str>) -> Self {
+    fn into_lesson(mut self, mix: Option<&str>) -> Self {
         self.start.lesson = Some(LessonMarkValueObject {
             capitals: false,
             mix: mix.map(str::to_owned),
@@ -218,7 +218,7 @@ fn a_mistake_without_a_finished_line_is_not_in_the_summary() {
 
 #[test]
 fn a_mix_begins_at_the_last_step() {
-    let mix = Practice::of(&[&b(), &ob()]).as_lesson(Some("all"));
+    let mix = Practice::of(&[&b(), &ob()]).into_lesson(Some("all"));
 
     assert_eq!(mix.next(), (b(), MIXED));
     let mix = mix.line(&b(), MIXED, 97);
@@ -229,14 +229,14 @@ fn a_mix_begins_at_the_last_step() {
 
 #[test]
 fn a_bad_line_of_a_mix_leads_back() {
-    let mix = Practice::of(&[&b()]).as_lesson(Some("all"));
+    let mix = Practice::of(&[&b()]).into_lesson(Some("all"));
 
     assert_eq!(mix.line(&b(), MIXED, 70).next().1, WORDS);
 }
 
 #[test]
 fn a_lesson_is_over_when_its_last_step_is_passed() {
-    let before = Practice::of(&[&b()]).as_lesson(None).well().well().well();
+    let before = Practice::of(&[&b()]).into_lesson(None).well().well().well();
 
     assert_eq!(before.next(), (b(), MIXED));
     assert!(!before.course().is_over());

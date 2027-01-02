@@ -12,3 +12,8 @@ Feature: Key journal
       Given the user finished only practice of mistakes today
       When the user opens the statistics of the day
       Then there is no normal test, and one practice under Practice
+
+    Scenario: Recorded lesson
+      Given the user started the mix of the home row
+      When the user types in it
+      Then the journal names that practice a lesson and the mix of the home row

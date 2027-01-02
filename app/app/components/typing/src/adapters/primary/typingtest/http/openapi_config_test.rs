@@ -10,6 +10,7 @@ fn describes_every_call() {
     assert_eq!(
         paths,
         [
+            "/api/lessons",
             "/api/mistake-practice",
             "/api/page-settings",
             "/api/practice",

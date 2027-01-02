@@ -20,7 +20,7 @@ use crate::core::domain::test_id_value_object::TestIdValueObject;
     operation_id = "addLine",
     tag = "tests",
     summary = "Get the next line",
-    description = "Gives the next line of practice of mistakes by how the last one was typed. The same question gives the same line.",
+    description = "Gives the next line of practice of mistakes by how the last one was typed. The same question gives the same line. When a lesson is over, no line is added and `done` is true.",
     params(("id" = String, Path, description = "The id of the test", pattern = "^[0-9a-f]{32}$")),
     request_body = AddLineRequest,
     responses(

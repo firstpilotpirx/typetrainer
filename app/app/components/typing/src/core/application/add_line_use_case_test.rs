@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex};
 
 use super::{AddLineError, AddLineUseCase, TestHistoryAggregateRoot, TestIdValueObject};
 use crate::lib_test::{Outside, WHOLE, catalogue, facts_of, presses, start, start_by_steps};
-use crate::{LadderStepEnum, TestStartValueObject};
+use crate::{LadderStepEnum, LessonMarkValueObject, TestStartValueObject};
 
 const LINE: &str = "bnbn nbnb bnbn nbnb";
 const HELD: usize = 3;
@@ -80,4 +80,39 @@ fn only_practice_by_steps_that_is_typed_grows() {
     assert_eq!(add.execute(&test_id(), 1), Err(AddLineError::NoSteps));
     assert_eq!(add.execute(&unknown, 1), Err(AddLineError::UnknownTest));
     assert_eq!(outside.calls.load(Ordering::Relaxed), 0);
+}
+
+/// Practice of "b" whose one typed line was of the last step.
+fn at_the_end(lesson: Option<LessonMarkValueObject>) -> TestStartValueObject {
+    let mut start = start_by_steps(&[LINE; HELD]);
+    let steps = start.steps.as_mut().unwrap();
+    for line in &mut steps.lines {
+        line.step = LadderStepEnum::Mixed;
+    }
+    steps.lesson = lesson;
+    start
+}
+
+#[test]
+fn a_lesson_ends_when_its_last_step_is_passed() {
+    let outside: Arc<Outside> = Arc::default();
+    let typed = format!("{LINE} ");
+    let mark = LessonMarkValueObject {
+        capitals: false,
+        mix: None,
+    };
+    let lesson = begun(&at_the_end(Some(mark)), &typed, &outside);
+
+    let over = lesson.execute(&test_id(), HELD).unwrap();
+    let again = lesson.execute(&test_id(), HELD - 1).unwrap();
+
+    assert!(over.done && again.done);
+    assert_eq!(over.line.words.join(" "), LINE);
+    assert_eq!(over.last_right, Some(100_000));
+    assert_eq!(outside.calls.load(Ordering::Relaxed), 0);
+    let too_many = lesson.execute(&test_id(), HELD + 1);
+    assert_eq!(too_many, Err(AddLineError::TooMany { lines: HELD }));
+
+    let practice = begun(&at_the_end(None), &typed, &outside);
+    assert!(!practice.execute(&test_id(), HELD).unwrap().done);
 }

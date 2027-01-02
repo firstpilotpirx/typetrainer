@@ -16,11 +16,11 @@ Needs: none
 Files: `app/app/components/typing/`, `app/app/apps/`, `api/`, `frontend/frontend/src/shared/api/`
 Needs: 1
 
-- [ ] 2.1 Red: slice and component scenarios of "Recorded lesson" and "Passed after a restart", also on a real folder; the journal refuses 3600 seconds without the mark of a lesson
-- [ ] 2.2 Green: the mark of a lesson in the journal
-- [ ] 2.3 Red: slice scenarios of `lessons` and `practice` that the design gives this level; integration tests of the two new calls and of `done`, with every refusal
-- [ ] 2.4 Green: the use cases and the calls; generate `api/openapi.yaml` and the schemas again
-- [ ] 2.5 Commit the group
+- [x] 2.1 Red: slice and component scenarios of "Recorded lesson" and "Passed after a restart", also on a real folder; the journal refuses 3600 seconds without the mark of a lesson
+- [x] 2.2 Green: the mark of a lesson in the journal
+- [x] 2.3 Red: slice scenarios of `lessons` and `practice` that the design gives this level; integration tests of the two new calls and of `done`, with every refusal
+- [x] 2.4 Green: the use cases and the calls; generate `api/openapi.yaml` and the schemas again
+- [x] 2.5 Commit the group
 
 ## 3. Page
 

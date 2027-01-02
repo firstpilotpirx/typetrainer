@@ -14,6 +14,8 @@ use super::start_timed_test_handler::start_timed_test;
 use crate::adapters::primary::ladder::http::add_line_handler::add_line;
 use crate::adapters::primary::ladder::http::show_mistake_practice_handler::show_mistake_practice;
 use crate::adapters::primary::ladder::http::start_mistake_practice_handler::start_mistake_practice;
+use crate::adapters::primary::lesson::http::show_lessons_handler::show_lessons;
+use crate::adapters::primary::lesson::http::start_lesson_handler::start_lesson;
 use crate::adapters::primary::pagesettings::http::change_page_settings_handler::change_page_settings;
 use crate::adapters::primary::pagesettings::http::show_page_settings_handler::show_page_settings;
 use crate::adapters::primary::review::http::show_test_review_handler::show_test_review;
@@ -34,6 +36,7 @@ pub(crate) fn routes(cases: Arc<TypingUseCases>) -> Router {
             "/api/page-settings",
             get(show_page_settings).put(change_page_settings),
         )
+        .route("/api/lessons", get(show_lessons).post(start_lesson))
         .route(
             "/api/mistake-practice",
             get(show_mistake_practice).post(start_mistake_practice),

@@ -8,7 +8,7 @@ fn a_mix_is_known_by_its_group() {
     };
     let mix = LessonMarkValueObject {
         mix: Some("home-row".to_owned()),
-        ..single.clone()
+        ..single
     };
 
     assert_ne!(single, mix);

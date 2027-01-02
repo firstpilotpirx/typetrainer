@@ -16,6 +16,10 @@ pub(crate) struct AddLineResponse {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[schema(nullable = false, minimum = 0, maximum = 100_000)]
     pub(crate) last_right: Option<u32>,
+    /// True when the lesson is over; then `line` is the last one the page has.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    pub(crate) done: Option<bool>,
 }
 
 impl From<&AddedLineValueObject> for AddLineResponse {
@@ -23,6 +27,7 @@ impl From<&AddedLineValueObject> for AddLineResponse {
         Self {
             line: LadderLineResponse::from(&added.line),
             last_right: added.last_right,
+            done: added.done.then_some(true),
         }
     }
 }

@@ -93,15 +93,21 @@ fn a_line_is_a_fact_only_with_a_length_a_test_can_have() {
     assert_eq!([9, 301].map(read), [false, false]);
 }
 
+const MINUTE: u16 = 60;
+const ID_DIGITS: usize = 32;
+
+/// Whether the start of a test of that mode and length is a fact.
+fn is_start(mode: &str, seconds: u16) -> bool {
+    let line = format!(
+        r#"{{"type":"test_started","v":1,"test":"{}",{mode},"seconds":{seconds},"started_at":"2026-01-31T09:30:00+01:00","words":["their"]}}"#,
+        "0".repeat(ID_DIGITS)
+    );
+    JournalLineToDomainMapper::to_domain(serde_json::from_str(&line).unwrap()).is_some()
+}
+
 #[test]
 fn a_line_whose_mode_does_not_fit_its_practice_is_no_fact() {
-    let read = |mode: &str| {
-        let line = format!(
-            r#"{{"type":"test_started","v":1,"test":"{}",{mode},"seconds":60,"started_at":"2026-01-31T09:30:00+01:00","words":["their"]}}"#,
-            "0".repeat(32)
-        );
-        JournalLineToDomainMapper::to_domain(serde_json::from_str(&line).unwrap()).is_some()
-    };
+    let read = |mode: &str| is_start(mode, MINUTE);
     let practice = r#""practice":{"what":"words","group":"all","chosen":[],"capitals":false}"#;
     let steps = r#""steps":{"spots":[{"what":"letters","name":"b"}],"lines":[]}"#;
 
@@ -135,4 +141,16 @@ fn a_line_with_a_value_no_test_has_is_no_fact() {
     assert!(with(&id, "t").is_some());
     assert!(with(&id, "Enter").is_none());
     assert!(with("one", "t").is_none());
+}
+
+#[test]
+fn only_a_line_with_the_mark_of_a_lesson_lasts_an_hour() {
+    let read = |seconds: u16, lesson: &str| {
+        let mode = format!(r#""mode":"practice","steps":{{"spots":[],"lines":[]{lesson}}}"#);
+        is_start(&mode, seconds)
+    };
+    let mark = r#","lesson":{"capitals":false}"#;
+
+    assert!(read(3_600, mark) && read(300, mark));
+    assert!(!read(3_600, "") && !read(3_599, mark));
 }

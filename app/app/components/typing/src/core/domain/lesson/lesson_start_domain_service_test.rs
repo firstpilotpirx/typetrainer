@@ -74,7 +74,11 @@ fn a_lesson_of_a_letter_begins_with_keys() {
         ("b", LadderStepEnum::Keys)
     );
     assert!(line.words.iter().all(|group| group.contains('b')));
-    assert!(line.words.iter().all(|group| group.replace('b', "") != ""));
+    assert!(
+        line.words
+            .iter()
+            .all(|group| !group.replace('b', "").is_empty())
+    );
 }
 
 #[test]

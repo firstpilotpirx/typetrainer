@@ -5,6 +5,7 @@ use std::sync::{Arc, Mutex};
 use super::change_page_settings_use_case::ChangePageSettingsUseCase;
 use super::finish_test_use_case::FinishTestUseCase;
 use super::ladder_use_cases::LadderUseCases;
+use super::lesson_use_cases::LessonUseCases;
 use super::record_keys_use_case::RecordKeysUseCase;
 use super::show_mistakes_use_case::ShowMistakesUseCase;
 use super::show_page_settings_use_case::ShowPageSettingsUseCase;
@@ -29,6 +30,7 @@ pub(crate) struct TypingUseCases {
     pub(crate) practice: ShowPracticeUseCase,
     pub(crate) mistakes: ShowMistakesUseCase,
     pub(crate) ladder: LadderUseCases,
+    pub(crate) lessons: LessonUseCases,
     pub(crate) weak_spots: ShowWeakSpotsUseCase,
     pub(crate) test_reports: TestReportUseCases,
     pub(crate) statistics: StatisticsUseCases,
@@ -54,6 +56,7 @@ impl TypingUseCases {
         let catalogue = Arc::new(PracticeCatalogueValueObject::from_list(&list));
         Self {
             ladder: LadderUseCases::new(&catalogue, &history, &journal, &random),
+            lessons: LessonUseCases::new(&catalogue, &history, &random),
             statistics: StatisticsUseCases::new(&list, &journal, &today),
             start: StartTestUseCase::new(
                 list,

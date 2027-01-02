@@ -8,6 +8,9 @@ use crate::steps::typed_text::{GAP_MS, SECONDS, open_trainer};
 use crate::steps::typing_test::{DAY, call, end_test_of, morning, send_keys_of};
 
 pub(super) const MISTAKE_PRACTICE: &str = "/api/mistake-practice";
+pub(super) const LESSONS: &str = "/api/lessons";
+/// The length of a lesson.
+pub(super) const LESSON_SECONDS: u32 = 3_600;
 /// Wrong letters stand so far apart, the first of them at this place.
 const APART: usize = 5;
 const FIRST_WRONG: usize = 2;
@@ -17,6 +20,7 @@ const LONGEST_COMBINATION: usize = 3;
 /// How well a line is typed.
 #[derive(Debug, Clone, Copy)]
 pub(in crate::steps) enum Typed {
+    Perfectly,
     Well,
     Fairly,
     Badly,
@@ -34,6 +38,7 @@ impl Typed {
 
     fn wrong_letters(self) -> usize {
         match self {
+            Self::Perfectly => 0,
             Self::Well => 1,
             Self::Fairly => 3,
             Self::Badly => 6,
@@ -42,6 +47,7 @@ impl Typed {
 
     fn holds(self, share: u64) -> bool {
         match self {
+            Self::Perfectly => share == 100_000,
             Self::Well => share >= 96_000,
             Self::Fairly => (90_000..96_000).contains(&share),
             Self::Badly => share < 90_000,
@@ -82,10 +88,35 @@ pub(super) async fn ladder_refusal(world: &TypingWorld) -> (StatusCode, Value) {
 pub(in crate::steps) async fn begin_ladder(world: &mut TypingWorld, wish: Value) {
     let (status, practice) = ask(world, &wish).await;
     assert_eq!(status, StatusCode::OK, "{practice}");
+    assert_eq!(practice["seconds"], json!(SECONDS));
+    show(world, &practice);
+    world.practice.ladder.wish = wish;
+}
+
+/// The wish for the lessons of these items together.
+pub(in crate::steps) fn lesson_of(items: &[&str]) -> Value {
+    json!({ "what": kind_of(items[0]), "items": items })
+}
+
+/// The wish for a mix.
+pub(super) fn mix_of(what: &str, group: &str) -> Value {
+    json!({ "what": what, "mix": group })
+}
+
+/// Shows the user a new lesson.
+pub(in crate::steps) async fn begin_lesson(world: &mut TypingWorld, wish: &Value) {
+    open_trainer(world).await;
+    let (status, lesson) = call(world, Method::POST, LESSONS, wish).await;
+    assert_eq!(status, StatusCode::OK, "{lesson}");
+    assert_eq!(lesson["seconds"], json!(LESSON_SECONDS));
+    show(world, &lesson);
+    world.practice.ladder.lesson = lesson["lesson"].clone();
+}
+
+fn show(world: &mut TypingWorld, practice: &Value) {
     world.id = practice["id"].as_str().unwrap().to_owned();
     let ladder = &mut world.practice.ladder;
     ladder.leave();
-    ladder.wish = wish;
     ladder.spots = serde_json::from_value(practice["spots"].clone()).unwrap();
     ladder.lines = serde_json::from_value(practice["lines"].clone()).unwrap();
     world.test = (0..ladder.lines.len())
@@ -123,14 +154,28 @@ pub(super) async fn get_line(world: &mut TypingWorld) {
     assert_eq!(status, StatusCode::OK, "{answer}");
     let ladder = &mut world.practice.ladder;
     ladder.shares.push(answer["last_right"].as_u64().unwrap());
+    if answer.get("done") == Some(&json!(true)) {
+        ladder.over = true;
+        assert_eq!(Some(&answer["line"]), ladder.lines.last());
+        return;
+    }
+    assert_eq!(answer.get("done"), None);
     ladder.lines.push(answer["line"].clone());
     let words = ladder.words(ladder.lines.len() - 1);
     world.typist.grow(&words);
     world.test.extend(words);
 }
 
-pub(super) async fn send_ladder_keys(world: &mut TypingWorld) {
-    send_keys_of(world, SECONDS, &morning(DAY)).await;
+fn seconds(world: &TypingWorld) -> u32 {
+    if world.practice.ladder.lesson.is_null() {
+        SECONDS
+    } else {
+        LESSON_SECONDS
+    }
+}
+
+pub(in crate::steps) async fn send_ladder_keys(world: &mut TypingWorld) {
+    send_keys_of(world, seconds(world), &morning(DAY)).await;
 }
 
 /// Types the present line and gets the next one.
@@ -149,7 +194,7 @@ pub(super) async fn reach(world: &mut TypingWorld, name: &str, step: &str) {
 }
 
 pub(super) async fn end_ladder(world: &mut TypingWorld) {
-    end_test_of(world, SECONDS, DAY).await;
+    end_test_of(world, seconds(world), DAY).await;
 }
 
 pub(super) async fn begin_with(world: &mut TypingWorld, names: &[&str]) {

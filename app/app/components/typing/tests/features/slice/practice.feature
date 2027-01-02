@@ -132,8 +132,8 @@ Feature: Practice
 
     Scenario: One spot of the report
       Given the report lists the combination "th"
-      When the user starts practice of it
-      Then practice of "th" is shown and its clock waits
+      When the user starts the lesson of it
+      Then the lesson of "th" is shown and its clock waits
 
     Scenario: All listed spots
       Given the report lists the combinations "th" and "ou"
@@ -141,7 +141,7 @@ Feature: Practice
       Then practice of "th" and "ou" is shown and its clock waits
 
     Scenario: Steps from the report
-      Given the user started practice of the letter "b" from the report
+      Given the user started the lesson of the letter "b" from the report
       When the user types its first line well
       Then a later line is of the step "combinations" of "b"
 

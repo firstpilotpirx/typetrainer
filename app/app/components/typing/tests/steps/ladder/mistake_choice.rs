@@ -66,7 +66,7 @@ async fn nearly_right(world: &mut TypingWorld) {
     finish_text(world, 1, &parts).await;
 }
 
-#[when("the user opens My mistakes")]
+#[when("the user opens Repeat")]
 async fn opens(world: &mut TypingWorld) {
     open_with(world, "all").await;
 }

@@ -3,6 +3,7 @@
 use super::ladder_course_value_object::LadderCourseValueObject;
 use super::ladder_items_value_object::{ITEMS, LadderItemsValueObject};
 use super::ladder_line_value_object::LadderLineValueObject;
+use super::ladder_start_value_object::LadderStartValueObject;
 use super::ladder_step_enum::LadderStepEnum;
 use super::lesson_mark_value_object::LessonMarkValueObject;
 use crate::core::domain::practice::frequent_combinations_domain_service::FrequentCombinationsDomainService;
@@ -15,9 +16,12 @@ use crate::core::domain::practice::practice_text_domain_service::{
 };
 use crate::core::domain::practice::symbol_place_domain_service::SymbolPlaceDomainService;
 use crate::core::domain::random_order_domain_service::RandomOrderDomainService;
+use crate::core::domain::test_length_value_object::TestLengthValueObject;
 use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
 use crate::core::domain::weakspot::weak_spot_totals_value_object::WeakSpotTotalsValueObject;
 
+/// The lines the user sees at once.
+const FIRST_LINES: usize = 3;
 /// The letters, digits or symbols of one group.
 const GROUP_LENGTH: usize = 4;
 const PAIR_LENGTH: usize = 2;
@@ -49,6 +53,24 @@ impl<'a> LadderTextDomainService<'a> {
             totals,
             lesson,
         }
+    }
+
+    /// The start with the lines the user sees at once.
+    pub(crate) fn begin(
+        catalogue: &PracticeCatalogueValueObject,
+        totals: &WeakSpotTotalsValueObject,
+        mut start: LadderStartValueObject,
+        order: &mut RandomOrderDomainService,
+    ) -> LadderStartValueObject {
+        let lesson = start.lesson.clone();
+        let text = LadderTextDomainService::new(catalogue, totals, lesson.as_ref());
+        for _ in 0..FIRST_LINES {
+            // WHY: without a key the length of the practice changes nothing.
+            let untyped = TestLengthValueObject::of_lesson();
+            let course = LadderCourseValueObject::after(&start, &[], untyped);
+            start.lines.extend(text.next(&course, order));
+        }
+        start
     }
 
     /// The line of the mistake whose turn is next; `None` only without a mistake.

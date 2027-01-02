@@ -239,7 +239,9 @@ fn finished_practice_by_steps_tells_how_far_its_mistakes_came() {
     let mut history = TestHistoryAggregateRoot::default();
     let state = |history: &TestHistoryAggregateRoot| history.lessons().state_of(&b);
 
-    facts.into_iter().for_each(|fact| history.apply(fact));
+    for fact in facts {
+        history.apply(fact);
+    }
     assert_eq!(state(&history), LessonStateEnum::New);
     history.apply(end);
 

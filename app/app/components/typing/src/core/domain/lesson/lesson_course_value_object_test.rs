@@ -4,8 +4,10 @@ const PASSED: LessonStateEnum = LessonStateEnum::Passed;
 const REPEAT: LessonStateEnum = LessonStateEnum::Repeat;
 const NEW: LessonStateEnum = LessonStateEnum::New;
 
+const LESSONS: usize = 3;
+
 /// The letters "f" and "j" and their mix in these states.
-fn course(states: [LessonStateEnum; 3]) -> LessonCourseValueObject {
+fn course(states: [LessonStateEnum; LESSONS]) -> LessonCourseValueObject {
     let items = vec!["f".to_owned(), "j".to_owned()];
     let mut part = LessonPartValueObject::with_mix("home-row", items);
     for (lesson, state) in part.lessons.iter_mut().zip(states) {
@@ -17,7 +19,7 @@ fn course(states: [LessonStateEnum; 3]) -> LessonCourseValueObject {
     }
 }
 
-fn next(states: [LessonStateEnum; 3]) -> Option<String> {
+fn next(states: [LessonStateEnum; LESSONS]) -> Option<String> {
     course(states).next().map(|lesson| lesson.name.clone())
 }
 

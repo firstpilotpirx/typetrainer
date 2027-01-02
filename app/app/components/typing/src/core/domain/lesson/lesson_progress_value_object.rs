@@ -29,7 +29,9 @@ impl LessonProgressValueObject {
     ) {
         let mix = start.lesson.as_ref().and_then(|lesson| lesson.mix.as_ref());
         let Some(mix) = mix else {
-            trained.iter().for_each(|mistake| self.reach(mistake));
+            for mistake in trained {
+                self.reach(mistake);
+            }
             return;
         };
         let passed = trained.iter().filter(|mistake| mistake.passed).count();

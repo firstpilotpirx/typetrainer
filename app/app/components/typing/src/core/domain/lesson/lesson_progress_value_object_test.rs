@@ -13,6 +13,9 @@ const WORDS: LadderStepEnum = LadderStepEnum::Words;
 const MIXED: LadderStepEnum = LadderStepEnum::Mixed;
 const KEYS: LadderStepEnum = LadderStepEnum::Keys;
 
+/// How much was right in the first and in the last line.
+const SHARES: (u32, u32) = (90_000, 97_000);
+
 /// How far the letters of one practice came, and whether each passed.
 type Reached<'a> = &'a [(&'a str, LadderStepEnum, bool)];
 
@@ -30,7 +33,7 @@ fn end(
         lesson,
     };
     let trained = reached.iter().map(|&(name, step, passed)| {
-        let (first_right, last_right) = (90_000, 97_000);
+        let (first_right, last_right) = SHARES;
         let spot = letter(name);
         TrainedMistakeValueObject {
             spot,
@@ -43,11 +46,11 @@ fn end(
     progress.add(&start, &trained.collect::<Vec<_>>());
 }
 
-fn lesson(mix: Option<&str>) -> Option<LessonMarkValueObject> {
-    Some(LessonMarkValueObject {
+fn lesson(mix: Option<&str>) -> LessonMarkValueObject {
+    LessonMarkValueObject {
         capitals: false,
         mix: mix.map(str::to_owned),
-    })
+    }
 }
 
 fn state(progress: &LessonProgressValueObject, name: &str) -> LessonStateEnum {
@@ -67,9 +70,19 @@ fn letters(
 fn a_passed_lesson_typed_again_badly_stays_passed() {
     let mut progress = LessonProgressValueObject::default();
     assert_eq!(state(&progress, "b"), LessonStateEnum::New);
-    end(&mut progress, lesson(None), &["b"], &[("b", MIXED, true)]);
+    end(
+        &mut progress,
+        Some(lesson(None)),
+        &["b"],
+        &[("b", MIXED, true)],
+    );
 
-    end(&mut progress, lesson(None), &["b"], &[("b", KEYS, false)]);
+    end(
+        &mut progress,
+        Some(lesson(None)),
+        &["b"],
+        &[("b", KEYS, false)],
+    );
 
     assert_eq!(state(&progress, "b"), LessonStateEnum::Passed);
 }
@@ -77,10 +90,15 @@ fn a_passed_lesson_typed_again_badly_stays_passed() {
 #[test]
 fn a_begun_lesson_shows_the_last_step_reached() {
     let mut progress = LessonProgressValueObject::default();
-    end(&mut progress, lesson(None), &["a"], &[("a", MIXED, false)]);
+    end(
+        &mut progress,
+        Some(lesson(None)),
+        &["a"],
+        &[("a", MIXED, false)],
+    );
 
     end(&mut progress, None, &["a"], &[("a", WORDS, false)]);
-    end(&mut progress, lesson(None), &["a"], &[]);
+    end(&mut progress, Some(lesson(None)), &["a"], &[]);
 
     assert_eq!(state(&progress, "a"), LessonStateEnum::Begun(WORDS));
 }
@@ -90,7 +108,7 @@ fn one_of_two_passed() {
     let mut progress = LessonProgressValueObject::default();
 
     let reached: Reached<'_> = &[("r", MIXED, true), ("b", WORDS, false)];
-    end(&mut progress, lesson(None), &["r", "b"], reached);
+    end(&mut progress, Some(lesson(None)), &["r", "b"], reached);
 
     assert_eq!(state(&progress, "r"), LessonStateEnum::Passed);
     assert_eq!(state(&progress, "b"), LessonStateEnum::Begun(WORDS));
@@ -118,13 +136,23 @@ fn a_mix_is_passed_when_every_item_passed_in_one_go() {
     let new = |name: &str| (name.to_owned(), LessonStateEnum::New);
     let names = ["r", "e", "i"];
     let reached: Reached<'_> = &[("r", MIXED, true), ("e", MIXED, true)];
-    end(&mut progress, lesson(Some("top-row")), &names, reached);
+    end(
+        &mut progress,
+        Some(lesson(Some("top-row"))),
+        &names,
+        reached,
+    );
     let reached: Reached<'_> = &[("i", MIXED, true)];
-    end(&mut progress, lesson(Some("top-row")), &names, reached);
+    end(
+        &mut progress,
+        Some(lesson(Some("top-row"))),
+        &names,
+        reached,
+    );
     assert_eq!(states(&progress), ["r", "e", "i", "top-row"].map(new));
 
     let all = names.map(|name| (name, MIXED, true));
-    end(&mut progress, lesson(Some("top-row")), &names, &all);
+    end(&mut progress, Some(lesson(Some("top-row"))), &names, &all);
 
     let passed = ("top-row".to_owned(), LessonStateEnum::Passed);
     assert_eq!(states(&progress), [new("r"), new("e"), new("i"), passed]);
@@ -140,7 +168,12 @@ fn a_passed_lesson_that_goes_wrong_again_is_to_be_repeated() {
     };
     assert_eq!(of_r(&progress), (LessonStateEnum::New, 0));
 
-    end(&mut progress, lesson(None), &["r"], &[("r", MIXED, true)]);
+    end(
+        &mut progress,
+        Some(lesson(None)),
+        &["r"],
+        &[("r", MIXED, true)],
+    );
 
     assert_eq!(of_r(&progress), (LessonStateEnum::Repeat, 1));
 }

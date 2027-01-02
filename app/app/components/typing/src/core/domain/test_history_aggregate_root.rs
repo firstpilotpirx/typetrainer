@@ -138,18 +138,7 @@ impl TestHistoryAggregateRoot {
                     unfinished.take(record);
                 }
             }
-            JournalRecordEnum::TestFinished { test, ending } => {
-                if let Some(unfinished) = self.unfinished.remove(&test) {
-                    self.spots.add(unfinished.start(), unfinished.keys());
-                    let result = unfinished.result(ending);
-                    if let (Some(steps), Some(trained)) =
-                        (&unfinished.start().steps, &result.trained)
-                    {
-                        self.lessons.add(steps, trained);
-                    }
-                    self.finished.insert(test, result);
-                }
-            }
+            JournalRecordEnum::TestFinished { test, ending } => self.end(test, ending),
         }
     }
 
@@ -161,6 +150,18 @@ impl TestHistoryAggregateRoot {
         self.remember_words(&start);
         self.unfinished
             .insert(test, UnfinishedTestEntity::new(start));
+    }
+
+    fn end(&mut self, test: TestIdValueObject, ending: TestEndingValueObject) {
+        let Some(unfinished) = self.unfinished.remove(&test) else {
+            return;
+        };
+        self.spots.add(unfinished.start(), unfinished.keys());
+        let result = unfinished.result(ending);
+        if let (Some(steps), Some(trained)) = (&unfinished.start().steps, &result.trained) {
+            self.lessons.add(steps, trained);
+        }
+        self.finished.insert(test, result);
     }
 
     /// Practice repeats words on purpose, so only the words of a normal test become recent.

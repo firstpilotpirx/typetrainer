@@ -20,6 +20,11 @@ impl LadderStartValueObject {
         let lines = self.lines.iter();
         lines.flat_map(|line| line.words.clone()).collect()
     }
+
+    /// Whether the practice is a lesson.
+    pub(crate) fn is_lesson(&self) -> bool {
+        self.lesson.is_some()
+    }
 }
 
 #[cfg(test)]

@@ -1,4 +1,4 @@
-use super::{LadderStartRecord, LadderStartValueObject, LadderStepEnum};
+use super::{LadderStartRecord, LadderStartValueObject, LadderStepEnum, LessonMarkValueObject};
 use crate::PracticeKindEnum;
 use crate::lib_test::{ladder_line, spot};
 
@@ -28,4 +28,31 @@ fn every_step_comes_back_from_its_record() {
     );
     let read: LadderStartRecord = serde_json::from_str(&text).unwrap();
     assert_eq!(LadderStartValueObject::from(read), start);
+}
+
+#[test]
+fn a_lesson_comes_back_with_its_mark() {
+    let marks = [
+        (None, r#"{"capitals":true}"#),
+        (Some("home-row"), r#"{"capitals":true,"mix":"home-row"}"#),
+    ];
+    for (mix, mark) in marks {
+        let start = LadderStartValueObject {
+            spots: Vec::new(),
+            lines: Vec::new(),
+            lesson: Some(LessonMarkValueObject {
+                capitals: true,
+                mix: mix.map(str::to_owned),
+            }),
+        };
+
+        let text = serde_json::to_string(&LadderStartRecord::from(&start)).unwrap();
+
+        let expected = format!(r#"{{"spots":[],"lines":[],"lesson":{mark}}}"#);
+        assert_eq!(text, expected);
+        let read: LadderStartRecord = serde_json::from_str(&text).unwrap();
+        assert_eq!(LadderStartValueObject::from(read), start);
+    }
+    let unknown = r#"{"spots":[],"lines":[],"lesson":{"capitals":true,"more":1}}"#;
+    assert!(serde_json::from_str::<LadderStartRecord>(unknown).is_err());
 }

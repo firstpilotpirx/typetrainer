@@ -8,6 +8,7 @@ use cucumber::{given, then, when};
 use serde_json::{Value, json};
 use typing::StartTypingError;
 
+use super::ladder::ladder_typing::send_ladder_keys;
 use super::practice::begin_practice;
 use super::practice_by_mistakes::mistype_r_and_b;
 use super::typed_text::{finish_text, names};
@@ -135,9 +136,14 @@ fn old_results(world: &mut TypingWorld) {
     assert_eq!(world.results, before);
 }
 
-/// Shows a new practice, unless one by mistakes is shown already.
+/// Shows a new practice, unless one by mistakes or a lesson is shown already.
 #[when("the user types in it")]
 async fn types_practice(world: &mut TypingWorld) {
+    if !world.practice.ladder.lines.is_empty() {
+        type_right(world, 0..4);
+        send_ladder_keys(world).await;
+        return;
+    }
     if world.practice.trained.is_empty() {
         start_trainer(world).await;
         begin_practice(world).await;

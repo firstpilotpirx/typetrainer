@@ -12,6 +12,63 @@ servers:
 - url: /
   description: The running trainer
 paths:
+  /api/lessons:
+    get:
+      tags:
+      - lessons
+      summary: Show the courses
+      description: Gives the lessons of letters, combinations, words, numbers and symbols for the word list in use, and how far each one came.
+      operationId: showLessons
+      responses:
+        '200':
+          description: The courses
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonListResponse'
+        '403':
+          description: The call came from another site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags:
+      - lessons
+      summary: Start a lesson
+      description: Gives a lesson of the named items or a mix of a group; it leaves no trace until it is typed.
+      operationId: startLesson
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartLessonRequest'
+        required: true
+      responses:
+        '200':
+          description: The new lesson
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StartLessonResponse'
+        '400':
+          description: The wish is wrong or the word list has nothing for it
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: The call came from another site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: There are no random numbers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/mistake-practice:
     get:
       tags:
@@ -556,7 +613,7 @@ paths:
       tags:
       - tests
       summary: Get the next line
-      description: Gives the next line of practice of mistakes by how the last one was typed. The same question gives the same line.
+      description: Gives the next line of practice of mistakes by how the last one was typed. The same question gives the same line. When a lesson is over, no line is added and `done` is true.
       operationId: addLine
       parameters:
       - name: id
@@ -794,6 +851,9 @@ components:
       required:
       - line
       properties:
+        done:
+          type: boolean
+          description: True when the lesson is over; then `line` is the last one the page has.
         last_right:
           type: integer
           format: int32
@@ -1074,6 +1134,11 @@ components:
       - spots
       - lines
       properties:
+        lesson:
+          oneOf:
+          - $ref: '#/components/schemas/LessonMarkRequest'
+            description: Only for a lesson.
+          - type: 'null'
         lines:
           type: array
           items:
@@ -1116,6 +1181,118 @@ components:
       - qwerty
       - colemak
       - colemak_dh
+    LessonCourseResponse:
+      type: object
+      description: The lessons of one kind.
+      required:
+      - what
+      - passed
+      - total
+      - parts
+      properties:
+        next:
+          $ref: '#/components/schemas/LessonResponse'
+          description: The lesson to offer; left out when all are passed and none is to repeat.
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/LessonPartResponse'
+        passed:
+          type: integer
+          description: How many lessons are passed, those to repeat among them.
+          minimum: 0
+        total:
+          type: integer
+          description: How many lessons the course has.
+          minimum: 0
+        what:
+          $ref: '#/components/schemas/PracticeKindResponse'
+      additionalProperties: false
+    LessonListResponse:
+      type: object
+      description: The courses in the order to show.
+      required:
+      - courses
+      properties:
+        courses:
+          type: array
+          items:
+            $ref: '#/components/schemas/LessonCourseResponse'
+      additionalProperties: false
+    LessonMarkRequest:
+      type: object
+      description: What makes a practice by steps a lesson.
+      required:
+      - capitals
+      properties:
+        capitals:
+          type: boolean
+          description: Whether words begin with a capital letter now and then; not for numbers and symbols.
+        mix:
+          type:
+          - string
+          - 'null'
+          description: The id of the group of a mix; left out for single items.
+      additionalProperties: false
+    LessonMarkResponse:
+      type: object
+      description: The mark of a lesson.
+      required:
+      - capitals
+      properties:
+        capitals:
+          type: boolean
+          description: Whether words begin with a capital letter now and then.
+        mix:
+          type: string
+          description: The id of the group of a mix; left out for single items.
+      additionalProperties: false
+    LessonPartResponse:
+      type: object
+      description: Lessons shown under one title.
+      required:
+      - id
+      - lessons
+      properties:
+        id:
+          type: string
+          description: The name of the part in the calls.
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/LessonResponse'
+          description: In the order to type them.
+          minItems: 1
+      additionalProperties: false
+    LessonResponse:
+      type: object
+      description: A lesson of one item, or a mix.
+      required:
+      - name
+      - mix
+      - state
+      properties:
+        mix:
+          type: boolean
+          description: Whether it is a mix.
+        name:
+          type: string
+          description: The letter, combination, digit or symbol itself; for a mix the id of its group.
+          minLength: 1
+        state:
+          $ref: '#/components/schemas/LessonStateResponse'
+        step:
+          $ref: '#/components/schemas/LadderStepResponse'
+          description: The last step it reached; only a begun lesson has it.
+      additionalProperties: false
+    LessonStateResponse:
+      type: string
+      description: 'How far a lesson came: a passed one is to repeat while it goes wrong again.'
+      enum:
+      - new
+      - begun
+      - passed
+      - repeat
     MarkedRunResponse:
       type: object
       description: Letters of the text that follow each other and have the same mark.
@@ -1630,6 +1807,66 @@ components:
             $ref: '#/components/schemas/SpotRowResponse'
           description: The smallest share of right ones first.
       additionalProperties: false
+    StartLessonRequest:
+      type: object
+      description: 'The wish for a lesson: exactly one of `items` and `mix`.'
+      required:
+      - what
+      properties:
+        capitals:
+          type: boolean
+          description: Words begin with a capital letter now and then; not for numbers and symbols.
+        items:
+          type:
+          - array
+          - 'null'
+          items:
+            type: string
+          description: The single letters, combinations, words, digits or symbols to type together, each once.
+          minItems: 1
+        mix:
+          type:
+          - string
+          - 'null'
+          description: The id of a group.
+        what:
+          $ref: '#/components/schemas/PracticeKindRequest'
+      additionalProperties: false
+    StartLessonResponse:
+      type: object
+      description: A new lesson.
+      required:
+      - id
+      - seconds
+      - spots
+      - lines
+      - lesson
+      properties:
+        id:
+          type: string
+          description: 32 hexadecimal digits.
+          pattern: ^[0-9a-f]{32}$
+        lesson:
+          $ref: '#/components/schemas/LessonMarkResponse'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LadderLineResponse'
+          description: The first 3 lines.
+          minItems: 1
+        seconds:
+          type: integer
+          format: int32
+          description: 'The most a lesson lasts: 3600. It ends by itself when all its items passed.'
+          maximum: 3600
+          minimum: 3600
+        spots:
+          type: array
+          items:
+            $ref: '#/components/schemas/LadderSpotResponse'
+          description: What is trained, in the order of the turns.
+          minItems: 1
+      additionalProperties: false
     StartMistakePracticeRequest:
       type: object
       description: 'The wish for practice of mistakes: exactly one of `of` and `spots`.'
@@ -1792,8 +2029,8 @@ components:
         seconds:
           type: integer
           format: int32
-          description: 'How long the test lasts: 10 to 300.'
-          maximum: 300
+          description: 'How long the test lasts: 10 to 300, or 3600 for a lesson.'
+          maximum: 3600
           minimum: 10
         started_at:
           type: string
@@ -2234,6 +2471,8 @@ tags:
   description: Typing tests, their keys and their results
 - name: practice
   description: What can be trained
+- name: lessons
+  description: Courses of lessons and what is passed
 - name: weak-spots
   description: What the user often mistypes
 - name: statistics
