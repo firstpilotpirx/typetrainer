@@ -1,8 +1,8 @@
-import type { ChangePageSettingsRequest, KeyboardResponse, LayoutRequest } from "../api";
+import type { ChangePageSettingsRequest, KeyboardRequest, LayoutRequest } from "../api";
 
 /** The keyboard and the layout of the user. */
 export interface ChosenKeyboard {
-  readonly keyboard: KeyboardResponse;
+  readonly keyboard: KeyboardRequest;
   readonly layout: LayoutRequest;
 }
 

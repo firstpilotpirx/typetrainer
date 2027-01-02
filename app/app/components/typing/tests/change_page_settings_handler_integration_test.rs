@@ -32,7 +32,13 @@ async fn a_wrong_body_is_refused_and_changes_nothing() {
 
     assert_eq!(taken, (StatusCode::NO_CONTENT, Value::Null));
     let (_, kept) = call_json(&router, Method::GET, ADDRESS, String::new()).await;
-    let expected = json!({ "enter_at_line_end": true, "keyboard": "standard", "layout": "qwerty" });
+    let expected = json!({
+        "enter_at_line_end": true,
+        "keyboard": "standard",
+        "layout": "qwerty",
+        "keyboard_in_lessons": false,
+        "keyboard_in_tests": false,
+    });
     assert_eq!(kept, expected);
 }
 
@@ -40,8 +46,13 @@ async fn a_wrong_body_is_refused_and_changes_nothing() {
 async fn a_change_without_a_choice_changes_nothing() {
     let folder = tempfile::tempdir().unwrap();
     let router = built_in_trainer(folder.path()).await;
-    let choices =
-        json!({ "enter_at_line_end": true, "keyboard": "dactyl_3x6", "layout": "colemak" });
+    let choices = json!({
+        "enter_at_line_end": true,
+        "keyboard": "dactyl_3x6",
+        "layout": "colemak",
+        "keyboard_in_lessons": false,
+        "keyboard_in_tests": true,
+    });
     let (all, _) = call_json(&router, Method::PUT, ADDRESS, choices.to_string()).await;
 
     let (none, _) = call_json(&router, Method::PUT, ADDRESS, "{}".to_owned()).await;

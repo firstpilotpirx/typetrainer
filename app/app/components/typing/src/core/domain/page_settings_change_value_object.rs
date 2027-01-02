@@ -10,6 +10,8 @@ pub struct PageSettingsChangeValueObject {
     pub enter_at_line_end: Option<bool>,
     pub keyboard: Option<KeyboardEnum>,
     pub layout: Option<LayoutEnum>,
+    pub keyboard_in_lessons: Option<bool>,
+    pub keyboard_in_tests: Option<bool>,
 }
 
 impl PageSettingsChangeValueObject {
@@ -20,6 +22,8 @@ impl PageSettingsChangeValueObject {
             enter_at_line_end: self.enter_at_line_end.unwrap_or(kept.enter_at_line_end),
             keyboard: self.keyboard.unwrap_or(kept.keyboard),
             layout: self.layout.unwrap_or(kept.layout),
+            keyboard_in_lessons: self.keyboard_in_lessons.unwrap_or(kept.keyboard_in_lessons),
+            keyboard_in_tests: self.keyboard_in_tests.unwrap_or(kept.keyboard_in_tests),
         }
     }
 }

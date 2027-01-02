@@ -3,10 +3,10 @@
 Files: app/app/components/typing/, api/, frontend/frontend/src/shared/api/
 Needs: none
 
-- [ ] 1.1 Red: unit tests for the new keyboards' names and for the two choices in the value objects, the record and the messages; slice and component scenarios "Two separate choices", component scenarios "Choices from before this one" and "New keyboard kept"
-- [ ] 1.2 Green: the 10 values of `KeyboardEnum`; the two choices, off at first, through the page settings, the record and both messages
-- [ ] 1.3 Run the commands of `api-chain.tsv` in order
-- [ ] 1.4 Commit the group
+- [x] 1.1 Red: unit tests for the new keyboards' names and for the two choices in the value objects, the record and the messages; slice and component scenarios "Two separate choices", component scenarios "Choices from before this one" and "New keyboard kept"
+- [x] 1.2 Green: the 10 values of `KeyboardEnum`; the two choices, off at first, through the page settings, the record and both messages
+- [x] 1.3 Run the commands of `api-chain.tsv` in order
+- [x] 1.4 Commit the group
 
 ## 2. One picture for every keyboard
 

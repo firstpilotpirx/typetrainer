@@ -21,3 +21,11 @@ Feature: Trainer settings
       When the user picks Dactyl 3×5
       Then the keyboard is Dactyl 3×5 with QWERTY
       And Enter at the end of a line is still on
+
+  Rule: Kept choice of the keyboard below the text
+
+    Scenario: Two separate choices
+      Given Enter at the end of a line is kept on
+      When the user turns the keyboard on in a lesson
+      Then the keyboard is on for lessons and off for tests
+      And Enter at the end of a line is still on

@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { App } from "./app";
+import { PAGE_SETTINGS } from "./fake-page-settings";
 
 const noRows = { count: 0, rows: [] };
 const statistics = {
@@ -18,8 +19,7 @@ const YEAR = "/api/statistics?period=year&of=practice";
 function trainer(url: string): Response {
   if (url.startsWith("/api/statistics")) return Response.json(statistics);
   if (url === TESTS) return Response.json({ id: "0".repeat(32), seconds: 60, words: ["their", "house"] });
-  if (url === "/api/page-settings")
-    return Response.json({ enter_at_line_end: false, keyboard: "standard", layout: "qwerty" });
+  if (url === "/api/page-settings") return Response.json(PAGE_SETTINGS);
   return new Response(null, { status: 204 });
 }
 

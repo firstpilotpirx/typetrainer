@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { StartLessonRequest } from "../shared/api";
 import { App } from "./app";
+import { PAGE_SETTINGS } from "./fake-page-settings";
 
 const TEST = "0".repeat(32);
 const LESSON = "2".repeat(32);
@@ -46,7 +47,7 @@ const answers: readonly (readonly [RegExp, () => unknown])[] = [
   [/statistics\/tests/u, () => ({ count: 1, corrections, rows: [{ ...numbers, test: TEST, mistakes: 0, left: 0 }] })],
   [/api\/statistics/u, () => statistics],
   [/timed-tests$/u, () => ({ id: TEST, seconds: 60, words: ["their", "house"] })],
-  [/page-settings$/u, () => ({ enter_at_line_end: false, keyboard: "standard", layout: "qwerty" })],
+  [/page-settings$/u, () => PAGE_SETTINGS],
   [/finish$/u, () => ({ speed: 41.6, accuracy: 90.9, consistency: 70.2, speed_by_time: [] })],
   [/weak-spots$/u, () => weakSpots],
   [/^GET .*mistake-practice$/u, () => mistakes],

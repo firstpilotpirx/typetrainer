@@ -40,3 +40,24 @@ Feature: Trainer settings
       When the user opens the page
       Then the keyboard is standard with Colemak
       And Enter at the end of a line is still on
+
+  Rule: Kept choice of the keyboard below the text
+
+    Scenario: Two separate choices
+      Given the user turned Enter at the end of a line on
+      And the user turned the keyboard on in a lesson
+      When the trainer is started again and the page is opened
+      Then the keyboard is on for lessons and off for tests
+      And Enter at the end of a line is still on
+
+    Scenario: Choices from before this one
+      Given the file of page choices was written before the keyboard could be shown below the text
+      When the user opens the page
+      Then the keyboard is off for lessons and off for tests
+      And the keyboard is Dactyl 3×5 with Colemak
+      And Enter at the end of a line is still on
+
+    Scenario: New keyboard kept
+      Given the user picked the Totem
+      When the trainer is started again and the page is opened
+      Then the keyboard is the Totem

@@ -17,7 +17,13 @@ use serde_json::{Value, json};
 const ADDRESS: &str = "/api/page-settings";
 const ROUNDS: usize = 20;
 const FILE: &str = "page-settings.yaml";
-const ON: &str = "enter_at_line_end: true\nkeyboard: standard\nlayout: qwerty\n";
+const ON: &str = "\
+enter_at_line_end: true
+keyboard: standard
+layout: qwerty
+keyboard_in_lessons: false
+keyboard_in_tests: false
+";
 
 #[cfg(test)]
 async fn keep(folder: &Path, on: bool) -> StatusCode {
@@ -116,11 +122,17 @@ async fn a_damaged_file_means_off_until_the_next_choice() {
 
 #[tokio::test]
 async fn a_choice_of_a_wrong_type_leaves_the_others() {
-    let text = "enter_at_line_end: later\nkeyboard: [1]\nlayout: colemak_dh\n";
+    let text =
+        "enter_at_line_end: later\nkeyboard: [1]\nlayout: colemak_dh\nkeyboard_in_tests: [1]\n";
     let folder = folder_with(text.as_bytes());
 
-    let expected =
-        json!({ "enter_at_line_end": false, "keyboard": "standard", "layout": "colemak_dh" });
+    let expected = json!({
+        "enter_at_line_end": false,
+        "keyboard": "standard",
+        "layout": "colemak_dh",
+        "keyboard_in_lessons": false,
+        "keyboard_in_tests": false,
+    });
     assert_eq!(all_kept(folder.path()).await, expected);
 }
 
@@ -147,6 +159,8 @@ async fn two_changes_close_together_lose_nothing() {
             json!({ "enter_at_line_end": true }),
             json!({ "keyboard": "dactyl_4x6" }),
             json!({ "layout": "colemak" }),
+            json!({ "keyboard_in_lessons": true }),
+            json!({ "keyboard_in_tests": true }),
         ]
         .map(|choice| tokio::spawn(change_apart(router.clone(), choice)));
 
@@ -154,8 +168,13 @@ async fn two_changes_close_together_lose_nothing() {
             assert_eq!(call.await.unwrap(), StatusCode::NO_CONTENT);
         }
 
-        let expected =
-            json!({ "enter_at_line_end": true, "keyboard": "dactyl_4x6", "layout": "colemak" });
+        let expected = json!({
+            "enter_at_line_end": true,
+            "keyboard": "dactyl_4x6",
+            "layout": "colemak",
+            "keyboard_in_lessons": true,
+            "keyboard_in_tests": true,
+        });
         assert_eq!(all_kept(folder.path()).await, expected);
     }
 }

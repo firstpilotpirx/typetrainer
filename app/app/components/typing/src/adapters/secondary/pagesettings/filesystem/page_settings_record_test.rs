@@ -6,9 +6,13 @@ fn read(text: &str) -> PageSettingsValueObject {
         .into()
 }
 
+fn written(settings: PageSettingsValueObject) -> String {
+    serde_norway::to_string(&PageSettingsRecord::from(settings)).unwrap()
+}
+
 #[test]
 fn every_choice_comes_back_from_its_text() {
-    for (keyboard, layout, written) in [
+    for (keyboard, layout, names) in [
         (
             KeyboardEnum::Standard,
             LayoutEnum::Qwerty,
@@ -25,22 +29,38 @@ fn every_choice_comes_back_from_its_text() {
             "keyboard: dactyl_3x6\nlayout: colemak_dh\n",
         ),
         (
-            KeyboardEnum::Dactyl4x6,
+            KeyboardEnum::Totem,
             LayoutEnum::Dvorak,
-            "keyboard: dactyl_4x6\nlayout: dvorak\n",
+            "keyboard: totem\nlayout: dvorak\n",
         ),
     ] {
         let settings = PageSettingsValueObject {
             enter_at_line_end: true,
             keyboard,
             layout,
+            keyboard_in_lessons: true,
+            keyboard_in_tests: false,
         };
 
-        let text = serde_norway::to_string(&PageSettingsRecord::from(settings)).unwrap();
+        let text = written(settings);
 
-        assert_eq!(text, format!("enter_at_line_end: true\n{written}"));
+        let shown = "keyboard_in_lessons: true\nkeyboard_in_tests: false\n";
+        assert_eq!(text, format!("enter_at_line_end: true\n{names}{shown}"));
         assert_eq!(read(&text), settings);
     }
+}
+
+#[test]
+fn every_keyboard_comes_back_from_its_text() {
+    let kept = |keyboard| {
+        let settings = PageSettingsValueObject {
+            keyboard,
+            ..<_>::default()
+        };
+        read(&written(settings)).keyboard
+    };
+
+    assert_eq!(KeyboardEnum::ALL.map(kept), KeyboardEnum::ALL);
 }
 
 #[test]

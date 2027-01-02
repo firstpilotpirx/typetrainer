@@ -8,14 +8,34 @@ pub enum KeyboardEnum {
     Dactyl3x5,
     Dactyl3x6,
     Dactyl4x6,
+    Totem,
+    Corne3x5,
+    Corne3x6,
+    FerrisSweep,
+    Lily58,
+    Sofle,
+    Kyria,
+    Ergodox,
+    Moonlander,
+    Planck,
 }
 
 impl KeyboardEnum {
-    pub(crate) const ALL: [Self; 4] = [
+    pub(crate) const ALL: [Self; 14] = [
         Self::Standard,
         Self::Dactyl3x5,
         Self::Dactyl3x6,
         Self::Dactyl4x6,
+        Self::Totem,
+        Self::Corne3x5,
+        Self::Corne3x6,
+        Self::FerrisSweep,
+        Self::Lily58,
+        Self::Sofle,
+        Self::Kyria,
+        Self::Ergodox,
+        Self::Moonlander,
+        Self::Planck,
     ];
 
     /// How the kept choices name the keyboard.
@@ -25,6 +45,16 @@ impl KeyboardEnum {
             Self::Dactyl3x5 => "dactyl_3x5",
             Self::Dactyl3x6 => "dactyl_3x6",
             Self::Dactyl4x6 => "dactyl_4x6",
+            Self::Totem => "totem",
+            Self::Corne3x5 => "corne_3x5",
+            Self::Corne3x6 => "corne_3x6",
+            Self::FerrisSweep => "ferris_sweep",
+            Self::Lily58 => "lily58",
+            Self::Sofle => "sofle",
+            Self::Kyria => "kyria",
+            Self::Ergodox => "ergodox",
+            Self::Moonlander => "moonlander",
+            Self::Planck => "planck",
         }
     }
 }

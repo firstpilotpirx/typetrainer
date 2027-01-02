@@ -40,7 +40,8 @@ Only new fields and values.
 | --- | --- |
 | `GET /api/page-settings` | `keyboard_in_lessons`, `keyboard_in_tests`: yes or no, always given |
 | `PUT /api/page-settings` | the same two, optional; left out means unchanged |
-| both, `keyboard` | `totem`, `corne_3x5`, `corne_3x6`, `ferris_sweep`, `lily58`, `sofle`, `kyria`, `ergodox`, `moonlander`, `planck` |
+| `PUT /api/page-settings`, `keyboard` | `totem`, `corne_3x5`, `corne_3x6`, `ferris_sweep`, `lily58`, `sofle`, `kyria`, `ergodox`, `moonlander`, `planck` |
+| `GET /api/page-settings` | `keyboard` stays as it was and says `standard` for these; the new optional `keyboard_shape` names them, as `letter_layout` does for Dvorak, since a new value in an answer breaks the contract |
 
 ### Page
 

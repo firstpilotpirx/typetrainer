@@ -2,6 +2,7 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { App } from "./app";
+import { PAGE_SETTINGS } from "./fake-page-settings";
 
 const noRows = { count: 0, rows: [] };
 const letters = [{ name: "r", right: 88, speed: 57 }];
@@ -32,7 +33,7 @@ function trainer(url: string): Response {
   if (url.startsWith("/api/statistics")) return Response.json(statistics);
   if (url.startsWith("/api/lessons")) return Response.json({ courses: [course] });
   if (url === "/api/timed-tests") return Response.json({ id: "0".repeat(32), seconds: 60, words: ["their", "house"] });
-  if (url === SETTINGS) return Response.json({ enter_at_line_end: true, keyboard: "standard", layout: "qwerty" });
+  if (url === SETTINGS) return Response.json({ ...PAGE_SETTINGS, enter_at_line_end: true });
   if (url.endsWith("/weak-spots")) return Response.json(weakSpots);
   if (url.endsWith("/finish")) return Response.json({ speed: 41, accuracy: 90, consistency: 70, speed_by_time: [] });
   if (url === "/api/version") return Response.json({ version: "0.1.0" });

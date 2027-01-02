@@ -58,7 +58,7 @@ export const AddLineResponse = /*#__PURE__*/ zod.strictObject({
 export type AddLineResponse = zod.input<typeof AddLineResponse>;
 export type AddLineResponseOutput = zod.output<typeof AddLineResponse>;
 
-export const KeyboardRequest = /*#__PURE__*/ zod.enum(['standard', 'dactyl_3x5', 'dactyl_3x6', 'dactyl_4x6']).check(/*#__PURE__*/ zod.describe('The shape of the keyboard; a Dactyl is split and named by its rows and columns.'));
+export const KeyboardRequest = /*#__PURE__*/ zod.enum(['standard', 'dactyl_3x5', 'dactyl_3x6', 'dactyl_4x6', 'totem', 'corne_3x5', 'corne_3x6', 'ferris_sweep', 'lily58', 'sofle', 'kyria', 'ergodox', 'moonlander', 'planck']).check(/*#__PURE__*/ zod.describe('The shape of the keyboard; a Dactyl and a Corne are split and named by their rows and columns.'));
 
 export type KeyboardRequest = zod.input<typeof KeyboardRequest>;
 export type KeyboardRequestOutput = zod.output<typeof KeyboardRequest>;
@@ -71,6 +71,8 @@ export type LayoutRequestOutput = zod.output<typeof LayoutRequest>;
 export const ChangePageSettingsRequest = /*#__PURE__*/ zod.strictObject({
   "enter_at_line_end": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.boolean()).check(/*#__PURE__*/ zod.describe('Whether a line of the text ends with Enter instead of a space.')),
   "keyboard": /*#__PURE__*/ zod.optional(KeyboardRequest),
+  "keyboard_in_lessons": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.boolean()).check(/*#__PURE__*/ zod.describe('Whether the keyboard is shown below the text in lessons and Repeat.')),
+  "keyboard_in_tests": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.boolean()).check(/*#__PURE__*/ zod.describe('Whether the keyboard is shown below the text in tests.')),
   "layout": /*#__PURE__*/ zod.optional(LayoutRequest)
 }).check(/*#__PURE__*/ zod.describe('The choices to keep; one that is left out stays as it is.'));
 
@@ -225,10 +227,15 @@ export const KeyEventRequest = /*#__PURE__*/ zod.strictObject({
 export type KeyEventRequest = zod.input<typeof KeyEventRequest>;
 export type KeyEventRequestOutput = zod.output<typeof KeyEventRequest>;
 
-export const KeyboardResponse = /*#__PURE__*/ zod.enum(['standard', 'dactyl_3x5', 'dactyl_3x6', 'dactyl_4x6']).check(/*#__PURE__*/ zod.describe('The shape of the keyboard; a Dactyl is split and named by its rows and columns.'));
+export const KeyboardResponse = /*#__PURE__*/ zod.enum(['standard', 'dactyl_3x5', 'dactyl_3x6', 'dactyl_4x6']).check(/*#__PURE__*/ zod.describe('The shape of the keyboard, as the versions before the Totem know them.'));
 
 export type KeyboardResponse = zod.input<typeof KeyboardResponse>;
 export type KeyboardResponseOutput = zod.output<typeof KeyboardResponse>;
+
+export const KeyboardShapeResponse = /*#__PURE__*/ zod.enum(['standard', 'dactyl_3x5', 'dactyl_3x6', 'dactyl_4x6', 'totem', 'corne_3x5', 'corne_3x6', 'ferris_sweep', 'lily58', 'sofle', 'kyria', 'ergodox', 'moonlander', 'planck']).check(/*#__PURE__*/ zod.describe('The shape of the keyboard; a Dactyl and a Corne are split and named by their rows and columns.'));
+
+export type KeyboardShapeResponse = zod.input<typeof KeyboardShapeResponse>;
+export type KeyboardShapeResponseOutput = zod.output<typeof KeyboardShapeResponse>;
 
 export const LadderStepRequest = /*#__PURE__*/ zod.enum(['keys', 'combinations', 'words', 'mixed']).check(/*#__PURE__*/ zod.describe('The step of a line the trainer gave.'));
 
@@ -465,7 +472,10 @@ export type MixedUpPairResponseOutput = zod.output<typeof MixedUpPairResponse>;
 
 export const PageSettingsResponse = /*#__PURE__*/ zod.strictObject({
   "enter_at_line_end": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Whether a line of the text ends with Enter instead of a space.')),
-  "keyboard": KeyboardResponse,
+  "keyboard": KeyboardResponse.check(/*#__PURE__*/ zod.describe('The chosen keyboard; the standard one when `keyboard_shape` is given.')),
+  "keyboard_in_lessons": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Whether the keyboard is shown below the text in lessons and Repeat.')),
+  "keyboard_in_tests": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Whether the keyboard is shown below the text in tests.')),
+  "keyboard_shape": /*#__PURE__*/ zod.optional(KeyboardShapeResponse).check(/*#__PURE__*/ zod.describe('The chosen keyboard when `keyboard` has no name for it.')),
   "layout": LayoutResponse.check(/*#__PURE__*/ zod.describe('The chosen layout; QWERTY when `letter_layout` is given.')),
   "letter_layout": /*#__PURE__*/ zod.optional(LetterLayoutResponse).check(/*#__PURE__*/ zod.describe('The chosen layout when `layout` has no name for it.'))
 }).check(/*#__PURE__*/ zod.describe('The choices made on the page that outlast a start.'));
