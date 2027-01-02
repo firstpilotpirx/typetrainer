@@ -2,7 +2,7 @@ use axum::http::{Method, StatusCode};
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
 
-use super::ladder::ladder_typing::{Typed, begin_ladder, named_spots, type_line};
+use super::ladder::ladder_typing::{Typed, begin_ladder, begin_lesson, lesson_of, type_line};
 use super::practice::{WARM_UP, begin_practice, open, refusal};
 use super::typed_text::{finish_text, open_trainer, report_of_all, spots};
 use super::typing_test::call;
@@ -181,11 +181,11 @@ async fn listed(world: &TypingWorld) -> Vec<Value> {
         .collect()
 }
 
-#[when("the user starts practice of it")]
+#[when("the user starts the lesson of it")]
 async fn starts_it(world: &mut TypingWorld) {
     let mut spots = listed(world).await;
     spots.retain(|spot| spot["name"] == "th");
-    begin_ladder(world, json!({ "spots": spots })).await;
+    begin_lesson(world, &lesson_of(&[spots[0]["name"].as_str().unwrap()])).await;
 }
 
 #[when("the user asks to practise the weak spots")]
@@ -201,7 +201,7 @@ async fn assert_shown(world: &TypingWorld, names: &[&str]) {
     assert_eq!(status, StatusCode::NOT_FOUND);
 }
 
-#[then("practice of \"th\" is shown and its clock waits")]
+#[then("the lesson of \"th\" is shown and its clock waits")]
 async fn th_is_shown(world: &mut TypingWorld) {
     assert_shown(world, &["th"]).await;
     assert!(world.test.iter().all(|word| word == "th" || word == "ht"));
@@ -212,11 +212,11 @@ async fn both_are_shown(world: &mut TypingWorld) {
     assert_shown(world, &["th", "ou"]).await;
 }
 
-#[given("the user started practice of the letter \"b\" from the report")]
+#[given("the user started the lesson of the letter \"b\" from the report")]
 async fn b_from_the_report(world: &mut TypingWorld) {
     open_trainer(world).await;
     mistype_r_and_b(world).await;
-    begin_ladder(world, named_spots(&["b"])).await;
+    begin_lesson(world, &lesson_of(&["b"])).await;
 }
 
 #[when("the user types its first line well")]

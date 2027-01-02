@@ -139,3 +139,23 @@ it("Last line", () => {
   expect(screen.queryByText(/Last line/u)).toBeNull();
   expect(screen.getByText(/finish/u)).toHaveTextContent(/^Esc finish$/u);
 });
+
+it("Time of a lesson", () => {
+  show({ steps: inWords, started: true, secondsPassed: 70 });
+
+  expect(screen.getByRole("timer", { name: "Time passed" })).toHaveTextContent("1:10");
+  expect(screen.queryByRole("timer", { name: "Time left" })).toBeNull();
+});
+
+it("No length", () => {
+  show({ title: "Lesson: home row mix", steps: inWords, secondsPassed: 0 });
+
+  expect(screen.queryByRole("radiogroup")).toBeNull();
+  expect(screen.getByText("Lesson: home row mix")).toBeVisible();
+  expect(stepList()).toBeVisible();
+  expect(screen.getByText(/Start typing/u)).toBeVisible();
+  cleanup();
+
+  show({ title: "Lesson: home row mix", steps: inWords, secondsPassed: 1, started: true });
+  expect(screen.queryByText("Lesson: home row mix")).toBeNull();
+});

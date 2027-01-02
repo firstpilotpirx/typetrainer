@@ -64,6 +64,7 @@ function answerWith(report: WeakSpotReportResponse) {
 
 function show() {
   const onPractise = vi.fn<(spots: readonly LadderSpotRequest[]) => void>();
+  const onLearn = vi.fn<(spot: LadderSpotRequest) => void>();
   render(
     <ResultsScreen
       test="t1"
@@ -72,9 +73,10 @@ function show() {
       onNewTest={vi.fn()}
       onReview={vi.fn()}
       onPractise={onPractise}
+      onLearn={onLearn}
     />,
   );
-  return onPractise;
+  return { onPractise, onLearn };
 }
 
 const card = (name: string) => screen.getByRole("group", { name });
@@ -187,18 +189,20 @@ it.each([
 });
 
 it("All listed spots", async () => {
-  const onPractise = show();
+  const { onPractise, onLearn } = show();
   await userEvent.click(await screen.findByRole("button", { name: "Practise weak spots" }));
 
   const spots = ["th", "ing"].map((name) => ({ what: "combinations", name }));
   expect(onPractise.mock.calls).toEqual([[spots]]);
+  expect(onLearn).not.toHaveBeenCalled();
 });
 
 it("One spot of the report", async () => {
-  const onPractise = show();
+  const { onPractise, onLearn } = show();
   await userEvent.click(await spotButton("ing"));
 
-  expect(onPractise.mock.calls).toEqual([[[{ what: "combinations", name: "ing" }]]]);
+  expect(onLearn.mock.calls).toEqual([[{ what: "combinations", name: "ing" }]]);
+  expect(onPractise).not.toHaveBeenCalled();
 });
 
 it("Keyboard of this test", async () => {
@@ -222,8 +226,9 @@ it("the keyboard still shows the speed after another choice of tests", async () 
 });
 
 it("Practice from the keyboard", async () => {
-  const onPractise = show();
+  const { onPractise, onLearn } = show();
   await userEvent.click(await screen.findByRole("button", { name: "b: 97 %" }));
 
-  expect(onPractise.mock.calls).toEqual([[[{ what: "letters", name: "b" }]]]);
+  expect(onLearn.mock.calls).toEqual([[{ what: "letters", name: "b" }]]);
+  expect(onPractise).not.toHaveBeenCalled();
 });

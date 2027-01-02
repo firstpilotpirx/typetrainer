@@ -16,5 +16,5 @@ async fn a_choice_reaches_the_kept_ones() {
     let status = change_page_settings(State(cases.clone()), Ok(Json(request))).await;
 
     assert_eq!(status.unwrap(), StatusCode::NO_CONTENT);
-    assert!(cases.show_page_settings.execute().enter_at_line_end);
+    assert!(cases.page_settings.show.execute().enter_at_line_end);
 }

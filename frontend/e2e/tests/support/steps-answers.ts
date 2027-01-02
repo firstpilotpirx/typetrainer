@@ -63,3 +63,18 @@ export async function answerWithSteps(page: Page): Promise<void> {
   await page.route("**/api/tests/*/lines", (route) => route.fulfill({ json: { line: LINES[0], last_right: 97_000 } }));
   await page.route("**/api/tests/*/finish", (route) => route.fulfill({ json: RESULTS }));
 }
+
+/** The mistakes of the picture of Repeat; no other kind is shown there. */
+const REPEATED = [
+  ...mistakes("letters", ["d", 88], ["b", 90]),
+  ...mistakes("combinations", ["ght", 81], ["ou", 86]),
+  ...mistakes("words", ["through", 60], ["probably", 71]),
+];
+
+/** Makes the trainer answer with the mistakes of the picture of Repeat. */
+export async function answerWithRepeat(page: Page): Promise<void> {
+  const [letters, combinations, words, numbers, symbols] = [[], [], [], [], []].map(list);
+  await page.route("**/api/mistake-practice", (route) =>
+    route.fulfill({ json: { all: list(REPEATED), letters, combinations, words, numbers, symbols } }),
+  );
+}

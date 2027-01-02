@@ -132,7 +132,8 @@ pub(crate) fn fill(
     text.truncate(count);
 }
 
-fn capitalize(text: &mut [String], order: &mut RandomOrderDomainService) {
+/// Lets about every third word begin with a capital letter.
+pub(crate) fn capitalize(text: &mut [String], order: &mut RandomOrderDomainService) {
     for word in text {
         let mut letters = word.chars();
         if order.pick(&CAPITAL_CHANCES) == Some(&true)

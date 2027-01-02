@@ -233,3 +233,14 @@ fn mixed_up_letters_count_both_ways_the_most_frequent_first() {
     assert_eq!(totals.mixed_up_with('b'), ['n', 'e', 'v']);
     assert_eq!(totals.mixed_up_with('q'), []);
 }
+
+#[test]
+fn one_spot_weak_by_mistakes() {
+    let history = crate::lib_test::with_a_weak_r();
+    let is_weak = |name| {
+        let key = crate::lib_test::spot(PracticeKindEnum::Letters, name);
+        history.spots().is_mistyped(&key)
+    };
+
+    assert_eq!(["r", "b"].map(is_weak), [true, false]);
+}

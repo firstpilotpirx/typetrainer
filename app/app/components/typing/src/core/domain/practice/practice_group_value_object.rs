@@ -84,6 +84,11 @@ impl PracticeGroupValueObject {
         })
     }
 
+    /// The lists to look for a word of the group in, the closest to it first.
+    pub(crate) fn word_lists(&self, list: &[String]) -> Vec<Vec<String>> {
+        self.rule.word_lists(list, &self.items)
+    }
+
     /// The words of the list for the trained items; there is at least one.
     pub(crate) fn words(
         &self,

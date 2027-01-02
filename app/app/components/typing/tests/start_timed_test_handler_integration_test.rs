@@ -1,4 +1,4 @@
-//! `POST /api/timed-tests` and `POST /api/mistake-practice` with wrong bodies and a computer without random numbers.
+//! `POST /api/timed-tests`, `/api/mistake-practice` and `/api/lessons` with wrong bodies and a computer without random numbers.
 
 #[cfg(test)]
 #[path = "support/call_json.rs"]
@@ -84,6 +84,7 @@ async fn a_failure_of_the_trainer_is_told() {
     let calls = [
         ("/api/timed-tests", r#"{"seconds":60}"#),
         ("/api/mistake-practice", r#"{"seconds":60,"of":"all"}"#),
+        ("/api/lessons", r#"{"what":"letters","items":["h"]}"#),
     ];
     for (path, body) in calls {
         let (status, message) = send(path, body).await;

@@ -17,8 +17,8 @@ use crate::core::domain::test_words_value_object::TestWordsValueObject;
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct StartedTestRequest {
-    /// How long the test lasts: 10 to 300.
-    #[schema(minimum = 10, maximum = 300)]
+    /// How long the test lasts: 10 to 300, or 3600 for a lesson.
+    #[schema(minimum = 10, maximum = 3_600)]
     pub(crate) seconds: u16,
     /// The text, word by word.
     #[schema(min_items = 1)]
@@ -41,7 +41,11 @@ impl TryFrom<StartedTestRequest> for TestStartValueObject {
             return Err("words holds the words of the test".to_owned());
         }
         let (practice, steps) = trained(request.practice, request.steps, &request.words)?;
-        let (length, started_at) = length_and_time(request.seconds, &request.started_at)?;
+        let is_lesson = steps
+            .as_ref()
+            .is_some_and(LadderStartValueObject::is_lesson);
+        let (length, started_at) =
+            length_and_time(request.seconds, is_lesson, &request.started_at)?;
         Ok(Self {
             length,
             started_at,
@@ -72,9 +76,10 @@ fn trained(
 
 fn length_and_time(
     seconds: u16,
+    is_lesson: bool,
     started_at: &str,
 ) -> Result<(TestLengthValueObject, StartTimeValueObject), &'static str> {
-    let length = TestLengthValueObject::from_seconds(seconds).ok_or(REFUSED_LENGTH)?;
+    let length = TestLengthValueObject::of_start(seconds, is_lesson).ok_or(REFUSED_LENGTH)?;
     let time = StartTimeValueObject::from_text(started_at)
         .ok_or("started_at is a date and time with an offset")?;
     Ok((length, time))

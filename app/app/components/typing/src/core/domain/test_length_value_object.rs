@@ -2,6 +2,8 @@
 
 const SHORTEST_SECONDS: u16 = 10;
 const LONGEST_SECONDS: u16 = 300;
+/// A lesson ends by itself; an hour only ends one the user left open.
+const LESSON_SECONDS: u16 = 3_600;
 /// Enough words for 300 words per minute.
 const WORDS_PER_SECOND: usize = 5;
 
@@ -18,6 +20,20 @@ impl TestLengthValueObject {
         (SHORTEST_SECONDS..=LONGEST_SECONDS)
             .contains(&seconds)
             .then_some(Self(seconds))
+    }
+
+    /// The length of a start; only a lesson can have its own.
+    #[must_use]
+    pub fn of_start(seconds: u16, is_lesson: bool) -> Option<Self> {
+        if is_lesson && seconds == LESSON_SECONDS {
+            return Some(Self::of_lesson());
+        }
+        Self::from_seconds(seconds)
+    }
+
+    #[must_use]
+    pub fn of_lesson() -> Self {
+        Self(LESSON_SECONDS)
     }
 
     #[must_use]

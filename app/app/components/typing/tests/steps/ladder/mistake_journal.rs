@@ -2,9 +2,13 @@
 
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
-use typing::{JournalRecordEnum, LadderLineValueObject};
+use typing::{
+    JournalRecordEnum, LadderLineValueObject, LessonMarkValueObject, TestLengthValueObject,
+};
 
-use super::ladder_typing::{Typed, begin_ladder, end_ladder, named_spots, type_line};
+use super::ladder_typing::{
+    LESSON_SECONDS, Typed, begin_ladder, begin_lesson, end_ladder, mix_of, named_spots, type_line,
+};
 use crate::TypingWorld;
 use crate::steps::key_journal::{lines, recorded_keys};
 use crate::steps::period_typing::TODAY;
@@ -127,6 +131,35 @@ fn names_each_line(world: &mut TypingWorld) {
     }
     assert_eq!(named, expected);
     assert_eq!(typed, world.typist.keys().len());
+}
+
+#[given("the user started the mix of the home row with a journal in a folder")]
+async fn mix_in_a_folder(world: &mut TypingWorld) {
+    start_trainer(world).await;
+    begin_lesson(world, &mix_of("letters", "home-row")).await;
+}
+
+#[then("the journal names that practice a lesson and the mix of the home row")]
+fn names_the_mix(world: &mut TypingWorld) {
+    if world.storage.folder.is_some() {
+        let mut begun = lines(world);
+        begun.retain(|line| line["type"] == "test_started");
+        let mark = json!({ "capitals": false, "mix": "home-row" });
+        assert_eq!(begun.len(), 1);
+        assert_eq!(begun[0]["steps"]["lesson"], mark);
+        assert_eq!(begun[0]["seconds"], json!(LESSON_SECONDS));
+        return;
+    }
+    let records = world.storage.journal.records.lock().unwrap();
+    let Some(JournalRecordEnum::TestStarted { start, .. }) = records.first() else {
+        panic!("no start: {records:?}");
+    };
+    let mark = LessonMarkValueObject {
+        capitals: false,
+        mix: Some("home-row".to_owned()),
+    };
+    assert_eq!(start.steps.as_ref().unwrap().lesson, Some(mark));
+    assert_eq!(start.length, TestLengthValueObject::of_lesson());
 }
 
 #[given("the user finished only practice of mistakes today")]

@@ -1,8 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { PracticeRequest } from "../../../shared/api";
 import { open, press, settle, spots, stepLine } from "./fake-trainer";
 
-const homeRow: PracticeRequest = { what: "letters", group: "home-row", chosen: [], capitals: false };
 const withOption = { altKey: true };
 
 beforeEach(() => {
@@ -50,26 +48,6 @@ it("a dead key is recorded as the letter of its press, also at its release", asy
   expect(calls.recordKeys).toHaveBeenCalledWith("t1", expect.objectContaining({ keys }), false);
 });
 
-it("keeps the practice for new texts and lengths and records it with the first keys", async () => {
-  const { calls, session } = await open();
-  session.start(homeRow);
-  await settle();
-  session.press(press("Tab"));
-  session.chooseLength(120);
-  await settle();
-  session.press(press("t"));
-  await vi.advanceTimersByTimeAsync(1000);
-
-  expect(calls.startTest.mock.calls.slice(1)).toEqual([
-    [60, homeRow],
-    [60, homeRow],
-    [120, homeRow],
-  ]);
-  expect(session.getView().practice).toEqual(homeRow);
-  const start: unknown = expect.objectContaining({ seconds: 120, practice: homeRow });
-  expect(calls.recordKeys).toHaveBeenCalledWith("t4", expect.objectContaining({ start }), false);
-});
-
 it("Trainer started again before practice is typed", async () => {
   const { calls, session } = await open();
   session.practise({ of: "all" });
@@ -84,12 +62,12 @@ it("Trainer started again before practice is typed", async () => {
 
 it("a normal test after practice is no practice", async () => {
   const { calls, session } = await open();
-  session.start(homeRow);
+  session.practise({ of: "all" });
   session.start();
   await settle();
 
-  expect(calls.startTest).toHaveBeenLastCalledWith(60, undefined);
-  expect(session.getView().practice).toBeUndefined();
+  expect(calls.startTest).toHaveBeenLastCalledWith(60);
+  expect(session.getView().steps).toBeUndefined();
 });
 
 it("takes no key and gets no test while the user chooses", async () => {

@@ -10,6 +10,7 @@ fn a_picked_mistake_needs_no_line() {
     let start = LadderStartValueObject {
         lines: vec![ladder_line(&b, LadderStepEnum::Keys, "bnbn")],
         spots: vec![b, r.clone()],
+        lesson: None,
     };
 
     assert!(start.spots.contains(&r));

@@ -3,7 +3,7 @@
  * Do not edit manually.
  * typetrainer
  * The calls between the page and the program of the touch-typing trainer.
- * OpenAPI spec version: 0.10.0
+ * OpenAPI spec version: 0.11.0
  */
 import * as zod from 'zod/mini';
 
@@ -50,6 +50,7 @@ export const addLineResponseLastRightMax = 100000;
 
 
 export const AddLineResponse = /*#__PURE__*/ zod.strictObject({
+  "done": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.boolean()).check(/*#__PURE__*/ zod.describe('True when the lesson is over; then `line` is the last one the page has.')),
   "last_right": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(addLineResponseLastRightMin)).check(/*#__PURE__*/ zod.lte(addLineResponseLastRightMax))).check(/*#__PURE__*/ zod.describe('The share of right letters in the last finished line, in thousandths of a percent; left out\nwhile no line is finished.')),
   "line": LadderLineResponse
 }).check(/*#__PURE__*/ zod.describe('The next line of a practice.'));
@@ -279,6 +280,14 @@ export const LadderSpotResponse = /*#__PURE__*/ zod.strictObject({
 export type LadderSpotResponse = zod.input<typeof LadderSpotResponse>;
 export type LadderSpotResponseOutput = zod.output<typeof LadderSpotResponse>;
 
+export const LessonMarkRequest = /*#__PURE__*/ zod.strictObject({
+  "capitals": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Whether words begin with a capital letter now and then; not for numbers and symbols.')),
+  "mix": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The id of the group of a mix; left out for single items.'))
+}).check(/*#__PURE__*/ zod.describe('What makes a practice by steps a lesson.'));
+
+export type LessonMarkRequest = zod.input<typeof LessonMarkRequest>;
+export type LessonMarkRequestOutput = zod.output<typeof LessonMarkRequest>;
+
 export const ladderStartRequestLinesMin = 1;
 
 export const ladderStartRequestSpotsMin = 1;
@@ -286,6 +295,7 @@ export const ladderStartRequestSpotsMin = 1;
 
 
 export const LadderStartRequest = /*#__PURE__*/ zod.strictObject({
+  "lesson": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.union([LessonMarkRequest.check(/*#__PURE__*/ zod.describe('Only for a lesson.')),/*#__PURE__*/ zod.null()])),
   "lines": /*#__PURE__*/ zod.array(LadderLineRequest).check(/*#__PURE__*/ zod.minLength(ladderStartRequestLinesMin)),
   "spots": /*#__PURE__*/ zod.array(LadderSpotRequest).check(/*#__PURE__*/ zod.minLength(ladderStartRequestSpotsMin)).check(/*#__PURE__*/ zod.describe('Every trained mistake in the order of the turns.'))
 }).check(/*#__PURE__*/ zod.describe('The mistakes and the lines the trainer gave.'));
@@ -297,6 +307,69 @@ export const LayoutResponse = /*#__PURE__*/ zod.enum(['qwerty', 'colemak', 'cole
 
 export type LayoutResponse = zod.input<typeof LayoutResponse>;
 export type LayoutResponseOutput = zod.output<typeof LayoutResponse>;
+
+export const LessonStateResponse = /*#__PURE__*/ zod.enum(['new', 'begun', 'passed', 'repeat']).check(/*#__PURE__*/ zod.describe('How far a lesson came: a passed one is to repeat while it goes wrong again.'));
+
+export type LessonStateResponse = zod.input<typeof LessonStateResponse>;
+export type LessonStateResponseOutput = zod.output<typeof LessonStateResponse>;
+
+export const lessonResponseNameMin = 1;
+
+
+
+export const LessonResponse = /*#__PURE__*/ zod.strictObject({
+  "mix": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Whether it is a mix.')),
+  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(lessonResponseNameMin)).check(/*#__PURE__*/ zod.describe('The letter, combination, digit or symbol itself; for a mix the id of its group.')),
+  "state": LessonStateResponse,
+  "step": /*#__PURE__*/ zod.optional(LadderStepResponse).check(/*#__PURE__*/ zod.describe('The last step it reached; only a begun lesson has it.'))
+}).check(/*#__PURE__*/ zod.describe('A lesson of one item, or a mix.'));
+
+export type LessonResponse = zod.input<typeof LessonResponse>;
+export type LessonResponseOutput = zod.output<typeof LessonResponse>;
+
+export const lessonPartResponseLessonsMin = 1;
+
+
+
+export const LessonPartResponse = /*#__PURE__*/ zod.strictObject({
+  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The name of the part in the calls.')),
+  "lessons": /*#__PURE__*/ zod.array(LessonResponse).check(/*#__PURE__*/ zod.minLength(lessonPartResponseLessonsMin)).check(/*#__PURE__*/ zod.describe('In the order to type them.'))
+}).check(/*#__PURE__*/ zod.describe('Lessons shown under one title.'));
+
+export type LessonPartResponse = zod.input<typeof LessonPartResponse>;
+export type LessonPartResponseOutput = zod.output<typeof LessonPartResponse>;
+
+export const lessonCourseResponsePassedMin = 0;
+
+export const lessonCourseResponseTotalMin = 0;
+
+
+
+export const LessonCourseResponse = /*#__PURE__*/ zod.strictObject({
+  "next": /*#__PURE__*/ zod.optional(LessonResponse).check(/*#__PURE__*/ zod.describe('The lesson to offer; left out when all are passed and none is to repeat.')),
+  "parts": /*#__PURE__*/ zod.array(LessonPartResponse),
+  "passed": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(lessonCourseResponsePassedMin)).check(/*#__PURE__*/ zod.describe('How many lessons are passed, those to repeat among them.')),
+  "total": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(lessonCourseResponseTotalMin)).check(/*#__PURE__*/ zod.describe('How many lessons the course has.')),
+  "what": PracticeKindResponse
+}).check(/*#__PURE__*/ zod.describe('The lessons of one kind.'));
+
+export type LessonCourseResponse = zod.input<typeof LessonCourseResponse>;
+export type LessonCourseResponseOutput = zod.output<typeof LessonCourseResponse>;
+
+export const LessonListResponse = /*#__PURE__*/ zod.strictObject({
+  "courses": /*#__PURE__*/ zod.array(LessonCourseResponse)
+}).check(/*#__PURE__*/ zod.describe('The courses in the order to show.'));
+
+export type LessonListResponse = zod.input<typeof LessonListResponse>;
+export type LessonListResponseOutput = zod.output<typeof LessonListResponse>;
+
+export const LessonMarkResponse = /*#__PURE__*/ zod.strictObject({
+  "capitals": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Whether words begin with a capital letter now and then.')),
+  "mix": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The id of the group of a mix; left out for single items.'))
+}).check(/*#__PURE__*/ zod.describe('The mark of a lesson.'));
+
+export type LessonMarkResponse = zod.input<typeof LessonMarkResponse>;
+export type LessonMarkResponseOutput = zod.output<typeof LessonMarkResponse>;
 
 export const PlaceMarkResponse = /*#__PURE__*/ zod.enum(['right', 'corrected', 'wrong']).check(/*#__PURE__*/ zod.describe('Right at once, wrong at first and right at the end, or wrong at the end.'));
 
@@ -461,7 +534,7 @@ export type ProgressPointResponse = zod.input<typeof ProgressPointResponse>;
 export type ProgressPointResponseOutput = zod.output<typeof ProgressPointResponse>;
 
 export const startedTestRequestSecondsMin = 10;
-export const startedTestRequestSecondsMax = 300;
+export const startedTestRequestSecondsMax = 3600;
 
 export const startedTestRequestWordsMin = 1;
 
@@ -469,7 +542,7 @@ export const startedTestRequestWordsMin = 1;
 
 export const StartedTestRequest = /*#__PURE__*/ zod.strictObject({
   "practice": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.union([PracticeRequest.check(/*#__PURE__*/ zod.describe('What is trained; left out for a normal test.')),/*#__PURE__*/ zod.null()])),
-  "seconds": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(startedTestRequestSecondsMin)).check(/*#__PURE__*/ zod.lte(startedTestRequestSecondsMax)).check(/*#__PURE__*/ zod.describe('How long the test lasts: 10 to 300.')),
+  "seconds": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(startedTestRequestSecondsMin)).check(/*#__PURE__*/ zod.lte(startedTestRequestSecondsMax)).check(/*#__PURE__*/ zod.describe('How long the test lasts: 10 to 300, or 3600 for a lesson.')),
   "started_at": /*#__PURE__*/ zod.iso.datetime({"offset":true}).check(/*#__PURE__*/ zod.describe('The date and time of the first letter with the offset of the time zone.')),
   "steps": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.union([LadderStartRequest.check(/*#__PURE__*/ zod.describe('The mistakes and lines of practice of mistakes, instead of `practice`; `words` are the words\nof these lines.')),/*#__PURE__*/ zod.null()])),
   "words": /*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.minLength(startedTestRequestWordsMin)).check(/*#__PURE__*/ zod.describe('The text, word by word.'))
@@ -608,6 +681,41 @@ export const SpotTableResponse = /*#__PURE__*/ zod.strictObject({
 
 export type SpotTableResponse = zod.input<typeof SpotTableResponse>;
 export type SpotTableResponseOutput = zod.output<typeof SpotTableResponse>;
+
+export const startLessonRequestItemsMin = 1;
+
+
+
+export const StartLessonRequest = /*#__PURE__*/ zod.strictObject({
+  "capitals": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.boolean()).check(/*#__PURE__*/ zod.describe('Words begin with a capital letter now and then; not for numbers and symbols.')),
+  "items": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.minLength(startLessonRequestItemsMin))).check(/*#__PURE__*/ zod.describe('The single letters, combinations, words, digits or symbols to type together, each once.')),
+  "mix": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The id of a group.')),
+  "what": PracticeKindRequest
+}).check(/*#__PURE__*/ zod.describe('The wish for a lesson: exactly one of `items` and `mix`.'));
+
+export type StartLessonRequest = zod.input<typeof StartLessonRequest>;
+export type StartLessonRequestOutput = zod.output<typeof StartLessonRequest>;
+
+export const startLessonResponseIdRegExp = new RegExp('^[0-9a-f]{32}$');
+export const startLessonResponseLinesMin = 1;
+
+export const startLessonResponseSecondsMin = 3600;
+export const startLessonResponseSecondsMax = 3600;
+
+export const startLessonResponseSpotsMin = 1;
+
+
+
+export const StartLessonResponse = /*#__PURE__*/ zod.strictObject({
+  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.regex(startLessonResponseIdRegExp)).check(/*#__PURE__*/ zod.describe('32 hexadecimal digits.')),
+  "lesson": LessonMarkResponse,
+  "lines": /*#__PURE__*/ zod.array(LadderLineResponse).check(/*#__PURE__*/ zod.minLength(startLessonResponseLinesMin)).check(/*#__PURE__*/ zod.describe('The first 3 lines.')),
+  "seconds": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(startLessonResponseSecondsMin)).check(/*#__PURE__*/ zod.lte(startLessonResponseSecondsMax)).check(/*#__PURE__*/ zod.describe('The most a lesson lasts: 3600. It ends by itself when all its items passed.')),
+  "spots": /*#__PURE__*/ zod.array(LadderSpotResponse).check(/*#__PURE__*/ zod.minLength(startLessonResponseSpotsMin)).check(/*#__PURE__*/ zod.describe('What is trained, in the order of the turns.'))
+}).check(/*#__PURE__*/ zod.describe('A new lesson.'));
+
+export type StartLessonResponse = zod.input<typeof StartLessonResponse>;
+export type StartLessonResponseOutput = zod.output<typeof StartLessonResponse>;
 
 export const startMistakePracticeRequestSecondsMin = 10;
 export const startMistakePracticeRequestSecondsMax = 300;
@@ -905,6 +1013,31 @@ export const WeakSpotReportResponse = /*#__PURE__*/ zod.strictObject({
 export type WeakSpotReportResponse = zod.input<typeof WeakSpotReportResponse>;
 export type WeakSpotReportResponseOutput = zod.output<typeof WeakSpotReportResponse>;
 /**
+ * Gives the lessons of letters, combinations, words, numbers and symbols for the word list in use, and how far each one came.
+ * @summary Show the courses
+ */
+export const ShowLessonsResponse = LessonListResponse
+
+export type ShowLessonsResponse = zod.input<typeof ShowLessonsResponse>;
+export type ShowLessonsResponseOutput = zod.output<typeof ShowLessonsResponse>;
+
+
+/**
+ * Gives a lesson of the named items or a mix of a group; it leaves no trace until it is typed.
+ * @summary Start a lesson
+ */
+export const StartLessonBody = StartLessonRequest
+
+export type StartLessonBody = zod.input<typeof StartLessonBody>;
+export type StartLessonBodyOutput = zod.output<typeof StartLessonBody>;
+
+export const StartLessonResponseSchema = StartLessonResponse
+
+export type StartLessonResponseSchema = zod.input<typeof StartLessonResponseSchema>;
+export type StartLessonResponseSchemaOutput = zod.output<typeof StartLessonResponseSchema>;
+
+
+/**
  * Gives the mistakes practice by steps would train now, for all kinds together and for each kind.
  * @summary Show what practice of mistakes trains
  */
@@ -1142,7 +1275,7 @@ export type RecordKeysResponseOutput = zod.output<typeof RecordKeysResponse>;
 
 
 /**
- * Gives the next line of practice of mistakes by how the last one was typed. The same question gives the same line.
+ * Gives the next line of practice of mistakes by how the last one was typed. The same question gives the same line. When a lesson is over, no line is added and `done` is true.
  * @summary Get the next line
  */
 export const addLinePathIdRegExp = new RegExp('^[0-9a-f]{32}$');

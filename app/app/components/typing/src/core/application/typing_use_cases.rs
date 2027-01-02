@@ -2,12 +2,12 @@
 
 use std::sync::{Arc, Mutex};
 
-use super::change_page_settings_use_case::ChangePageSettingsUseCase;
 use super::finish_test_use_case::FinishTestUseCase;
-use super::ladder_use_cases::LadderUseCases;
+use super::ladder::ladder_use_cases::LadderUseCases;
+use super::lesson::lesson_use_cases::LessonUseCases;
+use super::page_settings_use_cases::PageSettingsUseCases;
 use super::record_keys_use_case::RecordKeysUseCase;
 use super::show_mistakes_use_case::ShowMistakesUseCase;
-use super::show_page_settings_use_case::ShowPageSettingsUseCase;
 use super::show_practice_use_case::ShowPracticeUseCase;
 use super::show_results_use_case::ShowResultsUseCase;
 use super::show_weak_spots_use_case::ShowWeakSpotsUseCase;
@@ -29,11 +29,11 @@ pub(crate) struct TypingUseCases {
     pub(crate) practice: ShowPracticeUseCase,
     pub(crate) mistakes: ShowMistakesUseCase,
     pub(crate) ladder: LadderUseCases,
+    pub(crate) lessons: LessonUseCases,
     pub(crate) weak_spots: ShowWeakSpotsUseCase,
     pub(crate) test_reports: TestReportUseCases,
     pub(crate) statistics: StatisticsUseCases,
-    pub(crate) show_page_settings: ShowPageSettingsUseCase,
-    pub(crate) change_page_settings: ChangePageSettingsUseCase,
+    pub(crate) page_settings: PageSettingsUseCases,
 }
 
 impl TypingUseCases {
@@ -54,6 +54,7 @@ impl TypingUseCases {
         let catalogue = Arc::new(PracticeCatalogueValueObject::from_list(&list));
         Self {
             ladder: LadderUseCases::new(&catalogue, &history, &journal, &random),
+            lessons: LessonUseCases::new(&catalogue, &history, &random),
             statistics: StatisticsUseCases::new(&list, &journal, &today),
             start: StartTestUseCase::new(
                 list,
@@ -68,8 +69,7 @@ impl TypingUseCases {
             mistakes: ShowMistakesUseCase::new(catalogue, Arc::clone(&history)),
             weak_spots: ShowWeakSpotsUseCase::new(Arc::clone(&history)),
             test_reports: TestReportUseCases::new(&history, &journal),
-            show_page_settings: ShowPageSettingsUseCase::new(Arc::clone(&page_settings)),
-            change_page_settings: ChangePageSettingsUseCase::new(page_settings),
+            page_settings: PageSettingsUseCases::new(page_settings),
         }
     }
 }

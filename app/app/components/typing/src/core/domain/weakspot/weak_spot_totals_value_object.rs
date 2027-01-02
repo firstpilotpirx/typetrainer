@@ -86,6 +86,12 @@ impl WeakSpotTotalsValueObject {
         WeakSpotPolicy::mistyped(&self.of(|key| key.kind == kind && self.has_word(key)))
     }
 
+    /// Whether a spot is weak by mistakes now.
+    pub(crate) fn is_mistyped(&self, key: &SpotKeyValueObject) -> bool {
+        let history = self.spots.get(key);
+        history.is_some_and(|history| WeakSpotPolicy::is_mistyped(key, history))
+    }
+
     /// The letters, digits or symbols that were typed for this one or the other way round, the
     /// most frequent first.
     pub(crate) fn mixed_up_with(&self, letter: char) -> Vec<char> {

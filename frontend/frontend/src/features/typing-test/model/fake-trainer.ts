@@ -40,6 +40,14 @@ export function fakeCalls(words: readonly string[] = ["their", "a"], enterAtLine
       const lines = [stepLine(0), stepLine(1), stepLine(2)];
       return Promise.resolve({ kind: "done", value: { id: nextId(), seconds, spots: [...spots], lines } });
     }),
+    startLesson: vi.fn<TrainerCalls["startLesson"]>((wish) => {
+      const lines = [stepLine(0), stepLine(1), stepLine(2)];
+      const lesson = { capitals: wish.capitals, ...("mix" in wish && { mix: wish.mix }) };
+      return Promise.resolve({
+        kind: "done",
+        value: { id: nextId(), seconds: 3600, spots: [...spots], lines, lesson },
+      });
+    }),
     addLine: vi.fn<TrainerCalls["addLine"]>((_, have) =>
       Promise.resolve({ kind: "done", value: { line: stepLine(have), last_right: 97_000 } }),
     ),
@@ -67,6 +75,17 @@ export const press = (key: string, change: Partial<KeyPress> = {}): KeyPress => 
   isComposing: false,
   ...change,
 });
+
+/** Types some letters. */
+export function type(session: TypingSession, letters: string) {
+  for (const letter of letters) session.press(press(letter));
+}
+
+/** Types a line of practice by steps to its end. */
+export function typeLine(session: TypingSession, end = " ") {
+  type(session, STEP_LINE);
+  session.press(press(end));
+}
 
 /** Lets the answers of the trainer arrive. */
 export const settle = () => vi.advanceTimersByTimeAsync(0);

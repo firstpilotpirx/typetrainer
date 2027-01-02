@@ -32,7 +32,7 @@ pub(crate) async fn change_page_settings(
     request: Result<Json<ChangePageSettingsRequest>, JsonRejection>,
 ) -> Result<StatusCode, ErrorResponse> {
     let Json(request) = request?;
-    let kept = cases.change_page_settings.execute(request.into());
+    let kept = cases.page_settings.change.execute(request.into());
     kept.map_err(|error| ErrorResponse::internal(&error))?;
     Ok(StatusCode::NO_CONTENT)
 }

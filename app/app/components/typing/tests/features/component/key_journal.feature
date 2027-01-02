@@ -85,3 +85,8 @@ Feature: Key journal
       Given a journal with a finished practice of mistakes
       When the trainer is started again
       Then its results, its trained mistakes and its samples are the same as before
+
+    Scenario: Recorded lesson
+      Given the user started the mix of the home row with a journal in a folder
+      When the user types in it
+      Then the journal names that practice a lesson and the mix of the home row

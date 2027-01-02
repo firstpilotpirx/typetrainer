@@ -39,7 +39,7 @@ journal file yourself: counting its keys in another way gives other numbers than
 | --- | --- |
 | How is it going? This month? | `typetrainer stats` |
 | Today, this week, this year, since the beginning | `typetrainer stats --period day`, `week`, `year` or `all` |
-| How does practice go? | `typetrainer stats --of practice` |
+| How does practice, every lesson and Repeat together, go? | `typetrainer stats --of practice` |
 | How does one letter go? | `typetrainer stats --what letters --name r` |
 | How does one combination or word go? | `typetrainer stats --what combinations --name th`, `--what words --name their` |
 | Do the weak letters, combinations and words get learned? Which were learned, which are new? | `typetrainer stats --view weak` |
@@ -110,11 +110,12 @@ the page: **Statistics**, **History**, a click on the test.
    shortest piece when several words hold it. Then name up to 3 weak spots of each table.
 3. Name a letter that is right but far slower than the others, such as 34 against about 55 words per minute, as slow.
    The worst rows are sorted by accuracy, so look for slow ones with `--rows 0`.
-4. Say where to train it. Practice is started by the user on the page: **Practice** in the menu, then
-   - the worst mistakes: **My mistakes**, **All** or one kind such as **Combinations**, **Start**. The trainer picks them
-     and leads each from single keys to words; the page shows which ones before the start;
-   - letters of your list that are not among them: **Full practice**, **Letters**, a click on each letter, **Start**.
-5. **My mistakes** counts tests and practice together over all time, or only the last 3 days a spot was typed when these
+4. Say where to train it. The user starts it on the page:
+   - the worst mistakes: **Repeat** in the menu, **All** or one kind such as **Combinations**, **Start**. The trainer
+     picks them and leads each from single keys to words; the page shows which ones before the start;
+   - one letter, frequent combination, digit or symbol: **Courses** in the menu, its course, a click on its lesson. A
+     few together: **Pick several**, a click on each, **Start**. A lesson ends when its last step is passed.
+5. **Repeat** counts tests and practice together over all time, or only the last 3 days a spot was typed when these
    went worse, so its list and percents differ from `stats`. Say so when you send the user there.
 
 Offer to open the trainer when it is not open yet.

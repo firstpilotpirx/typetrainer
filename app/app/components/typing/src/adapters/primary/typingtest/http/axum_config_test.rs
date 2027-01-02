@@ -10,6 +10,7 @@ async fn every_call_takes_only_its_methods() {
     let router = routes(use_cases());
 
     for path in [
+        "lessons",
         "mistake-practice",
         "page-settings",
         "practice",

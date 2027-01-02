@@ -21,14 +21,16 @@ it("gets a test", async () => {
   expect(fetching).toHaveBeenCalledWith("/api/timed-tests", expect.objectContaining({ body: '{"seconds":60}' }));
 });
 
-it("gets practice", async () => {
-  const practice = { what: "letters", group: "all", chosen: ["r"], capitals: false } as const;
-  const fetching = answerWith(() => Promise.resolve(Response.json({ id, seconds: 60, words: ["rrrr"] })));
+it.each([{ items: ["b"] }, { mix: "home-row" }])("gets a lesson of %o", async (trained) => {
+  const line = { what: "letters", name: "b", step: "keys", words: ["bbnn"] };
+  const spots = [{ what: "letters", name: "b" }];
+  const given = { id, seconds: 3600, spots, lines: [line], lesson: { capitals: true } };
+  const fetching = answerWith(() => Promise.resolve(Response.json(given)));
+  const wish = { what: "letters", ...trained, capitals: true } as const;
 
-  await trainerCalls.startTest(60, { ...practice, chosen: ["r"] });
-
-  const body = JSON.stringify({ seconds: 60, practice });
-  expect(fetching).toHaveBeenCalledWith("/api/timed-tests", expect.objectContaining({ body }));
+  await expect(trainerCalls.startLesson(wish)).resolves.toEqual({ kind: "done", value: given });
+  const body = JSON.stringify(wish);
+  expect(fetching).toHaveBeenCalledWith("/api/lessons", expect.objectContaining({ method: "POST", body }));
 });
 
 it.each([{ of: "all" }, { spots: [{ what: "letters", name: "b" }] }] as const)(

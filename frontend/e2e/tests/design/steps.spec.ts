@@ -2,7 +2,7 @@
 import type { Page } from "@playwright/test";
 import { expect, StepsPage, test, TypingPage } from "../support";
 import { expectDesignRows } from "../support/expect-design";
-import { boxOf, expectPart, PICTURE_DENSITY } from "../support/expect-part";
+import { boxOf, expectStepsTyped, PICTURE_DENSITY } from "../support/expect-part";
 import { answerAsInTheDesign } from "../support/mock-answers";
 import { realScreen } from "../support/real-screen";
 import { answerWithSteps } from "../support/steps-answers";
@@ -19,7 +19,7 @@ const CURSOR = 16;
  * each part is compared on its own. The hint stands in the middle, so its part is as wide as on the page.
  */
 const PICTURED = {
-  timeLeft: { x: 244.375, y: 107.5, width: 89, height: 40 },
+  time: { x: 244.375, y: 107.5, width: 89, height: 40 },
   steps: { x: 656.5, y: 107.5, width: 379, height: 40 },
   text: { x: 244.375, y: 186.5, width: 791.25, height: 180 },
   hint: { x: 234.484375, y: 390.5, width: 811.03125, height: 19.5 },
@@ -52,13 +52,8 @@ for (const theme of ["light", "dark"] as const) {
 
     test("the typing screen looks as agreed", async ({ page }, info) => {
       await typeAsInTheDesign(page);
-      const steps = new StepsPage(page);
-      const { text, timeLeft } = new TypingPage(page);
       const picture = `typing-screen/steps-${theme}.design.png`;
-      await expectPart(timeLeft, info, picture, PICTURED.timeLeft);
-      await expectPart(steps.header, info, picture, PICTURED.steps);
-      await expectPart(text, info, picture, PICTURED.text);
-      await expectPart(steps.lastLine, info, picture, PICTURED.hint);
+      await expectStepsTyped(new TypingPage(page).timeLeft, info, picture, PICTURED);
     });
 
     test("the results look as agreed", async ({ page }, info) => {

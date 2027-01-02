@@ -47,7 +47,7 @@ impl LadderPickPolicy {
     ) -> Result<Vec<SpotKeyValueObject>, PracticeError> {
         let spots = match choice {
             LadderChoiceEnum::Worst(wish) => worst(totals, wish)?,
-            LadderChoiceEnum::Named(spots) => checked(catalogue, spots)?,
+            LadderChoiceEnum::Named(spots) => Self::checked(catalogue, spots)?,
         };
         Ok(Self::turns(spots))
     }
@@ -64,6 +64,26 @@ impl LadderPickPolicy {
         placed.sort_by_key(|&(place, _)| place);
         placed.into_iter().map(|(_, spot)| spot).collect()
     }
+
+    /// The named mistakes, when there are any, each once and one the words can train.
+    pub(crate) fn checked(
+        catalogue: &PracticeCatalogueValueObject,
+        spots: Vec<SpotKeyValueObject>,
+    ) -> Result<Vec<SpotKeyValueObject>, PracticeError> {
+        if spots.is_empty() {
+            return Err(PracticeError::NoSpot);
+        }
+        let mut known = HashSet::new();
+        for spot in &spots {
+            catalogue.check(spot.kind, &spot.name)?;
+            if !known.insert(spot) {
+                return Err(PracticeError::SpotTwice {
+                    item: spot.name.clone(),
+                });
+            }
+        }
+        Ok(spots)
+    }
 }
 
 fn worst(
@@ -77,26 +97,6 @@ fn worst(
     let spots = picked.spots().iter();
     let keys = spots.map(|spot| SpotKeyValueObject::new(spot.kind(), spot.name().to_owned()));
     Ok(keys.collect())
-}
-
-/// The named mistakes, when there are any, each once and one the words can train.
-fn checked(
-    catalogue: &PracticeCatalogueValueObject,
-    spots: Vec<SpotKeyValueObject>,
-) -> Result<Vec<SpotKeyValueObject>, PracticeError> {
-    if spots.is_empty() {
-        return Err(PracticeError::NoSpot);
-    }
-    let mut known = HashSet::new();
-    for spot in &spots {
-        catalogue.check(spot.kind, &spot.name)?;
-        if !known.insert(spot) {
-            return Err(PracticeError::SpotTwice {
-                item: spot.name.clone(),
-            });
-        }
-    }
-    Ok(spots)
 }
 
 #[cfg(test)]

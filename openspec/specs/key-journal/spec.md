@@ -75,9 +75,9 @@ A test cut short SHALL keep what was typed and SHALL count as unfinished.
 ### Requirement: Practice is told apart
 
 The journal SHALL name for each test whether it was a normal test or practice, and for practice what was trained,
-whether capital letters were on and whether it was random or by mistakes. Practice recorded before SHALL stay random.
-Tests recorded before SHALL stay normal tests. Practice by the steps of `mistake-practice` SHALL be named by its
-mistakes and steps instead: it is always by mistakes and without capital letters.
+whether capital letters were on and whether it was random or by mistakes. Practice recorded before SHALL stay random,
+and tests normal tests. Practice by the steps of `mistake-practice` SHALL be named by its mistakes and steps instead:
+it is by mistakes and without capital letters, but for a lesson of `lessons`.
 
 #### Scenario: Recorded practice
 
@@ -124,10 +124,10 @@ weak spot.
 
 ### Requirement: Lines of a growing text
 
-For practice of mistakes the journal SHALL name every picked mistake at its start, also one without a line yet, and the
-mistake and the step of every line, also of those added while the user types, before a key of that line is recorded.
-Such practice SHALL count as practice everywhere, never as a normal test, and its words SHALL be counted like those of
-any practice.
+For practice of mistakes the journal SHALL name every picked mistake at its start, also one without a line yet, and
+the mistake and the step of every line, also of those added while the user types, before a key of that line is
+recorded. Such practice SHALL count as practice everywhere, never as a normal test, its words counted like those of
+any practice. A lesson SHALL also be named as one, with its capital letters and the part of a mix.
 
 #### Scenario: Recorded lines
 
@@ -146,3 +146,9 @@ any practice.
 - **GIVEN** the user finished only practice of mistakes today
 - **WHEN** the user opens the statistics of the day
 - **THEN** there is no normal test, and one practice under Practice
+
+#### Scenario: Recorded lesson
+
+- **GIVEN** the user started the mix of the home row
+- **WHEN** the user types in it
+- **THEN** the journal names that practice a lesson and the mix of the home row

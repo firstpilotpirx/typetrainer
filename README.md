@@ -6,10 +6,11 @@ real English words.
 It runs on your own computer: one program serves the page in the browser and keeps every result in plain files on
 your disk. No account, no cloud.
 
-**Status:** version 0.10 gives the normal test, practice of what you choose or of your mistakes, step by step from keys
-to words, each wrong letter in sight below the right one, Enter at the end of a line if you want it, the results with
-your weak spots, the review of every typed test, the statistics over time and how your weak spots get learned, on the
-page and for an agent, your letters on a picture of your keyboard, and the full record of keys. The requirements are in
+**Status:** version 0.11 gives the normal test, courses of lessons for letters, combinations, words, numbers and symbols
+with what you passed, the repetition of your mistakes, both step by step from keys to words, each wrong letter in sight
+below the right one, Enter at the end of a line if you want it, the results with your weak spots, the review of every
+typed test, the statistics over time and how your weak spots get learned, on the page and for an agent, your letters on
+a picture of your keyboard, and the full record of keys. The requirements are in
 [docs/product/requirements.md](docs/product/requirements.md), the planned work in `openspec/changes/`.
 
 ## Install
@@ -38,26 +39,27 @@ While a mistake stands in the text, the letter you typed is shown small below th
 Enter. It goes when you remove the mistake with Backspace.
 
 Enter at the end of a line, the switch under the text, makes each line end with ↵: there you press Enter, and a space is
-a mistake. It works in tests and in practice and stays as you set it for the next start.
+a mistake. It works in tests, in lessons and in Repeat and stays as you set it for the next start.
 
-### Practice
+### Courses
 
-Practice in the menu has two modes. Full practice trains what you choose:
+Courses in the menu leads you through everything there is to learn, in short lessons:
 
-| What | Groups |
+| Course | Lessons |
 | --- | --- |
-| Letters | all, top row, home row, bottom row, left hand, right hand |
-| Combinations | the 12 most frequent ones of 2, 3, 4 or 5 letters in the word list |
-| Words | all, short (up to 4 letters), medium (5 to 7), long (8 and more) |
-| Numbers | all, left hand (1 to 5), right hand (6 to 0) |
-| Symbols | all, punctuation, brackets, signs |
+| Letters | one for each letter, by home, top and bottom row; a mix of each row, of each hand and of all letters |
+| Combinations | the 12 most frequent ones of 2, 3, 4 and 5 letters in the word list; a mix of each length |
+| Words | short (up to 4 letters), medium (5 to 7), long (8 and more) |
+| Numbers | one for each digit; a mix of the left hand (1 to 5), of the right hand (6 to 0) and of all digits |
+| Symbols | one for each symbol; a mix of punctuation, of brackets, of signs and of all symbols |
 
-A click on single letters, combinations, digits or symbols trains only those. Letters, combinations and symbols begin
-with a short warm-up, then come real words that hold them. Capitals makes about every third word begin with a capital
-letter. Rows and hands are those of a US keyboard. The words of practice do not count as recent words of normal tests.
+Every lesson is open at any time. Each shows whether it is new, how far you came, whether it is passed, or whether you
+should repeat it: it is passed and goes wrong again. A mix and a lesson of words are only new or passed. Continue starts
+the first lesson that is not passed. Pick several takes single letters, combinations, digits or symbols together; they
+take turns, line by line. Capitals makes about every third word of the steps Words and Mixed begin with a capital
+letter. Rows and hands are those of a US keyboard.
 
-My mistakes trains your worst mistakes, which the trainer picks itself: 2 letters, 2 combinations and 2 words, or 3 of
-the one kind you name. The mistakes take turns, line by line, and each goes through four steps:
+A lesson goes through four steps:
 
 | Step | A letter | A combination | A word | A digit | A symbol |
 | --- | --- | --- | --- | --- | --- |
@@ -66,15 +68,26 @@ the one kind you name. The mistakes take turns, line by line, and each goes thro
 | Words | words with it | words with it | beside words that share a piece with it | longer numbers | on any word |
 | Mixed | every other word | every other word | every third word | every other number | every other word |
 
-A line with at least 96 % of its places right at the first try opens the next step of its mistake, one under 90 % leads
-a step back. Practice of mistakes lasts 5 minutes until you choose another length. While you type, the screen shows the
-mistake, its step and the share of the last line; the results show how far every mistake came. It has small letters only.
-Without enough samples or without weak spots it says so.
+A line with at least 96 % of its places right at the first try opens the next step, one under 90 % leads a step back. A
+mix, and a lesson of words, which takes 6 random words of its length, begins at Mixed. A lesson ends when everything in
+it passed the last step, or when you press Esc; there is no length to choose, and the screen shows the time that has
+passed, up to one hour. A passed lesson stays passed, also after a restart, and it does not matter where its letter
+passed: in a lesson, in Repeat or from the report. The results lead to the next lesson.
+
+### Repeat
+
+Repeat trains your worst mistakes, which the trainer picks itself: 2 letters, 2 combinations and 2 words, or 3 of the one
+kind you name. The mistakes take turns, line by line, and each goes through the steps of a lesson. Repeat lasts 5 minutes
+until you choose another length. While you type, the screen shows the mistake, its step and the share of the last line;
+the results show how far every mistake came. It has small letters only. Without enough samples or without weak spots it
+says so.
+
+The words of lessons and of Repeat do not count as recent words of normal tests.
 
 ### Weak spots
 
-Under the results of a test or full practice stand up to 3 weak letters, combinations, words, and numbers and symbols, each
-with its share of right ones and its time, then the letters you mix up. All tests counts the whole journal; This test
+Under the results of a test stand up to 3 weak letters, combinations, words, and numbers and symbols, each with its
+share of right ones and its time, then the letters you mix up. All tests counts the whole journal; This test
 lists what was mistyped in the last one.
 
 Over all tests a spot is weak when less than 95 % of its samples are right, over all of them or over the last 3 days you
@@ -82,16 +95,16 @@ typed it, or when it takes at least one and a half times the average time of its
 a letter, 5 for a combination, digit or symbol, and 2 for a word. A corrected mistake still counts. A mistyped spot
 leaves the list once 98 % of it is right over the last 3 days you typed it.
 
-A click on a spot starts practice of that one alone, by the same steps as My mistakes; Practise weak spots trains the
-listed combinations so, or the letters, words, symbols or numbers when there is none.
+A click on a spot starts its lesson; Practise weak spots repeats the listed combinations by the same steps for 5 minutes,
+or the letters, words, symbols or numbers when there is none.
 
 ### Review of a test
 
-What you typed, under the results of a test or practice, shows its text with every mistake: blue where you corrected it,
-red where you left it wrong. Under the text stands each mistake with its word, what was needed, what you typed, how many
-letters you erased for it and how it ended. Several wrong letters in a row are one mistake. Over the text stand the
-mistakes, those corrected and left wrong, the erased letters and the time the corrections took, without pauses of more
-than 2 seconds.
+What you typed, beside the results of a test, a lesson or Repeat, shows its text with every mistake: blue where you
+corrected it, red where you left it wrong. Under the text stands each mistake with its word, what was needed, what you
+typed, how many letters you erased for it and how it ended. Several wrong letters in a row are one mistake. Over the
+text stand the mistakes, those corrected and left wrong, the erased letters and the time the corrections took, without
+pauses of more than 2 seconds.
 
 ### Statistics
 
@@ -114,8 +127,9 @@ History lists the tests of the period, the newest first, with their mistakes and
 numbers of correction of them all. A click on a test opens its review, also of one typed long ago. A table of the weak
 spots or of the tests shows up to 200 rows and tells how many there are.
 
-Normal tests and practice are not mixed in Typing and History: practice is harder. The switch on the right shows one or
-the other. Only Weak spots counts both together, since practice is where the weak ones are learned.
+Normal tests and practice, which is every lesson and Repeat, are not mixed in Typing and History: practice is harder. The
+switch on the right shows one or the other. Only Weak spots counts both together, since practice is where the weak ones
+are learned.
 
 ### Keyboard
 
@@ -126,7 +140,7 @@ against the average of the shown ones, fully red from half of it down. A letter 
 Choose a standard keyboard or a Dactyl 3×5, 3×6 or 4×6, and QWERTY, Colemak or Colemak-DH. Both stay for the next start.
 They change only the picture: the trainer knows the letters you type, not the keys.
 
-A click on a letter shows its progress in Statistics and starts its practice after a test. After a test the picture
+A click on a letter shows its progress in Statistics and starts its lesson after a test. After a test the picture
 covers the same tests as the weak spots; for This test it shows every letter typed in it.
 
 ### Statistics for an agent
@@ -170,10 +184,11 @@ that file itself and never changes your `config.yaml`; without it the page begin
 ### Journal
 
 Every key press and release inside a test is added to `~/.local/share/typetrainer/journal.jsonl`, one JSON object per
-line; a practice is marked there with what was trained. The file only grows, only you can read it, and nothing leaves
-your computer.
+line; a lesson or Repeat is marked there with what was trained. The file only grows, only you can read it, and nothing
+leaves your computer.
 
-A version before 0.8 skips the practice of My mistakes in the journal, says how many lines it skipped and loses nothing.
+A version before 0.11 skips the lessons in the journal, one before 0.8 what you typed in Repeat too. It says how many
+lines it skipped and loses nothing.
 
 ## Run (dev)
 

@@ -1,14 +1,5 @@
-import type { Page } from "@playwright/test";
-import {
-  expect,
-  KeyboardMap,
-  PracticePage,
-  StatisticsPage,
-  StepsPage,
-  test,
-  typedEarlier,
-  TypingPage,
-} from "./support";
+import type { Locator, Page } from "@playwright/test";
+import { CoursesPage, expect, KeyboardMap, StatisticsPage, StepsPage, test, typedEarlier, TypingPage } from "./support";
 
 /** Twelve times "their ": enough samples of its letters. */
 const TWELVE_WORDS = 72;
@@ -50,26 +41,37 @@ for (const width of [375, 768]) {
     expect(await contentWidth()).toBeLessThanOrEqual(width);
   });
 
-  test(`Nothing leaves the choice of practice ${String(width)} pixels wide`, async ({ page }) => {
+  test(`Nothing leaves the courses ${String(width)} pixels wide`, async ({ page }) => {
     await page.setViewportSize({ width, height: 720 });
-    const practice = new PracticePage(page);
+    const courses = new CoursesPage(page);
     const contentWidth = () => page.evaluate(() => document.documentElement.scrollWidth);
-    await practice.open();
+    const isCut = (tiles: Locator) =>
+      tiles.evaluateAll((all) => all.some(({ scrollWidth, clientWidth }) => scrollWidth > clientWidth));
+    await courses.open();
+    expect(await contentWidth()).toBeLessThanOrEqual(width);
+    expect(await isCut(courses.courses)).toBe(false);
+    for (const part of ["Home row", "Together"]) expect(await isCut(courses.lessonsOf(part))).toBe(false);
+
+    await courses.severalSwitch.click();
+    await courses.lesson("f").click();
+    await courses.lesson("j").click();
+    await expect(courses.startButton).toHaveText("Start 2 lessons");
     expect(await contentWidth()).toBeLessThanOrEqual(width);
 
-    await practice.choose("Combinations");
-    await practice.choose("5 letters");
+    await courses.course("Combinations").click();
+    await expect(courses.lesson("5 letters mix")).toBeVisible();
+    expect(await isCut(courses.lessonsOf("5 letters"))).toBe(false);
     expect(await contentWidth()).toBeLessThanOrEqual(width);
-    const cut = await page
-      .getByRole("group", { name: "Single ones" })
-      .evaluate(({ children }) => [...children].some(({ scrollWidth, clientWidth }) => scrollWidth > clientWidth));
-    expect(cut).toBe(false);
-    await practice.choose("Numbers");
-    await practice.choose("Left hand");
-    await practice.start();
 
+    await courses.severalSwitch.click();
+    await courses.start("5 letters mix");
     expect(await contentWidth()).toBeLessThanOrEqual(width);
-    await expect(page.getByText("Practice: numbers of the left hand")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText("Lesson: 5 letters mix")).toBeInViewport({ ratio: 1 });
+    await new StepsPage(page).typeLine();
+
+    await page.keyboard.press("Escape");
+    await expect(courses.reached).toHaveCount(1);
+    expect(await contentWidth()).toBeLessThanOrEqual(width);
   });
 
   test(`Nothing leaves the statistics ${String(width)} pixels wide`, async ({ page, trainer }) => {
@@ -86,7 +88,7 @@ for (const width of [375, 768]) {
     expect(await widestWithKeyboards(page)).toBeLessThanOrEqual(width);
   });
 
-  test(`Nothing leaves practice of mistakes ${String(width)} pixels wide`, async ({ page, trainer }) => {
+  test(`Nothing leaves Repeat ${String(width)} pixels wide`, async ({ page, trainer }) => {
     await page.setViewportSize({ width, height: 720 });
     await trainer.stop();
     await trainer.remember(typedEarlier(1, 3));

@@ -73,7 +73,7 @@ fn no_through(world: &mut TypingWorld) {
     assert_eq!(names(&world.results["trained"]), ["b"]);
 }
 
-#[given("the results of My mistakes are shown and \"b\" is no longer among the worst")]
+#[given("the results of Repeat are shown and \"b\" is no longer among the worst")]
 async fn b_is_learned(world: &mut TypingWorld) {
     begin_with_r_and_b(world).await;
     type_line(world, Typed::Well).await;

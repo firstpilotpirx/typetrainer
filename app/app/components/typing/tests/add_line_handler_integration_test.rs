@@ -69,3 +69,29 @@ async fn a_line_that_was_not_written_can_be_asked_for_again() {
     assert_eq!(first.get("last_right"), None);
     assert_eq!(journal.records.lock().unwrap().len(), 4);
 }
+
+#[tokio::test]
+async fn a_lesson_that_is_over_gets_no_more_lines() {
+    let journal = Arc::new(FakeJournalRepository::default());
+    let router = trainer(&journal).await;
+    let mut body = first_keys(&[0, 1, 2, 3, 4, 5]);
+    body["start"]["seconds"] = json!(3_600);
+    let line = json!({ "what": "letters", "name": "t", "step": "mixed", "words": ["their"] });
+    body["start"]["steps"] = json!({
+        "spots": [{ "what": "letters", "name": "t" }],
+        "lines": [line],
+        "lesson": { "capitals": false },
+    });
+    send(&router, "keys", body).await;
+    let recorded = journal.records.lock().unwrap().len();
+
+    let over = json!({ "line": line, "last_right": 100_000, "done": true });
+    for have in [1, 0, 1] {
+        let answer = send(&router, "lines", json!({ "have": have })).await;
+        assert_eq!(answer, (StatusCode::OK, over.clone()));
+    }
+    let (too_many, _) = send(&router, "lines", json!({ "have": 2 })).await;
+
+    assert_eq!(too_many, StatusCode::BAD_REQUEST);
+    assert_eq!(journal.records.lock().unwrap().len(), recorded);
+}

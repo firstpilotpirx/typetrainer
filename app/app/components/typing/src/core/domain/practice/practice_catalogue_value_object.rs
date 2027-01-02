@@ -94,10 +94,25 @@ impl PracticeCatalogueValueObject {
 
     /// Every letter, digit or symbol of a kind.
     pub(crate) fn signs(&self, kind: PracticeKindEnum) -> &[String] {
-        let mut groups = self.groups.iter();
-        groups
-            .find(|group| group.is(kind, EVERY))
+        self.named(kind, EVERY)
             .map_or(&[], PracticeGroupValueObject::items)
+    }
+
+    /// The group of a kind with that name.
+    pub(crate) fn named(
+        &self,
+        kind: PracticeKindEnum,
+        id: &str,
+    ) -> Option<&PracticeGroupValueObject> {
+        self.groups.iter().find(|group| group.is(kind, id))
+    }
+
+    /// The lists to look for a word of a group in: the closest to it first, the whole list last.
+    pub(crate) fn word_lists(&self, kind: PracticeKindEnum, id: &str) -> Vec<Vec<String>> {
+        let group = self.named(kind, id);
+        let mut lists = group.map_or_else(Vec::new, |group| group.word_lists(&self.words));
+        lists.push(self.words.clone());
+        lists
     }
 
     /// The group a choice names.
@@ -105,9 +120,7 @@ impl PracticeCatalogueValueObject {
         &self,
         choice: &PracticeChoiceValueObject,
     ) -> Result<&PracticeGroupValueObject, PracticeError> {
-        self.groups
-            .iter()
-            .find(|group| group.is(choice.kind(), choice.group()))
+        self.named(choice.kind(), choice.group())
             .ok_or_else(|| PracticeError::UnknownGroup {
                 group: choice.group().to_owned(),
             })

@@ -2,6 +2,7 @@ use super::{
     LadderCourseValueObject, LadderStartValueObject, LadderStepEnum, SpotKeyValueObject,
     TrainedMistakeValueObject,
 };
+use crate::core::domain::ladder::lesson_mark_value_object::LessonMarkValueObject;
 use crate::core::domain::practice::practice_kind_enum::PracticeKindEnum;
 use crate::lib_test::{MINUTE, ladder_line, length, presses, spot};
 
@@ -27,9 +28,19 @@ impl Practice {
             start: LadderStartValueObject {
                 spots: spots.iter().map(|&spot| spot.clone()).collect(),
                 lines: Vec::new(),
+                lesson: None,
             },
             typed: String::new(),
         }
+    }
+
+    /// The same practice as a lesson, or as the mix of a part.
+    fn into_lesson(mut self, mix: Option<&str>) -> Self {
+        self.start.lesson = Some(LessonMarkValueObject {
+            capitals: false,
+            mix: mix.map(str::to_owned),
+        });
+        self
     }
 
     /// A line that is not typed yet.
@@ -203,4 +214,39 @@ fn a_mistake_without_a_finished_line_is_not_in_the_summary() {
     let trained = practice.course().trained();
 
     assert_eq!(trained, [reached(b(), (92_000, 92_000), KEYS, false)]);
+}
+
+#[test]
+fn a_mix_begins_at_the_last_step() {
+    let mix = Practice::of(&[&b(), &ob()]).into_lesson(Some("all"));
+
+    assert_eq!(mix.next(), (b(), MIXED));
+    let mix = mix.line(&b(), MIXED, 97);
+    assert_eq!(mix.next(), (ob(), MIXED));
+    assert!(!mix.course().is_over());
+    assert!(mix.line(&ob(), MIXED, 97).course().is_over());
+}
+
+#[test]
+fn a_bad_line_of_a_mix_leads_back() {
+    let mix = Practice::of(&[&b()]).into_lesson(Some("all"));
+
+    assert_eq!(mix.line(&b(), MIXED, 70).next().1, WORDS);
+}
+
+#[test]
+fn a_lesson_is_over_when_its_last_step_is_passed() {
+    let before = Practice::of(&[&b()]).into_lesson(None).well().well().well();
+
+    assert_eq!(before.next(), (b(), MIXED));
+    assert!(!before.course().is_over());
+    assert!(before.well().course().is_over());
+}
+
+#[test]
+fn practice_of_mistakes_is_never_over() {
+    let passed = Practice::of(&[&b()]).well().well().well().well();
+
+    assert!(passed.course().trained().iter().all(|one| one.passed));
+    assert!(!passed.course().is_over());
 }

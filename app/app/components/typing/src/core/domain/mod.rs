@@ -10,6 +10,7 @@ pub(crate) mod key_place_value_object;
 pub(crate) mod keyboard_enum;
 pub(crate) mod ladder;
 pub(crate) mod layout_enum;
+pub(crate) mod lesson;
 pub(crate) mod page_settings_change_value_object;
 pub(crate) mod page_settings_value_object;
 pub(crate) mod practice;

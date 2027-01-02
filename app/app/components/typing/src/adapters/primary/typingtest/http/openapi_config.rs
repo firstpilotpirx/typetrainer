@@ -15,6 +15,8 @@ use utoipa::OpenApi;
         crate::adapters::primary::ladder::http::show_mistake_practice_handler::show_mistake_practice,
         crate::adapters::primary::ladder::http::start_mistake_practice_handler::start_mistake_practice,
         crate::adapters::primary::ladder::http::add_line_handler::add_line,
+        crate::adapters::primary::lesson::http::show_lessons_handler::show_lessons,
+        crate::adapters::primary::lesson::http::start_lesson_handler::start_lesson,
         crate::adapters::primary::weakspot::http::show_mistakes_handler::show_mistakes,
         crate::adapters::primary::weakspot::http::show_weak_spots_handler::show_weak_spots,
         crate::adapters::primary::weakspot::http::show_test_weak_spots_handler::show_test_weak_spots,
@@ -35,6 +37,7 @@ use utoipa::OpenApi;
     tags(
         (name = "tests", description = "Typing tests, their keys and their results"),
         (name = "practice", description = "What can be trained"),
+        (name = "lessons", description = "Courses of lessons and what is passed"),
         (name = "weak-spots", description = "What the user often mistypes"),
         (name = "statistics", description = "How the typing went over time"),
         (name = "page-settings", description = "The choices made on the page"),

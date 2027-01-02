@@ -81,14 +81,18 @@ fn start_fact(line: JournalLineRecord) -> Option<JournalRecordEnum> {
         return None;
     }
     let practice = practice.map(PracticeChoiceValueObject::try_from);
+    let steps = steps.map(LadderStartValueObject::from);
+    let is_lesson = steps
+        .as_ref()
+        .is_some_and(LadderStartValueObject::is_lesson);
     Some(JournalRecordEnum::TestStarted {
         test: TestIdValueObject::from_text(&test)?,
         start: TestStartValueObject {
-            length: TestLengthValueObject::from_seconds(seconds)?,
+            length: TestLengthValueObject::of_start(seconds, is_lesson)?,
             started_at: StartTimeValueObject::from_text(&started_at)?,
             words: TestWordsValueObject::new(words),
             practice: practice.transpose().ok()?,
-            steps: steps.map(LadderStartValueObject::from),
+            steps,
         },
     })
 }
