@@ -4,10 +4,11 @@ use serde::Deserialize;
 use utoipa::ToSchema;
 
 use super::ladder_spot_request::LadderSpotRequest;
-use crate::adapters::primary::pagesettings::http::change_page_settings_request::LayoutRequest;
+use crate::adapters::primary::pagesettings::http::layout_request::LayoutRequest;
 use crate::adapters::primary::typingtest::http::start_timed_test_request::REFUSED_LENGTH;
 use crate::core::domain::ladder::ladder_choice_enum::LadderChoiceEnum;
 use crate::core::domain::ladder::ladder_wish_enum::LadderWishEnum;
+use crate::core::domain::layout::layout_enum::LayoutEnum;
 use crate::core::domain::practice::practice_kind_enum::PracticeKindEnum;
 use crate::core::domain::test_length_value_object::TestLengthValueObject;
 
@@ -54,6 +55,10 @@ pub(crate) struct StartMistakePracticeRequest {
 }
 
 impl StartMistakePracticeRequest {
+    pub(crate) fn meant_layout(&self) -> LayoutEnum {
+        LayoutRequest::meant(self.layout)
+    }
+
     /// The length and the mistakes; an error is the reason for the user.
     pub(crate) fn wish(self) -> Result<(TestLengthValueObject, LadderChoiceEnum), &'static str> {
         let length = TestLengthValueObject::from_seconds(self.seconds).ok_or(REFUSED_LENGTH)?;

@@ -7,7 +7,7 @@ use crate::core::domain::ladder::ladder_line_value_object::LadderLineValueObject
 use crate::core::domain::ladder::ladder_start_value_object::LadderStartValueObject;
 use crate::core::domain::ladder::ladder_step_enum::LadderStepEnum;
 use crate::core::domain::ladder::lesson_mark_value_object::LessonMarkValueObject;
-use crate::core::domain::layout_enum::LayoutEnum;
+use crate::core::domain::layout::layout_enum::LayoutEnum;
 use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -39,39 +39,35 @@ impl From<LadderStepRecord> for LadderStepEnum {
     }
 }
 
-/// Where the letters were.
+/// Where the letters were, by the name of the layout.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub(crate) enum LayoutRecord {
-    Qwerty,
-    Colemak,
-    ColemakDh,
-    Dvorak,
-}
+#[serde(deny_unknown_fields, into = "&'static str", try_from = "String")]
+pub(crate) struct LayoutRecord(LayoutEnum);
 
-impl From<LayoutEnum> for LayoutRecord {
-    fn from(layout: LayoutEnum) -> Self {
-        match layout {
-            LayoutEnum::Qwerty => Self::Qwerty,
-            LayoutEnum::Colemak => Self::Colemak,
-            LayoutEnum::ColemakDh => Self::ColemakDh,
-            LayoutEnum::Dvorak => Self::Dvorak,
-        }
+impl From<LayoutRecord> for &'static str {
+    fn from(LayoutRecord(layout): LayoutRecord) -> Self {
+        layout.name()
     }
 }
 
 impl From<LayoutRecord> for LayoutEnum {
-    fn from(layout: LayoutRecord) -> Self {
-        match layout {
-            LayoutRecord::Qwerty => Self::Qwerty,
-            LayoutRecord::Colemak => Self::Colemak,
-            LayoutRecord::ColemakDh => Self::ColemakDh,
-            LayoutRecord::Dvorak => Self::Dvorak,
-        }
+    fn from(LayoutRecord(layout): LayoutRecord) -> Self {
+        layout
     }
 }
 
-/// A mistake that is trained.
+impl TryFrom<String> for LayoutRecord {
+    type Error = String;
+
+    fn try_from(name: String) -> Result<Self, Self::Error> {
+        let mut known = LayoutEnum::ALL.into_iter();
+        let layout = known.find(|layout| layout.name() == name);
+        layout
+            .map(Self)
+            .ok_or_else(|| format!("no layout \"{name}\""))
+    }
+}
+
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct SpotRecord {
@@ -162,7 +158,7 @@ impl From<&LadderStartValueObject> for LadderStartRecord {
             spots: spots.collect(),
             lines: steps.lines.iter().map(LadderLineRecord::from).collect(),
             lesson: steps.lesson.as_ref().map(LessonMarkRecord::from),
-            layout: steps.layout.map(LayoutRecord::from),
+            layout: steps.layout.map(LayoutRecord),
         }
     }
 }

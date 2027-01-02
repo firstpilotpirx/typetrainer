@@ -10,7 +10,7 @@ use super::practice_error::PracticeError;
 use super::practice_group_value_object::PracticeGroupValueObject;
 use super::practice_kind_enum::PracticeKindEnum;
 use super::practice_word_rule_enum::PracticeWordRuleEnum;
-use crate::core::domain::layout_enum::LayoutEnum;
+use crate::core::domain::layout::layout_enum::LayoutEnum;
 use crate::core::domain::word_frequencies_value_object::WordFrequenciesValueObject;
 use crate::core::domain::word_list_value_object::WordListValueObject;
 
@@ -75,16 +75,11 @@ impl PracticeCatalogueValueObject {
         groups.extend(groups_of(PracticeKindEnum::Words, &WORDS, &words));
         groups.extend(groups_of(PracticeKindEnum::Numbers, &NUMBERS, &words));
         groups.extend(groups_of(PracticeKindEnum::Symbols, &SYMBOLS, &words));
-        let others = LayoutEnum::ALL.into_iter();
-        let others = others.filter(|&layout| layout != LayoutEnum::default());
-        let other_letters = others
-            .map(|layout| (layout, letters_of(layout, &words)))
-            .collect();
         Self {
+            other_letters: other_letters_of(&words),
             words,
             frequencies,
             groups,
-            other_letters,
         }
     }
 
@@ -115,13 +110,15 @@ impl PracticeCatalogueValueObject {
         id: &str,
         layout: LayoutEnum,
     ) -> Option<&PracticeGroupValueObject> {
+        let mut groups = self.groups_in(layout);
+        groups.find(|group| group.is(kind, id))
+    }
+
+    /// The groups of every kind, those of letters for the layout first.
+    fn groups_in(&self, layout: LayoutEnum) -> impl Iterator<Item = &PracticeGroupValueObject> {
         let others = self.other_letters.iter();
-        let of_layout = others
-            .filter(|&&(other, _)| other == layout)
-            .flat_map(|(_, groups)| groups);
-        of_layout
-            .chain(&self.groups)
-            .find(|group| group.is(kind, id))
+        let of_layout = others.filter(move |&&(other, _)| other == layout);
+        of_layout.flat_map(|(_, groups)| groups).chain(&self.groups)
     }
 
     /// The lists to look for a word of a group in: the closest to it first, the whole list last.
@@ -204,6 +201,15 @@ fn is_one(item: &str, fits: fn(char) -> bool) -> bool {
 
 fn is_held(words: &[String], letters: &str) -> bool {
     letters.chars().all(char::is_alphabetic) && words.iter().any(|word| word.contains(letters))
+}
+
+/// The groups of letters for every layout but the normal one.
+fn other_letters_of(words: &[String]) -> Vec<(LayoutEnum, Vec<PracticeGroupValueObject>)> {
+    let others = LayoutEnum::ALL.into_iter();
+    others
+        .filter(|&layout| layout != LayoutEnum::default())
+        .map(|layout| (layout, letters_of(layout, words)))
+        .collect()
 }
 
 /// The groups of letters for a layout.

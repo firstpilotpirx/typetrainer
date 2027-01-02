@@ -5,7 +5,7 @@ use super::lesson_choice_enum::LessonChoiceEnum;
 use crate::core::domain::ladder::ladder_pick_policy::LadderPickPolicy;
 use crate::core::domain::ladder::ladder_start_value_object::LadderStartValueObject;
 use crate::core::domain::ladder::lesson_mark_value_object::LessonMarkValueObject;
-use crate::core::domain::layout_enum::LayoutEnum;
+use crate::core::domain::layout::layout_enum::LayoutEnum;
 use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
 use crate::core::domain::practice::practice_error::PracticeError;
 use crate::core::domain::practice::practice_kind_enum::PracticeKindEnum;

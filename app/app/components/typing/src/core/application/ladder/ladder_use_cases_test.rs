@@ -7,8 +7,8 @@ use crate::{LayoutEnum, PracticeKindEnum};
 fn a_started_practice_grows_after_its_first_key() {
     let cases = use_cases();
     let choice = LadderChoiceEnum::Named(vec![spot(PracticeKindEnum::Letters, "h")]);
-    let begin = &cases.ladder.start;
-    let test = begin
+    let practice = &cases.ladder.start;
+    let test = practice
         .execute(length(300), choice, LayoutEnum::Qwerty)
         .unwrap();
     let keys = KeyBatchValueObject::from_keys(vec![press(0)]).unwrap();

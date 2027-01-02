@@ -7,10 +7,10 @@ use axum::extract::{Query, State};
 
 use super::lesson_list_response::LessonListResponse;
 use super::show_lessons_request::ShowLessonsRequest;
+use crate::adapters::primary::pagesettings::http::layout_request::LayoutRequest;
 use crate::adapters::primary::statistics::http::show_statistics_handler::QueryRequest;
 use crate::adapters::primary::typingtest::http::error_response::ErrorResponse;
 use crate::core::application::typing_use_cases::TypingUseCases;
-use crate::core::domain::layout_enum::LayoutEnum;
 
 /// Answers with every course, the letters by the named layout.
 #[utoipa::path(
@@ -31,10 +31,16 @@ pub(crate) async fn show_lessons(
     State(cases): State<Arc<TypingUseCases>>,
     request: QueryRequest<ShowLessonsRequest>,
 ) -> Result<Json<LessonListResponse>, ErrorResponse> {
+    courses_of(&cases, request).map(Json)
+}
+
+fn courses_of(
+    cases: &TypingUseCases,
+    request: QueryRequest<ShowLessonsRequest>,
+) -> Result<LessonListResponse, ErrorResponse> {
     let Query(ShowLessonsRequest { layout }) = request?;
-    let layout = layout.map(LayoutEnum::from).unwrap_or_default();
-    let courses = cases.lessons.show.execute(layout);
-    Ok(Json(LessonListResponse::from(courses.as_slice())))
+    let courses = cases.lessons.show.execute(LayoutRequest::meant(layout));
+    Ok(LessonListResponse::from(courses.as_slice()))
 }
 
 #[cfg(test)]

@@ -2,8 +2,7 @@
 
 use super::ladder_line_value_object::LadderLineValueObject;
 use super::lesson_mark_value_object::LessonMarkValueObject;
-use crate::core::domain::layout_enum::LayoutEnum;
-use crate::core::domain::practice::practice_kind_enum::PracticeKindEnum;
+use crate::core::domain::layout::layout_enum::LayoutEnum;
 use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
 
 /// Every picked mistake in the order of the turns, and the lines made so far.
@@ -20,8 +19,7 @@ pub struct LadderStartValueObject {
 impl LadderStartValueObject {
     /// The same practice started in that layout, which is kept only when a letter is trained.
     pub(crate) fn in_layout(mut self, layout: Option<LayoutEnum>) -> Self {
-        let mut kinds = self.spots.iter().map(|spot| spot.kind);
-        let has_letter = kinds.any(|kind| kind == PracticeKindEnum::Letters);
+        let has_letter = self.spots.iter().any(SpotKeyValueObject::is_letter);
         self.layout = layout.filter(|_| has_letter);
         self
     }

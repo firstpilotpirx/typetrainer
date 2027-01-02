@@ -3,8 +3,9 @@
 use serde::Deserialize;
 use utoipa::ToSchema;
 
+use super::layout_request::LayoutRequest;
 use crate::core::domain::keyboard_enum::KeyboardEnum;
-use crate::core::domain::layout_enum::LayoutEnum;
+use crate::core::domain::layout::layout_enum::LayoutEnum;
 use crate::core::domain::page_settings_change_value_object::PageSettingsChangeValueObject;
 
 /// The shape of the keyboard; a Dactyl is split and named by its rows and columns.
@@ -27,27 +28,6 @@ impl From<KeyboardRequest> for KeyboardEnum {
             KeyboardRequest::Dactyl3x5 => Self::Dactyl3x5,
             KeyboardRequest::Dactyl3x6 => Self::Dactyl3x6,
             KeyboardRequest::Dactyl4x6 => Self::Dactyl4x6,
-        }
-    }
-}
-
-/// The places of the letters.
-#[derive(Debug, Clone, Copy, Deserialize, ToSchema)]
-#[serde(rename_all = "snake_case")]
-pub(crate) enum LayoutRequest {
-    Qwerty,
-    Colemak,
-    ColemakDh,
-    Dvorak,
-}
-
-impl From<LayoutRequest> for LayoutEnum {
-    fn from(layout: LayoutRequest) -> Self {
-        match layout {
-            LayoutRequest::Qwerty => Self::Qwerty,
-            LayoutRequest::Colemak => Self::Colemak,
-            LayoutRequest::ColemakDh => Self::ColemakDh,
-            LayoutRequest::Dvorak => Self::Dvorak,
         }
     }
 }

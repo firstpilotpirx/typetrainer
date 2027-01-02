@@ -304,7 +304,7 @@ export const LadderStartRequest = /*#__PURE__*/ zod.strictObject({
 export type LadderStartRequest = zod.input<typeof LadderStartRequest>;
 export type LadderStartRequestOutput = zod.output<typeof LadderStartRequest>;
 
-export const LayoutResponse = /*#__PURE__*/ zod.enum(['qwerty', 'colemak', 'colemak_dh', 'dvorak']).check(/*#__PURE__*/ zod.describe('The places of the letters.'));
+export const LayoutResponse = /*#__PURE__*/ zod.enum(['qwerty', 'colemak', 'colemak_dh']).check(/*#__PURE__*/ zod.describe('The places of the letters, as the versions before Dvorak know them.'));
 
 export type LayoutResponse = zod.input<typeof LayoutResponse>;
 export type LayoutResponseOutput = zod.output<typeof LayoutResponse>;
@@ -371,6 +371,11 @@ export const LessonMarkResponse = /*#__PURE__*/ zod.strictObject({
 
 export type LessonMarkResponse = zod.input<typeof LessonMarkResponse>;
 export type LessonMarkResponseOutput = zod.output<typeof LessonMarkResponse>;
+
+export const LetterLayoutResponse = /*#__PURE__*/ zod.enum(['qwerty', 'colemak', 'colemak_dh', 'dvorak']).check(/*#__PURE__*/ zod.describe('The places of the letters.'));
+
+export type LetterLayoutResponse = zod.input<typeof LetterLayoutResponse>;
+export type LetterLayoutResponseOutput = zod.output<typeof LetterLayoutResponse>;
 
 export const PlaceMarkResponse = /*#__PURE__*/ zod.enum(['right', 'corrected', 'wrong']).check(/*#__PURE__*/ zod.describe('Right at once, wrong at first and right at the end, or wrong at the end.'));
 
@@ -461,7 +466,8 @@ export type MixedUpPairResponseOutput = zod.output<typeof MixedUpPairResponse>;
 export const PageSettingsResponse = /*#__PURE__*/ zod.strictObject({
   "enter_at_line_end": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Whether a line of the text ends with Enter instead of a space.')),
   "keyboard": KeyboardResponse,
-  "layout": LayoutResponse
+  "layout": LayoutResponse.check(/*#__PURE__*/ zod.describe('The chosen layout; QWERTY when `letter_layout` is given.')),
+  "letter_layout": /*#__PURE__*/ zod.optional(LetterLayoutResponse).check(/*#__PURE__*/ zod.describe('The chosen layout when `layout` has no name for it.'))
 }).check(/*#__PURE__*/ zod.describe('The choices made on the page that outlast a start.'));
 
 export type PageSettingsResponse = zod.input<typeof PageSettingsResponse>;
@@ -710,7 +716,7 @@ export const startLessonResponseSpotsMin = 1;
 
 export const StartLessonResponse = /*#__PURE__*/ zod.strictObject({
   "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.regex(startLessonResponseIdRegExp)).check(/*#__PURE__*/ zod.describe('32 hexadecimal digits.')),
-  "layout": /*#__PURE__*/ zod.optional(LayoutResponse).check(/*#__PURE__*/ zod.describe('The layout it was started in; given when a letter is trained.')),
+  "layout": /*#__PURE__*/ zod.optional(LetterLayoutResponse).check(/*#__PURE__*/ zod.describe('The layout it was started in; given when a letter is trained.')),
   "lesson": LessonMarkResponse,
   "lines": /*#__PURE__*/ zod.array(LadderLineResponse).check(/*#__PURE__*/ zod.minLength(startLessonResponseLinesMin)).check(/*#__PURE__*/ zod.describe('The first 3 lines.')),
   "seconds": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(startLessonResponseSecondsMin)).check(/*#__PURE__*/ zod.lte(startLessonResponseSecondsMax)).check(/*#__PURE__*/ zod.describe('The most a lesson lasts: 3600. It ends by itself when all its items passed.')),
@@ -749,7 +755,7 @@ export const startMistakePracticeResponseSpotsMin = 1;
 
 export const StartMistakePracticeResponse = /*#__PURE__*/ zod.strictObject({
   "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.regex(startMistakePracticeResponseIdRegExp)).check(/*#__PURE__*/ zod.describe('32 hexadecimal digits.')),
-  "layout": /*#__PURE__*/ zod.optional(LayoutResponse).check(/*#__PURE__*/ zod.describe('The layout it was started in; given when a letter is trained.')),
+  "layout": /*#__PURE__*/ zod.optional(LetterLayoutResponse).check(/*#__PURE__*/ zod.describe('The layout it was started in; given when a letter is trained.')),
   "lines": /*#__PURE__*/ zod.array(LadderLineResponse).check(/*#__PURE__*/ zod.minLength(startMistakePracticeResponseLinesMin)).check(/*#__PURE__*/ zod.describe('The first 3 lines.')),
   "seconds": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(startMistakePracticeResponseSecondsMin)).check(/*#__PURE__*/ zod.lte(startMistakePracticeResponseSecondsMax)).check(/*#__PURE__*/ zod.describe('How long the practice lasts: 10 to 300.')),
   "spots": /*#__PURE__*/ zod.array(LadderSpotResponse).check(/*#__PURE__*/ zod.minLength(startMistakePracticeResponseSpotsMin)).check(/*#__PURE__*/ zod.describe('Every trained mistake in the order of the turns.'))

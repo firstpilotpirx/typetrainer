@@ -1,6 +1,7 @@
 //! The letters of a lesson by the layout the user picked.
 
-use std::collections::BTreeSet;
+use std::convert::Infallible;
+use std::str::FromStr;
 
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
@@ -17,9 +18,26 @@ use crate::steps::word_list::start_trainer;
 /// What an older version left out of the start of a practice.
 const LAYOUT_FIELD: &str = r#","layout":"qwerty""#;
 
-/// The id of a layout by its name on the screen.
-fn id_of(layout: &str) -> String {
-    layout.to_lowercase().replace('-', "_")
+/// The id of a layout, read from its name on the screen.
+struct LayoutId(String);
+
+impl FromStr for LayoutId {
+    type Err = Infallible;
+
+    fn from_str(name: &str) -> Result<Self, Self::Err> {
+        Ok(Self(name.to_lowercase().replace('-', "_")))
+    }
+}
+
+/// The letters a scenario lists, in the order of the alphabet.
+struct Letters(Vec<String>);
+
+impl FromStr for Letters {
+    type Err = Infallible;
+
+    fn from_str(listed: &str) -> Result<Self, Self::Err> {
+        Ok(Self(sorted(listed.split(' '))))
+    }
 }
 
 /// The single letters of a part of the shown course, in the order of the lessons.
@@ -40,21 +58,18 @@ fn sorted<'a>(letters: impl IntoIterator<Item = &'a str>) -> Vec<String> {
     letters
 }
 
-fn assert_holds(row: &[String], letters: &str) {
-    assert_eq!(
-        sorted(row.iter().map(String::as_str)),
-        sorted(letters.split(' '))
-    );
+fn assert_holds(row: &[String], Letters(letters): Letters) {
+    assert_eq!(sorted(row.iter().map(String::as_str)), letters);
 }
 
 #[given(expr = "the layout is {word}")]
-fn layout_is(world: &mut TypingWorld, layout: String) {
-    world.practice.layout = Some(id_of(&layout));
+fn layout_is(world: &mut TypingWorld, layout: LayoutId) {
+    world.practice.layout = Some(layout.0);
 }
 
 #[given(expr = "the course of letters is open in {word}")]
 #[when(regex = r"^the user picks (QWERTY|Colemak|Colemak-DH|Dvorak)$")]
-async fn picks(world: &mut TypingWorld, layout: String) {
+async fn picks(world: &mut TypingWorld, layout: LayoutId) {
     layout_is(world, layout);
     open_trainer(world).await;
     world.results = course(world, "letters").await;
@@ -66,35 +81,36 @@ async fn left_hand(world: &mut TypingWorld) {
 }
 
 #[then(expr = "the home row holds {string} and begins with {string} and {string}")]
-fn home_row(world: &mut TypingWorld, letters: String, first: String, second: String) {
+fn home_row(world: &mut TypingWorld, letters: Letters, first: String, second: String) {
     let row = row(world, "home-row");
-    assert_holds(&row, &letters);
+    assert_holds(&row, letters);
     assert_eq!(row[..2], [first, second]);
 }
 
 #[then(expr = "the top row holds {string} and the bottom row {string}")]
-fn other_rows(world: &mut TypingWorld, top: String, bottom: String) {
-    assert_holds(&row(world, "top-row"), &top);
-    assert_holds(&row(world, "bottom-row"), &bottom);
+fn other_rows(world: &mut TypingWorld, top: Letters, bottom: Letters) {
+    assert_holds(&row(world, "top-row"), top);
+    assert_holds(&row(world, "bottom-row"), bottom);
 }
 
 #[then(expr = "it trains the letters {string} only")]
-fn trains_only(world: &mut TypingWorld, letters: String) {
+fn trains_only(world: &mut TypingWorld, letters: Letters) {
+    let Letters(letters) = letters;
     let ladder = &world.practice.ladder;
-    assert_eq!(sorted(ladder.names()), sorted(letters.split(' ')));
+    assert_eq!(sorted(ladder.names()), letters);
     assert_eq!(ladder.layout, Value::from(world.practice.layout.clone()));
 }
 
 #[then(expr = "each line trains another one of the letters {string}")]
-fn each_another(world: &mut TypingWorld, letters: String) {
+fn each_another(world: &mut TypingWorld, letters: Letters) {
+    let Letters(letters) = letters;
     let ladder = &world.practice.ladder;
-    let typed = letters.split(' ').count();
-    let trained: BTreeSet<&str> = (0..typed).map(|at| ladder.line(at).0).collect();
-    assert_eq!(trained, letters.split(' ').collect());
+    let trained = (0..letters.len()).map(|at| ladder.line(at).0);
+    assert_eq!(sorted(trained), letters);
 }
 
 #[given(expr = "the user passed the lesson of {string} in {word}")]
-async fn passed_in(world: &mut TypingWorld, name: String, layout: String) {
+async fn passed_in(world: &mut TypingWorld, name: String, layout: LayoutId) {
     layout_is(world, layout);
     pass(world, &lesson_of(&[name.as_str()])).await;
 }
@@ -121,7 +137,7 @@ async fn types_in_the_mix(world: &mut TypingWorld) {
 
 #[when("the user picks Dvorak and opens the course of combinations")]
 async fn combinations_in_dvorak(world: &mut TypingWorld) {
-    layout_is(world, "Dvorak".to_owned());
+    layout_is(world, LayoutId("dvorak".to_owned()));
     world.results = course(world, "combinations").await;
 }
 
@@ -132,12 +148,12 @@ async fn is_new(world: &mut TypingWorld, name: String) {
 
 #[then("it is passed again once QWERTY is picked")]
 async fn passed_again(world: &mut TypingWorld) {
-    layout_is(world, "QWERTY".to_owned());
+    layout_is(world, LayoutId("qwerty".to_owned()));
     assert_eq!(letter(world, "t").await["state"], "passed");
 }
 
 #[then(expr = "the lesson of {string} is passed in {word} and new in {word}")]
-async fn passed_only_in(world: &mut TypingWorld, name: String, passed: String, new: String) {
+async fn passed_only_in(world: &mut TypingWorld, name: String, passed: LayoutId, new: LayoutId) {
     for (layout, state) in [(passed, "passed"), (new, "new")] {
         layout_is(world, layout);
         let lesson = letter(world, &name).await;

@@ -43,7 +43,7 @@ Only optional fields and a new value.
 | `GET /api/lessons` | optional query `layout`: `qwerty`, `colemak`, `colemak_dh`, `dvorak`; an unknown one is refused with 400 and the known ones |
 | `POST /api/lessons`, `POST /api/mistake-practice` | in: optional `layout`; out: optional `layout`, given when a letter is trained |
 | `POST /api/tests/{id}/keys` | `steps` takes the optional `layout` the trainer gave |
-| page settings | the value `dvorak` of `layout` |
+| page settings | asked: the value `dvorak` of `layout`; answered: `layout` stays as it was and says `qwerty`, the new optional `letter_layout` says `dvorak` |
 
 ### Core
 

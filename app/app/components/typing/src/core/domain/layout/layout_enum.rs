@@ -1,11 +1,13 @@
 //! Where the letters are on the keyboard of the user.
 
+/// The rows with letters.
+const ROWS: usize = 3;
 /// The keys of a row with its signs, from left to right.
 const KEYS: usize = 10;
 /// The keys of a row under the left hand.
 const LEFT_KEYS: usize = 5;
 /// The places of each row in the order to learn them: the strong fingers first, 0 is the leftmost.
-const LESSON_ORDER: [[usize; KEYS]; 3] = [
+const LESSON_ORDER: [[usize; KEYS]; ROWS] = [
     [3, 6, 2, 7, 1, 8, 4, 5, 0, 9],
     [3, 6, 2, 7, 1, 0, 8, 9, 4, 5],
     [3, 6, 2, 5, 4, 1, 0, 7, 8, 9],
@@ -35,7 +37,7 @@ impl LayoutEnum {
     }
 
     /// The ten keys of the top, the home and the bottom row.
-    fn keys(self) -> [[char; KEYS]; 3] {
+    fn keys(self) -> [[char; KEYS]; ROWS] {
         match self {
             Self::Qwerty => [
                 ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
@@ -61,12 +63,12 @@ impl LayoutEnum {
     }
 
     /// The letters of the top, the home and the bottom row from left to right.
-    pub(crate) fn rows(self) -> [String; 3] {
+    pub(crate) fn rows(self) -> [String; ROWS] {
         self.keys().map(letters)
     }
 
     /// The same rows, each in the order of its lessons.
-    pub(crate) fn lesson_rows(self) -> [String; 3] {
+    pub(crate) fn lesson_rows(self) -> [String; ROWS] {
         let [top, home, bottom] = self.keys();
         let [of_top, of_home, of_bottom] = LESSON_ORDER;
         [(top, of_top), (home, of_home), (bottom, of_bottom)]
@@ -76,14 +78,10 @@ impl LayoutEnum {
     /// The letters of the left and of the right hand, row by row.
     pub(crate) fn hands(self) -> [String; 2] {
         let rows = self.keys();
-        let of_hand = |is_left: bool| {
-            let halves = rows.iter().map(|row| {
-                let (left, right) = row.split_at(LEFT_KEYS);
-                if is_left { left } else { right }
-            });
-            letters(halves.flatten().copied())
-        };
-        [of_hand(true), of_hand(false)]
+        [0..LEFT_KEYS, LEFT_KEYS..KEYS].map(|half| {
+            let keys = rows.iter().flat_map(|row| &row[half.clone()]);
+            letters(keys.copied())
+        })
     }
 }
 

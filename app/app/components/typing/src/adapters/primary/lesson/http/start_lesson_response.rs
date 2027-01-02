@@ -6,7 +6,7 @@ use utoipa::ToSchema;
 use super::lesson_mark_response::LessonMarkResponse;
 use crate::adapters::primary::ladder::http::ladder_line_response::LadderLineResponse;
 use crate::adapters::primary::ladder::http::ladder_spot_response::LadderSpotResponse;
-use crate::adapters::primary::pagesettings::http::page_settings_response::LayoutResponse;
+use crate::adapters::primary::pagesettings::http::letter_layout_response::LetterLayoutResponse;
 use crate::core::domain::typing_test_entity::TypingTestEntity;
 
 /// A new lesson.
@@ -29,7 +29,7 @@ pub(crate) struct StartLessonResponse {
     /// The layout it was started in; given when a letter is trained.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[schema(nullable = false)]
-    pub(crate) layout: Option<LayoutResponse>,
+    pub(crate) layout: Option<LetterLayoutResponse>,
 }
 
 impl From<&TypingTestEntity> for StartLessonResponse {
@@ -38,7 +38,7 @@ impl From<&TypingTestEntity> for StartLessonResponse {
         let spots = steps.into_iter().flat_map(|steps| &steps.spots);
         let lines = steps.into_iter().flat_map(|steps| &steps.lines);
         Self {
-            layout: steps.and_then(|steps| steps.layout).map(Into::into),
+            layout: test.layout().map(Into::into),
             lesson: steps.and_then(|steps| steps.lesson.as_ref()).into(),
             spots: spots.map(LadderSpotResponse::from).collect(),
             lines: lines.map(LadderLineResponse::from).collect(),

@@ -3,7 +3,7 @@
 use serde::Deserialize;
 use utoipa::IntoParams;
 
-use crate::adapters::primary::pagesettings::http::change_page_settings_request::LayoutRequest;
+use crate::adapters::primary::pagesettings::http::layout_request::LayoutRequest;
 
 /// The choice in the address of the call.
 #[derive(Debug, Deserialize, IntoParams)]

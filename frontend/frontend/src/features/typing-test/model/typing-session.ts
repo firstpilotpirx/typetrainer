@@ -1,6 +1,7 @@
-import type { ChangePageSettingsRequest, PageSettingsResponse, ResultsResponse } from "../../../shared/api";
+import type { ChangePageSettingsRequest, ResultsResponse } from "../../../shared/api";
 import type { Clock } from "../../../shared/clock";
 import type { CallOutcome } from "../../../shared/call-outcome";
+import type { ChosenKeyboard } from "../../../shared/keyboard";
 import { askForTest } from "./ask-for-test";
 import { isLetterName, isShortcut, type KeyPress } from "./key-name";
 import type { LessonWish, NewTest, StepsWish, Wish } from "./new-test";
@@ -15,7 +16,7 @@ const SEND_KEYS_MS = 1000;
 const CHECK_TRAINER_MS = 2000;
 
 /** What the screen shows. */
-export interface TypingView extends Pick<PageSettingsResponse, "keyboard" | "layout">, Wish {
+export interface TypingView extends ChosenKeyboard, Wish {
   readonly test: ShownTest | undefined;
   /** The results of the last test, until the next one comes. */
   readonly results: ResultsResponse | undefined;

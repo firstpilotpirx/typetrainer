@@ -48,12 +48,8 @@ fn a_lesson_comes_back_with_its_mark() {
             layout: None,
         };
 
-        let text = serde_json::to_string(&LadderStartRecord::from(&start)).unwrap();
-
         let expected = format!(r#"{{"spots":[],"lines":[],"lesson":{mark}}}"#);
-        assert_eq!(text, expected);
-        let read: LadderStartRecord = serde_json::from_str(&text).unwrap();
-        assert_eq!(LadderStartValueObject::from(read), start);
+        assert_comes_back(&start, &expected);
     }
     let unknown = r#"{"spots":[],"lines":[],"lesson":{"capitals":true,"more":1}}"#;
     assert!(serde_json::from_str::<LadderStartRecord>(unknown).is_err());
@@ -75,13 +71,9 @@ fn the_layout_comes_back_by_its_name() {
             layout: Some(layout),
         };
 
-        let text = serde_json::to_string(&LadderStartRecord::from(&start)).unwrap();
-
         let spots = r#"[{"what":"letters","name":"t"}]"#;
         let expected = format!(r#"{{"spots":{spots},"lines":[],"layout":"{name}"}}"#);
-        assert_eq!(text, expected);
-        let read: LadderStartRecord = serde_json::from_str(&text).unwrap();
-        assert_eq!(LadderStartValueObject::from(read), start);
+        assert_comes_back(&start, &expected);
     }
     let unknown = r#"{"spots":[],"lines":[],"layout":"workman"}"#;
     assert!(serde_json::from_str::<LadderStartRecord>(unknown).is_err());
@@ -94,4 +86,12 @@ fn a_start_of_an_older_version_has_no_layout() {
     let read: LadderStartRecord = serde_json::from_str(old).unwrap();
 
     assert_eq!(LadderStartValueObject::from(read).layout, None);
+}
+
+/// The start is written as that text and read again.
+fn assert_comes_back(start: &LadderStartValueObject, expected: &str) {
+    let text = serde_json::to_string(&LadderStartRecord::from(start)).unwrap();
+    assert_eq!(text, expected);
+    let read: LadderStartRecord = serde_json::from_str(&text).unwrap();
+    assert_eq!(&LadderStartValueObject::from(read), start);
 }

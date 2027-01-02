@@ -10,7 +10,6 @@ use super::start_lesson_request::StartLessonRequest;
 use super::start_lesson_response::StartLessonResponse;
 use crate::adapters::primary::typingtest::http::error_response::ErrorResponse;
 use crate::core::application::typing_use_cases::TypingUseCases;
-use crate::core::domain::layout_enum::LayoutEnum;
 
 /// Answers with what is trained and the first lines.
 #[utoipa::path(
@@ -34,7 +33,7 @@ pub(crate) async fn start_lesson(
 ) -> Result<Json<StartLessonResponse>, ErrorResponse> {
     let Json(request) = request?;
     let (kind, capitals) = (request.what.into(), request.capitals);
-    let layout = request.layout.map(LayoutEnum::from).unwrap_or_default();
+    let layout = request.meant_layout();
     let choice = request
         .choice()
         .map_err(|reason| ErrorResponse::bad_request(&reason))?;

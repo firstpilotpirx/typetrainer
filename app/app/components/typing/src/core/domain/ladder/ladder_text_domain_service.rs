@@ -7,7 +7,7 @@ use super::ladder_line_value_object::LadderLineValueObject;
 use super::ladder_start_value_object::LadderStartValueObject;
 use super::ladder_step_enum::LadderStepEnum;
 use super::lesson_mark_value_object::LessonMarkValueObject;
-use crate::core::domain::layout_enum::LayoutEnum;
+use crate::core::domain::layout::layout_enum::LayoutEnum;
 use crate::core::domain::practice::frequent_combinations_domain_service::FrequentCombinationsDomainService;
 use crate::core::domain::practice::mistake_text_domain_service::{matching, rounds, without};
 use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;

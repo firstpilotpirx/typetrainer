@@ -2,7 +2,6 @@ import type {
   AddLineResponse,
   ChangePageSettingsRequest,
   FinishTestRequest,
-  PageSettingsResponse,
   RecordKeysRequest,
   ResultsResponse,
   StartLessonResponse,
@@ -10,7 +9,13 @@ import type {
   StartTimedTestResponse,
 } from "../../../shared/api";
 import type { CallOutcome } from "../../../shared/call-outcome";
+import type { ChosenKeyboard } from "../../../shared/keyboard";
 import type { InLayout, LessonWish, StepsWish } from "./new-test";
+
+/** The choices made on the page that outlast a start. */
+export interface KeptChoices extends ChosenKeyboard {
+  readonly enter_at_line_end: boolean;
+}
 
 /** What the trainer does for the page. */
 export interface TrainerCalls {
@@ -30,6 +35,6 @@ export interface TrainerCalls {
   /** The version of the trainer. */
   readonly checkTrainer: () => Promise<CallOutcome<string>>;
   /** The choices made on the page, also before the last start. */
-  readonly loadPageSettings: () => Promise<CallOutcome<PageSettingsResponse>>;
+  readonly loadPageSettings: () => Promise<CallOutcome<KeptChoices>>;
   readonly keepPageSettings: (settings: ChangePageSettingsRequest) => Promise<CallOutcome<undefined>>;
 }

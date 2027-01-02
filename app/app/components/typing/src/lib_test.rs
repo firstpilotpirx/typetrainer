@@ -96,9 +96,8 @@ pub(crate) fn start_by_steps(lines: &[&str]) -> TestStartValueObject {
     let b = spot(PracticeKindEnum::Letters, "b");
     let line = |text: &&str| ladder_line(&b, LadderStepEnum::Keys, text);
     let lines = lines.iter().map(line).collect();
-    let spots = vec![b.clone()];
     let steps = LadderStartValueObject {
-        spots,
+        spots: vec![b.clone()],
         lines,
         lesson: None,
         layout: None,

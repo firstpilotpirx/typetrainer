@@ -8,7 +8,7 @@ use crate::core::domain::ladder::ladder_choice_enum::LadderChoiceEnum;
 use crate::core::domain::ladder::ladder_pick_policy::LadderPickPolicy;
 use crate::core::domain::ladder::ladder_start_value_object::LadderStartValueObject;
 use crate::core::domain::ladder::ladder_text_domain_service::LadderTextDomainService;
-use crate::core::domain::layout_enum::LayoutEnum;
+use crate::core::domain::layout::layout_enum::LayoutEnum;
 use crate::core::domain::practice::practice_catalogue_value_object::PracticeCatalogueValueObject;
 use crate::core::domain::test_history_aggregate_root::TestHistoryAggregateRoot;
 use crate::core::domain::test_length_value_object::TestLengthValueObject;

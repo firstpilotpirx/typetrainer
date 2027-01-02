@@ -7,7 +7,7 @@ use super::lesson_state_enum::LessonStateEnum;
 use super::lesson_value_object::LessonValueObject;
 use crate::core::domain::ladder::ladder_start_value_object::LadderStartValueObject;
 use crate::core::domain::ladder::trained_mistake_value_object::TrainedMistakeValueObject;
-use crate::core::domain::layout_enum::LayoutEnum;
+use crate::core::domain::layout::layout_enum::LayoutEnum;
 use crate::core::domain::practice::practice_kind_enum::PracticeKindEnum;
 use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
 use crate::core::domain::weakspot::weak_spot_totals_value_object::WeakSpotTotalsValueObject;
@@ -82,38 +82,30 @@ impl LessonProgressValueObject {
     ) -> LessonCourseValueObject {
         let kind = course.kind;
         for lesson in course.parts.iter_mut().flat_map(|part| &mut part.lessons) {
-            lesson.state = if lesson.mix {
-                self.state_of_mix(kind, lesson, layout)
-            } else {
-                let spot = SpotKeyValueObject::new(kind, lesson.name.clone());
-                self.state_now(&spot, layout, totals)
-            };
+            lesson.state = self.state_now(kind, lesson, layout, totals);
         }
         course
     }
 
-    fn state_of_mix(
-        &self,
-        kind: PracticeKindEnum,
-        mix: &LessonValueObject,
-        layout: LayoutEnum,
-    ) -> LessonStateEnum {
-        let mix = (counted(kind, layout), kind, mix.name.clone());
-        if self.mixes.contains(&mix) {
-            LessonStateEnum::Passed
-        } else {
-            LessonStateEnum::New
-        }
-    }
-
     fn state_now(
         &self,
-        spot: &SpotKeyValueObject,
+        kind: PracticeKindEnum,
+        lesson: &LessonValueObject,
         layout: LayoutEnum,
         totals: &WeakSpotTotalsValueObject,
     ) -> LessonStateEnum {
-        let state = self.state_of(spot, layout);
-        if state.is_passed() && totals.is_mistyped(spot) {
+        let name = lesson.name.clone();
+        if lesson.mix {
+            let mix = (counted(kind, layout), kind, name);
+            return if self.mixes.contains(&mix) {
+                LessonStateEnum::Passed
+            } else {
+                LessonStateEnum::New
+            };
+        }
+        let spot = SpotKeyValueObject::new(kind, name);
+        let state = self.state_of(&spot, layout);
+        if state.is_passed() && totals.is_mistyped(&spot) {
             LessonStateEnum::Repeat
         } else {
             state

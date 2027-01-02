@@ -1,6 +1,7 @@
 //! One test the user can type.
 
 use super::ladder::ladder_start_value_object::LadderStartValueObject;
+use super::layout::layout_enum::LayoutEnum;
 use super::practice::practice_choice_value_object::PracticeChoiceValueObject;
 use super::practice::practice_way_enum::PracticeWayEnum;
 use super::test_id_value_object::TestIdValueObject;
@@ -49,6 +50,11 @@ impl TypingTestEntity {
     /// The mistakes and the first lines of practice by steps; nothing for any other test.
     pub(crate) fn steps(&self) -> Option<&LadderStartValueObject> {
         self.steps.as_ref()
+    }
+
+    /// The layout of practice by steps with a letter in it.
+    pub(crate) fn layout(&self) -> Option<LayoutEnum> {
+        self.steps.as_ref()?.layout
     }
 
     pub(crate) fn id(&self) -> &TestIdValueObject {

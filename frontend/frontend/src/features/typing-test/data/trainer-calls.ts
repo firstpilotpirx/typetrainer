@@ -39,7 +39,12 @@ export const trainerCalls: TrainerCalls = {
     const outcome = await outcomeOf({ method: "GET", path: "/api/version", answer: ShowVersionResponse });
     return outcome.kind === "done" ? { kind: "done", value: outcome.value.version } : outcome;
   },
-  loadPageSettings: () => outcomeOf({ method: "GET", path: PAGE_SETTINGS, answer: ShowPageSettingsResponse }),
+  loadPageSettings: async () => {
+    const outcome = await outcomeOf({ method: "GET", path: PAGE_SETTINGS, answer: ShowPageSettingsResponse });
+    if (outcome.kind !== "done") return outcome;
+    const { letter_layout: newer, ...kept } = outcome.value;
+    return { kind: "done", value: { ...kept, layout: newer ?? kept.layout } };
+  },
   keepPageSettings: async (body) => {
     const outcome = await outcomeOf({ method: "PUT", path: PAGE_SETTINGS, body, answer: ChangePageSettingsResponse });
     return outcome.kind === "done" ? { kind: "done", value: undefined } : outcome;

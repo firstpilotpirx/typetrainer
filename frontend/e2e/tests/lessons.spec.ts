@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { CoursesPage, expect, KeyboardMap, StatisticsPage, StepsPage, test, typedEarlier, TypingPage } from "./support";
 
 /** Every step takes the two lines that were ready too, the last one only its first line. */
@@ -104,7 +105,18 @@ test("Brackets", async ({ page }) => {
 });
 
 /** The letters of a text in the order of the alphabet. */
-const sorted = (letters: string) => Array.from(letters).toSorted().join("");
+const sorted = (letters: string) =>
+  Array.from(letters)
+    .toSorted((one, other) => one.localeCompare(other))
+    .join("");
+
+/** Statistics shows the keyboard in that layout. */
+async function expectInStatistics(page: Page, { layout, homeRow }: { layout: string; homeRow: string }): Promise<void> {
+  const keyboard = new KeyboardMap(page);
+  await new StatisticsPage(page).open();
+  await expect(keyboard.layout(layout)).toBeChecked();
+  expect(sorted(await keyboard.homeRow())).toBe(sorted(homeRow));
+}
 
 for (const { layout, homeRow, pressed } of [
   { layout: "Colemak", homeRow: "tnseraiodh", pressed: "colemak" },
@@ -113,27 +125,22 @@ for (const { layout, homeRow, pressed } of [
   test(`${layout} picked: the keyboard has the same home row, also after a restart`, async ({ page, trainer }) => {
     await trainer.remember(typedEarlier(1, 3));
     const courses = new CoursesPage(page);
-    const keyboard = new KeyboardMap(page);
     await courses.open();
     await expect(courses.layout("QWERTY")).toBeChecked();
-    await expect(courses.namesOf("Home row")).toHaveText([..."fjdksalgh", "mix"]);
+    await expect(courses.namesOf("Home row")).toHaveText(Array.from("fjdksalgh").concat("mix"));
 
     await courses.chooseLayout(layout);
 
-    await expect(courses.namesOf("Home row")).toHaveText([...homeRow, "mix"]);
-    await new StatisticsPage(page).open();
-    await expect(keyboard.layout(layout)).toBeChecked();
-    expect(sorted(await keyboard.homeRow())).toBe(sorted(homeRow));
+    await expect(courses.namesOf("Home row")).toHaveText(Array.from(homeRow).concat("mix"));
+    await expectInStatistics(page, { layout, homeRow });
 
     await trainer.stop();
     await trainer.start();
     await new TypingPage(page).open();
-    await new StatisticsPage(page).open();
-    await expect(keyboard.layout(layout)).toBeChecked();
-    expect(sorted(await keyboard.homeRow())).toBe(sorted(homeRow));
+    await expectInStatistics(page, { layout, homeRow });
     await courses.open();
     await expect(courses.layout(layout)).toBeChecked();
-    await expect(courses.namesOf("Home row")).toHaveText([...homeRow, "mix"]);
+    await expect(courses.namesOf("Home row")).toHaveText(Array.from(homeRow).concat("mix"));
     await courses.start("home row mix");
     await new TypingPage(page).typeRight(1);
     await expect

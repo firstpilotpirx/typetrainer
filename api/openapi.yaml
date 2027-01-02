@@ -1213,12 +1213,11 @@ components:
       - dvorak
     LayoutResponse:
       type: string
-      description: The places of the letters.
+      description: The places of the letters, as the versions before Dvorak know them.
       enum:
       - qwerty
       - colemak
       - colemak_dh
-      - dvorak
     LessonCourseResponse:
       type: object
       description: The lessons of one kind.
@@ -1331,6 +1330,14 @@ components:
       - begun
       - passed
       - repeat
+    LetterLayoutResponse:
+      type: string
+      description: The places of the letters.
+      enum:
+      - qwerty
+      - colemak
+      - colemak_dh
+      - dvorak
     MarkedRunResponse:
       type: object
       description: Letters of the text that follow each other and have the same mark.
@@ -1484,6 +1491,10 @@ components:
           $ref: '#/components/schemas/KeyboardResponse'
         layout:
           $ref: '#/components/schemas/LayoutResponse'
+          description: The chosen layout; QWERTY when `letter_layout` is given.
+        letter_layout:
+          $ref: '#/components/schemas/LetterLayoutResponse'
+          description: The chosen layout when `layout` has no name for it.
       additionalProperties: false
     PeriodRequest:
       type: string
@@ -1888,7 +1899,7 @@ components:
           description: 32 hexadecimal digits.
           pattern: ^[0-9a-f]{32}$
         layout:
-          $ref: '#/components/schemas/LayoutResponse'
+          $ref: '#/components/schemas/LetterLayoutResponse'
           description: The layout it was started in; given when a letter is trained.
         lesson:
           $ref: '#/components/schemas/LessonMarkResponse'
@@ -1954,7 +1965,7 @@ components:
           description: 32 hexadecimal digits.
           pattern: ^[0-9a-f]{32}$
         layout:
-          $ref: '#/components/schemas/LayoutResponse'
+          $ref: '#/components/schemas/LetterLayoutResponse'
           description: The layout it was started in; given when a letter is trained.
         lines:
           type: array

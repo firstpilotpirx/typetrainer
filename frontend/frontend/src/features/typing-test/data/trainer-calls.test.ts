@@ -78,6 +78,15 @@ it("loads the choices made on the page", async () => {
   expect(fetching).toHaveBeenCalledWith("/api/page-settings", expect.objectContaining({ method: "GET" }));
 });
 
+it("loads a layout only the newer field names", async () => {
+  const kept = { enter_at_line_end: false, keyboard: "standard" };
+  answerWith(() => Promise.resolve(Response.json({ ...kept, layout: "qwerty", letter_layout: "dvorak" })));
+
+  const outcome = await trainerCalls.loadPageSettings();
+
+  expect(outcome).toEqual({ kind: "done", value: { ...kept, layout: "dvorak" } });
+});
+
 it("keeps the choices made on the page", async () => {
   const fetching = answerWith(() => Promise.resolve(new Response(null, { status: 204 })));
 

@@ -6,10 +6,10 @@ use utoipa::ToSchema;
 use super::ladder_line_request::LadderLineRequest;
 use super::ladder_spot_request::LadderSpotRequest;
 use super::lesson_mark_request::LessonMarkRequest;
-use crate::adapters::primary::pagesettings::http::change_page_settings_request::LayoutRequest;
+use crate::adapters::primary::pagesettings::http::layout_request::LayoutRequest;
 use crate::core::domain::ladder::ladder_line_value_object::LadderLineValueObject;
 use crate::core::domain::ladder::ladder_start_value_object::LadderStartValueObject;
-use crate::core::domain::layout_enum::LayoutEnum;
+use crate::core::domain::layout::layout_enum::LayoutEnum;
 use crate::core::domain::practice::practice_error::PracticeError;
 use crate::core::domain::weakspot::spot_key_value_object::SpotKeyValueObject;
 

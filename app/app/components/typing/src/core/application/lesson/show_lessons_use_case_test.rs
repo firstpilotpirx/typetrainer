@@ -8,7 +8,7 @@ use crate::{LadderStepEnum, LayoutEnum, PracticeKindEnum};
 #[test]
 fn a_finished_practice_shows_in_its_course() {
     let history = Arc::new(Mutex::new(TestHistoryAggregateRoot::default()));
-    let show = ShowLessonsUseCase::new(&catalogue(&["best"]), Arc::clone(&history));
+    let show = ShowLessonsUseCase::new(Arc::new(catalogue(&["best"])), Arc::clone(&history));
     let state_of_b = || {
         let courses = show.execute(LayoutEnum::Qwerty);
         assert_eq!(courses[0].kind, PracticeKindEnum::Letters);
@@ -29,7 +29,7 @@ fn a_finished_practice_shows_in_its_course() {
 
 #[test]
 fn the_rows_are_those_of_the_asked_layout() {
-    let show = ShowLessonsUseCase::new(&catalogue(&["best"]), Arc::default());
+    let show = ShowLessonsUseCase::new(Arc::new(catalogue(&["best"])), Arc::default());
     let home_row = |layout| {
         let letters = show.execute(layout).remove(0);
         let lessons = letters.parts[0].lessons.iter();

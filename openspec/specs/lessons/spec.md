@@ -27,8 +27,8 @@ place it was started from; a lesson from the report or the keyboard SHALL be und
 ### Requirement: Courses
 
 The trainer SHALL offer the courses letters, combinations, words, numbers and symbols, each in parts: letters by the
-home, top and bottom row of the chosen layout and together; combinations by 2, 3, 4 and 5 letters. Each course SHALL show how many of its lessons
-are passed.
+home, top and bottom row of the chosen layout and together; combinations by 2, 3, 4 and 5 letters. Each course SHALL
+show how many of its lessons are passed.
 
 #### Scenario: Course of letters
 
@@ -104,8 +104,9 @@ SHALL be able to stop it before.
 
 A part with at least 2 lessons SHALL have a mix of all its items; letters and numbers SHALL have one of each hand, and
 letters, numbers and symbols one of all. In a mix the items SHALL take turns from the step "Mixed" on; the rows
-and the hands of letters SHALL be those of the chosen layout. The words SHALL be those of the part, for a row or a hand of its letters only as far as the list has such words. A mix SHALL be passed
-when every item passed in one go. The lessons of words SHALL have no mix.
+and the hands of letters SHALL be those of the chosen layout. The words SHALL be those of the part, for a row or a hand
+of its letters only as far as the list has such words. A mix SHALL be passed when every item passed in one go. The
+lessons of words SHALL have no mix.
 
 #### Scenario: Mix of the home row
 
