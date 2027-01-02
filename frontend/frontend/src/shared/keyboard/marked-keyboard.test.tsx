@@ -105,3 +105,22 @@ it("a held Backspace, space and Shift have a key, another one has none", () => {
 
   expect([right, wrong]).toEqual([["⌫", "⇧", "␣"], []]);
 });
+
+/** The signs of the picture in their order, with the held key in brackets. */
+function rowsWith(held: string, layout: ChosenKeyboard["layout"] = "qwerty") {
+  const { unmount } = render(<MarkedKeyboard choice={{ keyboard: "standard", layout }} held={new Map([[held, true]])} />);
+  const keys = [...screen.getByRole("region", { name: "Keyboard" }).querySelectorAll("span")];
+  const signs = keys.map((key) => (key.dataset["held"] === "right" ? `[${key.textContent}]` : key.textContent)).join("");
+  unmount();
+  return signs;
+}
+
+it("Another layout on the computer", () => {
+  expect(rowsWith("s", "colemak")).toContain("ar[s]tdhneio");
+  expect(rowsWith("s")).toContain("a[s]dfghjkl");
+});
+
+it("a held Shift is marked on its own side", () => {
+  expect(rowsWith("ShiftLeft")).toContain("[⇧]zxcvbnm,./⇧");
+  expect(rowsWith("ShiftRight")).toContain("⇧zxcvbnm,./[⇧]");
+});

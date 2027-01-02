@@ -54,13 +54,14 @@ test("Turned on while typing", async ({ page }) => {
   await courses.start("home row mix");
   const letters = await typing.letters();
   await typing.typeRight(3);
+  await page.clock.fastForward(20_000);
 
   await new TypingKeyboard(page).turnOn();
 
   expect(await typing.letters()).toBe(letters);
   expect(await typing.looks(4)).toEqual(["right", "right", "right", "current"]);
   await page.clock.fastForward(12_000);
-  await expect(typing.timePassed).toHaveText(/^1\d$/);
+  await expect(typing.timePassed).toHaveText(/^3\d$/);
   await typing.typeRight(1);
   expect(await typing.looks(5)).toEqual(["right", "right", "right", "right", "current"]);
 });
