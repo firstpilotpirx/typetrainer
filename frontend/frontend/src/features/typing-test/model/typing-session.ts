@@ -6,9 +6,9 @@ import { isLetterName, isShortcut, type KeyPress } from "./key-name";
 import type { LessonWish, NewTest, StepsWish, Wish } from "./new-test";
 import { PageChoices } from "./page-choices";
 import { type DeliveryListener, TestDelivery } from "./test-delivery";
-import { STEPS_LENGTH, USUAL_LENGTH } from "./test-length";
 import type { TrainerCalls } from "./trainer-calls";
 import { type ShownTest, TypedTest } from "./typed-test";
+import { type TypingStart, USUAL_START } from "./typing-start";
 
 const LOOK_AT_CLOCK_MS = 100;
 const SEND_KEYS_MS = 1000;
@@ -29,30 +29,39 @@ export interface TypingView extends Pick<PageSettingsResponse, "keyboard" | "lay
   readonly resting: boolean;
   /** The trainer does not answer. */
   readonly silent: boolean;
+  /** Another version of the trainer answers than the one of this page. */
+  readonly outdated: boolean;
   /** Why the trainer refused the last call. */
   readonly trouble: string | undefined;
 }
 
-/** The tests of the user, one after another, and what the trainer says about them. */
-export class TypingSession {
-  private view: TypingView = {
+function firstView({ lesson, steps, resting, lengths }: TypingStart): TypingView {
+  return {
     test: undefined,
     results: undefined,
     finished: undefined,
-    seconds: USUAL_LENGTH,
+    seconds: steps === undefined ? lengths.test : lengths.steps,
     enterAtLineEnd: false,
     keyboard: "standard",
     layout: "qwerty",
-    lesson: undefined,
-    steps: undefined,
-    resting: false,
+    lesson,
+    steps,
+    resting,
     silent: false,
+    outdated: false,
     trouble: undefined,
   };
+}
+
+/** The tests of the user, one after another, and what the trainer says about them. */
+export class TypingSession {
+  private view: TypingView;
   private readonly listeners = new Set<() => void>();
   private test: TypedTest | undefined;
   private deliveries: readonly TestDelivery[] = [];
-  private readonly lengths = { test: USUAL_LENGTH, steps: STEPS_LENGTH };
+  private readonly lengths: { test: number; steps: number };
+  /** The first version that answered. */
+  private version: string | undefined;
   /** Counts the wishes for a test, so an answer to an earlier wish is dropped. */
   private wish = 0;
   /** The last wish has no test yet. */
@@ -63,7 +72,10 @@ export class TypingSession {
   constructor(
     private readonly calls: TrainerCalls,
     private readonly clock: Clock,
+    start = USUAL_START,
   ) {
+    this.lengths = { ...start.lengths };
+    this.view = firstView(start);
     this.choices = new PageChoices(calls, {
       onChoice: (change) => {
         this.takeChoices(change);
@@ -83,7 +95,7 @@ export class TypingSession {
 
   readonly getView = (): TypingView => this.view;
 
-  /** Asks for the first test and keeps the time and the trainer in sight until the returned function is called. */
+  /** Asks for the first test, unless the user rests, and keeps the time and the trainer in sight until the returned function is called. */
   open(): () => void {
     const timers = [
       setInterval(() => {
@@ -96,11 +108,22 @@ export class TypingSession {
         void this.checkTrainer();
       }, CHECK_TRAINER_MS),
     ];
-    this.newTest();
+    if (!this.view.resting) this.newTest();
     this.choices.bringUpToDate();
     return () => {
       timers.forEach(clearInterval);
     };
+  }
+
+  /** With this start another session goes on where this one is, with a new text. */
+  toStart(): TypingStart {
+    const { lesson, steps, resting } = this.view;
+    return { lesson, steps, resting, lengths: { ...this.lengths } };
+  }
+
+  /** Whether something the user typed or chose would be lost with the page. */
+  isBusy(): boolean {
+    return this.test?.underWay === true || this.choices.pending || this.deliveries.some(({ pending }) => pending);
   }
 
   /** Begins with normal tests. */
@@ -230,9 +253,13 @@ export class TypingSession {
   }
 
   private async checkTrainer(): Promise<void> {
-    const { kind } = await this.calls.checkTrainer();
-    this.change({ silent: kind === "silent" });
-    if (kind === "silent") return;
+    const outcome = await this.calls.checkTrainer();
+    if (outcome.kind === "done") {
+      this.version ??= outcome.value;
+      this.change({ outdated: outcome.value !== this.version });
+    }
+    this.change({ silent: outcome.kind === "silent" });
+    if (outcome.kind === "silent") return;
     this.choices.bringUpToDate();
     if (this.wanted && !this.loading) void this.load();
   }

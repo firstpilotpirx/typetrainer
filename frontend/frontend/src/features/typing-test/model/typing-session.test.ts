@@ -216,7 +216,7 @@ it("tells that the trainer is silent, goes on typing and sends the keys when it 
   session.press(press("h"));
   expect(session.getView()).toMatchObject({ silent: true, test: { cursor: 2 } });
 
-  calls.checkTrainer.mockResolvedValue({ kind: "done", value: undefined });
+  calls.checkTrainer.mockResolvedValue({ kind: "done", value: "0.1.0" });
   calls.recordKeys.mockResolvedValue({ kind: "done", value: undefined });
   await vi.advanceTimersByTimeAsync(2000);
 

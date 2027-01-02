@@ -14,7 +14,7 @@ export const VIEWS = [
 ] as const;
 
 /** One of the three views of the page. */
-export type View = (typeof VIEWS)[number][0];
+type View = (typeof VIEWS)[number][0];
 
 export const PERIODS = [
   ["day", "Day"],
@@ -42,7 +42,24 @@ export interface Question {
   readonly spot: PickedSpot | undefined;
 }
 
-export const FIRST_QUESTION: Question = { period: "month", of: "tests", spot: undefined };
+/** Everything the user chose in the statistics. */
+export interface StatisticsChoice extends Omit<Question, "spot"> {
+  readonly view: View;
+  readonly spot?: PickedSpot | undefined;
+  /** The label of the shown number. */
+  readonly measure: string;
+  /** The shown kind of weak spots and the picked one. */
+  readonly weakKind: SpotKindRequest;
+  readonly weakSpot?: PickedSpot | undefined;
+}
+
+export const FIRST_CHOICE: StatisticsChoice = {
+  view: "typing",
+  period: "month",
+  of: "tests",
+  measure: "Speed",
+  weakKind: "letters",
+};
 
 /** The answer to a question. */
 export interface Counted {

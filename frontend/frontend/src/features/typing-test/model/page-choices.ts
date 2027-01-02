@@ -32,6 +32,11 @@ export class PageChoices {
     private readonly listener: ChoiceListener,
   ) {}
 
+  /** The trainer did not take a change yet. */
+  get pending(): boolean {
+    return this.sending || this.unsent !== undefined;
+  }
+
   /** Asks for the kept choices and sends the user's own ones, unless that is done. */
   bringUpToDate(): void {
     if (!this.known && !this.loading) void this.load();

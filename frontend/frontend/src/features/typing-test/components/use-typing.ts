@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Clock } from "../../../shared/clock";
 import { trainerCalls } from "../data";
-import { TypingSession, type TypingView } from "../model";
+import { TypingSession, type TypingStart, type TypingView } from "../model";
 
 function isTextField(target: EventTarget | null): boolean {
   return target instanceof HTMLInputElement && target.type === "text";
@@ -54,9 +54,12 @@ function listen(session: TypingSession): () => void {
   };
 }
 
-/** The tests the user types on this page. */
-export function useTyping(clock: Clock): { readonly view: TypingView; readonly session: TypingSession } {
-  const [session] = useState(() => new TypingSession(trainerCalls, clock));
+/** The tests the user types on this page; the first one is that of `start`. */
+export function useTyping(
+  clock: Clock,
+  start?: TypingStart,
+): { readonly view: TypingView; readonly session: TypingSession } {
+  const [session] = useState(() => new TypingSession(trainerCalls, clock, start));
   const view = useSyncExternalStore(session.subscribe, session.getView);
   useEffect(() => {
     const close = session.open();

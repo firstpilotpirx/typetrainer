@@ -36,10 +36,10 @@ Needs: 2
 Files: `frontend/frontend/src/app/`, `frontend/frontend/src/features/`, `frontend/e2e/`
 Needs: 1
 
-- [ ] 4.1 Red: Vitest for "Nothing under way", "Same place after the reload" (course, capitals, kind in Repeat and the choices in Statistics too), "Test under way", "Results on the screen" (left, and untouched for a minute, a review too) and "Same version again"
-- [ ] 4.2 Green: the version and the busy state of `TypingSession`, `use-new-version.ts`, `kept-place.ts` and the start from it
-- [ ] 4.3 Playwright in `trainer-server.spec.ts` for "Nothing under way", "Same place after the reload", "Test under way" and "Same version again"
-- [ ] 4.4 Commit the group
+- [x] 4.1 Red: Vitest for "Nothing under way", "Same place after the reload" (course, capitals, kind in Repeat and the choices in Statistics too), "Test under way", "Results on the screen" (left, and untouched for a minute, a review too) and "Same version again"
+- [x] 4.2 Green: the version and the busy state of `TypingSession`, `use-new-version.ts`, `kept-place.ts` and the start from it
+- [x] 4.3 Playwright in `trainer-server.spec.ts` for "Nothing under way", "Same place after the reload", "Test under way" and "Same version again"
+- [x] 4.4 Commit the group
 
 ## 5. Release, version and documents
 

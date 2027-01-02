@@ -25,9 +25,18 @@ function Trouble({ silent, trouble }: TroubleProps) {
   );
 }
 
+interface AppProps {
+  /** Loads the page again. */
+  readonly reload?: () => void;
+}
+
+function reloadPage(): void {
+  globalThis.location.reload();
+}
+
 /** The whole page: the menu and the screen it opens. */
-export function App() {
-  const page = usePage();
+export function App({ reload = reloadPage }: AppProps) {
+  const page = usePage(reload);
   const { view, place, onOpen, learning, repeat } = page;
   return (
     <>

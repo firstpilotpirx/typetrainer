@@ -53,7 +53,7 @@ export function fakeCalls(words: readonly string[] = ["their", "a"], enterAtLine
     ),
     recordKeys: vi.fn(() => Promise.resolve<CallOutcome<undefined>>(done)),
     finishTest: vi.fn(() => Promise.resolve<CallOutcome<ResultsResponse>>({ kind: "done", value: results })),
-    checkTrainer: vi.fn(() => Promise.resolve<CallOutcome<undefined>>(done)),
+    checkTrainer: vi.fn(() => Promise.resolve<CallOutcome<string>>({ kind: "done", value: "0.1.0" })),
     loadPageSettings: vi.fn<TrainerCalls["loadPageSettings"]>(() =>
       Promise.resolve({
         kind: "done",

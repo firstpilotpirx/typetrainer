@@ -40,6 +40,11 @@ export class TestDelivery {
     return this.over || (this.left && this.waiting.length === 0);
   }
 
+  /** Keys or the end of the test are not with the trainer. */
+  get pending(): boolean {
+    return !this.over && (this.waiting.length > 0 || this.ending !== undefined);
+  }
+
   /** The first letter was typed; the trainer learns it with the first keys. */
   begin(start: StartedTestRequest): void {
     this.start = start;

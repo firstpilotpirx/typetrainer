@@ -37,7 +37,7 @@ export const trainerCalls: TrainerCalls = {
     outcomeOf({ method: "POST", path: `/api/tests/${test}/finish`, body, answer: FinishTestResponse }),
   checkTrainer: async () => {
     const outcome = await outcomeOf({ method: "GET", path: "/api/status", answer: ShowStatusResponse });
-    return outcome.kind === "done" ? { kind: "done", value: undefined } : outcome;
+    return outcome.kind === "done" ? { kind: "done", value: outcome.value.version } : outcome;
   },
   loadPageSettings: () => outcomeOf({ method: "GET", path: PAGE_SETTINGS, answer: ShowPageSettingsResponse }),
   keepPageSettings: async (body) => {
